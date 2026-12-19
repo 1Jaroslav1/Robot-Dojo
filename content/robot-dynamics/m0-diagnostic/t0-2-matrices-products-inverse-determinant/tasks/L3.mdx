@@ -1,0 +1,14 @@
+# L3: Gauss–Jordan elimination with partial pivoting
+
+Implement `gauss_jordan(A)` for any square matrix: eliminate on the augmented matrix $[A \mid I]$; in column $k$ swap up the row with the largest $|$entry$|$ at or below the diagonal (**partial pivoting**), divide the pivot row by the pivot and clear the column in **all** other rows. Return `(det, inv)` where `det` is the product of the pivots with a sign flip per row swap. If a pivot satisfies $|p| \le n\,\varepsilon\,\max|A_{ij}|$ ($\varepsilon$ = `np.finfo(float).eps`), return `(0.0, None)`. `np.linalg.inv`, `det` and `solve` are blocked.
+
+Then show what the **condition number** does, on the Hilbert matrix $H_{ij} = 1/(i + j + 1)$ (0-based), whose exact inverse has integer entries (1-based indices):
+
+$$(H^{-1})_{ij} = (-1)^{i+j}(i+j-1)\binom{n+i-1}{n-j}\binom{n+j-1}{n-i}\binom{i+j-2}{i-1}^2 .$$
+
+- `hilbert(n)`, `hilbert_inverse_exact(n)` (use `math.comb` with Python integers, then convert).
+- `hilbert_study(ns)` → a list of `(n, kappa, rel_err)` with `kappa = np.linalg.cond(H)` and `rel_err` $= \lVert X - H^{-1}\rVert_F / \lVert H^{-1}\rVert_F$ for your inverse $X$.
+
+Expect the error to grow roughly like $\kappa\,\varepsilon$: tiny at $n = 4$ ($\kappa \approx 1.6\cdot10^4$), useless at $n = 12$ ($\kappa \approx 1.7\cdot10^{16}$).
+
+**What is tested:** 30 random matrices from $1\times1$ to $12\times12$ against numpy with `np.linalg` blocked; $[[10^{-20}, 1],[1, 1]]$, which gives garbage without pivoting, and a matrix with zero leading entries; determinant signs of odd and even permutations; `(0.0, None)` for four singular matrices (including one scaled by $10^{-30}$) but not for $10^{-30} I$; the exact Hilbert inverse (integers, symmetric, $(H_4^{-1})_{44} = 2800$); the study: correct $\kappa$, `rel_err` consistent with your own `gauss_jordan`, $\le 10^3\kappa\varepsilon$, increasing with $n$, $< 10^{-11}$ at $n = 4$ and $> 10^{-4}$ at $n = 12$.

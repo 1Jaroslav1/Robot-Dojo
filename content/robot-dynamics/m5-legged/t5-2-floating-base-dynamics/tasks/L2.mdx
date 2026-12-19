@@ -1,0 +1,26 @@
+Drop the biped from the air with all motors off. Nothing touches the ground, so $\lambda = 0$ and $\tau = 0$, and the robot should fall like any rigid body: its centre of mass follows a parabola and its angular momentum about the centre of mass stays constant, even while the legs swing.
+
+### Model (provided in the starter)
+
+A planar biped in the x–z plane: torso (the base, 10 kg) plus two legs, each with a thigh and a shank of 0.3 m. $q = (x, z, \theta, \alpha_L, \beta_L, \alpha_R, \beta_R)$, $u = \dot q$, and the joint angles follow the T5.1 convention (angle 0 points down, counter-clockwise positive). The starter gives you:
+
+- `biped_dynamics(q, u)` → `M, b, g` with $M\dot u + b + g = S^T\tau + J_c^T\lambda$,
+- `foot_kinematics(q, u)` → feet positions (2, 2), $J_c$ (4×7) and $\dot J_c u$ (4,),
+- `S` (4×7), `com_position(q)`, `total_mass()`.
+
+### Your function
+
+```python
+def step(q, u, tau, dt):
+    """One semi-implicit Euler step: u+ = u + dt M^-1 (S^T tau - b - g), q+ = q + dt u+."""
+
+def simulate(q0, u0, T, dt, tau_fn=None):
+    """Run int(round(T/dt)) steps. tau_fn(t, q, u) gives the joint torques (zeros when None).
+    Returns (qs, us), arrays of shape (N+1, 7) including the initial state."""
+```
+
+### What the tests check
+
+- One step against a reference step.
+- A 0.5 s fall with an initial spin and leg motion: the centre of mass matches $z_0 + \dot z_0 t - \tfrac12 g t^2$ (within 3 mm) and moves at constant horizontal speed, and the angular momentum about the centre of mass stays within 1% of its initial value.
+- Internal torques (a `tau_fn` that kicks the legs) do not change the centre-of-mass motion.

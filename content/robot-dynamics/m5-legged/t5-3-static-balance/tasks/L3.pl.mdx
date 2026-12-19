@@ -1,0 +1,23 @@
+Teraz pozwól stopom pchać w dowolnym kierunku, ale tylko w granicach, na jakie pozwala tarcie. Znajdź siły stóp w 3D $f_i$ (siły, którymi podłoże działa na robota), które utrzymują robota w bezruchu przy najmniejszej wartości $\sum \|f_i\|^2$, ze zlinearyzowanym stożkiem tarcia (ostrosłupem) w każdej stopie. To jest rdzeń regulatorów równowagi działających na robotach ANYmal i Spot.
+
+### Model
+
+Płaskie podłoże, normalna $+z$, grawitacja $-z$, $g = 9.81$.
+
+$$\min_f \sum_i \|f_i\|^2 \quad \text{s.t.}\quad \sum_i f_i = \begin{pmatrix}0\\0\\mg\end{pmatrix},\quad \sum_i (p_i - c)\times f_i = 0,$$
+$$f_{i,z} \ge 0,\qquad |f_{i,x}| \le \mu f_{i,z},\qquad |f_{i,y}| \le \mu f_{i,z}.$$
+
+Plik startowy udostępnia `solve_qp(H, f, A_eq, b_eq, A_in, b_in)` dla zadania $\min \tfrac12 x^T H x + f^T x$ przy $A_{eq}x = b_{eq}$, $A_{in}x \le b_{in}$. Zestaw niewiadome jako $x = (f_1, f_2, f_3, f_4) \in \mathbb{R}^{12}$.
+
+### Twoja funkcja
+
+```python
+def contact_forces_qp(feet, com, mass, mu):
+    """(4, 3) foot forces solving the friction-cone QP above."""
+```
+
+### Co sprawdzają testy
+
+- Równowagę (sił i momentów) z dokładnością 1e-6.
+- To, że każda siła leży wewnątrz swojego ostrosłupa (z dokładnością 1e-6).
+- To, że funkcja celu jest równa optimum solvera referencyjnego, również w przypadku niskiego tarcia, gdy stożki są aktywne, a zwykłe rozwiązanie metodą najmniejszych kwadratów prowadziłoby do poślizgu.

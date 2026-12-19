@@ -1,0 +1,18 @@
+# L2: Euler vs RK4 on an oscillator
+
+A mass on a spring with a damper, or a joint with a PD controller, obeys
+
+$$\ddot x + 2\zeta\omega\,\dot x + \omega^2 x = 0 .$$
+
+Write it as a first-order system in the state $s = (x, v)$ with $v = \dot x$, integrate it two ways and compare with the exact solution.
+
+Implement:
+
+- `oscillator_rhs(zeta, omega)`: returns a function `f(t, s)` giving $\dot s = (v,\ -2\zeta\omega v - \omega^2 x)$.
+- `euler(f, s0, t_end, n)` and `rk4(f, s0, t_end, n)`: `n` equal steps from $t = 0$; return the whole trajectory, shape `(n + 1, len(s0))`, with `s0` in row 0. Pass the correct stage times to `f` (the tests use a time-dependent `f`). RK4 must evaluate `f` exactly 4 times per step.
+- `analytic(zeta, omega, x0, v0, t)`: the exact $x(t)$ in all three regimes:
+  - $\zeta < 1$: $x = e^{-\zeta\omega t}\big(x_0\cos\omega_d t + \frac{v_0 + \zeta\omega x_0}{\omega_d}\sin\omega_d t\big)$ with $\omega_d = \omega\sqrt{1 - \zeta^2}$;
+  - $\zeta = 1$: $x = \big(x_0 + (v_0 + \omega x_0)t\big)e^{-\omega t}$;
+  - $\zeta > 1$: $x = c_1 e^{r_1 t} + c_2 e^{r_2 t}$ with the two real roots $r_{1,2}$; find $c_1, c_2$ from $x(0) = x_0$, $\dot x(0) = v_0$.
+
+**What is tested:** the right-hand side, that `analytic` satisfies the ODE and both initial conditions for $\zeta \in \{0, 0.1, 0.7, 1, 2, 5\}$, trajectory shapes, RK4 against `analytic` to $10^{-7}$ in all regimes, error ratios when $n$ doubles (about 2 for Euler, about 16 for RK4), the 4 evaluations per step, correct stage times, and the energy growth factor $(1 + \Delta t^2)$ per step of Euler on an undamped oscillator.

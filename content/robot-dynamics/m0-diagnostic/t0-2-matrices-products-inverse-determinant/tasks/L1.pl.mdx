@@ -1,0 +1,10 @@
+# L1: Iloczyny, które nie są przemienne
+
+Dla $A = \begin{bmatrix}0&-1\\1&0\end{bmatrix}$ (obrót o 90°) i $B = \begin{bmatrix}1&0\\0&2\end{bmatrix}$ (dwukrotne rozciągnięcie wzdłuż y) oblicz ręcznie $AB$ i $BA$, a potem wyjaśnij różnicę, śledząc kwadrat jednostkowy w obu odwzorowaniach. W kodzie:
+
+- `matmul(A, B)`: iloczyn macierzy $(m, n)$ i $(n, p)$ regułą „wiersz razy kolumna”, zapisany pętlami. Podczas testów zablokowane są `np.dot`, `np.matmul`, `np.einsum`, `np.tensordot`, `np.inner`, `np.vdot` i `np.linalg.multi_dot`; nie używaj też `@`. Zgłoś `ValueError`, jeśli wymiary wewnętrzne się nie zgadzają.
+- `commutator(A, B)`: $AB - BA$.
+- `square_image(M)`: obrazy wierzchołków $(0,0), (1,0), (1,1), (0,1)$ w odwzorowaniu $2\times2$, jako tablica $(4, 2)$ w tej kolejności.
+- `signed_area(M)`: pole ze znakiem tego obrazu (wzór sznurowadłowy, shoelace). Musi wyjść równe $\det M$, ujemne dla odbicia.
+
+**Co jest testowane:** $AB = \begin{bmatrix}0&-2\\1&0\end{bmatrix}$, $BA = \begin{bmatrix}0&-1\\2&0\end{bmatrix}$ i ich komutator; losowe iloczyny prostokątne od $1\times1$ do $6\times6$ porównane z numpy przy zablokowanych funkcjach mnożenia; `ValueError` dla niezgodnych wymiarów; $(XY)p = X(Yp)$ oraz $(XY)^\top = Y^\top X^\top$; antysymetria i zerowy ślad komutatora; obroty wokół jednej osi są przemienne, wokół dwóch różnych nie; obrazy kwadratu dla $AB$ i $BA$; pola ze znakiem $1$, $2$, $-1$ oraz $\det M$ dla 50 losowych odwzorowań.

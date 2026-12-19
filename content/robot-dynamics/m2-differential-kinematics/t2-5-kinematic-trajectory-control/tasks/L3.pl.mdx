@@ -1,0 +1,13 @@
+# L3: Śledzenie pełnej pozy
+
+Teraz UR5 (`ur5_fk_jac` jest w szablonie kodu) musi śledzić położenie **i** orientację: jego narzędzie porusza się po poziomym okręgu, kołysząc się jednocześnie wokół osi pionowej.
+
+Zaimplementuj:
+
+- `rotation_error(R_d, R)`: wektor obrotu $C_d C^\top$ w układzie świata.
+- `pose_step(q, p_d, R_d, v_d, w_d, Kp=20.0, Ko=20.0)`: 
+$$
+\dot q = J^{-1}\begin{bmatrix} v_d + K_p (p_d - p) \\ \omega_d + K_o\, \operatorname{rotvec}(C_d C^\top) \end{bmatrix}.
+$$
+
+Test wykonuje jeden okres 2 s przy $\Delta t = 2$ ms z $p_d(t) = p_0 + 0.08\,(\cos\omega t - 1, \sin\omega t, 0)$ i $C_d(t) = R_z(0.3 \sin\omega t)\, C_0$, startując na trajektorii. Wymaga maksymalnego błędu położenia poniżej 1 mm i błędu orientacji poniżej 0.1°.

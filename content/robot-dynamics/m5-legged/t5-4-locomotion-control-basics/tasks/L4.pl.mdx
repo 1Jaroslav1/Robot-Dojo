@@ -1,0 +1,33 @@
+Kopnij robota poruszającego się kłusem. Pchnięcie natychmiast zmienia jego prędkość; stopy podporowe mogą hamować tylko tak mocno, jak pozwala tarcie, więc kolejne punkty podparcia muszą się przesunąć: do przodu, gdy robot jest za szybki, do tyłu, gdy jest za wolny. To heurystyka rozmieszczania kroków Raiberta, przodek reguł opartych na punkcie przechwycenia (capture point), których dziś używają ANYmal i Spot.
+
+### Model (symulator dostarczony w pliku startowym)
+
+Płaski czworonóg jako pojedyncza bryła sztywna (9 kg, moment bezwładności względem osi pochylenia 0.12 kg·m²) z nogami o pomijalnej masie, x do przodu, z w górę. Stan `state = [x, z, theta, vx, vz, omega]`; `theta` jest dodatnie przeciwnie do ruchu wskazówek zegara (przód w górę). Biodra są umieszczone w odległości $\pm 0.19$ m wzdłuż korpusu, nominalna wysokość środka masy $z_0 = 0.30$ m, maksymalna długość nogi 0.38 m, współczynnik tarcia $\mu = 0.6$. Wszystkie liczby są w słowniku `TROT`.
+
+`simulate_trot(stance_forces, footstep, v_des, T, P=TROT, push=None)` uruchamia chód kłusem (pary przekątne, 0.18 s podporu, 0.18 s przenoszenia) z krokiem 2 ms:
+
+- w każdym kroku wywołuje `stance_forces(state, feet, stance, v_des, P)`, która zwraca tablicę (4, 2) sił podłoża $(f_x, f_z)$ działających na robota; wpisy nóg w fazie przenoszenia są ignorowane;
+- w każdym kroku fazy przenoszenia wywołuje `footstep(state, hip_x, t_left, v_des, P)`, aby uzyskać współrzędną $x$ postawienia tej stopy ($t_{left}$ = czas do postawienia); przenoszona stopa porusza się do niej po funkcji sklejanej;
+- korpus spełnia $m\ddot{\mathbf c} = \sum f_i - m g\,\hat z$ oraz $I\ddot\theta = \sum (p_i - c)\times f_i$.
+
+Robot **upada**, gdy siła w fazie podporu wyjdzie poza stożek tarcia ($f_z \ge 0$, $|f_x| \le \mu f_z$, $f_z \le 250$ N), noga podporowa jest dłuższa niż 0.38 m, wysokość korpusu wyjdzie poza $[0.15, 0.43]$ m albo $|\theta| > 0.5$ rad. Słownik wyniku zawiera `fell`, `reason` oraz zapisy `t`, `x`, `z`, `theta`, `vx`.
+
+### Reguła rozmieszczania kroków (wymagana)
+
+$$x_{td} = x_{hip} + v_x t_{left} + \operatorname{clip}\!\Big(\tfrac{1}{2} v_x T_{stance} + k\,(v_x - v_{des}),\; -r,\; r\Big),\qquad r = 0.9\sqrt{L_{max}^2 - z_0^2},$$
+gdzie $k$ = `P["k_raibert"]` (0.05 s). Ograniczenie (obcięcie) utrzymuje stopę w zasięgu nogi.
+
+### Twoja funkcja
+
+```python
+def footstep(state, hip_x, t_left, v_des, P):
+    """Raibert touch-down x (formula above)."""
+
+def stance_forces(state, feet, stance, v_des, P):
+    """As in L3."""
+```
+
+### Co sprawdzają testy
+
+- `footstep` w porównaniu ze wzorem, łącznie z obcięciem.
+- Podczas kłusa z prędkością 0.3 m/s robot przetrwa pchnięcia $\pm 0.8$ m/s (7.2 N·s) w dwóch różnych fazach chodu, a 1.5 s po każdym pchnięciu jego średnia prędkość wraca do przedziału 0.05 m/s wokół 0.3 m/s.

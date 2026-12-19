@@ -1,0 +1,16 @@
+**Zaprojektuj regulator dla ramienia o 7 stopniach swobody, które otwiera drzwi.**
+
+Ramię o 7 stopniach swobody ze sterowaniem momentem (pomyśl o Franka lub KUKA iiwa) już chwyciło klamkę zwykłych drzwi na zawiasach. Zaprojektuj układ sterowania, który pociągnie drzwi i otworzy je o około 90°. Nie znasz dokładnego położenia zawiasu ani sztywności i tarcia drzwi, a chwyt klamki jest pewny, ale nie sztywny.
+
+Napisz od jednej do dwóch stron. Równania, schemat blokowy i pseudokod są mile widziane. Następnie oceń się sam według kryteriów oceny (rubryki) pokazanych przy tym pytaniu.
+
+### Co obejmuje dobra odpowiedź
+
+- **Model zadania.** Co ograniczają drzwi: w których kierunkach klamka może, a w których nie może się poruszać, i co się stanie, jeśli regulator będzie „walczył” z zawiasem.
+- **Struktura sterowania.** Które prawo sterowania działa w której przestrzeni (przegubów, operacyjnej, przestrzeni zerowej) i które zadania mają priorytet.
+- **Interakcja.** Jak ramię pozostaje podatne w kierunkach ograniczonych, realizując jednocześnie ruch w kierunku swobodnym, i jak siły wewnętrzne pozostają ograniczone.
+- **Niepewność.** Jak regulator radzi sobie z nieznaną osią i promieniem zawiasu.
+- **Liczby i bezpieczeństwo.** Wzmocnienia, prędkości, ograniczenia sił i momentów oraz to, co zapewnia stabilność układu w kontakcie ze sztywnym otoczeniem.
+- **Redundancja.** Do czego służy siódmy stopień swobody.
+
+Możesz wykorzystać wszystko z Modułów 2–4: jakobian i jego pseudoodwrotność, dynamikę odwrotną, sterowanie w przestrzeni operacyjnej, sterowanie impedancyjne i hybrydowe sterowanie siłowo-pozycyjne oraz sterowanie z priorytetami zadań.

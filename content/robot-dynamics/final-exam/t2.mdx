@@ -1,0 +1,24 @@
+Derive and code the equations of motion of a vertical two-link arm,
+
+$$
+M(q)\,\ddot q + b(q, \dot q) + g(q) = \tau .
+$$
+
+### Model
+
+The arm moves in the vertical $x$–$y$ plane with gravity $-y$, $g = 9.81\ \mathrm{m/s^2}$. $q_1$ is the angle of link 1 from the $+x$ axis, $q_2$ the angle of link 2 relative to link 1. The parameters come in a dict `p` with keys `m1`, `m2` (masses), `l1` (length of link 1), `lc1`, `lc2` (distance from each joint to its link's centre of mass) and `I1`, `I2` (inertia of each link about its own centre of mass, axis normal to the plane).
+
+### Your function
+
+```python
+def mass_matrix(q, p):              # -> (2, 2)
+def coriolis_centrifugal(q, dq, p): # -> (2,)
+def gravity(q, p):                  # -> (2,)
+```
+
+### What the tests check
+
+- $\tfrac12 \dot q^\mathsf{T} M \dot q$ equals the kinetic energy computed directly from the centre-of-mass velocities and link rates, for two parameter sets; $M$ is symmetric positive definite.
+- $g(q)$ equals the gradient of the potential energy.
+- $b$ equals $\dot M \dot q - \tfrac{\partial}{\partial q}\big(\tfrac12 \dot q^\mathsf{T} M \dot q\big)$, and the passivity identity $\dot q^\mathsf{T}(\dot M - 2C)\dot q = 0$ holds.
+- A torque-free simulation conserves total energy, and two hand-computed values match.

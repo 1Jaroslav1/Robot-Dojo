@@ -1,0 +1,16 @@
+# L1: Static torques for a payload
+
+The 2R arm from T3.2 (vertical x–y plane, gravity $-y$, point masses `m1` at the elbow and `m2` at the tip) holds a payload of mass `m_p` at its tip. At rest $\ddot q = \dot q = 0$, so the equations of motion $M\ddot q + b + g = \tau + J^\top F_{ext}$ reduce to
+
+$$\tau = g(q) - J^\top F_{ext},$$
+
+where $F_{ext}$ is the force the environment (here, the payload) applies on the robot's tip: $F_{ext} = (0,\ -m_p g)$.
+
+Implement:
+
+- `jacobian_2r(q, l1, l2)`: 2×2 tip position Jacobian.
+- `gravity_2r(q, m1, m2, l1, l2, g=9.81)`: $g(q)$ of the arm alone.
+- `static_torques(q, F_ext, m1, m2, l1, l2, g=9.81)`: $\tau = g(q) - J^\top F_{ext}$.
+- `holding_torques(q, m1, m2, l1, l2, m_payload, g=9.81)`: torques that hold the payload still.
+
+Example: $l_1 = l_2 = 1$ m, $m_1 = m_2 = 1$ kg, arm stretched horizontally ($q = 0$), 1 kg payload: $\tau = (49.05,\ 19.62)$ N·m.

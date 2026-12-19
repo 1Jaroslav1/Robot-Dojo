@@ -1,0 +1,13 @@
+# L2: Iteracyjna kinematyka odwrotna, najpierw położenie, potem orientacja
+
+Napisz kinematykę odwrotną metodą Newtona z tłumieniem, działającą dla dowolnego ramienia. Ramię jest przekazywane jako funkcja `fk_jac(q)`, która zwraca `(T, J)`: pozę efektora końcowego 4×4 i jakobian 6×n w układzie świata $[J_P; J_R]$. Szablon kodu zawiera `ur5_fk_jac` do testów.
+
+Zaimplementuj:
+
+- `orientation_error(R_d, R)`: wektor obrotu $C_d C^\top$ w układzie świata (oś razy kąt, kąt w $[0, \pi]$).
+- `ik_position(fk_jac, q0, p_d, tol=1e-6, max_iter=100)`: iteruj tylko po położeniu ($J_P$, 3 wiersze), aż $\lVert p_d - p\rVert \lt$ `tol`.
+- `ik_pose(fk_jac, q0, T_d, tol=1e-6, max_iter=100)`: iteruj po pełnym błędzie 6D, aż jego norma spadnie poniżej `tol`.
+
+Obie zwracają `(q, iterations, success)`, gdzie `iterations` to liczba wykonanych aktualizacji. W każdym kroku użyj metody najmniejszych kwadratów z tłumieniem i ogranicz długość kroku (na przykład do 0.5 rad na przegub).
+
+**Kryterium akceptacji:** na UR5 testy losują 40 osiągalnych celów. Kinematyka odwrotna położenia startuje ze stałej pozy początkowej; kinematyka odwrotna pozy startuje w odległości ±0.6 rad od rozwiązania. Co najmniej 95% musi zbiec do $10^{-6}$ w mniej niż 100 iteracjach.

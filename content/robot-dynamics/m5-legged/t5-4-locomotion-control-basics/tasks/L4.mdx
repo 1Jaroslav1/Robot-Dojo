@@ -1,0 +1,33 @@
+Kick the trotting robot. A push changes its velocity instantly; the stance feet can only brake as hard as friction allows, so the next footholds must move: forward when the robot is too fast, backward when it is too slow. This is Raibert's footstep heuristic, the ancestor of the capture-point rules used on ANYmal and Spot today.
+
+### Model (simulator provided in the starter)
+
+A planar quadruped as a single rigid body (9 kg, pitch inertia 0.12 kg·m²) with massless legs, x forward, z up. State `state = [x, z, theta, vx, vz, omega]`; `theta` is counter-clockwise (nose up). Hips sit at $\pm 0.19$ m along the body, nominal CoM height $z_0 = 0.30$ m, maximum leg length 0.38 m, friction $\mu = 0.6$. All numbers are in the dictionary `TROT`.
+
+`simulate_trot(stance_forces, footstep, v_des, T, P=TROT, push=None)` runs the trot gait (diagonal pairs, 0.18 s stance, 0.18 s swing) at 2 ms steps:
+
+- every step it calls `stance_forces(state, feet, stance, v_des, P)`, which returns a (4, 2) array of ground forces $(f_x, f_z)$ on the robot; entries of swing legs are ignored;
+- every step of a swing it calls `footstep(state, hip_x, t_left, v_des, P)` for the touch-down $x$ of that foot ($t_{left}$ = time to touch-down); the swing foot moves on a spline to it;
+- the body obeys $m\ddot{\mathbf c} = \sum f_i - m g\,\hat z$ and $I\ddot\theta = \sum (p_i - c)\times f_i$.
+
+The robot **falls** when a stance force leaves the friction cone ($f_z \ge 0$, $|f_x| \le \mu f_z$, $f_z \le 250$ N), a stance leg is longer than 0.38 m, the body height leaves $[0.15, 0.43]$ m, or $|\theta| > 0.5$ rad. The result dictionary holds `fell`, `reason` and logs `t`, `x`, `z`, `theta`, `vx`.
+
+### Footstep rule (required)
+
+$$x_{td} = x_{hip} + v_x t_{left} + \operatorname{clip}\!\Big(\tfrac{1}{2} v_x T_{stance} + k\,(v_x - v_{des}),\; -r,\; r\Big),\qquad r = 0.9\sqrt{L_{max}^2 - z_0^2},$$
+with $k$ = `P["k_raibert"]` (0.05 s). The clamp keeps the foot inside the leg's reach.
+
+### Your function
+
+```python
+def footstep(state, hip_x, t_left, v_des, P):
+    """Raibert touch-down x (formula above)."""
+
+def stance_forces(state, feet, stance, v_des, P):
+    """As in L3."""
+```
+
+### What the tests check
+
+- `footstep` against the formula, including the clamp.
+- Trotting at 0.3 m/s, the robot survives pushes of $\pm 0.8$ m/s (7.2 N·s) at two different gait phases, and 1.5 s after each push its mean speed is back within 0.05 m/s of 0.3 m/s.

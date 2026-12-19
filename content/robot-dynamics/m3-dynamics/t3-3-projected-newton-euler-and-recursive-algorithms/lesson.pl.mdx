@@ -1,0 +1,28 @@
+## Dlaczego to ważne
+
+Regulator całego ciała robota ANYmal potrzebuje $M(q)$ oraz $b + g$ dla 18 stopni swobody setki razy na sekundę. Symboliczne wyprowadzanie tych wyrażeń się nie skaluje. Algorytmy rekurencyjne (RNEA, CRBA, ABA, takie jak w bibliotekach Pinocchio czy RBDL) obliczają je numerycznie w mikrosekundach na podstawie tabeli członów, a ten sam kod działa dla dowolnego robota.
+
+## Koncepcja
+
+**Rzutowane równania Newtona–Eulera.** Każdy człon $i$ wnosi wkład przez jakobian swojego środka masy $J_{S_i}$ i jakobian obrotowy $J_{R_i}$:
+
+$$M = \sum_i J_{S_i}^\top m_i J_{S_i} + J_{R_i}^\top I_i J_{R_i},\qquad g = -\sum_i J_{S_i}^\top m_i\, g_{vec}.$$
+
+**RNEA** (rekurencyjny algorytm Newtona–Eulera, ang. recursive Newton–Euler algorithm; dynamika odwrotna, $O(n)$):
+
+1. Przebieg w przód (od podstawy na zewnątrz): propaguj $\omega_i$, $\dot\omega_i$ i przyspieszenia od podstawy do końcówki. Jeśli nadasz podstawie przyspieszenie $-g_{vec}$, grawitację uwzględnisz „za darmo”.
+2. Przebieg wstecz (od końcówki do podstawy): każdy człon potrzebuje siły $m_i a_{C_i}$ i momentu $I_i\dot\omega_i + \omega_i\times I_i\omega_i$. Sumuj je od końcówki wstecz; $\tau_i$ to moment względem osi przegubu $i$.
+
+**CRBA** (algorytm złożonego ciała sztywnego, ang. composite rigid body algorithm; $M$ w czasie $O(n^2)$): traktuj człony $i..n$ jako jedno złożone ciało sztywne. Jednostkowe $\ddot q_i$ obraca je wokół osi $i$, a rzutowanie powstałego wektora sił i momentów (wrench) na osie $j \le i$ daje kolumnę $i$ macierzy $M$.
+
+**ABA** (algorytm ciała przegubowego, ang. articulated body algorithm; dynamika prosta, $O(n)$) w ogóle nie buduje macierzy $M$. Opłaca się przy długich łańcuchach kinematycznych.
+
+## Przykład obliczeniowy
+
+Ramię 2R z masami punktowymi $m_1 = m_2 = 1$ kg, $l_1 = l_2 = 1$ m, w konfiguracji $q = (0, \pi/2)$:
+
+- Masa w łokciu: $J_{S_1} = \begin{pmatrix}0 & 0\\ 1 & 0\end{pmatrix}$, zatem $J_{S_1}^\top J_{S_1} = \begin{pmatrix}1 & 0\\ 0 & 0\end{pmatrix}$.
+- Masa na końcówce: $J_{S_2} = \begin{pmatrix}-1 & -1\\ 1 & 0\end{pmatrix}$, zatem $J_{S_2}^\top J_{S_2} = \begin{pmatrix}2 & 1\\ 1 & 1\end{pmatrix}$.
+- Suma: $M = \begin{pmatrix}3 & 1\\ 1 & 1\end{pmatrix}$.
+
+Wzór z formalizmu Lagrange'a dla $\cos q_2 = 0$ daje $M_{11} = 2 + 1 + 0 = 3$, $M_{12} = 1$, $M_{22} = 1$: tę samą macierz. RNEA dla $\dot q = 0$, $\ddot q = e_1$ i bez grawitacji zwraca pierwszą kolumnę $(3, 1)$.

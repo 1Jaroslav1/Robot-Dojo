@@ -1,0 +1,12 @@
+# L4: Momentum and energy conservation check
+
+For a torque-free body both kinetic energy $E = \tfrac12 \omega^\top I \omega$ and the angular-momentum magnitude $\lVert I\omega\rVert$ are conserved. Numerical integrators do not always respect that. Implement:
+
+- `energy(I_diag, w)` and `momentum_norm(I_diag, w)`.
+- `step_euler(I_diag, w, dt)`: one explicit Euler step of Euler's equations.
+- `step_rk4(I_diag, w, dt)`: one classic RK4 step.
+- `drift(I_diag, w0, dt, n_steps, method)`: run `n_steps` steps with `method` (`"euler"` or `"rk4"`) and return a dict `{"energy": E_end/E_0 - 1, "momentum": H_end/H_0 - 1}`.
+
+The tests check that explicit Euler **gains** energy and momentum, that its drift is first order in `dt` (halving `dt` halves it), and that RK4 drift is tiny.
+
+Explain in a comment why explicit Euler can only gain energy here. Hint: expand $E(\omega + h f)$ and use $\omega^\top I f = 0$.

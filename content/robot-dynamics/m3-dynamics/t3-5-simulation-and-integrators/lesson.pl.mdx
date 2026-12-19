@@ -1,0 +1,27 @@
+## Dlaczego to ważne
+
+Każdy symulator robotów, od MuJoCo i Isaac Sim po Drake, wykonuje tę samą pętlę: dynamika prosta, a potem krok metody całkowania (integratora). Polityka (policy) wytrenowana w symulatorze, który po cichu dodaje energię, uczy się wykorzystywać tę fałszywą energię. Na prawdziwym robocie ANYmal czy Franka zawodzi, dlatego wybór metody całkowania jest częścią zmniejszania luki między symulacją a rzeczywistością (sim-to-real).
+
+## Koncepcja
+
+Dynamika prosta daje przyspieszenie:
+
+$$\ddot q = M(q)^{-1}\left(\tau - b(q,\dot q) - g(q)\right).$$
+
+Trzy popularne sposoby wykonania kroku z $(q_k,\dot q_k)$ z krokiem całkowania $h$:
+
+- **Jawna metoda Eulera:** $q_{k+1} = q_k + h\dot q_k$, $\dot q_{k+1} = \dot q_k + h\ddot q_k$. Jest pierwszego rzędu, a dla oscylatora w każdym kroku **zwiększa** energię.
+- **Półniejawna (symplektyczna) metoda Eulera:** $\dot q_{k+1} = \dot q_k + h\ddot q_k$, a następnie $q_{k+1} = q_k + h\dot q_{k+1}$. Nadal jest pierwszego rzędu, ale błąd energii pozostaje **ograniczony**: oscyluje i nie dryfuje. To domyślny wybór w większości silników fizycznych.
+- **RK4** (klasyczna metoda Rungego–Kutty 4. rzędu): cztery obliczenia prawej strony na krok, czwarty rząd dokładności, bardzo mały błąd. Nie jest symplektyczna, więc w długich symulacjach powoli traci energię.
+
+Dla oscylatora liniowego o częstości $\omega$ jawna metoda Eulera mnoży energię przez $1 + \omega^2h^2$ w każdym kroku. Symplektyczna metoda Eulera jest stabilna tylko dla $\omega h$ mniejszego od 2. Sztywne kontakty (duże $\omega$) zmuszają do małego $h$ albo do metod niejawnych.
+
+## Przykład obliczeniowy
+
+Wahadło o długości $l = 1$ m, puszczone ze spoczynku przy $q_0 = 1$ rad, krok $h = 0.01$ s. Energia na jednostkę masy powyżej najniższego punktu: $E_0 = 9.81(1 - \cos 1) = 4.51$ J/kg.
+
+- Po 10 s jawnej metody Eulera $E \approx 9.6$ J/kg: wahadło wychyla się coraz wyżej.
+- Symplektyczna metoda Eulera pozostaje w granicach około 1.5% od 4.51 J/kg i nie wykazuje trendu.
+- RK4 kończy z błędem względnym około $2\times10^{-8}$, nieco poniżej $E_0$.
+
+Jeden krok jawny ze spoczynku: $\ddot q = -9.81\sin 1 = -8.25$ rad/s², więc $\dot q_1 = -0.0825$ rad/s i $q_1 = 1$ (położenie korzysta ze starej prędkości). Symplektyczna metoda Eulera daje natomiast $q_1 = 1 - 0.000825$.

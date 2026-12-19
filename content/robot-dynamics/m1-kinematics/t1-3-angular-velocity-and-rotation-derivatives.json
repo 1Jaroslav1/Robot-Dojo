@@ -1,0 +1,219 @@
+{
+  "id": "rd.m1.t1-3",
+  "code": "T1.3",
+  "slug": "angular-velocity-and-rotation-derivatives",
+  "file_slug": "t1-3-angular-velocity-and-rotation-derivatives",
+  "module_id": "rd.m1",
+  "order": 3,
+  "title": "Angular velocity and rotation derivatives",
+  "minutes": 210,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "skew matrix [ω]×, Ċ_IB = [ω_I]× C_IB, the mapping from Euler-angle rates to ω (ω = E(χ)·χ̇), and quaternion kinematics q̇ = ½ q ⊗ (0, ω)."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can derive E(χ) for ZYX Euler angles.",
+      "verified_by": [
+        "task:rd.m1.t1-3.L3",
+        "quiz:rd.m1.t1-3.q3"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can integrate an angular velocity into an orientation without drift in det C.",
+      "verified_by": [
+        "task:rd.m1.t1-3.L2",
+        "task:rd.m1.t1-3.L4",
+        "widget:rd.m1.t1-3",
+        "quiz:rd.m1.t1-3.q4"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "frame-lab",
+    "params": {
+      "mode": "angular-velocity",
+      "integrators": [
+        "rotmat",
+        "rotmat-reorthonormalised",
+        "quaternion"
+      ],
+      "plot": "det-drift"
+    },
+    "description": "a spinning body with an ω vector. You compare integration of C (with and without re-orthonormalisation) against quaternion integration, and a live plot shows det C drifting."
+  },
+  "quick_check": {
+    "planned_count": 4,
+    "questions": [
+      {
+        "id": "rd.m1.t1-3.q1",
+        "prompt": "For ω = (1, 2, 3), what is the entry in row 1, column 2 (1-based) of the skew matrix [ω]×?",
+        "explanation": "[ω]× = [[0, −ω3, ω2], [ω3, 0, −ω1], [−ω2, ω1, 0]], so the (1, 2) entry is −ω3 = −3. A transposed matrix would give +3 and compute b × ω instead of ω × b.",
+        "status": "ready",
+        "source_text": "4 questions (skew-matrix properties, singularity of E, the quaternion normalisation reason).",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": -3,
+        "tolerance": 0
+      },
+      {
+        "id": "rd.m1.t1-3.q2",
+        "prompt": "For ω = (1, 2, 3), compute [ω]× · ω.",
+        "explanation": "[ω]×·ω = ω × ω = 0 for every ω: the rotation axis is the one direction a rotation leaves unchanged. Skew matrices are also antisymmetric, [ω]×ᵀ = −[ω]×.",
+        "status": "ready",
+        "source_text": "4 questions (skew-matrix properties, singularity of E, the quaternion normalisation reason).",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          0,
+          0,
+          0
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      {
+        "id": "rd.m1.t1-3.q3",
+        "prompt": "For ZYX Euler angles χ = (z, y, x), where is the mapping matrix E(χ) in ω = E(χ)·χ̇ singular?",
+        "explanation": "det E = −cos y. At y = ±90° the roll axis lines up with the yaw axis (gimbal lock), two columns of E become parallel and some angular velocities need infinite Euler rates.",
+        "status": "ready",
+        "source_text": "4 questions (skew-matrix properties, singularity of E, the quaternion normalisation reason).",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "At pitch y = ±90°, whatever the yaw and roll",
+          "At yaw z = ±90°",
+          "At roll x = 0",
+          "Never; E is always invertible"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m1.t1-3.q4",
+        "prompt": "Why do you renormalise a quaternion after integrating q̇ = ½·q ⊗ (0, ω) with explicit Euler steps?",
+        "explanation": "q̇ is tangent to the unit sphere, so a straight-line step ends outside it: ‖q + Δt·q̇‖² = ‖q‖²(1 + Δt²|ω|²/4). A non-unit q gives a scaled, non-orthonormal matrix, so you divide by the norm after each step (or use the exponential map).",
+        "status": "ready",
+        "source_text": "4 questions (skew-matrix properties, singularity of E, the quaternion normalisation reason).",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "Each Euler step leaves the unit sphere and the norm grows, but only unit quaternions represent rotations",
+          "Normalising converts the quaternion from body to world frame",
+          "It removes the double cover so that q and −q differ",
+          "It is needed only when ω is zero"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m1.t1-3.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Skew matrix of ω",
+      "statement": "Compute [ω]× for ω = (1,2,3).",
+      "hints": [
+        "Row 0 of [w]× must produce the first component of w × v, which is w2·v3 − w3·v2.",
+        "The diagonal is zero and the matrix is antisymmetric, so you only need three distinct numbers.",
+        "vee reads them back: w1 = S[2, 1], w2 = S[0, 2], w3 = S[1, 0]."
+      ],
+      "files": {
+        "statement_mdx": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L1.mdx",
+        "starter": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L1_starter.py",
+        "tests_visible": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L1_tests_visible.py",
+        "tests_hidden": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L1_tests_hidden.py",
+        "solution": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m1.t1-3.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Euler-step integration drift",
+      "statement": "Integrate a constant ω for 10 s with Euler steps on C and on q. Plot the norm and orthogonality error.",
+      "hints": [
+        "Body-frame ω multiplies on the right: C + dt · C @ skew(ω). Left multiplication is for world-frame ω.",
+        "For the quaternion step build the pure quaternion (0, ω) and use your Hamilton product; do not normalise.",
+        "In drift_histories set element 0 of both arrays to 0 (the identity is exact) and append one value after each step."
+      ],
+      "files": {
+        "statement_mdx": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L2.mdx",
+        "starter": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L2_starter.py",
+        "tests_visible": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L2_tests_visible.py",
+        "tests_hidden": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L2_tests_hidden.py",
+        "solution": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m1.t1-3.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Derive E(χ) for ZYX",
+      "statement": "Derive and implement E(χ) for ZYX. Find where it is singular.",
+      "hints": [
+        "The yaw rate turns about the world z axis: the first column of E is (0, 0, 1).",
+        "The pitch rate turns about the y axis after yaw, i.e. Rz(z)·e_y. The roll rate turns about Rz(z)·Ry(y)·e_x.",
+        "det E = −cos y, so is_singular_zyx only needs |cos y| below tol."
+      ],
+      "files": {
+        "statement_mdx": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L3.mdx",
+        "starter": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L3_starter.py",
+        "tests_visible": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L3_tests_visible.py",
+        "tests_hidden": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L3_tests_hidden.py",
+        "solution": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m1.t1-3.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Exponential-map integration",
+      "statement": "Implement exponential-map integration, C_{k+1} = C_k·exp([ω]× dt) using Rodrigues. Show that it is exact for constant ω.",
+      "hints": [
+        "θ = |ω|·dt and K = skew(ω/|ω|); then exp = I + sin θ·K + (1 − cos θ)·K @ K.",
+        "Guard the division: below θ = 1e-8 return I + S + ½·S @ S with S = skew(ω)·dt.",
+        "For constant ω the step matrix is the same every time; compute it once and multiply C on the right n times."
+      ],
+      "files": {
+        "statement_mdx": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L4.mdx",
+        "starter": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L4_starter.py",
+        "tests_visible": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L4_tests_visible.py",
+        "tests_hidden": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L4_tests_hidden.py",
+        "solution": "t1-3-angular-velocity-and-rotation-derivatives/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈14 h / 4 topics, rounded to 5 min"
+  ]
+}

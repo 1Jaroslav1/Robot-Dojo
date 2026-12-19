@@ -1,0 +1,70 @@
+## Why it matters
+
+A robot simulator is a loop that does one thing: given the state now, compute the state a moment later. The equations of motion $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$ are an ordinary differential equation, and the integrator you choose decides whether your simulated pendulum swings forever, slowly dies or explodes. MuJoCo, Drake, Isaac and the Dynamics Lab on this site all make this choice for you; when a simulation "gains energy" or blows up at a larger time step, you need to know why.
+
+## Concept
+
+### Intuition
+
+An ordinary differential equation (równanie różniczkowe zwyczajne, ODE) does not tell you **where** the system is; it tells you **how fast it is changing** at every state. Integrating means following these "velocity arrows" in small steps. A small step follows the arrows faithfully; a large step overshoots, and for some equations the overshoot grows from step to step.
+
+### Notation
+
+Again, a dot is a time derivative: $\dot x = \frac{dx}{dt}$, $\ddot x = \frac{d^2x}{dt^2}$. An ODE with an **initial condition** (warunek początkowy) is
+
+$$\dot x = f(t, x), \qquad x(t_0) = x_0 ,$$
+
+where $x$ can be a vector (the **state**, stan). "First order" means only $\dot x$ appears; "second order" means $\ddot x$ appears, as in Newton's $m\ddot x = F$.
+
+**Second order to first order.** Introduce the velocity as a new state: $v = \dot x$. Then $\ddot x = a(x, \dot x)$ becomes
+
+$$\frac{d}{dt}\begin{bmatrix} x \\ v \end{bmatrix} = \begin{bmatrix} v \\ a(x, v) \end{bmatrix}.$$
+
+For a robot the state is $(q, \dot q)$ and the second row is $\ddot q = M^{-1}(\tau - b - g)$.
+
+**The linear ODE.** $\dot x = a x$ has the solution $x(t) = x_0 e^{at}$: decay for $a < 0$, growth for $a > 0$. For a vector system $\dot x = A x$ each eigenvalue $\lambda$ of $A$ contributes $e^{\lambda t}$; the system is **stable** when every eigenvalue has $\operatorname{Re}\lambda < 0$, and imaginary parts mean oscillation.
+
+**Damped oscillator.** $\ddot x + 2\zeta\omega\dot x + \omega^2 x = 0$ with natural frequency $\omega$ and **damping ratio** (współczynnik tłumienia) $\zeta$. Its eigenvalues are $\lambda = -\zeta\omega \pm \omega\sqrt{\zeta^2 - 1}$: oscillating for $\zeta < 1$, critically damped at $\zeta = 1$, overdamped for $\zeta > 1$.
+
+### Integrators
+
+With a **time step** (krok całkowania) $\Delta t$ and $x_k \approx x(t_k)$:
+
+- **Explicit Euler** (jawna metoda Eulera): $x_{k+1} = x_k + \Delta t\, f(t_k, x_k)$. Global error $O(\Delta t)$: halve the step, halve the error.
+- **Semi-implicit (symplectic) Euler** (półniejawna metoda Eulera): for $(x, v)$ update $v_{k+1} = v_k + \Delta t\, a(x_k, v_k)$ first, then $x_{k+1} = x_k + \Delta t\, v_{k+1}$. Still first order, but the energy of an undamped oscillator stays bounded. Many game and robot simulators use it.
+- **Runge–Kutta 4** (metoda Rungego–Kutty, RK4): four slope evaluations per step,
+$$k_1 = f(t, x),\ k_2 = f(t + \tfrac{\Delta t}{2}, x + \tfrac{\Delta t}{2}k_1),\ k_3 = f(t + \tfrac{\Delta t}{2}, x + \tfrac{\Delta t}{2}k_2),\ k_4 = f(t + \Delta t, x + \Delta t\,k_3),$$
+$$x_{k+1} = x_k + \tfrac{\Delta t}{6}(k_1 + 2k_2 + 2k_3 + k_4).$$
+Global error $O(\Delta t^4)$: halve the step and the error drops 16 times.
+
+**Numerical stability** (stabilność numeryczna). Apply explicit Euler to $\dot x = \lambda x$: $x_{k+1} = (1 + \lambda\Delta t)\,x_k$. The numbers stay bounded only if $\lvert 1 + \lambda\Delta t\rvert \le 1$: a disc of radius 1 around $-1$ in the complex plane of $\lambda\Delta t$, the **stability region**. For real $\lambda < 0$ this means $\Delta t \le 2/\lvert\lambda\rvert$. For a purely imaginary $\lambda$ (an undamped oscillator) $\lvert 1 + \lambda\Delta t\rvert > 1$ for **every** $\Delta t > 0$: explicit Euler always adds energy. That is what you see in the Dynamics Lab widget.
+
+**Order from a convergence plot.** If the error is $E \approx C\,\Delta t^p$, then $\log E = \log C + p\log\Delta t$: on a log–log plot the error is a line with slope $p$, the **order** (rząd) of the method.
+
+**Stiff equations** (równania sztywne) have very fast and very slow parts at once. An explicit method must take tiny steps for the fast part even when the solution is smooth; implicit methods (backward Euler, BDF) avoid this.
+
+### In robotics
+
+- **Simulation.** Every physics engine integrates $(q, \dot q)$ with a fixed or adaptive $\Delta t$ (often 1 ms).
+- **Energy checks.** Without friction and torque, $T + V$ must stay constant. A drift tells you the step is too large or the integrator is wrong.
+- **Stiff contacts.** Contact springs make the dynamics stiff, which is why engines use semi-implicit or implicit steps.
+- **Control loops.** A discrete controller at 1 kHz is an Euler step of the controller's ODE; its stability depends on $\Delta t$ in the same way.
+
+## Worked example
+
+Solve $\dot x = -2x$, $x(0) = 3$ up to $t = 1$, exactly and with explicit Euler.
+
+1. **Exact solution.** $x(t) = 3e^{-2t}$, so $x(1) = 3e^{-2} = 0.40601$.
+2. **Euler with $\Delta t = 0.5$ (2 steps).** Each step multiplies by $1 + \lambda\Delta t = 1 - 2\cdot 0.5 = 0$: $x_1 = 0$, $x_2 = 0$. The error is $0.406$.
+3. **Euler with $\Delta t = 0.25$ (4 steps).** Factor $1 - 0.5 = 0.5$: $x_4 = 3\cdot 0.5^4 = 0.1875$, error $0.2185$.
+4. **Euler with $\Delta t = 0.125$ (8 steps).** Factor $0.75$: $x_8 = 3\cdot 0.75^8 = 0.30034$, error $0.1057$. Halving the step roughly halves the error: order 1.
+5. **RK4 with $\Delta t = 0.25$.** For a linear ODE one RK4 step multiplies by $1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}$ with $z = \lambda\Delta t = -0.5$, which is $0.606771$. Four steps: $3\cdot 0.606771^4 = 0.40665$, error $0.00064$, more than three hundred times smaller than Euler's with the same step.
+6. **Stability.** For $\dot x = -50x$ the Euler factor is $1 - 50\Delta t$. With $\Delta t = 0.05$ it is $-1.5$: the numbers flip sign and grow, although the true solution decays. The limit is $\Delta t = 2/50 = 0.04$.
+
+### Common mistakes
+
+- **Integrating a second-order ODE directly.** Always write it as a first-order system in $(x, v)$ first.
+- **Using the new state too early in RK4.** All four slopes start from the same $x_k$; only the final combination updates the state.
+- **Judging an integrator by one step.** Order is about the **global** error at a fixed final time, measured over many steps.
+- **"Smaller error at the same step, so always use RK4."** RK4 costs four evaluations per step and is still explicit: it has a stability limit too, and it does not conserve energy exactly.
+- **Reading $\zeta$ from the wrong coefficient.** In $\ddot x + c\dot x + kx = 0$, $\omega = \sqrt{k}$ and $\zeta = c/(2\omega)$, not $c/2$.

@@ -1,0 +1,15 @@
+# L3: Quaternion product and SLERP
+
+Implement:
+
+- `quat_mul(p, q)`: the Hamilton product `p ⊗ q` of two quaternions `(w, x, y, z)`. With this convention `i ⊗ j = k`, and the rotation of `p ⊗ q` is `C(p) · C(q)`.
+- `slerp(q0, q1, t)`: spherical linear interpolation between unit quaternions for `t` in [0, 1]. Take the **shortest path**: if `q0 · q1` is negative, use `−q1`. When the two are almost equal (dot product above 0.9995), fall back to normalised linear interpolation so you never divide by a tiny `sin`.
+- `max_path_deviation(chi0, chi1, n=50)`: compare two ways of moving from orientation `chi0` to `chi1` (ZYX Euler angles `(z, y, x)`, radians):
+  1. **Euler path:** interpolate the angles linearly, `chi(t) = (1 − t)·chi0 + t·chi1`, and convert each to a quaternion `q_z(z) ⊗ q_y(y) ⊗ q_x(x)`, where `q_z(a) = (cos(a/2), 0, 0, sin(a/2))` and so on.
+  2. **SLERP path:** convert the two endpoints to quaternions and SLERP between them.
+
+  Sample both at `t = linspace(0, 1, n)` and return the largest angle (radians) between matching samples, where the angle between two unit quaternions is `2·arccos(min(1, |p · q|))`.
+
+The SLERP path is the shortest rotation (a great-circle arc), so the Euler path is a different, longer curve unless the motion is about one fixed axis.
+
+**What is tested:** `i ⊗ j = k` and `j ⊗ i = −k` (a JPL or swapped product fails), `C(p ⊗ q) = C(p)·C(q)` on random pairs, SLERP endpoints, unit norm, constant angular speed, the shortest-path rule, the near-equal fallback, and the path deviation against a reference (zero for a pure-yaw move, clearly positive for a combined yaw–roll move). The tests also send both paths to the plot.

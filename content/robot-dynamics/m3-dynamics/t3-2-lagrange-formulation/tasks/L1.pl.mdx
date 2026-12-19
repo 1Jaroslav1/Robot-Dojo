@@ -1,0 +1,9 @@
+# L1: Równanie ruchu wahadła prostego
+
+Masa punktowa `m` wisi na nieważkim pręcie o długości `l`. Kąt `q` mierzymy od **pionu skierowanego w dół** (zwisanie w spoczynku to `q = 0`), a silnik w osi obrotu przykłada moment `tau`.
+
+1. Na papierze zapisz $T$, $U$ oraz $L = T - U$, a następnie zastosuj $\frac{d}{dt}\frac{\partial L}{\partial \dot q} - \frac{\partial L}{\partial q} = \tau$. Powinieneś otrzymać $m l^2 \ddot q + m g l \sin q = \tau$.
+2. Zaimplementuj to w kodzie:
+   - `pendulum_qdd(q, qd, tau, m, l, g=9.81)`: dynamika prosta, zwraca $\ddot q$.
+   - `pendulum_tau(q, qdd, m, l, g=9.81)`: dynamika odwrotna, zwraca $\tau$.
+   - `pendulum_energy(q, qd, m, l, g=9.81)`: $T + U$ z $U = 0$ na wysokości osi obrotu, czyli $U = -m g l \cos q$.

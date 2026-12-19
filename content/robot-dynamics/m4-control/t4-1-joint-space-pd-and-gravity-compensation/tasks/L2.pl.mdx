@@ -1,0 +1,9 @@
+### Kompensacja grawitacji w ramieniu 2R
+
+Pionowe ramię 2R: długości członów $l_1 = 0.6$ m i $l_2 = 0.4$ m, masy punktowe $m_1 = 2$ kg i $m_2 = 1$ kg na końcach członów, względne kąty przegubowe mierzone od $+x$, grawitacja wzdłuż $-y$.
+
+1. `gravity(q)` zwraca $g(q)$ (2 wartości, N m).
+2. `pd_controller(q, dq, q_d, Kp, Kd, compensate)` zwraca $K_p(q_d - q) - K_d\dot q$, a gdy `compensate` jest prawdą, dodaje $g(q)$. `Kp` i `Kd` to macierze 2×2.
+3. `pd_offset(q_d, Kp)` przewiduje uchyb ustalony $e = q_d - q_{ss}$ **samego** regulatora PD, rozwiązując $K_p e = g(q_d - e)$, np. iteracją punktu stałego $e \leftarrow K_p^{-1}g(q_d - e)$.
+
+**Testy ukryte:** `gravity` porównana z prawdziwym modelem w losowych konfiguracjach; skok trwający 4 s do $q_d = (0.3, 0.5)$ przy $K_p = \mathrm{diag}(80, 40)$, $K_d = \mathrm{diag}(16, 4)$. Sam PD musi dawać uchyb większy niż 0.05 rad, zgodny z twoją prognozą z dokładnością do 2 mrad; PD + g musi zakończyć ruch w odległości do 1 mrad od celu.

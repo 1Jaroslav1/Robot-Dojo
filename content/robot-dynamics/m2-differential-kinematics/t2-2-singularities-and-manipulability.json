@@ -1,0 +1,216 @@
+{
+  "id": "rd.m2.t2-2",
+  "code": "T2.2",
+  "slug": "singularities-and-manipulability",
+  "file_slug": "t2-2-singularities-and-manipulability",
+  "module_id": "rd.m2",
+  "order": 2,
+  "title": "Singularities and manipulability",
+  "minutes": 190,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "rank loss, det J (for a square J), SVD of J, the manipulability ellipsoid, and the manipulability index w = √det(JJᵀ)."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can find all singular configurations of a 2R arm: q2 = 0 or π, since det J = l1·l2·sin q2.",
+      "verified_by": [
+        "task:rd.m2.t2-2.L1",
+        "task:rd.m2.t2-2.L2",
+        "quiz:rd.m2.t2-2.q1",
+        "quiz:rd.m2.t2-2.q2"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can explain the singular directions using the SVD.",
+      "verified_by": [
+        "task:rd.m2.t2-2.L3",
+        "quiz:rd.m2.t2-2.q3",
+        "widget:rd.m2.t2-2"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "arm-lab",
+    "params": {
+      "mode": "manipulability",
+      "showEllipsoid": true,
+      "jointSpaceHeatmap": true
+    },
+    "description": "the velocity ellipsoid drawn at the end-effector, with a heatmap of manipulability over joint space."
+  },
+  "quick_check": {
+    "planned_count": 4,
+    "questions": [
+      {
+        "id": "rd.m2.t2-2.q1",
+        "prompt": "A planar 2R arm has l1 = 1 m and l2 = 0.5 m. What is det J at q = (40°, 30°)?",
+        "explanation": "det J = l1 l2 sin q2 = 1 · 0.5 · sin 30° = 0.25. It does not depend on q1.",
+        "status": "ready",
+        "source_text": "4 questions.",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 0.25,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rd.m2.t2-2.q2",
+        "prompt": "Which configurations of a planar 2R arm are singular?",
+        "explanation": "det J = l1 l2 sin q2 vanishes exactly when the arm is fully stretched (q2 = 0) or fully folded (q2 = π); q1 only rotates the whole arm.",
+        "status": "ready",
+        "source_text": "4 questions.",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "q2 = 0 or q2 = π, for any q1",
+          "q1 = 0, for any q2",
+          "q1 = q2",
+          "None: a 2R arm has no singularities"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m2.t2-2.q3",
+        "prompt": "Write J = U Σ Vᵀ. At a singular configuration with σ_min = 0, what is the left singular vector u_min (the column of U for σ_min)?",
+        "explanation": "Jᵀ u_min = 0, so u_min is orthogonal to every column of J: velocity along it is unreachable. The joint motion that does not move the end-effector is the right singular vector v_min.",
+        "status": "ready",
+        "source_text": "4 questions.",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "An end-effector direction that no joint rate can produce",
+          "A joint motion that does not move the end-effector",
+          "The direction in which the end-effector moves fastest",
+          "The axis of the joint that has reached its limit"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m2.t2-2.q4",
+        "prompt": "What is the manipulability index w = √det(J Jᵀ) of J = [[1, 0, 0], [0, 2, 0]]?",
+        "explanation": "J Jᵀ = diag(1, 4), det = 4, √4 = 2. Equivalently w is the product of the singular values 1 · 2.",
+        "status": "ready",
+        "source_text": "4 questions.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 2,
+        "tolerance": 0.001
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m2.t2-2.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Symbolic det J for 2R",
+      "statement": "Compute det J for the 2R arm symbolically.",
+      "reference_answer": "det J = l1·l2·sin q2; singular at q2 = 0 and q2 = π",
+      "reference_value": [
+        0,
+        3.141592653589793
+      ],
+      "hints": [
+        "Multiply out (−l1 s1 − l2 s12)(l2 c12) − (−l2 s12)(l1 c1 + l2 c12); the l2² terms cancel.",
+        "Use sin(a − b) = sin a cos b − cos a sin b with a = q1 + q2, b = q1.",
+        "det J = 0 when sin q2 = 0."
+      ],
+      "files": {
+        "statement_mdx": "t2-2-singularities-and-manipulability/tasks/L1.mdx",
+        "starter": "t2-2-singularities-and-manipulability/tasks/L1_starter.py",
+        "tests_visible": "t2-2-singularities-and-manipulability/tasks/L1_tests_visible.py",
+        "tests_hidden": "t2-2-singularities-and-manipulability/tasks/L1_tests_hidden.py",
+        "solution": "t2-2-singularities-and-manipulability/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m2.t2-2.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Manipulability map over joint space",
+      "statement": "Plot w(q) over a grid. Mark the singularities.",
+      "hints": [
+        "For a square J, √det(J Jᵀ) = |det J|; for non-square J use the product of the singular values or √det(J Jᵀ).",
+        "Clip det(J Jᵀ) at 0 before the square root: round-off can make it slightly negative.",
+        "Build W with a double loop or vectorise; W[i, j] belongs to q1s[i] and q2s[j]."
+      ],
+      "files": {
+        "statement_mdx": "t2-2-singularities-and-manipulability/tasks/L2.mdx",
+        "starter": "t2-2-singularities-and-manipulability/tasks/L2_starter.py",
+        "tests_visible": "t2-2-singularities-and-manipulability/tasks/L2_tests_visible.py",
+        "tests_hidden": "t2-2-singularities-and-manipulability/tasks/L2_tests_hidden.py",
+        "solution": "t2-2-singularities-and-manipulability/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m2.t2-2.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "UR5-like singularities via SVD",
+      "statement": "Find the wrist, elbow and shoulder singularities of a UR5-like arm numerically, using SVD and the smallest singular value.",
+      "hints": [
+        "σ_min(J) = np.linalg.svd(J, compute_uv=False)[-1].",
+        "Near a zero σ_min behaves like |angle − root|: scan, take local minima below a small threshold, then refine each with golden-section search inside one grid step on each side.",
+        "The lost direction is the last column of U in J = U Σ Vᵀ: at the singularity Jᵀ u = 0."
+      ],
+      "files": {
+        "statement_mdx": "t2-2-singularities-and-manipulability/tasks/L3.mdx",
+        "starter": "t2-2-singularities-and-manipulability/tasks/L3_starter.py",
+        "tests_visible": "t2-2-singularities-and-manipulability/tasks/L3_tests_visible.py",
+        "tests_hidden": "t2-2-singularities-and-manipulability/tasks/L3_tests_hidden.py",
+        "solution": "t2-2-singularities-and-manipulability/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m2.t2-2.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Place task for best manipulability",
+      "statement": "Optimise a task location in the workspace to maximise the minimum manipulability along a path.",
+      "hints": [
+        "For the 2R arm w depends only on the distance r of the point from the base: cos q2 = (r² − l1² − l2²)/(2 l1 l2), w = l1 l2 √(1 − cos² q2).",
+        "w is largest at r² = l1² + l2²; the best line keeps every point near that circle.",
+        "A coarse grid over centres followed by a local refinement is enough to reach 98% of the optimum."
+      ],
+      "files": {
+        "statement_mdx": "t2-2-singularities-and-manipulability/tasks/L4.mdx",
+        "starter": "t2-2-singularities-and-manipulability/tasks/L4_starter.py",
+        "tests_visible": "t2-2-singularities-and-manipulability/tasks/L4_tests_visible.py",
+        "tests_hidden": "t2-2-singularities-and-manipulability/tasks/L4_tests_hidden.py",
+        "solution": "t2-2-singularities-and-manipulability/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Tedrake, Robotic Manipulation (MIT 6.4210 notes)",
+      "url": "https://manipulation.csail.mit.edu/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈16 h / 5 topics, rounded to 5 min"
+  ]
+}

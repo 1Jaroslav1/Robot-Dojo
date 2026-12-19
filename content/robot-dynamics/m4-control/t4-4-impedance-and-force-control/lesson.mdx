@@ -1,0 +1,40 @@
+## Why it matters
+
+A robot that cleans a table, polishes a car door or opens a drawer touches a stiff environment. Pure position control there either loses contact or pushes with huge, unpredictable forces, since a millimetre of error against a stiff wall means hundreds of newtons. Impedance and force control let the robot behave like a spring–damper or press with a chosen force, which is what makes the Franka arm safe to touch.
+
+## Concept
+
+**Impedance control** makes the end-effector act like a spring–damper around a set-point $x_0$:
+
+$$
+F = K\,(x_0 - x) - D\,\dot x, \qquad \tau = J^\top F + g(q).
+$$
+
+An external force $F_{ext}$ then deflects the end-effector by $K^{-1}F_{ext}$ at steady state. Without inertia shaping the apparent mass is the arm's own $\Lambda$; with the full operational-space law you can also choose the apparent mass.
+
+**Contact with a wall.** If the set-point lies a depth $d$ behind a wall with stiffness $k_e$, the robot spring $k_r$ and the wall act in series. At rest $k_r(d - \delta) = k_e\,\delta$, where $\delta$ is the penetration, so
+
+$$
+F = \frac{k_r k_e}{k_r + k_e}\, d, \qquad \delta = \frac{F}{k_e}.
+$$
+
+For a rigid wall ($k_e \to \infty$) the force is simply $k_r d$: you set a force by placing the set-point behind the surface.
+
+**Hybrid force/position control.** Split the task with a selection: motion-controlled directions (along the table) and force-controlled directions (the normal). Along the normal command
+
+$$
+F_n = -\big(F_d + K_f\,(F_d - F_{meas}) + K_i\!\int (F_d - F_{meas})\,dt\big) - D_n\,\dot x_n ,
+$$
+
+i.e. a feed-forward push, force feedback and damping, while the tangent uses operational-space motion control. Friction and model errors are what the feedback and integral terms are for.
+
+**Stability with stiff environments.** Force feedback through a stiff contact multiplies the loop gain by $k_e$. With sampling and sensor delay this gain cannot grow without bound: past a limit the loop injects energy at every sample and the contact chatters. The passivity view: a controller that only ever behaves like springs and dampers (a passive system) is stable against any passive environment, however stiff. Force feedback with delay is not passive at high frequency, so it needs a low gain, extra damping or a compliant layer.
+
+## Worked example
+
+Robot spring $k_r = 500$ N/m, wall $k_e = 5000$ N/m, set-point $d = 22$ mm behind the surface.
+
+1. Series stiffness: $\frac{500 \cdot 5000}{5500} = 454.5$ N/m.
+2. Contact force: $454.5 \cdot 0.022 = 10.0$ N.
+3. Penetration: $\delta = 10 / 5000 = 2$ mm; the robot spring stretches by $22 - 2 = 20$ mm, and $500 \cdot 0.020 = 10$ N balances the wall.
+4. To press with 10 N on an unknown surface you would instead close a force loop: start with the 10 N feed-forward and let $K_f$ and $K_i$ remove the remaining error caused by friction or a wrong payload.

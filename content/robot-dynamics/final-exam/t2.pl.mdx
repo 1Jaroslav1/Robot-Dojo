@@ -1,0 +1,24 @@
+Wyprowadź i zakoduj równania ruchu pionowego ramienia o dwóch członach,
+
+$$
+M(q)\,\ddot q + b(q, \dot q) + g(q) = \tau .
+$$
+
+### Model
+
+Ramię porusza się w pionowej płaszczyźnie $x$–$y$ z grawitacją $-y$, $g = 9.81\ \mathrm{m/s^2}$. $q_1$ to kąt członu 1 mierzony od osi $+x$, $q_2$ to kąt członu 2 względem członu 1. Parametry są przekazywane w słowniku `p` z kluczami `m1`, `m2` (masy), `l1` (długość członu 1), `lc1`, `lc2` (odległość od każdego przegubu do środka masy jego członu) oraz `I1`, `I2` (moment bezwładności każdego członu względem jego własnego środka masy, oś prostopadła do płaszczyzny).
+
+### Twoja funkcja
+
+```python
+def mass_matrix(q, p):              # -> (2, 2)
+def coriolis_centrifugal(q, dq, p): # -> (2,)
+def gravity(q, p):                  # -> (2,)
+```
+
+### Co sprawdzają testy
+
+- $\tfrac12 \dot q^\mathsf{T} M \dot q$ jest równe energii kinetycznej obliczonej bezpośrednio z prędkości środków masy i prędkości kątowych członów, dla dwóch zestawów parametrów; $M$ jest symetryczna i dodatnio określona.
+- $g(q)$ jest równe gradientowi energii potencjalnej.
+- $b$ jest równe $\dot M \dot q - \tfrac{\partial}{\partial q}\big(\tfrac12 \dot q^\mathsf{T} M \dot q\big)$ i zachodzi tożsamość pasywności $\dot q^\mathsf{T}(\dot M - 2C)\dot q = 0$.
+- Symulacja bez momentów zachowuje energię całkowitą, a dwie wartości policzone ręcznie się zgadzają.

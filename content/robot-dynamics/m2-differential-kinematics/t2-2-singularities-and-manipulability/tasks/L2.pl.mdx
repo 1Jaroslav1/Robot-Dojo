@@ -1,0 +1,9 @@
+# L2: Mapa manipulowalności w przestrzeni przegubów
+
+Zaimplementuj:
+
+- `manipulability(J)`: $w = \sqrt{\det(J J^\top)}$ dla dowolnego jakobianu $m \times n$ z $m \le n$.
+- `manipulability_grid(l1, l2, n)`: oblicz $w$ ramienia 2R na siatce $n \times n$. Zwróć `(q1s, q2s, W)`, gdzie `q1s = q2s = np.linspace(-np.pi, np.pi, n)`, a `W[i, j]` $= w$ w punkcie $(q_1, q_2) =$ `(q1s[i], q2s[j])`.
+- `singular_mask(W, rel_tol=1e-3)`: tablicę logiczną zaznaczającą komórki z $w \lt$ `rel_tol * W.max()`.
+
+System oceniający rysuje $w$ w funkcji $q_2$ oraz zaznaczone przez ciebie komórki osobliwe.

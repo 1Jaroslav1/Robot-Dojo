@@ -1,0 +1,18 @@
+# L3: Camera on a robot
+
+A camera is bolted to the tool flange of an arm. You know three transforms:
+
+- `T_world_base`: the robot base in the world,
+- `T_base_tool`: the tool flange in the base (from forward kinematics),
+- `T_tool_cam`: the camera in the tool frame (from the CAD drawing or a calibration).
+
+Each `T_XY` maps coordinates from frame Y to frame X. Implement:
+
+- `cam_from_world(T_world_base, T_base_tool, T_tool_cam)`: return the 4×4 transform `T_cam_world`, which maps world coordinates into camera coordinates.
+- `point_in_camera(T_world_base, T_base_tool, T_tool_cam, p_world)`: return the world point `p_world` written in camera coordinates, as a 3-vector.
+
+Chain the transforms so the inner frame names cancel (`T_world_cam = T_world_base · T_base_tool · T_tool_cam`), then invert in closed form.
+
+Example: base raised 0.5 m (`T_world_base` = pure translation `(0, 0, 0.5)`), tool at `(0.4, 0, 0.3)` in the base and turned 90° about z, camera 0.1 m along the tool z axis and turned 180° about x (so it looks down). The world point `(0.4, 0.5, 0.2)` is then `(0.5, 0, 0.7)` in the camera: 0.7 m in front of the lens.
+
+**What is tested:** the example above, that `T_cam_world` is a valid transform whose inverse is the chained `T_world_cam`, random chains against a reference, and that a point placed on the camera's optical axis lands on `(0, 0, d)`. Wrong multiplication order or a missing inverse fails.

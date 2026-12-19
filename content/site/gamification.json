@@ -1,0 +1,82 @@
+{
+  "belts": [
+    {
+      "id": "white",
+      "order": 0,
+      "subject": "robot-dynamics",
+      "requirement": {
+        "kind": "diagnostic_passed"
+      }
+    },
+    {
+      "id": "yellow",
+      "order": 1,
+      "subject": "robot-dynamics",
+      "requirement": {
+        "kind": "modules_done",
+        "modules": [
+          "rd.m1"
+        ]
+      }
+    },
+    {
+      "id": "orange",
+      "order": 2,
+      "subject": "robot-dynamics",
+      "requirement": {
+        "kind": "modules_done",
+        "modules": [
+          "rd.m2"
+        ]
+      }
+    },
+    {
+      "id": "green",
+      "order": 3,
+      "subject": "robot-dynamics",
+      "requirement": {
+        "kind": "modules_done",
+        "modules": [
+          "rd.m3"
+        ]
+      }
+    },
+    {
+      "id": "blue",
+      "order": 4,
+      "subject": "robot-dynamics",
+      "requirement": {
+        "kind": "modules_done",
+        "modules": [
+          "rd.m4"
+        ]
+      }
+    },
+    {
+      "id": "brown",
+      "order": 5,
+      "subject": "robot-dynamics",
+      "requirement": {
+        "kind": "modules_done",
+        "modules": [
+          "rd.m5",
+          "rd.m6"
+        ]
+      }
+    },
+    {
+      "id": "black",
+      "order": 6,
+      "subject": "robot-dynamics",
+      "requirement": {
+        "kind": "final_exam_and_all_l4"
+      }
+    }
+  ],
+  "spaced_review_days": [
+    1,
+    3,
+    7
+  ],
+  "progress_storage": "Progress is stored locally (localStorage). An optional account comes later."
+}

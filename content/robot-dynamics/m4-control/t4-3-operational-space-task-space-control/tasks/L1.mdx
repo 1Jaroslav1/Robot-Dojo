@@ -1,0 +1,12 @@
+### Task-space inertia
+
+Write
+
+- `task_inertia(J, M)` → $\Lambda = (J M^{-1} J^\top)^{-1}$, and
+- `dyn_consistent_inverse(J, M)` → $\bar J = M^{-1}J^\top\Lambda$.
+
+`J` is $k\times n$ with $k \le n$ (full row rank), `M` is $n\times n$ symmetric positive definite. Prefer `np.linalg.solve(M, J.T)` over forming $M^{-1}$.
+
+Try it on the lesson example: $J = \begin{bmatrix}-0.4 & -0.4\\ 0.6 & 0\end{bmatrix}$, $M = \begin{bmatrix}2 & 0.5\\ 0.5 & 1\end{bmatrix}$ gives $\Lambda \approx \begin{bmatrix}6.25 & 2.08\\ 2.08 & 5.56\end{bmatrix}$.
+
+**Hidden tests:** the example; random redundant cases ($n = 3, 4, 7$) where $\Lambda$ must be symmetric, $J\bar J = I$, and $J M^{-1}N^\top = 0$ for $N = I - \bar J J$; a single point mass at the tip, where $\Lambda = m I$.

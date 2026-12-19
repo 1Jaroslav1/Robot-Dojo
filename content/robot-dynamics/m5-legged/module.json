@@ -1,0 +1,131 @@
+{
+  "id": "rd.m5",
+  "slug": "m5-legged",
+  "number": 5,
+  "kind": "standard",
+  "title": "Floating-base and legged robots",
+  "estimated_hours": 12,
+  "topics": [
+    "t5-1-floating-base-kinematics-and-contacts",
+    "t5-2-floating-base-dynamics",
+    "t5-3-static-balance",
+    "t5-4-locomotion-control-basics"
+  ],
+  "project": {
+    "id": "rd.m5.project",
+    "title": "Project 5: Standing and trotting quadruped (planar)",
+    "statement": "Write the stance-force and footstep functions of a 40 kg planar quadruped (single rigid body, massless legs). It must stand on a 15° slope with μ = 0.6, trot 5 m on flat ground without falling, and survive 50 N·s horizontal pushes while trotting.",
+    "pass_criteria": [
+      {
+        "id": "pc1",
+        "text": "Stands on a 15° slope with μ = 0.6",
+        "metrics": [
+          {
+            "name": "slope_angle",
+            "comparator": ">=",
+            "value": 15,
+            "unit": "deg"
+          },
+          {
+            "name": "friction_coefficient",
+            "comparator": "<=",
+            "value": 0.6
+          }
+        ]
+      },
+      {
+        "id": "pc2",
+        "text": "Trots 5 m without falling",
+        "metrics": [
+          {
+            "name": "trot_distance",
+            "comparator": ">=",
+            "value": 5,
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "pc3",
+        "text": "Survives a 50 N·s push",
+        "metrics": [
+          {
+            "name": "push_impulse",
+            "comparator": ">=",
+            "value": 50,
+            "unit": "N·s"
+          }
+        ]
+      }
+    ],
+    "widget": {
+      "id": "legged-lab",
+      "params": {
+        "mode": "trot",
+        "robot": "planar-quadruped",
+        "slope": true,
+        "push": true
+      },
+      "description": "Inferred from C.4 Legged Lab: Planar quadruped/biped, CoM drag, support polygon, friction cones, force QP, trot"
+    },
+    "files": {
+      "statement_mdx": "project/statement.mdx",
+      "starters": [
+        "project/starter_controller.py"
+      ],
+      "tests_hidden": "project/tests_hidden.py",
+      "solution": "project/solution.py"
+    },
+    "status": "ready"
+  },
+  "test": {
+    "id": "rd.m5.test",
+    "duration_minutes": 45,
+    "pass_threshold": 0.8,
+    "quick_questions": {
+      "count": 10,
+      "from_pools": [
+        "rd.m5.t5-1",
+        "rd.m5.t5-2",
+        "rd.m5.t5-3",
+        "rd.m5.t5-4"
+      ],
+      "randomised": true
+    },
+    "graded_tasks": [
+      {
+        "id": "rd.m5.test.a",
+        "label": "a",
+        "statement": "A contact Jacobian for a given pose.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": "test/a.mdx",
+          "starter": "test/a_starter.py",
+          "tests_visible": null,
+          "tests_hidden": "test/a_tests_hidden.py",
+          "solution": "test/a_solution.py"
+        },
+        "status": "ready"
+      },
+      {
+        "id": "rd.m5.test.b",
+        "label": "b",
+        "statement": "Force distribution as a QP, graded by hidden tests.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": "test/b.mdx",
+          "starter": "test/b_starter.py",
+          "tests_visible": null,
+          "tests_hidden": "test/b_tests_hidden.py",
+          "solution": "test/b_solution.py"
+        },
+        "status": "ready"
+      }
+    ]
+  },
+  "diagnostic": null,
+  "notes": [
+    "plan heading: \"Floating-base and legged robots (≈12 h)\"",
+    "All Module 5 simulations are planar (x–z plane, z up, gravity −z) unless a task says 3D; each task's .mdx documents its simplified model."
+  ]
+}

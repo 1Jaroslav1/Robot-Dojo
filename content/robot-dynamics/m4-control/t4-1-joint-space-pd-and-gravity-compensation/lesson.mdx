@@ -1,0 +1,59 @@
+## Why it matters
+
+Almost every industrial arm, from a UR5 to a Franka Panda, runs a joint-space PD loop at its core, often at 1 kHz. Get gravity wrong and the arm sags below its target; get damping wrong and it rings or crawls. This topic is the baseline every fancier controller in this module is compared against.
+
+## Concept
+
+The arm obeys $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$. A joint-space PD law with gravity compensation is
+
+$$
+\tau = K_p\,(q_d - q) - K_d\,\dot q + g(q),
+$$
+
+with diagonal, positive gains $K_p$ and $K_d$.
+
+**Plain PD leaves an offset.** Drop the $g(q)$ term and look for the rest state ($\dot q = \ddot q = 0$). The equations reduce to $K_p e = g(q)$ with $e = q_d - q$, so the arm settles where the spring $K_p e$ holds the weight:
+
+$$
+e_{ss} \approx K_p^{-1}\, g(q_d).
+$$
+
+Stiffer gains shrink the offset but never remove it. Adding $g(q)$ cancels the weight exactly (when the model is right), and the offset is zero.
+
+**Why PD + g is stable (Lyapunov).** For a constant target, take
+
+$$
+V = \tfrac12\,\dot q^\top M(q)\,\dot q + \tfrac12\, e^\top K_p\, e .
+$$
+
+$V$ is kinetic energy plus the energy in a virtual spring, so $V \ge 0$ and $V = 0$ only at the target at rest. Along the closed loop, using the skew symmetry of $\dot M - 2C$,
+
+$$
+\dot V = -\,\dot q^\top K_d\, \dot q \;\le 0 .
+$$
+
+The damper only ever removes energy. LaSalle's principle then gives convergence: the only motion with $\dot V = 0$ is resting at $e = 0$.
+
+**Tuning a single joint.** For a pendulum with inertia $I = m l^2$ and gravity compensated, the loop is $I\ddot e + K_d \dot e + K_p e = 0$. Matching it to $\ddot e + 2\zeta\omega_n \dot e + \omega_n^2 e = 0$ gives
+
+$$
+K_p = I\,\omega_n^2, \qquad K_d = 2\,\zeta\, I\,\omega_n .
+$$
+
+$\zeta = 1$ (critical damping) is the fastest response with no overshoot. On a multi-joint arm $M(q)$ changes with the pose, so this tuning only holds approximately; computed torque (T4.2) fixes that.
+
+**Integral action and windup.** An integral term removes offsets from an unknown load, but while the motor is saturated the integral keeps growing ("winds up") and causes a large overshoot. Anti-windup stops integrating while saturated, or bleeds the integral back (back-calculation).
+
+## Worked example
+
+A 2R arm with point masses $m_1 = 2$ kg and $m_2 = 1$ kg at the link tips, $l_1 = 0.6$ m and $l_2 = 0.4$ m, gravity $-y$. Stretched out horizontally ($q = 0$):
+
+$$
+g(0) = \begin{bmatrix} (m_1+m_2)\,9.81\,l_1 + m_2\,9.81\,l_2 \\ m_2\,9.81\,l_2 \end{bmatrix}
+= \begin{bmatrix} 17.66 + 3.92 \\ 3.92 \end{bmatrix}
+= \begin{bmatrix} 21.58 \\ 3.92 \end{bmatrix}\ \text{N m}.
+$$
+
+1. Plain PD with $K_p = \mathrm{diag}(80, 40)$: the first-order offset is $e_{ss} \approx K_p^{-1} g = (21.58/80,\ 3.92/40) = (0.27,\ 0.098)$ rad, about 15° on the shoulder. The true value is a bit smaller because the arm sags to where $\cos q_1$ is smaller; a few fixed-point steps $e \leftarrow K_p^{-1} g(q_d - e)$ give the exact rest point.
+2. With $+\,g(q)$ the offset is zero.
+3. Pendulum tuning: $m = 1$ kg, $l = 0.5$ m, so $I = 0.25$ kg m². For $\omega_n = 8$ rad/s and $\zeta = 1$: $K_p = 0.25 \cdot 64 = 16$ N m/rad and $K_d = 2 \cdot 0.25 \cdot 8 = 4$ N m s/rad. A step error then decays as $e(t) = e_0(1 + 8t)e^{-8t}$, about 0.3 % left after 1 s.

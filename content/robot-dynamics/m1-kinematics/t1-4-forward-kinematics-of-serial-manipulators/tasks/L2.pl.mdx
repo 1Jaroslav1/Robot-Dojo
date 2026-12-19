@@ -1,0 +1,9 @@
+# L2: Płaskie ramię 3R z orientacją
+
+Rozszerz ramię 2R o trzeci przegub obrotowy. Zaimplementuj `fk_3r(q, lengths)` dla płaskiego ramienia w płaszczyźnie x–y o kątach przegubów `q = (q1, q2, q3)` (radiany, każdy względem poprzedniego członu) i długościach członów `lengths = (l1, l2, l3)`.
+
+Zwróć tablicę numpy `[x, y, phi]`: położenie efektora końcowego i jego kąt orientacji `phi` mierzony od osi x świata. Akceptowany jest każdy kąt równy `q1 + q2 + q3` modulo 2π.
+
+Przykład: `lengths = (1, 1, 1)` i `q = (0, 90°, 90°)` dają `(x, y) = (0, 1)` oraz `phi = π` (ostatni człon wskazuje z powrotem wzdłuż −x).
+
+**Co jest testowane:** przykład, poza wyprostowana, `phi` porównywane modulo 2π, losowe konfiguracje względem rozwiązania referencyjnego zbudowanego z płaskich przekształceń jednorodnych 3×3 oraz to, że ramię 3R z `l3 = 0` sprowadza się do wyniku dla 2R.

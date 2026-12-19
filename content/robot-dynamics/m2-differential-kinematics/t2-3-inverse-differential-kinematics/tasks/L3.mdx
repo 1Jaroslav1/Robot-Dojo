@@ -1,0 +1,15 @@
+# L3: Adaptive damping
+
+Constant damping costs accuracy everywhere. Make $\lambda$ depend on the smallest singular value $\sigma_{\min}$ of $J$:
+
+$$
+\lambda^2 = \begin{cases} 0 & \sigma_{\min} \ge \varepsilon \\ \left(1 - (\sigma_{\min}/\varepsilon)^2\right)\lambda_{\max}^2 & \sigma_{\min} \lt \varepsilon \end{cases}
+$$
+
+Implement:
+
+- `adaptive_lambda(sigma_min, eps=0.05, lam_max=0.1)`: returns $\lambda \ge 0$.
+- `adaptive_dls_solve(J, xdot, eps=0.05, lam_max=0.1)`: DLS with that $\lambda$ (computed from the SVD of `J`).
+- `track_line_adaptive(q0, p_start, p_end, T, dt, eps=0.05, lam_max=0.1, K=10.0)`: the same 2R line tracker as in L2 ($l_1 = l_2 = 1$, same loop and the same returned dict), plus a key `"lam"` (N,) with the damping used at each step.
+
+The tests check the formula, that the solver equals the pseudo-inverse away from singularities, that joint rates stay bounded at a singularity, and they plot $\lambda$ and the tracking error along a line from $(1.2, 0)$ to $(2.05, 0)$, which leaves the workspace through the stretched singularity (run with $\varepsilon = 0.1$, $\lambda_{\max} = 0.1$).

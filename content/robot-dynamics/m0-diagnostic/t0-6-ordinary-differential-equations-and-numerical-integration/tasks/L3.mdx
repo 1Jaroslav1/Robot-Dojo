@@ -1,0 +1,15 @@
+# L3: Convergence order and stability
+
+Two questions decide whether an integrator is usable for a robot simulation: **how fast does the error shrink** when you reduce $\Delta t$, and **how large may $\Delta t$ be** before the simulation explodes.
+
+Implement:
+
+- `euler_step(f, t, x, dt)` and `rk4_step(f, t, x, dt)`: one step each.
+- `integrate(step, f, x0, t_end, n)`: `n` steps of `step` with $\Delta t = t_\text{end}/n$; return the final state.
+- `errors_at_T(step, f, x0, T, exact_T, dts)`: the error (largest absolute component) at time $T$ for every $\Delta t$ in `dts`.
+- `convergence_order(dts, errors)`: the least-squares slope of $\log(\text{error})$ against $\log \Delta t$. This is the measured order $p$ in $E \approx C\Delta t^p$.
+- `max_stable_dt_euler(A)`: the largest $\Delta t$ with $\lvert 1 + \lambda\Delta t\rvert \le 1$ for **every** eigenvalue $\lambda$ of $A$ (scalar or matrix). For $\operatorname{Re}\lambda < 0$, squaring gives $\Delta t \le -2\operatorname{Re}\lambda / \lvert\lambda\rvert^2$. Return `0.0` if an eigenvalue has $\operatorname{Re}\lambda \ge 0$ (and is not zero) and `np.inf` if all eigenvalues are zero.
+- `rk4_amplification(z)`: $R(z) = 1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}$, the factor one RK4 step applies to $\dot x = \lambda x$ with $z = \lambda\Delta t$.
+- `max_stable_dt_rk4_real(lam)`: the largest $\Delta t$ with $\lvert R(\lambda\Delta t)\rvert \le 1$ for real $\lambda < 0$, by **bisection** on $x = -\lambda\Delta t \in [0, 10]$.
+
+**What is tested:** single steps (including a time-dependent `f`), measured orders $1 \pm 0.1$ (Euler) and $4 \pm 0.3$ (RK4) on $\dot x = -x$ and on a 2-D system (the log–log plot is sent to the page), the Euler limits $0.04$ for $\dot x = -50x$, $0.25$ for $A = \begin{bmatrix} 0 & 1 \\ -4 & -1 \end{bmatrix}$ and $0.02$ for $\operatorname{diag}(-1, -10, -100)$, the undamped and growing cases, a simulation at 97 % and 103 % of your limit for 5 random oscillators (decay vs growth), and the RK4 limit $2.7853/\lvert\lambda\rvert$ confirmed by simulation.

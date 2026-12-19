@@ -1,0 +1,31 @@
+Powtórz L2 i L3 dla czworonoga w 3D z bazą opisaną kwaternionem: 19 współrzędnych położenia, 18 współrzędnych prędkości i jakobian kontaktu o wymiarach $12 \times 18$.
+
+### Model
+
+Czworonóg w 3D, oś z układu świata skierowana w górę.
+
+- $q \in \mathbb{R}^{19}$: położenie bazy $r$ (3), kwaternion bazy $(w, x, y, z)$ (4, konwencja Hamiltona, odwzorowuje układ korpusu na układ świata: $C = C(\mathbf q)$), następnie 12 kątów przegubów, po 3 na nogę, nogi LF, RF, LH, RH.
+- $u \in \mathbb{R}^{18}$: prędkość liniowa bazy $v$ i prędkość kątowa $\omega$, **obie we współrzędnych świata**, następnie 12 prędkości przegubowych.
+- Noga $i$ ma biodro w punkcie korpusu $h_i$ (`model["hips"][i]`). Jej przeguby to odwodzenie biodra $a$ wokół osi x korpusu, zgięcie biodra $f$ wokół osi y oraz kolano $k$ wokół osi y. W układzie korpusu stopa leży w
+  $$ {}_B p_i = h_i + R_x(a)\,R_y(f)\left[\begin{pmatrix}0\\0\\-l_1\end{pmatrix} + R_y(k)\begin{pmatrix}0\\0\\-l_2\end{pmatrix}\right] $$
+  a w układzie świata $p_i = r + C\,{}_B p_i$. $R_x$, $R_y$ to zwykłe prawoskrętne obroty elementarne.
+- Jakobian kontaktu: $\dot p_i = v + \omega \times (p_i - r) + C\,J_{leg,i}\,\dot q_{leg,i}$, więc blok bazy to $[\,I_3 \;\; -[p_i - r]_\times\,]$.
+
+### Twoja funkcja
+
+```python
+def foot_positions_3d(q, model):
+    """(4, 3) world foot positions."""
+
+def contact_jacobian_3d(q, model):
+    """(12, 18) stacked contact Jacobian, rows [x, y, z] per foot, legs LF, RF, LH, RH."""
+
+def joint_rates_for_base_twist(q, model, twist):
+    """u (18,) with u[:6] = twist = (v, omega) and J_c u = 0."""
+```
+
+### Co sprawdzają testy
+
+- Położenia stóp przy orientacji jednostkowej i przy obróconej bazie.
+- Każdą kolumnę $J_c$ w porównaniu z różnicami skończonymi: położenie bazy, obrót bazy o mały kąt $\epsilon\,e_k$ w układzie świata (kwaternion jest aktualizowany jako $\exp(\epsilon e_k / 2) \otimes \mathbf q$) oraz każdy przegub.
+- $J_c u = 0$ oraz $u_{0:6}$ = zadany twist.

@@ -1,0 +1,10 @@
+# L3: Spatial RNEA and CRBA
+
+Generalise to 3D serial chains of revolute joints. Use the link-table format from T3.2 L4: each entry has `"p"` (joint position in the parent link frame), `"axis"` (unit joint axis in the same coordinates), `"m"`, `"c"` (COM in the link frame) and `"I"` (3×3 inertia about the COM in the link frame). Frame `i` = frame `i-1` translated by `p`, then rotated by `Rot(axis, q_i)`.
+
+Implement:
+
+- `rnea(table, q, qd, qdd, gvec)`: inverse dynamics $\tau = M\ddot q + b + g$. Propagate $\omega$, $\dot\omega$ and the joint-origin acceleration outward (start from $-g_{vec}$), compute the COM accelerations, then sum forces and moments inward. $\tau_i = z_i \cdot n_i$.
+- `crba(table, q)`: the joint-space mass matrix with the composite rigid-body algorithm. For each joint $i$, lump links $i..n$ into one composite body (mass, COM, inertia about that COM in world coordinates). A unit $\ddot q_i$ spins it about $z_i$, and the resulting force and moment projected on each $z_j$, $j \le i$, give $M_{ji}$.
+
+In the course plan this task is validated against Pinocchio. Pinocchio does not run in the browser, so the hidden tests use an independent projected Newton–Euler model with exact $\dot J$ terms instead: RNEA must match it to 1e-9, and CRBA must be symmetric and positive definite.

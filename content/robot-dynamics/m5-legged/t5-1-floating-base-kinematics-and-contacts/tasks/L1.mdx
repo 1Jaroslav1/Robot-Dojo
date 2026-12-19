@@ -1,0 +1,20 @@
+A floating-base robot has no bolt to the ground, so its generalised coordinates start with the pose of the base and only then list the joints. Write a function that counts them.
+
+### Model
+
+- Position coordinates $q$: base position (3) plus base orientation, plus one angle per joint.
+- Velocity coordinates $u$: base twist (linear and angular velocity, 6) plus one rate per joint.
+- Orientation parametrisations: `"quaternion"` uses 4 numbers $(w, x, y, z)$, `"euler"` uses 3 angles (ZYX). A `"planar"` base moving in the x–z plane has pose $(x, z, \theta)$ and twist $(\dot x, \dot z, \dot\theta)$.
+
+### Your function
+
+```python
+def generalized_dims(n_legs, joints_per_leg, base="quaternion"):
+    """Return (n_q, n_u): number of position and velocity coordinates."""
+```
+
+### What the tests check
+
+- A 3D quadruped with 3 joints per leg gives $(19, 18)$ with a quaternion and $(18, 18)$ with Euler angles.
+- Other leg counts (biped, hexapod) and the planar base.
+- An unknown `base` string raises `ValueError`.

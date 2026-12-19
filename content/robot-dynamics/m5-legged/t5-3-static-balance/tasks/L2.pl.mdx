@@ -1,0 +1,20 @@
+Robot o masie $m$ stoi nieruchomo na czterech stopach na płaskim podłożu. Używamy tylko sił pionowych $f_i$. Muszą być spełnione trzy równania (siła wypadkowa oraz momenty względem osi x i y przechodzących przez środek masy), ale niewiadomych jest cztery, więc wybierz rozwiązanie o najmniejszej wartości $\sum f_i^2$ (metoda najmniejszych kwadratów, minimalna norma).
+
+### Model
+
+$$\underbrace{\begin{bmatrix}1 & 1 & 1 & 1\\ y_1 - c_y & \cdots & & y_4 - c_y\\ x_1 - c_x & \cdots & & x_4 - c_x\end{bmatrix}}_{A} f = \begin{bmatrix} m g\\ 0\\ 0\end{bmatrix}, \qquad g = 9.81$$
+
+### Twoja funkcja
+
+```python
+def distribute_weight(feet, com, mass):
+    """Vertical foot forces f (4,) in N, minimum-norm solution of the balance equations."""
+```
+
+`feet` ma wymiar (4, 3) lub (4, 2); `com` ma wymiar (3,) lub (2,). Używane są tylko x i y.
+
+### Co sprawdzają testy
+
+- Symetryczne podparcie daje $mg/4$ na stopę ($= 2.4525\,m$ N).
+- Niesymetryczne podparcia i położenia środka masy: trzy równania równowagi są spełnione, a $f$ jest rozwiązaniem o minimalnej normie (leży w przestrzeni wierszy macierzy $A$).
+- Środek masy przesunięty do przodu bardziej obciąża przednie stopy.

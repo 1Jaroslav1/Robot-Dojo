@@ -1,0 +1,10 @@
+# L4: Joint-velocity limits by rescaling
+
+Real joints have rate limits $|\dot q_i| \le \dot q_{\max,i}$. If a solver asks for more, there are two obvious fixes:
+
+- **clamping** each joint on its own: $\dot q_i \leftarrow \operatorname{clip}(\dot q_i, -\dot q_{\max,i}, \dot q_{\max,i})$,
+- **uniform rescaling**: $\dot q \leftarrow s\,\dot q$ with $s = \min\big(1, \min_i \dot q_{\max,i}/|\dot q_i|\big)$.
+
+Implement `clamp_joint_rates(qdot, qdot_max)`, `scale_joint_rates(qdot, qdot_max)` and `task_direction_error(J, qdot_ref, qdot_new)`: the angle in radians between the end-effector velocities $J\dot q_{ref}$ and $J\dot q_{new}$ (0 if either is zero).
+
+**Prove it numerically:** the tests check on many random Jacobians that rescaling keeps the task direction exactly ($J(s\dot q) = s\,J\dot q$, angle 0) and uses the largest allowed $s$, while clamping can turn the end-effector off course. Write the one-line argument in a comment in your code.

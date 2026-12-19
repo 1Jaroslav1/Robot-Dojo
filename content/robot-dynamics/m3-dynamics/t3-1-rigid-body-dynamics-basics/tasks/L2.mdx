@@ -1,0 +1,9 @@
+# L2: Inertia rotation and shift
+
+A body's inertia tensor is usually known in its own frame B, about its centre of mass. Dynamics algorithms need it in another frame A and often about another point. Implement:
+
+- `rotate_inertia(C_AB, I_B)`: the same inertia expressed in frame A, $I_A = C_{AB}\, I_B\, C_{AB}^\top$.
+- `shift_inertia(I_com, m, r)`: the parallel-axis theorem. `I_com` is about the COM, and `r` (3-vector) is the position of the COM relative to the new reference point, in the same frame. Return $I_P = I_{com} + m\,(r^\top r\, E - r\, r^\top)$.
+- `inertia_about_point(I_com_B, m, C_AB, r_A)`: rotate first, then shift. `r_A` is the COM position relative to the new point, in frame A.
+
+All arrays are numpy 3×3 or length-3 arrays.

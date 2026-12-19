@@ -1,0 +1,17 @@
+### Lyapunov function of PD + gravity compensation
+
+For a constant target the closed loop $\tau = K_p e - K_d\dot q + g(q)$, $e = q_d - q$, has the Lyapunov function
+
+$$
+V = \tfrac12\dot q^\top M(q)\dot q + \tfrac12 e^\top K_p e, \qquad \dot V = -\dot q^\top K_d\dot q .
+$$
+
+Write:
+
+- `lyapunov(dq, e, M, Kp)` → $V$ (a float).
+- `lyapunov_rate(dq, Kd)` → $\dot V$.
+- `simulate_V(q0, dq0, q_d, Kp, Kd, T, dt, model)` → `(t, V)`. Simulate PD + g on the arm given by `model["M"](q)`, `model["b"](q, dq)`, `model["g"](q)` with semi-implicit Euler, exactly:
+  `tau = Kp (q_d - q) - Kd dq + g`, `ddq = M⁻¹(tau - b - g)`, `dq += dt ddq`, `q += dt dq`.
+  Return $N + 1$ samples ($N = $ `round(T / dt)`), with `V[0]` at the initial state.
+
+**Hidden tests:** formulas on random data; a 2.5 s run on the 2R arm of L2 starting with nonzero velocity must match the reference $V$ curve, never rise by more than 0.1 % of $V_0$ in one step, and end below $10^{-3}V_0$. The plot shows $V(t)$. Also, $\dot V$ must match a finite-difference derivative.

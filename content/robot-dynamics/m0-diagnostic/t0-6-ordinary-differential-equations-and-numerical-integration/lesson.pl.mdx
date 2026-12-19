@@ -1,0 +1,70 @@
+## Dlaczego to ważne
+
+Symulator robota to pętla, która robi jedną rzecz: znając stan teraz, oblicza stan chwilę później. Równania ruchu $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$ są równaniem różniczkowym zwyczajnym, a wybrana metoda całkowania decyduje, czy symulowane wahadło kołysze się w nieskończoność, powoli gaśnie, czy wybucha. MuJoCo, Drake, Isaac i Laboratorium dynamiki na tej stronie dokonują tego wyboru za ciebie; gdy symulacja „zyskuje energię” albo rozbiega się przy większym kroku czasu, musisz wiedzieć dlaczego.
+
+## Koncepcja
+
+### Intuicja
+
+Równanie różniczkowe zwyczajne (ordinary differential equation, ODE) nie mówi, **gdzie** jest układ; mówi, **jak szybko się zmienia** w każdym stanie. Całkowanie to podążanie za tymi „strzałkami prędkości” małymi krokami. Mały krok wiernie podąża za strzałkami; duży krok przestrzeliwuje, a dla niektórych równań to przestrzelenie rośnie z kroku na krok.
+
+### Notacja
+
+Znowu: kropka to pochodna po czasie, $\dot x = \frac{dx}{dt}$, $\ddot x = \frac{d^2x}{dt^2}$. Równanie różniczkowe z **warunkiem początkowym** (initial condition) to
+
+$$\dot x = f(t, x), \qquad x(t_0) = x_0 ,$$
+
+gdzie $x$ może być wektorem (**stanem**, state). „Pierwszego rzędu” znaczy, że występuje tylko $\dot x$; „drugiego rzędu”, że występuje $\ddot x$, jak w równaniu Newtona $m\ddot x = F$.
+
+**Z drugiego rzędu na pierwszy.** Wprowadź prędkość jako nową zmienną stanu: $v = \dot x$. Wtedy $\ddot x = a(x, \dot x)$ przechodzi w
+
+$$\frac{d}{dt}\begin{bmatrix} x \\ v \end{bmatrix} = \begin{bmatrix} v \\ a(x, v) \end{bmatrix}.$$
+
+Dla robota stan to $(q, \dot q)$, a drugi wiersz to $\ddot q = M^{-1}(\tau - b - g)$.
+
+**Równanie liniowe.** $\dot x = a x$ ma rozwiązanie $x(t) = x_0 e^{at}$: zanik dla $a < 0$, wzrost dla $a > 0$. Dla układu wektorowego $\dot x = A x$ każda wartość własna $\lambda$ macierzy $A$ wnosi składnik $e^{\lambda t}$; układ jest **stabilny**, gdy każda wartość własna ma $\operatorname{Re}\lambda < 0$, a części urojone oznaczają oscylacje.
+
+**Oscylator tłumiony.** $\ddot x + 2\zeta\omega\dot x + \omega^2 x = 0$ z częstością własną $\omega$ i **współczynnikiem tłumienia** (damping ratio) $\zeta$. Jego wartości własne to $\lambda = -\zeta\omega \pm \omega\sqrt{\zeta^2 - 1}$: oscylacje dla $\zeta < 1$, tłumienie krytyczne przy $\zeta = 1$, przetłumienie dla $\zeta > 1$.
+
+### Metody całkowania
+
+Z **krokiem całkowania** (time step) $\Delta t$ i $x_k \approx x(t_k)$:
+
+- **Jawna metoda Eulera** (explicit Euler): $x_{k+1} = x_k + \Delta t\, f(t_k, x_k)$. Błąd globalny $O(\Delta t)$: połowa kroku, połowa błędu.
+- **Półniejawna (symplektyczna) metoda Eulera** (semi-implicit Euler): dla $(x, v)$ najpierw $v_{k+1} = v_k + \Delta t\, a(x_k, v_k)$, potem $x_{k+1} = x_k + \Delta t\, v_{k+1}$. Wciąż pierwszego rzędu, ale energia nietłumionego oscylatora pozostaje ograniczona. Używa jej wiele symulatorów gier i robotów.
+- **Metoda Rungego–Kutty rzędu 4** (Runge–Kutta 4, RK4): cztery obliczenia nachylenia na krok,
+$$k_1 = f(t, x),\ k_2 = f(t + \tfrac{\Delta t}{2}, x + \tfrac{\Delta t}{2}k_1),\ k_3 = f(t + \tfrac{\Delta t}{2}, x + \tfrac{\Delta t}{2}k_2),\ k_4 = f(t + \Delta t, x + \Delta t\,k_3),$$
+$$x_{k+1} = x_k + \tfrac{\Delta t}{6}(k_1 + 2k_2 + 2k_3 + k_4).$$
+Błąd globalny $O(\Delta t^4)$: przy połowie kroku błąd spada 16 razy.
+
+**Stabilność numeryczna** (numerical stability). Zastosuj jawną metodę Eulera do $\dot x = \lambda x$: $x_{k+1} = (1 + \lambda\Delta t)\,x_k$. Liczby pozostają ograniczone tylko wtedy, gdy $\lvert 1 + \lambda\Delta t\rvert \le 1$: to koło o promieniu 1 wokół $-1$ na płaszczyźnie zespolonej $\lambda\Delta t$, czyli **obszar stabilności** (stability region). Dla rzeczywistego $\lambda < 0$ oznacza to $\Delta t \le 2/\lvert\lambda\rvert$. Dla czysto urojonego $\lambda$ (nietłumiony oscylator) $\lvert 1 + \lambda\Delta t\rvert > 1$ dla **każdego** $\Delta t > 0$: jawna metoda Eulera zawsze dodaje energię. To właśnie widać w widżecie Laboratorium dynamiki.
+
+**Rząd z wykresu zbieżności.** Jeśli błąd to $E \approx C\,\Delta t^p$, to $\log E = \log C + p\log\Delta t$: na wykresie log–log błąd jest prostą o nachyleniu $p$, czyli **rzędzie** (order) metody.
+
+**Równania sztywne** (stiff equations) mają jednocześnie bardzo szybkie i bardzo wolne składowe. Metoda jawna musi robić malutkie kroki ze względu na szybką część, nawet gdy rozwiązanie jest gładkie; metody niejawne (niejawny Euler, BDF) tego unikają.
+
+### W robotyce
+
+- **Symulacja.** Każdy silnik fizyczny całkuje $(q, \dot q)$ ze stałym lub adaptacyjnym $\Delta t$ (często 1 ms).
+- **Kontrola energii.** Bez tarcia i momentów napędowych $T + V$ musi być stałe. Dryf oznacza, że krok jest za duży albo metoda jest błędna.
+- **Sztywne kontakty.** Sprężyny kontaktowe czynią dynamikę sztywną, dlatego silniki używają kroków półniejawnych lub niejawnych.
+- **Pętle sterowania.** Dyskretny regulator działający z częstotliwością 1 kHz to krok Eulera równania regulatora; jego stabilność zależy od $\Delta t$ w ten sam sposób.
+
+## Przykład obliczeniowy
+
+Rozwiąż $\dot x = -2x$, $x(0) = 3$ do $t = 1$, dokładnie i jawną metodą Eulera.
+
+1. **Rozwiązanie dokładne.** $x(t) = 3e^{-2t}$, więc $x(1) = 3e^{-2} = 0{,}40601$.
+2. **Euler z $\Delta t = 0{,}5$ (2 kroki).** Każdy krok mnoży przez $1 + \lambda\Delta t = 1 - 2\cdot 0{,}5 = 0$: $x_1 = 0$, $x_2 = 0$. Błąd wynosi $0{,}406$.
+3. **Euler z $\Delta t = 0{,}25$ (4 kroki).** Czynnik $1 - 0{,}5 = 0{,}5$: $x_4 = 3\cdot 0{,}5^4 = 0{,}1875$, błąd $0{,}2185$.
+4. **Euler z $\Delta t = 0{,}125$ (8 kroków).** Czynnik $0{,}75$: $x_8 = 3\cdot 0{,}75^8 = 0{,}30034$, błąd $0{,}1057$. Połowa kroku to mniej więcej połowa błędu: rząd 1.
+5. **RK4 z $\Delta t = 0{,}25$.** Dla równania liniowego jeden krok RK4 mnoży przez $1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}$ z $z = \lambda\Delta t = -0{,}5$, czyli przez $0{,}606771$. Cztery kroki: $3\cdot 0{,}606771^4 = 0{,}40665$, błąd $0{,}00064$, ponad trzysta razy mniejszy niż w metodzie Eulera przy tym samym kroku.
+6. **Stabilność.** Dla $\dot x = -50x$ czynnik Eulera to $1 - 50\Delta t$. Przy $\Delta t = 0{,}05$ wynosi $-1{,}5$: liczby zmieniają znak i rosną, choć prawdziwe rozwiązanie zanika. Granica to $\Delta t = 2/50 = 0{,}04$.
+
+### Typowe błędy
+
+- **Całkowanie równania drugiego rzędu wprost.** Zawsze najpierw zapisz je jako układ pierwszego rzędu w $(x, v)$.
+- **Zbyt wczesne użycie nowego stanu w RK4.** Wszystkie cztery nachylenia startują z tego samego $x_k$; dopiero końcowa kombinacja zmienia stan.
+- **Ocena metody po jednym kroku.** Rząd dotyczy błędu **globalnego** w ustalonej chwili końcowej, mierzonego po wielu krokach.
+- **„Mniejszy błąd przy tym samym kroku, więc zawsze RK4.”** RK4 kosztuje cztery obliczenia na krok i nadal jest metodą jawną: też ma granicę stabilności i nie zachowuje energii dokładnie.
+- **Odczyt $\zeta$ z niewłaściwego współczynnika.** W $\ddot x + c\dot x + kx = 0$ mamy $\omega = \sqrt{k}$ i $\zeta = c/(2\omega)$, a nie $c/2$.

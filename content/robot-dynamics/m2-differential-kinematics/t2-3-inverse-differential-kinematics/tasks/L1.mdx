@@ -1,0 +1,5 @@
+# L1: Invert the 2R Jacobian by hand
+
+Take the 2R Jacobian from T2.1 and invert it symbolically with the $2 \times 2$ rule $\begin{bmatrix} a & b \\ c & d \end{bmatrix}^{-1} = \frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix}$. Simplify the determinant (see T2.2).
+
+Implement `inverse_jacobian_2r(q, l1=1.0, l2=1.0)` from your closed form (no `np.linalg.inv`), and raise `ValueError` when $|\sin q_2| \lt 10^{-9}$. Set `JINV_GIVEN` to its value at $q = (0, 90°)$, $l_1 = l_2 = 1$.

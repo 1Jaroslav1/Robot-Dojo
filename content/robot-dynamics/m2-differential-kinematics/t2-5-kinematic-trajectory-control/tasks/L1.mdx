@@ -1,0 +1,11 @@
+# L1: Quaternion orientation error
+
+Quaternions are Hamilton, scalar first: $(w, x, y, z)$.
+
+Implement:
+
+- `quat_multiply(a, b)`: the Hamilton product $a \otimes b$.
+- `quat_conjugate(q)`: $(w, -x, -y, -z)$.
+- `quat_error(q_d, q)`: the rotation vector (3,) of $\xi_e = q_d \otimes q^{-1}$, taken the short way: flip $\xi_e$ to $w \ge 0$, then $\theta = 2\operatorname{atan2}(\lVert v\rVert, w)$ and $\varphi = \theta\, v / \lVert v\rVert$ (use $\varphi \approx 2v$ when $\lVert v\rVert$ is tiny).
+
+Example: $q = (1, 0, 0, 0)$, $q_d = (\cos 45°, 0, 0, \sin 45°)$ gives $(0, 0, \pi/2)$.

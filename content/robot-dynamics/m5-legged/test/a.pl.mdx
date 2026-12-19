@@ -1,0 +1,19 @@
+Zbuduj jakobian kontaktu płaskiego robota kroczącego w zadanej pozie. W odróżnieniu od T5.1 nogi mają tutaj dowolną liczbę członów (testy używają trzech: biodro, kolano, kostka, z punktem stopy na końcu ostatniego członu), a robot ma dowolną liczbę nóg.
+
+### Model
+
+- $q = (x, z, \theta, \text{joints of leg 0}, \text{joints of leg 1}, \dots)$, czyli kolejno przeguby nogi 0, przeguby nogi 1 itd., po $n_\ell$ przegubów na nogę.
+- Noga $i$ zaczyna się w punkcie korpusu $h_i$ (`model["hips"][i]`); `model["links"]` zawiera długości członów $l_1, \dots, l_{n_\ell}$ (takie same dla każdej nogi).
+- Człon $j$ nogi $i$ jest skierowany wzdłuż $d(\varphi_j) = (\sin\varphi_j, -\cos\varphi_j)$, gdzie $\varphi_j = \theta + q_{i,1} + \dots + q_{i,j}$ (względne kąty przegubów, 0 = pionowo w dół, dodatnie przeciwnie do ruchu wskazówek zegara, jak w T5.1).
+- Stopa $i$: $p_i = (x, z) + R(\theta) h_i + \sum_j l_j\, d(\varphi_j)$.
+
+### Twoja funkcja
+
+```python
+def contact_jacobian(q, model):
+    """(2 * n_legs, 3 + n_legs * n_links): rows [x, z] of every foot, legs in order."""
+```
+
+### Co sprawdzają testy
+
+Pełną macierz w zadanej pozie robota dwunożnego z nogami o 3 członach oraz robota czworonożnego z nogami o 2 członach, w porównaniu z referencją (tolerancja 1e-6).

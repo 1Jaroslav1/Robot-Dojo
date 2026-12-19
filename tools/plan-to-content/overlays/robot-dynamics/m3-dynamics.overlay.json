@@ -1,0 +1,576 @@
+{
+  "entries": {
+    "rd.m3.t3-1": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "A thin uniform rod has mass 3 kg and length 2 m. What is its moment of inertia about an axis through one end, perpendicular to the rod?",
+          "answer": 4.0,
+          "tolerance": 0.001,
+          "explanation": "I = mL²/3 = 3·4/3 = 4 kg·m².",
+          "difficulty": "junior",
+          "status": "ready",
+          "unit": "kg·m²"
+        },
+        {
+          "type": "numeric",
+          "prompt": "A solid cylinder has mass 2 kg and radius 0.1 m. What is its moment of inertia about its own symmetry axis?",
+          "answer": 0.01,
+          "tolerance": 1e-05,
+          "explanation": "I = mr²/2 = 2·0.01/2 = 0.01 kg·m².",
+          "difficulty": "junior",
+          "status": "ready",
+          "unit": "kg·m²"
+        },
+        {
+          "type": "numeric",
+          "prompt": "A body of mass 2 kg has I_zz = 0.05 kg·m² about its COM. The COM sits at r = (0.1, 0.2, 0) m from a point P. What is I_zz about P?",
+          "answer": 0.15,
+          "tolerance": 0.0001,
+          "explanation": "Parallel axis: I_zz,P = I_zz + m(r_x² + r_y²) = 0.05 + 2·(0.01 + 0.04) = 0.15 kg·m².",
+          "difficulty": "mid",
+          "status": "ready",
+          "unit": "kg·m²"
+        },
+        {
+          "type": "mcq",
+          "prompt": "A free body with distinct principal moments I1 < I2 < I3 spins with no torque. Spin about which axis is unstable?",
+          "options": [
+            "The axis of the largest moment (I3)",
+            "The axis of the intermediate moment (I2)",
+            "The axis of the smallest moment (I1)",
+            "None: with no torque every spin is stable"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "The intermediate-axis (Dzhanibekov) effect: small perturbations grow exponentially only about I2, which produces the T-handle flip.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Rotating an inertia tensor to another frame (I_A = C·I_B·Cᵀ) changes its trace.",
+          "answer": false,
+          "explanation": "A similarity transform with a rotation keeps the eigenvalues, so the trace (their sum) does not change.",
+          "difficulty": "mid",
+          "status": "ready"
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "task:L1",
+          "task:L2",
+          "quiz:q1",
+          "quiz:q3"
+        ]
+      }
+    },
+    "rd.m3.t3-1.L1": {
+      "hints": [
+        "Integrate r² dm along the rod with dm = (m/L) dr from 0 to L.",
+        "For the box, each diagonal entry uses the two side lengths perpendicular to that axis.",
+        "A solid cylinder about its axis is a stack of discs: I_z = m r²/2. The two side entries are m(3r² + h²)/12."
+      ],
+      "reference_value": 0.24
+    },
+    "rd.m3.t3-1.L2": {
+      "hints": [
+        "Rotation: C @ I @ C.T. The trace and eigenvalues must not change.",
+        "Parallel axis in matrix form: I + m * (r @ r * np.eye(3) - np.outer(r, r)).",
+        "In inertia_about_point, rotate first so that r_A and the rotated inertia are in the same frame."
+      ]
+    },
+    "rd.m3.t3-1.L3": {
+      "hints": [
+        "Euler's equations in the body frame: w_dot = -(w × (I*w)) / I with I the vector of principal moments.",
+        "Use RK4: explicit Euler drifts too much to keep energy within 1e-4.",
+        "The flip needs a small perturbation: start with w0 = (0.02, 6, 0.02) and look at omega_2 over about 5 s."
+      ]
+    },
+    "rd.m3.t3-1.L4": {
+      "hints": [
+        "Expand E(w + h f) = E + h wᵀIf + (h²/2) fᵀIf and show wᵀIf = 0 for f = I⁻¹(−w × Iw).",
+        "Each Euler step adds a positive O(h²) amount; over a fixed time that is O(h). Halving dt halves the drift.",
+        "RK4 has local error O(h⁵), so its drift is tiny and has no fixed sign."
+      ]
+    },
+    "rd.m3.t3-2": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "2R arm, point masses m1 = m2 = 1 kg at the elbow and tip, l1 = l2 = 1 m, at q2 = π/2. Enter M11, M12 and M22.",
+          "answer": [
+            3.0,
+            1.0,
+            1.0
+          ],
+          "tolerance": 0.001,
+          "explanation": "cos q2 = 0, so M11 = (m1+m2)l1² + m2l2² = 3, M12 = m2l2² = 1 and M22 = m2l2² = 1.",
+          "difficulty": "mid",
+          "status": "ready",
+          "unit": "kg·m²",
+          "answer_labels": [
+            "M11",
+            "M12",
+            "M22"
+          ]
+        },
+        {
+          "type": "numeric",
+          "prompt": "A pendulum (m = 1 kg, l = 0.5 m, q from the downward vertical) is held still at q = π/2. What motor torque does that take?",
+          "answer": 4.905,
+          "tolerance": 0.001,
+          "explanation": "At rest ml²q̈ = 0, so τ = mgl·sin q = 1·9.81·0.5·1 = 4.905 N·m.",
+          "difficulty": "junior",
+          "status": "ready",
+          "unit": "N·m"
+        },
+        {
+          "type": "mcq",
+          "prompt": "In M(q)q̈ + b(q,q̇) + g(q) = τ, which term is quadratic in the joint velocities?",
+          "options": [
+            "M(q)q̈",
+            "b(q, q̇)",
+            "g(q)",
+            "τ"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "b holds the Coriolis and centrifugal terms, which are products of joint velocities.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "Which expression is the gravity term g(q)?",
+          "options": [
+            "∂U/∂q",
+            "∂T/∂q",
+            "d/dt(∂L/∂q̇)",
+            "−∂U/∂q"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "−∂L/∂q contains +∂U/∂q, which moves to the left-hand side as g(q).",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "The mass matrix of a planar 2R arm depends on the shoulder angle q1.",
+          "answer": false,
+          "explanation": "Kinetic energy depends only on the relative geometry of the links, so M depends on q2 but not on q1. Gravity does depend on q1.",
+          "difficulty": "mid",
+          "status": "ready"
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "task:L2",
+          "quiz:q1"
+        ],
+        "ac2": [
+          "task:L2",
+          "task:L3"
+        ]
+      }
+    },
+    "rd.m3.t3-2.L1": {
+      "hints": [
+        "The mass is at (l sin q, −l cos q), so T = ½ m l² q̇² and U = −m g l cos q.",
+        "Forward dynamics divides by m l²; inverse dynamics multiplies by it.",
+        "Check the power balance: dE/dt must equal q̇·τ."
+      ]
+    },
+    "rd.m3.t3-2.L2": {
+      "hints": [
+        "Write the elbow and tip velocities, square them, and collect terms in q̇1², q̇1q̇2 and q̇2² to read off M.",
+        "With h = m2 l1 l2 sin q2: b = (−h(2q̇1q̇2 + q̇2²), h q̇1²).",
+        "Gravity is along −y: U = g(m1 y1 + m2 y2), so g(q) has cos q1 and cos(q1 + q2) terms."
+      ]
+    },
+    "rd.m3.t3-2.L3": {
+      "hints": [
+        "The pole mass is at (x + l sin θ, −l cos θ). Differentiate and square to get T.",
+        "M = [[mc + mp, mp l cos θ], [mp l cos θ, mp l²]]; only the cart row has a velocity term: −mp l sin θ θ̇².",
+        "The horizontal momentum p_x = ∂L/∂ẋ changes only through F, so dp_x/dt = F. That is a good self-check."
+      ]
+    },
+    "rd.m3.t3-2.L4": {
+      "hints": [
+        "Run forward kinematics once and keep, per joint, the world origin o_j, the axis z_j and each link's rotation R_i and COM c_i.",
+        "COM Jacobian column j (j ≤ i): linear part z_j × (c_i − o_j), angular part z_j. Use the world-frame inertia R I Rᵀ.",
+        "For b, build dM/dq_k by central differences, then b = (Σ_k dM/dq_k q̇_k) q̇ − ½ [q̇ᵀ dM/dq_k q̇]_k."
+      ]
+    },
+    "rd.m3.t3-3": {
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "What is the computational complexity of RNEA (inverse dynamics) for an n-joint serial chain?",
+          "options": [
+            "O(n)",
+            "O(n²)",
+            "O(n³)",
+            "O(2ⁿ)"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "One outward pass and one inward pass, each touching every link once.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "Use the Jacobian sum for a 2R arm with point masses m1 = m2 = 1 kg, l1 = l2 = 1 m at q = (0, π/2). Enter M11, M12 and M22.",
+          "answer": [
+            3.0,
+            1.0,
+            1.0
+          ],
+          "tolerance": 0.001,
+          "explanation": "J1ᵀJ1 = [[1,0],[0,0]], J2ᵀJ2 = [[2,1],[1,1]]; their sum is [[3,1],[1,1]], matching Lagrange.",
+          "difficulty": "mid",
+          "status": "ready",
+          "unit": "kg·m²",
+          "answer_labels": [
+            "M11",
+            "M12",
+            "M22"
+          ]
+        },
+        {
+          "type": "mcq",
+          "prompt": "You call RNEA with q̇ = 0, q̈ = e_i (unit vector) and gravity switched off. What does it return?",
+          "options": [
+            "Column i of M(q)",
+            "Row i of the Coriolis matrix",
+            "The gravity vector",
+            "Zero"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "With no velocity and no gravity, τ = M(q)e_i, which is column i of M. Calling it n times builds M (CRBA is the faster way).",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "How does RNEA usually include gravity?",
+          "options": [
+            "It gives the base a fictitious acceleration −g_vec (upward), which propagates to every link",
+            "It adds m_i·g_vec to each joint torque at the end",
+            "It runs a separate pass for gravity only",
+            "It cannot include gravity"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "Accelerating the base upward by g is equivalent to gravity acting on every link, at no extra cost.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "CRBA computes forward dynamics q̈ without ever forming the mass matrix.",
+          "answer": false,
+          "explanation": "CRBA builds M(q); forward dynamics then needs a solve. The articulated-body algorithm (ABA) is the one that skips M.",
+          "difficulty": "mid",
+          "status": "ready"
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "task:L2",
+          "task:L3"
+        ],
+        "ac2": [
+          "task:L3",
+          "quiz:q3"
+        ]
+      }
+    },
+    "rd.m3.t3-3.L1": {
+      "hints": [
+        "Mass 1 is at (l1 c1, l1 s1): its Jacobian has a zero second column.",
+        "Mass 2 is at the tip: J2 = [[−l1 s1 − l2 s12, −l2 s12], [l1 c1 + l2 c12, l2 c12]].",
+        "M = m1 J1ᵀJ1 + m2 J2ᵀJ2. Point masses have no rotational term."
+      ]
+    },
+    "rd.m3.t3-3.L2": {
+      "hints": [
+        "Keep absolute angle θ, rate ω and angular acceleration α as running sums of q, q̇ and q̈.",
+        "Acceleration of a point at distance d along the link: a_joint + α d (−sin θ, cos θ) − ω² d (cos θ, sin θ).",
+        "Start with a_base = (0, g). In the backward pass, take moments about the link's own joint: τ_i is that moment."
+      ]
+    },
+    "rd.m3.t3-3.L3": {
+      "hints": [
+        "Propagate the joint-origin acceleration with the previous link's ω and ω̇: a_o,i = a_o,i−1 + ω̇ × d + ω × (ω × d).",
+        "ω̇_i = ω̇_i−1 + z_i q̈_i + ω_i−1 × z_i q̇_i. The last term is easy to forget.",
+        "CRBA: grow the composite (mass, COM, inertia about the COM) from the tip. For unit q̈_i: F = m_C z_i × (c_C − o_i), N = I_C z_i, M_ji = z_j·(N + (c_C − o_j) × F)."
+      ]
+    },
+    "rd.m3.t3-3.L4": {
+      "hints": [
+        "Pass 1: v_i = v_i−1 + S_i q̇_i, c_i = v_i × S_i q̇_i, p_i = v_i ×* I_i v_i.",
+        "Pass 2 (tip to base): U = I^A S, D = Sᵀ U, u = τ − Sᵀ p^A; the parent receives I^A − U Uᵀ/D and p^A + I^a c + U u/D.",
+        "Pass 3 (base to tip): a_0 = (0, 0, g), q̈_i = (u_i − U_iᵀ(a_i−1 + c_i))/D_i, a_i = a_i−1 + c_i + S_i q̈_i."
+      ]
+    },
+    "rd.m3.t3-4": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "2R arm, l1 = l2 = 1 m, point masses m1 = m2 = 1 kg, stretched horizontally (q = 0), holding a 1 kg payload at the tip. Enter τ1 and τ2.",
+          "answer": [
+            49.05,
+            19.62
+          ],
+          "tolerance": 0.01,
+          "explanation": "g(q) = (29.43, 9.81), J = [[0,0],[2,1]], F_ext = (0, −9.81); τ = g − JᵀF_ext = (49.05, 19.62) N·m.",
+          "difficulty": "mid",
+          "status": "ready",
+          "unit": "N·m",
+          "answer_labels": [
+            "τ1",
+            "τ2"
+          ]
+        },
+        {
+          "type": "numeric",
+          "prompt": "N = Ṁ − 2C is built with Christoffel symbols. For any vector z, what is zᵀ N z?",
+          "answer": 0.0,
+          "tolerance": 1e-09,
+          "explanation": "N is skew-symmetric, so its quadratic form is zero for every z.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Any matrix C with C(q, q̇)q̇ = b(q, q̇) makes Ṁ − 2C skew-symmetric.",
+          "answer": false,
+          "explanation": "Many matrices C reproduce b, but only the Christoffel-symbol choice guarantees skew-symmetry.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "At a configuration, the velocity ellipsoid has a semi-axis of length σ along direction u. What is the force ellipsoid's semi-axis along u?",
+          "options": [
+            "σ",
+            "1/σ",
+            "σ²",
+            "It points along a different direction"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "Both ellipsoids share the left singular vectors of J; velocity radii are σ_i and force radii are 1/σ_i (kinetostatic duality).",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "The robot must push on a wall with force F_d (the force the robot applies). At rest, which joint torque does that take? Convention: M q̈ + b + g = τ + Jᵀ F_ext.",
+          "options": [
+            "τ = g(q) + Jᵀ F_d",
+            "τ = g(q) − Jᵀ F_d",
+            "τ = Jᵀ F_d",
+            "τ = g(q)"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "The wall pushes back on the robot with F_ext = −F_d, so τ = g − JᵀF_ext = g + JᵀF_d.",
+          "difficulty": "senior",
+          "status": "ready"
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "task:L2",
+          "task:L3",
+          "quiz:q2"
+        ],
+        "ac2": [
+          "task:L1",
+          "quiz:q1"
+        ]
+      }
+    },
+    "rd.m3.t3-4.L1": {
+      "hints": [
+        "F_ext is the force on the robot: a hanging payload pulls down, F_ext = (0, −m_p g).",
+        "τ = g(q) − Jᵀ F_ext. Check: a payload of m_p at the tip equals an arm with tip mass m2 + m_p.",
+        "With the arm pointing straight up, gravity has no lever arm and every torque is zero."
+      ],
+      "reference_value": [
+        49.05,
+        19.62
+      ]
+    },
+    "rd.m3.t3-4.L2": {
+      "hints": [
+        "Only M11 and M12 depend on q2: dM/dq2 = [[−2h, −h], [−h, 0]] with h = m2 l1 l2 sin q2.",
+        "Christoffel: C = [[−h q̇2, −h(q̇1 + q̇2)], [h q̇1, 0]].",
+        "Ṁ = (dM/dq2) q̇2. Check N + Nᵀ = 0 numerically on a few random states."
+      ]
+    },
+    "rd.m3.t3-4.L3": {
+      "hints": [
+        "np.linalg.svd(J) returns U, s, Vt with s already sorted in descending order.",
+        "The force radii are 1/s; reverse both radii and axes so the radii stay in descending order.",
+        "Self-check: for each force axis, F = r·u must satisfy Fᵀ J Jᵀ F = 1."
+      ]
+    },
+    "rd.m3.t3-4.L4": {
+      "hints": [
+        "Build K = [[M, −Jcᵀ], [Jc, 0]] with np.block and solve K x = [τ − h; −J̇c q̇].",
+        "λ is the force on the robot; with the sign convention above it enters as +Jcᵀλ.",
+        "For the pinned 2R arm at rest, b = 0 and J̇c q̇ = 0, so h = g(q)."
+      ]
+    },
+    "rd.m3.t3-5": {
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "A frictionless pendulum is simulated for a long time with a fixed step. Which integrator makes its energy grow steadily?",
+          "options": [
+            "Explicit Euler",
+            "Semi-implicit (symplectic) Euler",
+            "RK4",
+            "None of them"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "Explicit Euler pumps energy into oscillators; symplectic Euler keeps it bounded; RK4 slowly loses a tiny amount.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "For a linear oscillator with ω = 10 rad/s and step h = 0.01 s, explicit Euler multiplies the energy by what factor every step?",
+          "answer": 1.01,
+          "tolerance": 1e-06,
+          "explanation": "The factor is 1 + ω²h² = 1 + 100·0.0001 = 1.01: 1% growth per step.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "Semi-implicit Euler on an undamped oscillator is stable while ω·h is below 2. With ω = 100 rad/s, what is the largest stable step?",
+          "answer": 0.02,
+          "tolerance": 1e-06,
+          "explanation": "h_max = 2/ω = 0.02 s.",
+          "difficulty": "mid",
+          "status": "ready",
+          "unit": "s"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Classic RK4 is a symplectic integrator.",
+          "answer": false,
+          "explanation": "RK4 is not symplectic; its energy error is tiny per step but drifts slowly over long runs.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "Which update is semi-implicit (symplectic) Euler?",
+          "options": [
+            "q̇⁺ = q̇ + h q̈(q), then q⁺ = q + h q̇⁺",
+            "q⁺ = q + h q̇, then q̇⁺ = q̇ + h q̈(q)",
+            "q⁺ = q + h q̇⁺ with q̇⁺ found by solving an implicit equation in q⁺",
+            "Average of the explicit Euler slopes at the start and the end"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "Velocity first, then position with the new velocity. Option 2 is explicit Euler.",
+          "difficulty": "junior",
+          "status": "ready"
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "task:L2",
+          "widget",
+          "quiz:q1"
+        ]
+      }
+    },
+    "rd.m3.t3-5.L1": {
+      "hints": [
+        "Both updates use the old state: compute q̈ from Q[k] before you overwrite anything.",
+        "Energy per unit mass: ½ l² q̇² − g l cos q. Make it work on numpy arrays.",
+        "After 10 s at dt = 0.01 from q0 = 1 rad, the energy above the bottom roughly doubles."
+      ]
+    },
+    "rd.m3.t3-5.L2": {
+      "hints": [
+        "Symplectic Euler: update q̇ first, then use the new q̇ for q.",
+        "RK4 on the state (q, q̇): four slope evaluations, weights 1, 2, 2, 1 over 6.",
+        "Plot E(t) for all three: Euler rises, symplectic wiggles around E0, RK4 looks flat."
+      ]
+    },
+    "rd.m3.t3-5.L3": {
+      "hints": [
+        "Use np.tanh(qd / eps) exactly as in the statement; a hard sign() gives different numbers.",
+        "The limit damping only acts while the joint is past the limit.",
+        "Sum gravity, friction and limit torques, divide by m l², then take a semi-implicit Euler step."
+      ]
+    },
+    "rd.m3.t3-5.L4": {
+      "hints": [
+        "Penetration δ = r − y. No force when δ ≤ 0; clamp k δ − c v at zero so the ground never pulls.",
+        "The contact period is π√(m/k), about 16 ms for m = 0.5 kg and k = 2e4 N/m. dt = 5e-4 s gives about 30 steps per contact.",
+        "Detect apexes where the velocity changes sign from positive to non-positive."
+      ]
+    },
+    "rd.m3.project": {
+      "statement": "Build a simulator for a 3-DoF planar arm in a vertical plane using your RNEA, CRBA and a semi-implicit integrator, with gravity and a tip payload. The hidden tests run the full 20 s at dt = 1 ms and check energy drift with an independent model, compare inverse dynamics with a reference, and report your real-time factor. The GUI is the Dynamics Lab in arm mode.",
+      "criteria": {
+        "pc2": {
+          "metrics": [
+            {
+              "name": "inverse_dynamics_error",
+              "comparator": "<",
+              "value": 1e-09,
+              "unit": "N·m"
+            }
+          ]
+        }
+      },
+      "notes": [
+        "pc1 is checked by tests_hidden.py over the full 20 s (20 000 steps); the reference solution takes about 1 s in CPython. Learners need reasonably fast inner loops (plain floats), which the statement says.",
+        "pc3 (real time) is not asserted in Python: the test reports real_time_factor in __viz__; the Dynamics Lab checks it live."
+      ]
+    },
+    "rd.m3.test.a": {
+      "grading": "hidden-tests",
+      "rubric": [
+        "Positions written correctly: slider at height q1, point mass at (l cos q2, q1 + l sin q2).",
+        "Kinetic energy has the coupling term m2 l cos q2 · q̇1 q̇2.",
+        "M = [[m1 + m2, m2 l cos q2], [m2 l cos q2, m2 l²]].",
+        "b = (−m2 l sin q2 · q̇2², 0) and g = ((m1 + m2) g, m2 g l cos q2).",
+        "The code passes the hidden tests."
+      ]
+    },
+    "rd.m3.test.c": {
+      "rubric": [
+        "Computes ω = √(k/m) = 100 rad/s and ω·h = 5 for h = 0.05 s.",
+        "States that explicit Euler is unstable for an undamped or lightly damped oscillator at any step, and that symplectic Euler (ω·h below 2) and RK4 (ω·h below about 2.8) are also unstable at ω·h = 5.",
+        "Picks an implicit, A-stable method (e.g. backward Euler) and says why: bounded for any step size.",
+        "Names the cost: one linear solve per step (closed form for this linear 2×2 system).",
+        "Names the price: numerical damping of the stiff mode, acceptable here but wrong for slow modes that matter."
+      ]
+    }
+  }
+}

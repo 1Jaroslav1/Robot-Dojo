@@ -1,0 +1,16 @@
+# L4: Constrained dynamics with a contact
+
+A contact that holds a point fixed adds the constraint $J_c\,\dot q = 0$, or at acceleration level $J_c\ddot q + \dot J_c\dot q = 0$. The contact pushes back with a force $\lambda$ (applied by the environment on the robot):
+
+$$M\ddot q + h = \tau + J_c^\top\lambda,\qquad h = b + g.$$
+
+Stack both into one linear system and solve for $\ddot q$ and $\lambda$:
+
+$$\begin{pmatrix} M & -J_c^\top \\ J_c & 0\end{pmatrix}\begin{pmatrix}\ddot q\\ \lambda\end{pmatrix} = \begin{pmatrix}\tau - h\\ -\dot J_c\dot q\end{pmatrix}.$$
+
+Implement:
+
+- `constrained_dynamics(M, h, tau, Jc, Jcdot_qd)`: returns `(qdd, lam)`.
+- `pinned_2r_contact_force(q, m1, m2, l1, l2, tau)`: the 2R point-mass arm (T3.2) at rest with its tip pinned to a wall point. Return the contact force $\lambda$ (2-vector). Use your function above with $\dot q = 0$.
+
+Check: with the tip pinned and $\tau = 0$, the wall carries the arm's whole weight, so $\tau = g(q) - J^\top\lambda$ gives 0, the same relation as L1.

@@ -1,0 +1,8 @@
+# L1: Analityczna kinematyka odwrotna 2R, oba rozwiązania
+
+Zaimplementuj `ik_2r(p, l1, l2)` dla płaskiego ramienia 2R. Zwróć listę:
+
+- dwa rozwiązania `[(q1, q2), (q1, q2)]`, gdy cel jest osiągalny, najpierw to z $q_2 \ge 0$, potem to z $q_2 \le 0$ (na granicy przestrzeni roboczej oba są takie same),
+- `[]`, gdy $|p|$ leży poza $\big[\,|l_1 - l_2|,\ l_1 + l_2\big]$.
+
+Kąty w radianach, zawinięte do $(-\pi, \pi]$. Zabezpiecz się przed błędami zaokrągleń na granicy, obcinając $\cos q_2$ do $[-1, 1]$, gdy leży w odległości $10^{-12}$ od tego przedziału.

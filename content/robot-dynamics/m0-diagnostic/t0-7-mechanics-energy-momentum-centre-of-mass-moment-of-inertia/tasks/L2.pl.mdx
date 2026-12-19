@@ -1,0 +1,19 @@
+# L2: Moment bezwładności pręta na dwa sposoby
+
+Jednorodny pręt o masie `m` i długości `L` leży na przedziale $[0, L]$ osi x. Jego moment bezwładności względem prostopadłej osi przechodzącej przez punkt $x = p$ wynosi
+
+$$I(p) = \int_0^L (x - p)^2\, \frac{m}{L}\, dx .$$
+
+Policzysz go na dwa sposoby i sprawdzisz, że wyniki się zgadzają.
+
+1. **Numerycznie.** Podziel pręt na `n` równych kawałków. Każdy kawałek ma masę `m/n` i traktujemy go jak punkt w jego środku $x_i = (i + \tfrac12)L/n$. Zsumuj $\sum_i \frac{m}{n}(x_i - p)^2$ (metoda punktu środkowego). **Nie** zwracaj tu wzoru zamkniętego: testy używają `n = 1` i `n = 2`, gdzie suma różni się od dokładnej całki.
+2. **Analitycznie**, ze wzorów zamkniętych i twierdzenia Steinera (parallel-axis theorem) $I = I_C + m d^2$.
+
+Zaimplementuj:
+
+- `rod_inertia_midpoint(m, L, pivot, n)`: powyższą sumę po kawałkach.
+- `rod_inertia_center(m, L)`: $\tfrac1{12}mL^2$.
+- `rod_inertia_end(m, L)`: $\tfrac13 mL^2$.
+- `parallel_axis(I_cm, m, d)`.
+
+**Co jest testowane:** wzory zamknięte, dokładne sumy dla `n = 1, 2`, zbieżność drugiego rzędu sumy (błąd maleje 4 razy, gdy `n` rośnie dwukrotnie, i równa się $mL^2/(12n^2)$), zgodność dla losowych osi przy `n = 100 000` oraz Steiner od środka do końca.

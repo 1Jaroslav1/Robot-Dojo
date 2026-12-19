@@ -1,0 +1,30 @@
+Find the contact forces that hold a robot in equilibrium with the least effort while respecting friction: the core of every legged-robot balance controller.
+
+### Model
+
+There are $n$ point contacts on flat ground at positions $p_i$ (world frame, z up), each with normal $+z$. The contacts must supply the wrench $W = (F, M)$, with $M$ taken about the world origin:
+
+$$
+\sum_i f_i = F, \qquad \sum_i p_i \times f_i = M .
+$$
+
+Friction is approximated by the pyramid $|f_{i,x}| \le \mu f_{i,z}$, $|f_{i,y}| \le \mu f_{i,z}$, which also forces $f_{i,z} \ge 0$. Among all admissible forces, pick the one that minimises $\sum_i \lVert f_i \rVert^2$. This is a QP; the starter contains a small numpy solver
+
+```python
+solve_qp(H, f, A_eq, b_eq, A_in, b_in)   # min 1/2 x^T H x + f^T x,  A_eq x = b_eq,  A_in x <= b_in
+```
+
+It always returns a vector, even when the problem has no solution, so check the result yourself.
+
+### Your function
+
+```python
+def contact_forces(P, W, mu, tol=1e-6):  # P: (n, 3), W: (6,) -> (n, 3) array, or None if infeasible
+```
+
+### What the tests check
+
+- With loose friction the answer equals the minimum-norm solution $A^{+} W$.
+- Three contacts while the body accelerates forwards and sideways: equilibrium and pyramid constraints hold.
+- A hard sideways acceleration that activates the cones: your forces match the true optimum.
+- `None` is returned when the required friction exceeds $\mu$, and when the centre of mass lies outside the support polygon.

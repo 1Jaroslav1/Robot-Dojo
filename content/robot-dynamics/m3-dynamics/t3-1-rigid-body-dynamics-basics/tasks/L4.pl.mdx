@@ -1,0 +1,12 @@
+# L4: Sprawdzenie zachowania momentu pędu i energii
+
+Dla ciała, na które nie działa żaden moment, zachowane są zarówno energia kinetyczna $E = \tfrac12 \omega^\top I \omega$, jak i długość wektora momentu pędu $\lVert I\omega\rVert$. Metody całkowania numerycznego nie zawsze to respektują. Zaimplementuj:
+
+- `energy(I_diag, w)` oraz `momentum_norm(I_diag, w)`.
+- `step_euler(I_diag, w, dt)`: jeden krok jawnej metody Eulera dla równań Eulera.
+- `step_rk4(I_diag, w, dt)`: jeden krok klasycznej metody RK4.
+- `drift(I_diag, w0, dt, n_steps, method)`: wykonaj `n_steps` kroków metodą `method` (`"euler"` lub `"rk4"`) i zwróć słownik `{"energy": E_end/E_0 - 1, "momentum": H_end/H_0 - 1}`.
+
+Testy sprawdzają, czy jawna metoda Eulera **zwiększa** energię i moment pędu, czy jej dryf jest pierwszego rzędu względem `dt` (dwukrotne zmniejszenie `dt` zmniejsza go o połowę) oraz czy dryf RK4 jest znikomy.
+
+W komentarzu wyjaśnij, dlaczego jawna metoda Eulera może tutaj energię tylko zwiększać. Wskazówka: rozwiń $E(\omega + h f)$ i skorzystaj z $\omega^\top I f = 0$.

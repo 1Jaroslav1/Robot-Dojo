@@ -1,0 +1,13 @@
+# L2: Iterative IK, position first, then orientation
+
+Write a damped Newton IK that works for any arm. The arm is passed in as a function `fk_jac(q)` that returns `(T, J)`: the 4×4 end-effector pose and the 6×n world-frame Jacobian $[J_P; J_R]$. The starter includes `ur5_fk_jac` for testing.
+
+Implement:
+
+- `orientation_error(R_d, R)`: the world-frame rotation vector of $C_d C^\top$ (axis times angle, angle in $[0, \pi]$).
+- `ik_position(fk_jac, q0, p_d, tol=1e-6, max_iter=100)`: iterate on the position only ($J_P$, 3 rows) until $\lVert p_d - p\rVert \lt$ `tol`.
+- `ik_pose(fk_jac, q0, T_d, tol=1e-6, max_iter=100)`: iterate on the full 6D error until its norm is below `tol`.
+
+Both return `(q, iterations, success)`, where `iterations` is the number of updates applied. Use damped least squares for each step and limit the step size (for example to 0.5 rad per joint).
+
+**Acceptance:** on a UR5 the tests draw 40 random reachable targets. Position IK starts from a fixed home pose; pose IK starts within ±0.6 rad of a solution. At least 95% must converge to $10^{-6}$ in fewer than 100 iterations.

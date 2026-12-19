@@ -1,0 +1,18 @@
+# Test (c): Inertia tensor of a robot link about its centre of mass
+
+Combines rotations and matrix products (T0.2), eigenvectors (T0.4), cross products (T0.1) and mechanics (T0.7).
+
+A robot link is built from parts. Each part is a dict with its mass `"m"`, its inertia `"I"` about its **own** centre of mass in its **own** axes, the rotation `"C"` from its axes to the link (body) axes, and the position `"p"` of its centre of mass in the body frame. A point mass has `"I"` = zeros.
+
+Implement:
+
+- `box_inertia(m, a, b, c)`: $\tfrac{m}{12}\operatorname{diag}(b^2 + c^2,\ a^2 + c^2,\ a^2 + b^2)$.
+- `cylinder_inertia(m, r, h)`: axis along $z$: $\operatorname{diag}\big(\tfrac{m}{12}(3r^2 + h^2),\ \tfrac{m}{12}(3r^2 + h^2),\ \tfrac12 m r^2\big)$.
+- `composite(parts)`: total mass, the centre of mass, and the inertia tensor about that centre of mass in body axes. For every part: rotate, $I_b = C I C^\top$, then shift with the 3D parallel-axis theorem (twierdzenie Steinera) $I_b + m\big(d^\top d\,\mathrm{I}_3 - d\,d^\top\big)$ with $d = p - r_C$, and add.
+- `principal(I)`: principal moments in ascending order and principal axes as columns, with $\det = +1$ (use `np.linalg.eigh`, then fix the handedness).
+- `inertia_about(I_com, m, com, point)`: the inertia about another point.
+- `kinetic_energy(m, I_com, v_com, omega)`: $T = \tfrac12 m\lVert v_C\rVert^2 + \tfrac12\omega^\top I_C\,\omega$.
+
+The graded link: a $0.40\times 0.08\times 0.06$ m box of 2 kg tilted 30° about $x$, two motor cylinders (one turned so its axis lies along $x$) and a 0.3 kg payload point.
+
+**Graded by hidden tests:** the primitives, the graded link against an independent computation to $10^{-12}$, a cloud of 200 point masses against the direct sum $\sum m_i(\lVert r_i\rVert^2\mathrm{I}_3 - r_i r_i^\top)$, rotating the whole link gives $R\,I\,R^\top$, sorted positive principal moments satisfying the triangle inequality with right-handed orthonormal axes, the parallel-axis round trip, and the kinetic energy against $\sum\tfrac12 m_i\lVert v + \omega\times r_i\rVert^2$ over a point cloud.

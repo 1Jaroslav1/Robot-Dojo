@@ -1,0 +1,28 @@
+Prawdziwe wirniki nie są idealnymi źródłami siły. Ich prędkość nadąża za wartością zadaną z opóźnieniem, jest ograniczona przez silnik i baterię, a płatowiec odczuwa opór aerodynamiczny. Dodaj wszystkie trzy efekty do symulatora.
+
+### Model
+
+- **Nasycenie:** zadana prędkość jest obcinana do przedziału $[\omega_\min, \omega_\max]$, zanim trafi do silnika.
+- **Opóźnienie silnika:** pierwszego rzędu, $\dot\omega = (\omega_c - \omega)/\tau_m$. Przy $\omega_c$ stałym w ciągu kroku dokładna aktualizacja ma postać
+  $$\omega_{k+1} = \omega_c + (\omega_k - \omega_c)\,e^{-\Delta t/\tau_m}.$$
+- **Opór:** liniowy względem prędkości względem powietrza, w układzie świata: $F_d = -c_d\,(v - v_\text{wind})$. To uproszczenie oporu kwadratowego, wystarczające dla prędkości rzędu kilku m/s.
+- **Kolejność w jednym kroku:** nasyć wartość zadaną, zaktualizuj prędkości wirników, oblicz siły ciągu $f_i = k\,\omega_{i,k+1}^2$, a następnie przesuń stan korpusu za pomocą dostarczonej funkcji `rigid_body_step` (model RK4 z L3), przekazując opór jako `f_ext`.
+
+Klucze `params`: `m`, `g`, `J`, `L`, `k`, `b`, `tau_m`, `omega_min`, `omega_max`, `c_d`, `wind` (wektor 3D).
+
+### Twoja funkcja
+
+```python
+def saturate(omega_cmd, omega_min, omega_max): ...
+def rotor_lag_step(omega, omega_cmd, tau_m, dt): ...
+def drag_force(v, wind, c_d): ...
+def step_full(state, omega, omega_cmd, params, dt):
+    """Returns (state_next, omega_next)."""
+```
+
+### Co sprawdzają testy
+
+- Obcinanie, dokładną aktualizację opóźnienia ($63.2\%$ po jednej stałej czasowej) i znak oporu.
+- To, że wartość zadana powyżej $\omega_\max$ jest obcinana wewnątrz `step_full`.
+- To, że przy prędkości zawisu prędkość pozioma maleje jak $e^{-c_d t/m}$, a boczny wiatr 3 m/s znosi drona.
+- To, że silniki startujące ze spoczynku powodują lekkie opadanie drona, zanim zdoła on utrzymać wysokość.

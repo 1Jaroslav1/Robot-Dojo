@@ -1,0 +1,8 @@
+### (a) Wzmocnienia metody momentu obliczanego dla zadanej specyfikacji
+
+1. `ctc_gains(omega_n, zeta)` zwraca `(Kp, Kd)` dla dynamiki uchybu $\ddot e + K_d\dot e + K_p e = 0$.
+2. `gains_for_settling(t_s, band=0.02)` zwraca wzmocnienia dla tłumienia krytycznego takie, że uchyb po skoku maleje do `band` (2 %) wartości początkowej po `t_s` sekundach, czyli $(1 + \omega_n t_s)e^{-\omega_n t_s} = 0.02$. Wyznacz $x = \omega_n t_s$ numerycznie (metodą Newtona albo bisekcji).
+
+Dla $t_s = 0.3$ s wynik to w przybliżeniu $K_p = 378$ s⁻², $K_d = 38.9$ s⁻¹.
+
+**Oceniane:** wzmocnienia dla trzech specyfikacji $(\omega_n, \zeta)$ i trzech czasów ustalania.

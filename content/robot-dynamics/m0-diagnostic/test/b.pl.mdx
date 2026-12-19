@@ -1,0 +1,22 @@
+# Test (b): Wahadło tłumione z RK4, energia i rząd błędu
+
+Łączy równania różniczkowe drugiego rzędu i RK4 (T0.6), energię (T0.7) oraz regułę łańcuchową (T0.5).
+
+Masa punktowa $m$ na nieważkim pręcie długości $l$ wahadłowo porusza się pod wpływem grawitacji, a w osi obrotu działa tłumik wiskotyczny (moment $-c\,\dot\theta$):
+
+$$\ddot\theta = -\frac{g}{l}\sin\theta - \frac{c}{m l^2}\,\dot\theta .$$
+
+Użyj stanu $s = (\theta, \omega, W)$, gdzie $\omega = \dot\theta$, a trzecia składowa spełnia $\dot W = c\,\omega^2$ (moc tracona w tłumiku), więc $W(t)$ to energia rozproszona do chwili $t$.
+
+Zaimplementuj:
+
+- `pendulum_rhs(t, s, m, l, g, c)`: $\dot s$ jako tablicę 3 liczb.
+- `rk4(f, s0, t_end, n)`: `n` kroków klasycznej metody RK4; zwróć stan końcowy.
+- `energy(theta, omega, m, l, g)`: $E = \tfrac12 m l^2\omega^2 + m g l(1 - \cos\theta)$ (zero w spoczynku na dole). Musi działać na tablicach.
+- `energy_rate(s, m, l, g, c)`: $\dot E = \frac{\partial E}{\partial\theta}\dot\theta + \frac{\partial E}{\partial\omega}\dot\omega$ z reguły łańcuchowej, z $\dot\omega$ z twojej `pendulum_rhs`. Najpierw uprość to na kartce: ile powinno wynosić?
+- `energy_at(t_end, n, theta0, omega0, m, l, g, c)`: energię w chwili `t_end`.
+- `observed_order(t_end, n, ...)`: $\log_2\big(\lvert E_n - E_{2n}\rvert / \lvert E_{2n} - E_{4n}\rvert\big)$, czyli rząd zbieżności zmierzony **bez** rozwiązania dokładnego.
+
+Przypadek oceniany: $m = 1$ kg, $l = 1$ m, $g = 9{,}81$, $c = 0{,}2$ N·m·s, start ze spoczynku przy $\theta_0 = 2{,}5$ rad (daleko od zakresu małych kątów); podaj $E(5\ \text{s})$.
+
+**Oceniane ukrytymi testami:** wzór na energię, prawa strona równania, $\dot E = -c\omega^2$ (sprawdzane też numerycznie wzdłuż ruchu), 4 wywołania na krok RK4, $E(5\ \text{s})$ z dokładnością $10^{-8}$ J przy 2000 krokach, bilans $E(0) - E(T) - W(T) = 0$ z dokładnością $10^{-8}$ dla losowych wahadeł, zachowanie energii przy 3 rad bez tłumienia oraz zmierzony rząd między 3,6 a 4,4.

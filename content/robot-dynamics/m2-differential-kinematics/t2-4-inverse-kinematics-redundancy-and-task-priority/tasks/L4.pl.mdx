@@ -1,0 +1,21 @@
+# L4: Trzypoziomowa hierarchia zadań
+
+Zaimplementuj rekurencyjny schemat Siciliano–Slotine dla dowolnej liczby zadań:
+
+$$
+\dot q_1 = J_1^{+}\dot x_1, \quad N_1 = I - J_1^{+}J_1,
+$$
+$$
+\dot q_k = \dot q_{k-1} + \left(J_k N_{k-1}\right)^{+}\left(\dot x_k - J_k \dot q_{k-1}\right), \quad N_k = N_{k-1} - \left(J_k N_{k-1}\right)^{+}\left(J_k N_{k-1}\right).
+$$
+
+`task_priority_step(tasks, rcond=1e-6)` przyjmuje listę `(J_k, xdot_k)` w kolejności priorytetów (najwyższy pierwszy) i zwraca $\dot q$. Kierunki już wykorzystane przez wyższe zadania pojawiają się jako bardzo małe wartości osobliwe $J_k N_{k-1}$ (czysty błąd zaokrągleń, gdy przestrzeń zerowa jest pusta). Odrzucaj je zamiast odwracać: przy pseudoodwracaniu $J_k N_{k-1}$ traktuj wartości osobliwe poniżej `rcond` $\cdot\ \sigma_{\max}(J_k)$ jako zero. Względny próg odcięcia, taki jak `np.linalg.pinv(J_k N_{k-1}, rcond)`, nie wystarczy, bo gdy $N_{k-1} \approx 0$, wszystkie jej wartości osobliwe są błędem zaokrągleń.
+
+Zamierzony stos dla ramienia 7-DoF to: najpierw poza efektora końcowego (6 wierszy), potem położenie łokcia (3 wiersze), potem postawa (7 wierszy). Po pozie zostaje tylko jeden stopień swobody, więc położenie łokcia da się zrealizować tylko częściowo, a postawę prawie wcale.
+
+**Pokaż numerycznie ścisły priorytet.** Testy sprawdzają, że:
+
+1. zadanie 1 jest zawsze spełnione dokładnie,
+2. zadanie 2 osiąga najmniejszą możliwą resztę bez zaburzania zadania 1,
+3. dodanie zadania 3 nie zmienia ani zadania 1, ani reszty zadania 2,
+4. gdy zadania nie są ze sobą w konflikcie, wszystkie są spełnione.

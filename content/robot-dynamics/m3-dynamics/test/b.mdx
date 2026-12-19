@@ -1,0 +1,10 @@
+# (b) Implement M(q) and g(q)
+
+A 3-link planar arm moves in the vertical x–y plane (gravity $-y$). `links` is a list of dicts with `"l"` (length), `"m"` (mass), `"c"` (COM distance from the link's joint along the link) and `"I"` (inertia about the COM). Joint angles are relative: link $i$ points at $\theta_i = q_1 + \dots + q_i$ from the x-axis.
+
+Implement:
+
+- `mass_matrix(links, q)`: the $n\times n$ joint-space mass matrix.
+- `gravity(links, q, g=9.81)`: the gravity vector $g(q) = \partial U/\partial q$.
+
+Use any method from this module (Jacobian sum, CRBA, or RNEA columns). The hidden tests use random arms and configurations, so do not hard-code three links.

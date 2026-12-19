@@ -1,0 +1,18 @@
+# L4: Całkowanie przez odwzorowanie wykładnicze
+
+Dla stałej prędkości kątowej ciała `ω_B` dokładna orientacja po kroku `dt` to
+
+`C_(k+1) = C_k · exp([ω_B]× · dt)`
+
+a eksponenta macierzy skośnie symetrycznej ma postać jawną (wzór Rodriguesa): dla `θ = |ω|·dt` i `K = [ω/|ω|]×`
+
+`exp([ω]× dt) = I + sin θ · K + (1 − cos θ) · K²`.
+
+Zaimplementuj:
+
+- `rodrigues(omega, dt)`: macierz 3×3 `exp([ω]× dt)`. Gdy `θ` jest bardzo małe (np. poniżej 1e-8), użyj szeregu `I + [ω]× dt + ½([ω]× dt)²`, żeby nigdy nie dzielić przez zero.
+- `integrate_expmap(C0, omega_B, dt, n)`: wykonaj `n` kroków, zaczynając od `C0`, i zwróć końcową macierz 3×3.
+
+Ponieważ każdy krok jest dokładnym obrotem, wynik pozostaje ortonormalny i dla stałego `ω` jest równy `C0 · exp([ω]× · n·dt)` z dokładnością do błędów zaokrągleń, niezależnie od długości kroku.
+
+**Co jest testowane:** `rodrigues` względem `Rz`, `Rx` dla `ω` równoległego do osi, `ω = 0` i `|ω|dt = 1e-12` (bez `nan`), dokładność `integrate_expmap` dla dużego kroku względem jednorazowego wzoru jawnego (do 1e-10), ortogonalność po 1000 krokach (do 1e-12) oraz mnożenie z prawej przy losowym `C0`. Aktualizacja pierwszego rzędu `I + [ω]× dt` nie przechodzi testu dokładności.

@@ -1,0 +1,79 @@
+## Dlaczego to ważne
+
+Każda liczba w równaniach ruchu robota pochodzi z mechaniki z tej lekcji. Macierz mas $M(q)$ ramienia buduje się z mas, środków mas i tensorów bezwładności jego członów. Moment grawitacji, który musi utrzymać silnik, to $\tau = r \times F$. Pierwszy test każdego symulatora brzmi: „czy energia pozostaje stała, gdy nie ma tarcia?”. Jeśli pomylisz bezwładność jednego członu czterokrotnie (klasyka: pręt względem środka zamiast względem końca), regulator zostanie dostrojony do robota, który nie istnieje.
+
+## Koncepcja
+
+### Intuicja
+
+- **Masa** przeciwstawia się zmianom ruchu *postępowego*. **Moment bezwładności** (moment of inertia) przeciwstawia się zmianom *obrotu* i zależy od tego, *gdzie* leży masa: masa daleko od osi liczy się z kwadratem odległości.
+- **Środek masy** (centre of mass) to średnie położenie ważone masą. Grawitacja działająca na całe ciało działa tak, jakby ciągnęła tylko w tym punkcie.
+- **Energia** (energy) to jedna liczba, która jest stała w układzie bez tarcia. **Pęd** (momentum) to wektor, który jest stały, gdy nie działa siła zewnętrzna.
+
+### Oznaczenia: kropki to pochodne po czasie
+
+Kropka nad symbolem oznacza „pochodną względem czasu” (notacja Newtona). Dwie kropki oznaczają drugą pochodną:
+
+$$\dot x = \frac{dx}{dt}, \qquad \ddot x = \frac{d^2x}{dt^2}, \qquad \dot\theta = \omega \ \text{(prędkość kątowa)}, \qquad \ddot\theta \ \text{(przyspieszenie kątowe)}.$$
+
+W robocie $q$ to kąty przegubów, $\dot q$ prędkości przegubów, a $\ddot q$ przyspieszenia przegubów.
+
+### Definicje
+
+**Środek masy** mas punktowych $m_i$ w położeniach $r_i$, przy $m = \sum m_i$:
+
+$$r_C = \frac{1}{m}\sum_i m_i r_i .$$
+
+**Pęd** $p = \sum m_i \dot r_i = m\,\dot r_C$: całkowity pęd to cała masa poruszająca się ze środkiem masy. **Moment pędu** (angular momentum) $L = I\omega$ względem nieruchomej osi; bez zewnętrznego momentu siły jest zachowany, nawet gdy ciało zmienia kształt.
+
+**Energia kinetyczna** (kinetic energy) i **energia potencjalna** (potential energy) w polu grawitacji $g$:
+
+$$T = \tfrac12 m v^2 + \tfrac12 I \omega^2, \qquad V = m g h .$$
+
+**Moment bezwładności** względem osi, gdzie $d$ to odległość elementu masy od osi:
+
+$$I = \int d^2\, dm \qquad \text{(suma } \textstyle\sum m_i d_i^2 \text{ dla mas punktowych).}$$
+
+Wyniki standardowe: cienki pręt względem środka $\tfrac{1}{12}mL^2$, względem końca $\tfrac13 mL^2$; pełny krążek względem swojej osi $\tfrac12 mr^2$; cienki pierścień $mr^2$; prostopadłościan o bokach $a, b, c$ względem osi wzdłuż $c$: $\tfrac{1}{12}m(a^2+b^2)$.
+
+**Twierdzenie Steinera** (parallel-axis theorem): jeśli $I_C$ liczono względem osi przez środek masy, to względem osi równoległej w odległości $d$
+
+$$I = I_C + m d^2 .$$
+
+**Tensor bezwładności** (inertia tensor). W 3D obrót wokół dowolnej osi opisuje symetryczna macierz $3\times3$ $\Theta$, przy czym $L = \Theta\,\omega$ i $T = \tfrac12 \omega^\top \Theta\, \omega$. Jeśli tensor ciała w jego własnym układzie to $\Theta_C$, a układ ten jest obrócony o $C$ (konwencja ETH: $C$ przelicza współrzędne z ciała do świata), to w układzie świata $\Theta = C\,\Theta_C\,C^\top$. Twierdzenie Steinera w 3D dla przesunięcia punktu odniesienia o $d$:
+
+$$\Theta_O = \Theta_C + m\,(d^\top d\; E - d\,d^\top), \qquad E = \text{macierz jednostkowa}.$$
+
+**Moment siły** (torque) siły $F$ przyłożonej w punkcie $r$ względem początku układu: $\tau = r \times F$.
+
+### W robotyce
+
+- **Równania ruchu.** W $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$ macierz mas $M(q)$ jest sumą po członach $m_i J_{P,i}^\top J_{P,i} + J_{R,i}^\top \Theta_i J_{R,i}$: wchodzi tu masa, środek masy i tensor bezwładności każdego członu (Moduł 3).
+- **Moment grawitacji.** Przegub trzymający człon o masie $m$, którego środek masy leży w $r$ od przegubu, musi dać $\tau = -\,r \times (m g)$; przy poziomym ramieniu to $m g\,|r|$. Od tej liczby zaczyna się dobór silnika.
+- **Kontrola energii.** W symulacji bez tarcia $T + V$ musi być stałe. Jeśli dryfuje, błędny jest integrator albo równania (temat T0.6).
+- **CAD i URDF.** Opis robota podaje dla każdego członu masę, środek masy i tensor bezwładności względem środka masy. Człony złożone (silnik + rura + chwytak) łączy się twierdzeniem Steinera w 3D.
+
+### Typowe błędy
+
+- Użycie $\tfrac1{12}mL^2$ dla członu obracającego się wokół **końca** (przegubu). Względem końca jest $\tfrac13 mL^2$, cztery razy więcej.
+- Stosowanie Steinera między dwiema osiami, z których **żadna** nie przechodzi przez środek masy. Twierdzenie zawsze startuje z osi przez środek masy.
+- Zapis $\Theta = C^\top \Theta_C C$ zamiast $C\,\Theta_C\,C^\top$ (odwrotny kierunek obrotu).
+- Zapominanie, że $L$ jest zachowany, ale $T$ nie, gdy ciało zmienia kształt: łyżwiarka przyciągająca ręce kręci się szybciej, a jej energia kinetyczna *rośnie* (pracę wykonują mięśnie).
+- Mieszanie stopni i radianów w $\cos\theta$ albo pominięcie poziomu odniesienia w $V = mgh$.
+
+## Przykład obliczeniowy
+
+**A. Pręt względem końca na dwa sposoby.** Jednorodny pręt ma masę $m = 2$ kg i długość $L = 1$ m i obraca się wokół jednego końca.
+
+1. **Całkowanie.** Oś w $x = 0$. Wycinek o długości $dx$ ma masę $dm = \frac{m}{L}dx$, więc
+   $$I_{\text{koniec}} = \int_0^L x^2 \frac{m}{L}\,dx = \frac{m}{L}\cdot\frac{L^3}{3} = \frac13 mL^2 = \frac{2}{3} \approx 0{,}667\ \text{kg m}^2 .$$
+2. **Steiner.** Względem środka $I_C = \int_{-L/2}^{L/2} x^2 \frac mL dx = \frac{1}{12}mL^2 = \frac{1}{6}$ kg m². Koniec leży $d = L/2 = 0{,}5$ m dalej, więc $I_{\text{koniec}} = \frac16 + 2\cdot 0{,}25 = \frac23$ kg m². Ten sam wynik.
+3. **Energia.** Przy $\omega = 3$ rad/s wokół końca $T = \tfrac12 \cdot \tfrac23 \cdot 9 = 3$ J.
+
+**B. Wahadło.** Masa punktowa $m = 1$ kg na nieważkim pręcie $l = 1$ m zostaje puszczona bez prędkości początkowej z $\theta_0 = 60^\circ$.
+
+1. **Utracona wysokość.** $h = l(1 - \cos\theta_0) = 1 - 0{,}5 = 0{,}5$ m.
+2. **Zasada zachowania energii.** $\tfrac12 m v^2 = m g h \Rightarrow v = \sqrt{2gh} = \sqrt{9{,}81} \approx 3{,}132$ m/s.
+3. **Naciąg pręta w najniższym punkcie.** Masa porusza się po okręgu, więc wypadkowa siła w górę to siła dośrodkowa: $S - mg = m v^2/l$, czyli $S = mg + m\cdot 9{,}81 = 2mg \approx 19{,}62$ N. Ogólnie $S = mg(3 - 2\cos\theta_0)$.
+
+**C. Moment statyczny.** Ten sam człon trzymany poziomo wzdłuż $x$, ze środkiem masy w $r = (0{,}5;\ 0;\ 0)$ m i ciężarem $F = (0;\ 0;\ -19{,}62)$ N: $\tau = r \times F = (0;\ 0{,}5\cdot 19{,}62;\ 0) = (0;\ 9{,}81;\ 0)$ N m. Przegub wokół osi $y$ musi dać $-9{,}81$ N m, aby go utrzymać.

@@ -1,0 +1,17 @@
+# L2: Jakobian geometryczny ze sprawdzeniem różnicami skończonymi
+
+Łańcuch szeregowy jest zadany klasyczną tabelą DH. Wiersz $i$ to `(theta0, d, a, alpha)`, a przekształcenie członu to
+
+$$
+T_{i-1,i} = R_z(\theta_i)\, T_z(d_i)\, T_x(a_i)\, R_x(\alpha_i).
+$$
+
+Dla przegubu obrotowego (`"R"`) $\theta_i = \theta_{0,i} + q_i$, a $d_i$ jest stałe. Dla przegubu pryzmatycznego (`"P"`) $\theta_i = \theta_{0,i}$ oraz $d_i = d_{0,i} + q_i$.
+
+Zaimplementuj:
+
+- `fk_dh(dh, q, joint_types=None)`: zwraca $T_{0E}$ (4×4). `joint_types` to napis, np. `"RRP"`; `None` oznacza, że wszystkie przeguby są obrotowe.
+- `geometric_jacobian(dh, q, joint_types=None)`: zwraca jakobian 6×n w układzie świata $[J_P; J_R]$. Przegub $i$ obraca się wokół (lub przesuwa wzdłuż) osi $z$ układu $i-1$.
+- `fd_jacobian(dh, q, joint_types=None, h=1e-6)`: ten sam jakobian z centralnych różnic skończonych funkcji `fk_dh`. Dla wierszy kątowych użyj $\dot C C^\top = [\omega]_\times$.
+
+Ukryte testy sprawdzają twój jakobian względem różnic skończonych na UR5 i na losowych łańcuchach mieszanych, z dokładnością do $10^{-6}$.

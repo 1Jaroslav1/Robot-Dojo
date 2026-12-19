@@ -1,0 +1,24 @@
+Zapisz mikser kwadrokoptera w konfiguracji X w funkcji kwadratów prędkości wirników i odwróć go, aby znaleźć prędkości wirników realizujące zadany wektor siła–moment (wrench).
+
+### Model
+
+Ten sam układ co w T6.1: oś $x$ korpusu do przodu, $y$ w lewo, $z$ w górę; piasty w $d = L/\sqrt2$; wirnik 1 przedni prawy $(+d, -d)$ przeciwnie do ruchu wskazówek zegara, 2 przedni lewy $(+d, +d)$ zgodnie z ruchem wskazówek zegara, 3 tylny lewy $(-d, +d)$ przeciwnie do ruchu wskazówek zegara, 4 tylny prawy $(-d, -d)$ zgodnie z ruchem wskazówek zegara. Ciąg $f_i = k\,\omega_i^2$ wzdłuż osi $+z$ korpusu, moment oporu aerodynamicznego $b\,\omega_i^2$ przeciwny do kierunku obrotu (więc wirnik obracający się przeciwnie do ruchu wskazówek zegara wytwarza ujemny moment odchylenia korpusu).
+
+$$
+\begin{bmatrix} T & \tau_x & \tau_y & \tau_z\end{bmatrix}^\top = M\,\begin{bmatrix}\omega_1^2 & \omega_2^2 & \omega_3^2 & \omega_4^2\end{bmatrix}^\top
+$$
+
+### Twoja funkcja
+
+```python
+def mixer(L, k, b):
+    """4x4 M with wrench = M @ omega**2."""
+
+def rotor_speeds(wrench, L, k, b):
+    """Rotor speeds (rad/s, non-negative) that produce the wrench. Assume it is feasible."""
+```
+
+### Co sprawdzają testy
+
+- $M$ dla zadanych $L$, $k$, $b$; zawis drona o masie 1 kg przy $k = 6\cdot10^{-6}$ daje cztery równe prędkości około 639 rad/s.
+- Przejście w obie strony: $M\,\omega^2$ jest równe zadanemu wektorowi siła–moment, oraz układ znaków dla poleceń przechylenia, pochylenia i odchylenia.

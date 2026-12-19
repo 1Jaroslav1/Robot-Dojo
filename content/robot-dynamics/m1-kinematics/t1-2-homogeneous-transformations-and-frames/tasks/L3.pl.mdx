@@ -1,0 +1,18 @@
+# L3: Kamera na robocie
+
+Kamera jest przykręcona do kołnierza narzędziowego ramienia. Znasz trzy przekształcenia:
+
+- `T_world_base`: podstawa robota w świecie,
+- `T_base_tool`: kołnierz narzędziowy w układzie podstawy (z kinematyki prostej),
+- `T_tool_cam`: kamera w układzie narzędzia (z rysunku CAD lub z kalibracji).
+
+Każde `T_XY` przekształca współrzędne z układu Y do układu X. Zaimplementuj:
+
+- `cam_from_world(T_world_base, T_base_tool, T_tool_cam)`: zwróć przekształcenie 4×4 `T_cam_world`, które przenosi współrzędne świata do współrzędnych kamery.
+- `point_in_camera(T_world_base, T_base_tool, T_tool_cam, p_world)`: zwróć punkt świata `p_world` zapisany we współrzędnych kamery jako wektor 3-elementowy.
+
+Złóż przekształcenia tak, żeby wewnętrzne nazwy układów się skracały (`T_world_cam = T_world_base · T_base_tool · T_tool_cam`), a potem odwróć wynik w postaci jawnej.
+
+Przykład: podstawa podniesiona o 0.5 m (`T_world_base` = czyste przesunięcie `(0, 0, 0.5)`), narzędzie w punkcie `(0.4, 0, 0.3)` w układzie podstawy i obrócone o 90° wokół z, kamera 0.1 m wzdłuż osi z narzędzia i obrócona o 180° wokół x (więc patrzy w dół). Punkt świata `(0.4, 0.5, 0.2)` ma wtedy w układzie kamery współrzędne `(0.5, 0, 0.7)`: leży 0.7 m przed obiektywem.
+
+**Co jest testowane:** powyższy przykład, to, że `T_cam_world` jest poprawnym przekształceniem, którego odwrotnością jest złożone `T_world_cam`, losowe łańcuchy względem rozwiązania referencyjnego oraz to, że punkt na osi optycznej kamery trafia w `(0, 0, d)`. Zła kolejność mnożenia lub brak odwrócenia nie przechodzi.

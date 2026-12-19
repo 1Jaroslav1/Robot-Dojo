@@ -1,0 +1,14 @@
+# L4: Pochodna jakobianu względem czasu
+
+Dla płaskiego ramienia o n przegubach obrotowych, z długościami członów $l_k$ i bezwzględnymi kątami członów $\varphi_k = q_1 + \dots + q_k$, kolumna $i$ jakobianu położeniowego to
+
+$$
+J_i = \sum_{k \ge i} l_k \begin{bmatrix} -\sin\varphi_k \\ \cos\varphi_k \end{bmatrix}.
+$$
+
+Zróżniczkuj ją ręcznie względem czasu ($\dot\varphi_k = \dot q_1 + \dots + \dot q_k$) i zaimplementuj:
+
+- `jacobian_planar(q, lengths)`: jakobian położeniowy 2×n.
+- `jacobian_dot_planar(q, qd, lengths)`: $\dot J(q, \dot q)$, 2×n, z twojego wzoru analitycznego (bez różnic skończonych w środku).
+
+Testy weryfikują $\dot J$ względem $\big(J(q + h\dot q) - J(q - h\dot q)\big)/2h$ i sprawdzają tożsamość dla przyspieszeń $\ddot x = J\ddot q + \dot J \dot q$.

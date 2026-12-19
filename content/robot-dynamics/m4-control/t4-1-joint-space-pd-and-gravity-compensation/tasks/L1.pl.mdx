@@ -1,0 +1,10 @@
+### Regulator PD dla wahadła z tłumieniem krytycznym
+
+Masa punktowa $m$ wisi na nieważkim pręcie o długości $l$. Kąt $q$ mierzysz od osi $+x$, a grawitacja działa wzdłuż $-y$, więc moment grawitacji wynosi $g(q) = m\,9.81\,l\cos q$.
+
+Napisz dwie funkcje:
+
+- `critical_pd_gains(m, l, omega_n)` zwraca `(Kp, Kd)` tak, aby pętla z kompensacją grawitacji miała częstość własną `omega_n` i stopień tłumienia $\zeta = 1$.
+- `pd_gravity_torque(q, dq, q_d, Kp, Kd, m, l)` zwraca $\tau = K_p(q_d - q) - K_d\dot q + g(q)$.
+
+**Testy ukryte:** wzmocnienia dla kilku zestawów $(m, l, \omega_n)$; $\zeta$ obliczone z twoich wzmocnień równa się 1; symulowany skok od −0.4 rad do 0.6 rad przy $\omega_n = 8$ rad/s nie może dawać przeregulowania (poniżej 0.2 %) i musi podążać za idealną krzywą $e_0(1+\omega_n t)e^{-\omega_n t}$ z dokładnością do 3 mrad.

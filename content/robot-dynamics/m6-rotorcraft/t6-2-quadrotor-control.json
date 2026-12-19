@@ -1,0 +1,209 @@
+{
+  "id": "rd.m6.t6-2",
+  "code": "T6.2",
+  "slug": "quadrotor-control",
+  "file_slug": "t6-2-quadrotor-control",
+  "module_id": "rd.m6",
+  "order": 2,
+  "title": "Quadrotor control",
+  "minutes": 240,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "hover linearisation, a cascaded loop (attitude inner loop, position outer loop), and an introduction to geometric control on SO(3) and differential flatness."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can follow waypoints with error < 10 cm in wind gusts of 3 m/s.",
+      "verified_by": [
+        "task:rd.m6.t6-2.L2",
+        "project:rd.m6.project"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "drone-lab",
+    "params": {
+      "mode": "waypoints",
+      "controllerGains": true,
+      "wind": true
+    },
+    "description": "Inferred from C.4 Drone Lab: Quadrotor, rotor sliders, controller gains, waypoints, wind"
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m6.t6-2.q1",
+        "prompt": "Near hover a quadrotor pitches forward by θ = 0.1 rad while keeping its height. What is its horizontal acceleration (g = 9.81 m/s²)?",
+        "explanation": "The hover linearisation gives ẍ = g·θ = 9.81 · 0.1 = 0.981 m/s².",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 0.981,
+        "tolerance": 0.01,
+        "unit": "m/s²"
+      },
+      {
+        "id": "rd.m6.t6-2.q2",
+        "prompt": "In a cascaded quadrotor controller, why is the attitude (inner) loop tuned 5–10 times faster than the position (outer) loop?",
+        "explanation": "Time-scale separation: if the inner loop is much faster, the outer loop sees an (almost) ideal tilt actuator and can be designed on the simple model ẍ = gθ.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "So the outer loop can treat the attitude as if it reached its setpoint instantly",
+          "Because attitude sensors are more accurate than position sensors",
+          "To save battery",
+          "Because the position loop is unstable otherwise even with perfect attitude"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m6.t6-2.q3",
+        "prompt": "A 1 kg drone uses a PD position loop with k_p = 4 s⁻² and no integral term. A steady wind causes a 0.9 N drag force. How far downwind does it settle?",
+        "explanation": "At steady state m·k_p·e = 0.9 N, so e = 0.9 / (1 · 4) = 0.225 m. An integral term removes this offset.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 0.225,
+        "tolerance": 0.005,
+        "unit": "m"
+      },
+      {
+        "id": "rd.m6.t6-2.q4",
+        "prompt": "The geometric SO(3) attitude controller of Lee et al. converges from every initial attitude, including exactly upside down with zero rate.",
+        "explanation": "It is almost globally stable: at a 180° error e_R = 0 and the body is at an unstable equilibrium. From any other attitude (e.g. 170°) it converges.",
+        "status": "ready",
+        "difficulty": "senior",
+        "type": "truefalse",
+        "answer": false
+      },
+      {
+        "id": "rd.m6.t6-2.q5",
+        "prompt": "Minimum-snap trajectory with degree-7 polynomial segments and fixed segment times: at the optimum, which derivatives are continuous at interior waypoints?",
+        "explanation": "The optimality conditions of ∫(p⁽⁴⁾)² make the solution a degree-7 spline that is C⁶ at interior knots, which gives exactly 8 equations per segment.",
+        "status": "ready",
+        "difficulty": "senior",
+        "type": "mcq",
+        "options": [
+          "Derivatives 1 to 6",
+          "Derivatives 1 to 3 only",
+          "Derivatives 1 to 4 only",
+          "Only position"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m6.t6-2.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Hover linearisation",
+      "statement": "Linearise at hover. Show that a pitch angle makes x accelerate as g·θ.",
+      "reference_answer": "ẍ = g·θ",
+      "hints": [
+        "The first three rows just say that positions integrate velocities.",
+        "Differentiate (T/m)·sin θ with respect to θ at θ = 0, T = mg: you get g.",
+        "δT enters z̈ with 1/m, τ enters θ̈ with 1/J."
+      ],
+      "files": {
+        "statement_mdx": "t6-2-quadrotor-control/tasks/L1.mdx",
+        "starter": "t6-2-quadrotor-control/tasks/L1_starter.py",
+        "tests_visible": "t6-2-quadrotor-control/tasks/L1_tests_visible.py",
+        "tests_hidden": "t6-2-quadrotor-control/tasks/L1_tests_hidden.py",
+        "solution": "t6-2-quadrotor-control/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m6.t6-2.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Cascaded PID",
+      "statement": "Implement a cascaded PID.",
+      "hints": [
+        "Outer loop: a = k_p·e + k_i·∫e − k_d·v; then θ_d = atan2(a_x, g + a_z) and T = m·|(a_x, g + a_z)|.",
+        "Freeze or clamp the integrator during large errors (anti-windup), or the waypoint jumps make it overshoot.",
+        "Make the inner loop about ten times faster than the outer loop (e.g. 20 rad/s against 2–3 rad/s)."
+      ],
+      "files": {
+        "statement_mdx": "t6-2-quadrotor-control/tasks/L2.mdx",
+        "starter": "t6-2-quadrotor-control/tasks/L2_starter.py",
+        "tests_visible": "t6-2-quadrotor-control/tasks/L2_tests_visible.py",
+        "tests_hidden": "t6-2-quadrotor-control/tasks/L2_tests_hidden.py",
+        "solution": "t6-2-quadrotor-control/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m6.t6-2.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Geometric SO(3) attitude control",
+      "statement": "Implement a geometric SO(3) attitude controller (Lee et al.) and test it with large flips.",
+      "hints": [
+        "vee(hat(w)) = w; hat(w) @ b = np.cross(w, b).",
+        "e_R uses R_d.T @ R − R.T @ R_d, not R − R_d.",
+        "For desired_rotation, normalise b2 = b3 × b1c before computing b1 = b2 × b3."
+      ],
+      "files": {
+        "statement_mdx": "t6-2-quadrotor-control/tasks/L3.mdx",
+        "starter": "t6-2-quadrotor-control/tasks/L3_starter.py",
+        "tests_visible": "t6-2-quadrotor-control/tasks/L3_tests_visible.py",
+        "tests_hidden": "t6-2-quadrotor-control/tasks/L3_tests_hidden.py",
+        "solution": "t6-2-quadrotor-control/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m6.t6-2.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Minimum-snap trajectory",
+      "statement": "Generate a minimum-snap trajectory using differential flatness.",
+      "hints": [
+        "Build a row r(t, k) such that r @ c is the k-th derivative of Σ c_j t^j at t.",
+        "Equations: 2 per segment for waypoints, 3 + 3 rest conditions, 6 continuity equations per interior knot (derivatives 1–6).",
+        "Solve each axis (or all columns at once) with np.linalg.solve; the system is square."
+      ],
+      "files": {
+        "statement_mdx": "t6-2-quadrotor-control/tasks/L4.mdx",
+        "starter": "t6-2-quadrotor-control/tasks/L4_starter.py",
+        "tests_visible": "t6-2-quadrotor-control/tasks/L4_tests_visible.py",
+        "tests_hidden": "t6-2-quadrotor-control/tasks/L4_tests_hidden.py",
+        "solution": "t6-2-quadrotor-control/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Tedrake, Underactuated Robotics (MIT 6.8210 notes)",
+      "url": "https://underactuated.csail.mit.edu/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈8 h / 2 topics, rounded to 5 min",
+    "widget inferred from C.4 (drone-lab, used in Module 6)"
+  ]
+}

@@ -1,0 +1,11 @@
+# L2: Wyznacznik przez dopełnienia i odwrotność przez macierz dołączoną
+
+Zaimplementuj dla macierzy $3\times3$, bez `np.linalg` (podczas działania twojego kodu zablokowane są `det`, `inv`, `solve`, `pinv`, `slogdet` i `lstsq`):
+
+- `det3(A)`: rozwinięcie Laplace'a względem pierwszego wiersza, $\det A = \sum_j (-1)^{j} A_{0j} M_{0j}$ (indeksy od 0).
+- `adjugate3(A)`: transpozycja macierzy dopełnień algebraicznych. Jest określona także dla macierzy osobliwych i zawsze zachodzi $A\,\operatorname{adj}A = \det A\cdot I$.
+- `inv3(A, rtol=1e-12)`: $\operatorname{adj}A / \det A$. Zgłoś `ValueError`, gdy $|\det A| \le$ `rtol`$\cdot(\max|A_{ij}|)^3$. Próg musi być **względny**: $10^{-6}\,\operatorname{diag}(1,2,3)$ jest bardzo mała, ale doskonale odwracalna, a $10^{-8}$ razy macierz rzędu 2 jest osobliwa.
+
+Następnie porównaj obie funkcje z numpy na losowych macierzach.
+
+**Co jest testowane:** macierz z szybkiego sprawdzianu ($\det = 6$), $\det I = 1$, macierz osobliwa $[[1,2,3],[4,5,6],[7,8,9]]$ i jej macierz dołączona; 300 losowych macierzy z zakresu trzech rzędów wielkości porównanych z `np.linalg.det` / `inv` przy zablokowanym `np.linalg`; $A\operatorname{adj}A = \operatorname{adj}A\,A = \det A\cdot I$, także dla macierzy rzędu 2; $\det(XY) = \det X\det Y$, $\det X^\top = \det X$, $\det(2X) = 8\det X$, zmiana znaku przy zamianie wierszy; obrót ($\det = 1$, odwrotność = transpozycja) i odbicie ($\det = -1$); `ValueError` dla czterech macierzy (numerycznie) osobliwych i brak błędu dla bardzo małej, dobrze uwarunkowanej macierzy.

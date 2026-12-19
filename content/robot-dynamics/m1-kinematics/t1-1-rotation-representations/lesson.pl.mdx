@@ -1,0 +1,40 @@
+## Dlaczego to ważne
+
+Sterownik ramienia Franka, estymator stanu robota ANYmal i pętla regulacji orientacji drona przechowują orientację, ale każdy z nich wybiera inną reprezentację: macierze do składania układów współrzędnych, kwaterniony do filtracji i interpolacji, kąty Eulera do tego, co człowiek odczytuje na ekranie. Błędy na styku tych reprezentacji (transponowana macierz, zła kolejność kątów, kwaternion z odwróconym znakiem) należą do najczęstszych przyczyn tego, że robot obraca się w złą stronę.
+
+## Koncepcja
+
+**Macierz obrotu** (rotation matrix) $C_{AB}$ przyjmuje współrzędne wektora w układzie B i zwraca jego współrzędne w układzie A: ${}_A r = C_{AB}\, {}_B r$. Jej kolumny to osie układu B zapisane w układzie A. Każda macierz obrotu spełnia
+
+$$C^\top C = I, \qquad \det C = +1,$$
+
+zatem ma 9 liczb, ale tylko 3 stopnie swobody, a jej odwrotność jest jej transpozycją: $C_{BA} = C_{AB}^\top$.
+
+Obroty elementarne wokół osi układu współrzędnych to
+
+$$R_z(\psi) = \begin{bmatrix} \cos\psi & -\sin\psi & 0 \\ \sin\psi & \cos\psi & 0 \\ 0 & 0 & 1 \end{bmatrix},$$
+
+i analogicznie $R_x$, $R_y$ (w $R_y$ znak minus stoi w lewym dolnym elemencie).
+
+**Kąty Eulera (ZYX).** Trzy liczby $\chi = (z, y, x)$: odchylenie, pochylenie i przechylenie (yaw, pitch, roll), przy czym $C = R_z(z)\,R_y(y)\,R_x(x)$. Łatwo je odczytać, ale przy pochyleniu $y = \pm 90^\circ$ pierwszy i ostatni obrót odbywają się wokół tej samej fizycznej osi i jeden stopień swobody znika. To jest **blokada przegubu Cardana** (gimbal lock): w jej pobliżu małe zmiany orientacji wymagają ogromnych zmian kątów. Kąty XYZ mają ten sam problem, tylko w innym miejscu.
+
+**Reprezentacja oś–kąt i wektor obrotu.** Każdy obrót to obrót o kąt $\theta$ wokół osi jednostkowej $u$. Wektor obrotu $\phi = \theta u$ mieści obie te informacje w trzech liczbach, a wzór Rodriguesa zamienia go na macierz:
+
+$$C = I + \sin\theta\,[u]_\times + (1 - \cos\theta)\,[u]_\times^2 .$$
+
+**Kwaterniony jednostkowe.** Cztery liczby, skalar na początku, z jednym więzem $\lVert q \rVert = 1$:
+
+$$q = \left(\cos\tfrac{\theta}{2},\; u \sin\tfrac{\theta}{2}\right).$$
+
+Nie mają osobliwości, a składa się je iloczynem Hamiltona $q_{AC} = q_{AB} \otimes q_{BC}$. Z powodu połowy kąta $q$ i $-q$ dają ten sam obrót (**podwójne pokrycie**, double cover); w tym kursie zwracamy reprezentanta z $w \ge 0$. Przy zamianie macierzy z powrotem na kwaternion traci się dokładność w pobliżu $180^\circ$; naprawia to metoda Shepperda.
+
+## Przykład obliczeniowy
+
+Obróć o $90^\circ$ wokół osi z i zapisz wynik w każdej reprezentacji.
+
+1. **Macierz.** Ponieważ $\cos 90^\circ = 0$ i $\sin 90^\circ = 1$: $R_z = \begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}$. Sprawdzenie: $R_z\,[1, 0, 0]^\top = [0, 1, 0]^\top$, więc oś x przechodzi na oś y. $\det R_z = 0\cdot 0 - (-1)\cdot 1 = 1$.
+2. **Kąty Eulera ZYX.** $\chi = (\pi/2, 0, 0)$.
+3. **Oś–kąt.** $u = (0, 0, 1)$, $\theta = \pi/2 \approx 1.5708$; wektor obrotu $(0, 0, 1.5708)$.
+4. **Kwaternion.** $\cos(\pi/4) = \sin(\pi/4) = \sqrt2/2 \approx 0.7071$, więc $q = (0.7071, 0, 0, 0.7071)$. Wektor $-q$ to ten sam obrót.
+5. **Powrót do macierzy.** Z kwaternionu $C_{12} = 2(xy - wz) = 2(0 - 0.7071 \cdot 0.7071) = -1$ oraz $C_{21} = 2(xy + wz) = 1$, co zgadza się z krokiem 1.
+6. **Sprawdzenie blokady przegubu Cardana.** Weź $\chi = (0.3, \pi/2, 0)$ oraz $\chi = (0, \pi/2, -0.3)$. Oba dają tę samą macierz: przy pochyleniu $90^\circ$ odchylenie i przechylenie kompensują się nawzajem.

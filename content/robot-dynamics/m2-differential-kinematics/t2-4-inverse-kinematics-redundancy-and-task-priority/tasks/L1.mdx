@@ -1,0 +1,8 @@
+# L1: Analytic 2R IK, both solutions
+
+Implement `ik_2r(p, l1, l2)` for a planar 2R arm. Return a list:
+
+- two solutions `[(q1, q2), (q1, q2)]` when the target is reachable, the one with $q_2 \ge 0$ first and the one with $q_2 \le 0$ second (at the workspace boundary both are the same),
+- `[]` when $|p|$ is outside $\big[\,|l_1 - l_2|,\ l_1 + l_2\big]$.
+
+Angles in radians, wrapped to $(-\pi, \pi]$. Guard against round-off at the boundary by clipping $\cos q_2$ to $[-1, 1]$ when it lies within $10^{-12}$ of it.

@@ -1,0 +1,22 @@
+Before writing a single line of a floating-base simulator, check that every term of
+$$M(q)\,\dot u + b(q, u) + g(q) = S^T \tau + J_c^T \lambda$$
+has the size you expect. Return the shapes as a dictionary.
+
+### Model
+
+- 3D base with a quaternion: $n_q = 7 + n_j$, $n_u = 6 + n_j$, with $n_j$ = legs × joints per leg.
+- Every joint is actuated, so $\tau \in \mathbb{R}^{n_j}$ and the selection matrix $S$ picks the joint rows of $u$.
+- Each contact is a point contact with a 3D force, so $\lambda$ stacks `contact_dim` numbers per contact.
+
+### Your function
+
+```python
+def eom_dimensions(n_legs=4, joints_per_leg=3, n_contacts=4, contact_dim=3):
+    """dict with keys "q", "u", "M", "b", "g", "S", "tau", "Jc", "lambda", values = shape tuples."""
+```
+
+Vectors are 1D shapes such as `(18,)`, matrices 2D such as `(18, 18)`.
+
+### What the tests check
+
+The quadruped with 4, 2 and 0 feet on the ground, a humanoid-like biped with 6 joints per leg and flat-foot contacts (`contact_dim=6`).

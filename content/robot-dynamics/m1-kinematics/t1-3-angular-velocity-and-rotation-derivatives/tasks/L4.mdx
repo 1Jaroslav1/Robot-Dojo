@@ -1,0 +1,18 @@
+# L4: Exponential-map integration
+
+For a constant body angular velocity `ω_B`, the exact orientation after a step `dt` is
+
+`C_(k+1) = C_k · exp([ω_B]× · dt)`
+
+and the matrix exponential of a skew matrix has a closed form (Rodrigues): with `θ = |ω|·dt` and `K = [ω/|ω|]×`,
+
+`exp([ω]× dt) = I + sin θ · K + (1 − cos θ) · K²`.
+
+Implement:
+
+- `rodrigues(omega, dt)`: the 3×3 matrix `exp([ω]× dt)`. When `θ` is tiny (say below 1e-8) use the series `I + [ω]× dt + ½([ω]× dt)²` so you never divide by zero.
+- `integrate_expmap(C0, omega_B, dt, n)`: apply `n` steps starting from `C0` and return the final 3×3 matrix.
+
+Because every step is an exact rotation, the result stays orthonormal and, for constant `ω`, equals `C0 · exp([ω]× · n·dt)` up to round-off, whatever the step size.
+
+**What is tested:** `rodrigues` against `Rz`, `Rx` for axis-aligned `ω`, `ω = 0` and `|ω|dt = 1e-12` (no `nan`), exactness of `integrate_expmap` for a large step against the one-shot closed form (to 1e-10), orthogonality after 1000 steps (to 1e-12), and right-multiplication from a random `C0`. A first-order update `I + [ω]× dt` fails the exactness test.

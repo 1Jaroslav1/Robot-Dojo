@@ -1,0 +1,24 @@
+Every cascaded quadrotor controller rests on one fact: near hover, tilting the thrust vector by a small angle $\theta$ makes the drone accelerate sideways at $g\,\theta$. Derive the hover linearisation that shows it.
+
+### Model
+
+A planar quadrotor in the $x$–$z$ plane (z up, gravity $-z$). Pitch $\theta$ is the rotation about $+y$; a positive $\theta$ tips body $z$ toward $+x$. Inputs are the thrust deviation $\delta T = T - mg$ and the pitch torque $\tau$; $J$ is the pitch inertia.
+
+$$
+\ddot x = \frac{T}{m}\sin\theta,\qquad \ddot z = \frac{T}{m}\cos\theta - g,\qquad \ddot\theta = \frac{\tau}{J}
+$$
+
+State order $s = (x, z, \theta, \dot x, \dot z, \dot\theta)$, input order $u = (\delta T, \tau)$. Linearise $\dot s = f(s, u)$ at hover ($s = 0$, $u = 0$): $\dot s \approx A s + B u$.
+
+### Your function
+
+```python
+def hover_linearisation(m, J, g=9.81):
+    """Return (A, B): A is 6x6, B is 6x2, the Jacobians of f at hover."""
+```
+
+### What the tests check
+
+- $A$ and $B$ match a numerical Jacobian of the nonlinear model for several $m$, $J$.
+- The entry that couples pitch to forward acceleration equals $g$ (so $\ddot x = g\theta$), independent of mass.
+- All eigenvalues of $A$ are zero: the linear model is a chain of integrators (checked as $A^4 = 0$).

@@ -1,0 +1,13 @@
+# L1: Elementarne macierze obrotu
+
+Zapisz trzy elementarne macierze obrotu:
+
+- `rot_x(phi)`: obrót o `phi` wokół osi x
+- `rot_y(theta)`: obrót o `theta` wokół osi y
+- `rot_z(psi)`: obrót o `psi` wokół osi z
+
+Każda funkcja przyjmuje kąt w **radianach** i zwraca tablicę numpy 3×3. Stosuj konwencję tego kursu: macierz obrotu `C_AB` przekształca współrzędne z układu B do układu A, więc `rot_z(psi)` to macierz, której kolumny są obróconymi osiami x, y, z zapisanymi w układzie wyjściowym. Dodatni kąt oznacza obrót przeciwny do ruchu wskazówek zegara, gdy patrzysz wzdłuż osi w stronę początku układu (reguła prawej dłoni).
+
+Szybkie sprawdzenie: `rot_z(np.pi / 2) @ [1, 0, 0]` musi dać `[0, 1, 0]`.
+
+**Co jest testowane:** obrazy wersorów osi po obrocie o 90° dla wszystkich trzech macierzy (to wyłapuje transponowaną macierz lub pomyłkę znaku w `rot_y`), dokładne wartości elementów dla kilku kątów, ortonormalność `CᵀC = I` i `det C = +1` dla losowych kątów oraz składanie `rot_z(a) @ rot_z(b) = rot_z(a + b)`.

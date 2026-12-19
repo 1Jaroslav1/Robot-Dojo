@@ -1,0 +1,10 @@
+# L3: Cart-pole, derived and simulated
+
+A cart of mass `mc` slides on a horizontal rail (position $x$). A pole with a point mass `mp` at distance `l` hangs from a frictionless pivot on the cart. The pole angle $\theta$ is measured from the **downward vertical**, so the mass sits at $(x + l\sin\theta,\ -l\cos\theta)$. Gravity is along $-y$. A force $F$ pushes the cart; the pivot is unactuated, so $\tau = (F, 0)$. Use $q = (x, \theta)$.
+
+1. Derive $M(q)$, $b(q,\dot q)$ and $g(q)$ with Lagrange. Doing it in sympy offline is a good check, but the grader uses numpy only.
+2. Implement:
+   - `cartpole_M(q, mc, mp, l)`, `cartpole_b(q, qd, mc, mp, l)`, `cartpole_g(q, mc, mp, l, g=9.81)`
+   - `simulate_cartpole(q0, qd0, F, dt, n_steps, mc, mp, l)`: constant cart force `F`, returns `(Q, QD)`, two arrays of shape `(n_steps + 1, 2)`. Use RK4 on the state $(q, \dot q)$.
+
+The hidden tests run the pole from near upright for 2 s. With $F = 0$, energy and the horizontal momentum $p_x = (m_c+m_p)\dot x + m_p l\cos\theta\,\dot\theta$ must stay constant. With $F \neq 0$, $p_x$ must grow as $F t$.

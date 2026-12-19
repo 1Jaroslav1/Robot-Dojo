@@ -1,0 +1,15 @@
+# L4: Point–line and line–line distances
+
+**Derive** with cross products:
+
+- the distance from a point $p$ to the line $\{a + s\,d\}$: $\ \lVert (p - a) \times d\rVert / \lVert d \rVert$ (parallelogram area divided by its base);
+- the shortest distance between the lines $\{a_1 + s\,d_1\}$ and $\{a_2 + t\,d_2\}$: with $n = d_1 \times d_2$ it is $|(a_2 - a_1)\cdot n| / \lVert n\rVert$, and the closest points follow from $s = ((a_2 - a_1)\times d_2)\cdot n / \lVert n\rVert^2$, $t = ((a_2 - a_1)\times d_1)\cdot n / \lVert n\rVert^2$.
+
+**Implement** them robustly:
+
+- `point_line_distance(p, a, d)`; `ValueError` for $d = 0$.
+- `line_line_closest(a1, d1, a2, d2, tol=1e-12)` → `(dist, p1, p2)` with `p1` on line 1, `p2` on line 2 and $\lVert p_1 - p_2\rVert = $ `dist`. When $\lVert d_1 \times d_2\rVert \le$ `tol`$\,\lVert d_1\rVert\lVert d_2\rVert$ treat the lines as parallel and return `p1 = a1` and `p2` = the foot of the perpendicular from `a1` onto line 2. `ValueError` for a zero direction.
+
+This is the core of capsule–capsule collision checks between robot links.
+
+**What is tested:** point–line distances on 300 random cases (direction length and sign must not matter); 40 random skew line pairs against a **brute-force grid minimiser**, with the closest points on their lines and $p_1 - p_2$ perpendicular to both directions; intersecting lines (distance 0, both points at the intersection); 50 exactly parallel pairs with $d_2 = -2.5\,d_1$ (a naive formula divides 0 by rounding noise); a nearly parallel pair with $\lVert d_1 \times d_2\rVert \approx 10^{-15}$ whose closest points must not fly off to $10^{13}$; `ValueError` for zero directions.

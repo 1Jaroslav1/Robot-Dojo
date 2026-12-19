@@ -1,0 +1,35 @@
+## Why it matters
+
+Every time a Franka arm reports where its gripper is, it runs forward kinematics: joint encoders in, tool pose out. ANYmal does the same for each leg to know where its feet are. Forward kinematics (FK) is the base of everything later in the course: Jacobians, inverse kinematics and dynamics all start from it.
+
+## Concept
+
+A serial arm is a chain of rigid links joined by joints. Give every link a frame; each joint adds one transform that depends on its own angle:
+
+$$T_{0E}(q) = T_{01}(q_1)\,T_{12}(q_2)\cdots T_{n-1,n}(q_n)\,T_{nE}.$$
+
+**Planar 2R arm** (x–y plane, links $l_1$, $l_2$, $q_2$ relative to link 1):
+
+$$x = l_1\cos q_1 + l_2\cos(q_1 + q_2), \qquad y = l_1\sin q_1 + l_2\sin(q_1 + q_2).$$
+
+A 3R planar arm adds a third term, and the tool angle is $\varphi = q_1 + q_2 + q_3$.
+
+**Classic DH parameters.** Four numbers per joint fix each transform:
+
+$$T_{i-1,i} = R_z(\theta_i)\,T_z(d_i)\,T_x(a_i)\,R_x(\alpha_i),$$
+
+where $\theta_i$ is the joint angle about $z_{i-1}$, $d_i$ the offset along $z_{i-1}$, $a_i$ the link length along $x_i$ (the common normal between $z_{i-1}$ and $z_i$), and $\alpha_i$ the twist about $x_i$. *Modified* DH applies the $x$ motion first and attaches frames differently; never mix the two in one table.
+
+**Product of exponentials.** An alternative needing no DH frames: $T(q) = e^{[S_1]q_1}\cdots e^{[S_n]q_n} M$, with $M$ the home pose and $S_i$ the joint screw axes at home.
+
+**Workspace.** A 2R arm reaches every point at distance $r$ from its base with $|l_1 - l_2| \le r \le l_1 + l_2$: an annulus (a full disc only if $l_1 = l_2$).
+
+## Worked example
+
+A 2R arm has $l_1 = l_2 = 1$ m and $q = (0, 90^\circ)$.
+
+1. **Link 1.** It lies along x: elbow at $(l_1\cos 0, l_1\sin 0) = (1, 0)$.
+2. **Link 2.** Its absolute angle is $q_1 + q_2 = 90^\circ$, so it adds $(\cos 90^\circ, \sin 90^\circ) = (0, 1)$.
+3. **Tool.** $(1, 0) + (0, 1) = (1, 1)$ m.
+4. **Same with DH.** Rows $(a, \alpha, d, \theta) = (1, 0, 0, q_1)$ and $(1, 0, 0, q_2)$. $T_{01} = R_z(0)\,T_x(1)$ puts frame 1 at $(1, 0)$; $T_{12} = R_z(90^\circ)\,T_x(1)$ moves 1 m along the rotated x, which points along world y. The product puts the tool at $(1, 1)$ again.
+5. **Workspace check.** $r = \sqrt2 \approx 1.414$ lies between $|1 - 1| = 0$ and $2$, so the point is reachable.

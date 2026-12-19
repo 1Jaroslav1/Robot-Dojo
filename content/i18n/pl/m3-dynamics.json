@@ -1,0 +1,556 @@
+{
+  "locale": "pl",
+  "entries": {
+    "rd.m3": {
+      "title": "Dynamika",
+      "notes": [
+        "nagłówek w planie: \"Dynamika (≈18 h)\""
+      ]
+    },
+    "rd.m3.project": {
+      "title": "Projekt 3: Symulator dynamiki ramienia o 3 stopniach swobody",
+      "statement": "Zbuduj symulator płaskiego ramienia o 3 stopniach swobody (3-DoF) w płaszczyźnie pionowej, korzystając z własnych implementacji RNEA, CRBA i półniejawnej metody całkowania, z grawitacją i ładunkiem na końcówce. Testy ukryte uruchamiają pełne 20 s symulacji przy dt = 1 ms i sprawdzają dryf energii niezależnym modelem, porównują dynamikę odwrotną z modelem referencyjnym i podają Twój współczynnik czasu rzeczywistego. Interfejsem graficznym jest Laboratorium dynamiki w trybie ramienia.",
+      "pass_criteria": [
+        {
+          "id": "pc1",
+          "text": "Dryf energii < 0.5% w ciągu 20 s bez napędu i bez tarcia, przy dt = 1 ms"
+        },
+        {
+          "id": "pc2",
+          "text": "Dynamika odwrotna zgadza się z modelem referencyjnym w testach ukrytych"
+        },
+        {
+          "id": "pc3",
+          "text": "Symulator działa w czasie rzeczywistym w przeglądarce"
+        }
+      ],
+      "widget": {
+        "description": "Na podstawie C.4 Laboratorium dynamiki: wahadło, wahadło podwójne, wahadło na wózku, ramię; edycja mas; wybór metody całkowania i dt; wykres energii; macierz M(q) na żywo"
+      }
+    },
+    "rd.m3.test.a": {
+      "statement": "Wyprowadź równania ruchu zadanego układu o 2 stopniach swobody (przegub przesuwny + obrotowy).",
+      "rubric": [
+        "Położenia zapisane poprawnie: suwak na wysokości q1, masa punktowa w punkcie (l cos q2, q1 + l sin q2).",
+        "Energia kinetyczna zawiera człon sprzęgający m2 l cos q2 · q̇1 q̇2.",
+        "M = [[m1 + m2, m2 l cos q2], [m2 l cos q2, m2 l²]].",
+        "b = (−m2 l sin q2 · q̇2², 0) oraz g = ((m1 + m2) g, m2 g l cos q2).",
+        "Kod przechodzi testy ukryte."
+      ]
+    },
+    "rd.m3.test.b": {
+      "statement": "Zaimplementuj M(q) i g(q) oraz zalicz testy ukryte."
+    },
+    "rd.m3.test.c": {
+      "statement": "Wybierz i uzasadnij metodę całkowania dla układu sztywnego.",
+      "rubric": [
+        "Oblicza ω = √(k/m) = 100 rad/s oraz ω·h = 5 dla h = 0.05 s.",
+        "Stwierdza, że jawna metoda Eulera jest niestabilna dla oscylatora nietłumionego lub słabo tłumionego przy dowolnym kroku, a symplektyczna metoda Eulera (ω·h poniżej 2) i RK4 (ω·h poniżej około 2.8) są również niestabilne przy ω·h = 5.",
+        "Wybiera metodę niejawną, A-stabilną (np. wsteczną metodę Eulera) i podaje powód: rozwiązanie pozostaje ograniczone przy dowolnym kroku.",
+        "Wskazuje koszt: rozwiązanie jednego układu liniowego na krok (w postaci zamkniętej dla tego liniowego układu 2×2).",
+        "Wskazuje cenę: numeryczne tłumienie sztywnego modu drgań, akceptowalne tutaj, ale błędne dla wolnych modów, które mają znaczenie."
+      ]
+    },
+    "rd.m3.t3-1": {
+      "title": "Podstawy dynamiki ciała sztywnego",
+      "objectives": [
+        "masa, środek masy, tensor bezwładności i twierdzenie Steinera.",
+        "Pęd i moment pędu, równania Newtona–Eulera dla pojedynczego ciała oraz człon żyroskopowy ω × Iω."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz obliczyć tensor bezwładności prostopadłościanu, walca i pręta oraz przenieść go do innego układu współrzędnych za pomocą I_A = C·I_B·Cᵀ i przesunięcia z twierdzenia Steinera."
+        }
+      ],
+      "widget": {
+        "description": "Swobodnie unoszące się ciało sztywne (uchwyt w kształcie litery T, „T-handle”), które pokazuje efekt osi pośredniej (efekt Dżanibekowa)."
+      },
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L): strona kursu i notatki do wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (bezpłatna książka i nagrania wideo)"
+        },
+        {
+          "title": "R. Featherstone, Rigid Body Dynamics Algorithms (RNEA, CRBA, ABA)"
+        }
+      ],
+      "notes": [
+        "minuty wyznaczone: ≈18 h / 5 tematów, zaokrąglone do 5 min",
+        "L1: odpowiedź przeniesiona z treści zadania do reference_answer"
+      ]
+    },
+    "rd.m3.t3-1.q1": {
+      "prompt": "Cienki jednorodny pręt ma masę 3 kg i długość 2 m. Ile wynosi jego moment bezwładności względem osi przechodzącej przez jeden z końców, prostopadłej do pręta?",
+      "explanation": "I = mL²/3 = 3·4/3 = 4 kg·m²."
+    },
+    "rd.m3.t3-1.q2": {
+      "prompt": "Pełny walec ma masę 2 kg i promień 0.1 m. Ile wynosi jego moment bezwładności względem własnej osi symetrii?",
+      "explanation": "I = mr²/2 = 2·0.01/2 = 0.01 kg·m²."
+    },
+    "rd.m3.t3-1.q3": {
+      "prompt": "Ciało o masie 2 kg ma I_zz = 0.05 kg·m² względem swojego środka masy (COM). Środek masy znajduje się w r = (0.1, 0.2, 0) m od punktu P. Ile wynosi I_zz względem P?",
+      "explanation": "Twierdzenie Steinera: I_zz,P = I_zz + m(r_x² + r_y²) = 0.05 + 2·(0.01 + 0.04) = 0.15 kg·m²."
+    },
+    "rd.m3.t3-1.q4": {
+      "prompt": "Swobodne ciało o różnych głównych momentach bezwładności I1 < I2 < I3 wiruje bez działania momentu zewnętrznego. Obrót wokół której osi jest niestabilny?",
+      "explanation": "Efekt osi pośredniej (efekt Dżanibekowa): małe zaburzenia rosną wykładniczo tylko przy obrocie wokół osi I2, co powoduje przewracanie się uchwytu T.",
+      "options": [
+        "Oś największego momentu (I3)",
+        "Oś pośredniego momentu (I2)",
+        "Oś najmniejszego momentu (I1)",
+        "Żadna: bez momentu zewnętrznego każdy obrót jest stabilny"
+      ]
+    },
+    "rd.m3.t3-1.q5": {
+      "prompt": "Obrót tensora bezwładności do innego układu współrzędnych (I_A = C·I_B·Cᵀ) zmienia jego ślad.",
+      "explanation": "Przekształcenie przez podobieństwo z macierzą obrotu zachowuje wartości własne, więc ślad (ich suma) się nie zmienia."
+    },
+    "rd.m3.t3-1.L1": {
+      "title": "Moment bezwładności pręta względem jego końca",
+      "statement": "Oblicz moment bezwładności pręta względem jego końca.",
+      "hints": [
+        "Scałkuj r² dm wzdłuż pręta, gdzie dm = (m/L) dr, od 0 do L.",
+        "Dla prostopadłościanu każdy element diagonalny wykorzystuje dwie długości krawędzi prostopadłych do danej osi.",
+        "Pełny walec względem swojej osi to stos krążków: I_z = m r²/2. Dwa pozostałe elementy diagonalne to m(3r² + h²)/12."
+      ]
+    },
+    "rd.m3.t3-1.L2": {
+      "title": "Obrót i przesunięcie tensora bezwładności",
+      "statement": "Zaimplementuj przekształcenia tensora bezwładności (obrót i przesunięcie).",
+      "hints": [
+        "Obrót: C @ I @ C.T. Ślad i wartości własne nie mogą się zmienić.",
+        "Twierdzenie Steinera w postaci macierzowej: I + m * (r @ r * np.eye(3) - np.outer(r, r)).",
+        "W inertia_about_point najpierw wykonaj obrót, tak aby r_A i obrócony tensor bezwładności były w tym samym układzie."
+      ]
+    },
+    "rd.m3.t3-1.L3": {
+      "title": "Symulacja przewracania się uchwytu T",
+      "statement": "Zasymuluj ruch uchwytu T bez działania momentu zewnętrznego i odtwórz jego przewracanie się.",
+      "hints": [
+        "Równania Eulera w układzie ciała: w_dot = -(w × (I*w)) / I, gdzie I to wektor głównych momentów bezwładności.",
+        "Użyj RK4: jawna metoda Eulera dryfuje zbyt mocno, aby utrzymać energię w granicach 1e-4.",
+        "Przewrócenie wymaga małego zaburzenia: zacznij od w0 = (0.02, 6, 0.02) i obserwuj omega_2 przez około 5 s."
+      ]
+    },
+    "rd.m3.t3-1.L4": {
+      "title": "Sprawdzenie zachowania momentu pędu i energii",
+      "statement": "Zweryfikuj numerycznie zachowanie momentu pędu i energii. Wyjaśnij dryf obserwowany dla każdej metody całkowania.",
+      "hints": [
+        "Rozwiń E(w + h f) = E + h wᵀIf + (h²/2) fᵀIf i pokaż, że wᵀIf = 0 dla f = I⁻¹(−w × Iw).",
+        "Każdy krok metody Eulera dodaje dodatnią wielkość rzędu O(h²); w ustalonym przedziale czasu daje to O(h). Dwukrotne zmniejszenie dt zmniejsza dryf o połowę.",
+        "Błąd lokalny RK4 jest rzędu O(h⁵), więc jej dryf jest znikomy i nie ma stałego znaku."
+      ]
+    },
+    "rd.m3.t3-2": {
+      "title": "Formalizm Lagrange'a",
+      "objectives": [
+        "L = T − U oraz d/dt(∂L/∂q̇) − ∂L/∂q = τ.",
+        "Struktura M(q)q̈ + b(q,q̇) + g(q) = τ + Jᵀ F_ext."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz ręcznie wyprowadzić pełne równania ruchu ramienia 2R. Dla mas punktowych m1 i m2 na końcach członów: M11 = (m1 + m2)l1² + m2·l2² + 2m2·l1·l2·cos q2; M12 = m2·l2² + m2·l1·l2·cos q2; M22 = m2·l2²"
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz zaimplementować równania ruchu symbolicznie (sympy) i numerycznie."
+        }
+      ],
+      "widget": {
+        "description": "Wahadło podwójne. Edytuj masy i długości, włącz „Pokazuj M(q) na żywo”, aby zobaczyć macierz mas, i oglądaj wykres energii."
+      },
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L): strona kursu i notatki do wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (bezpłatna książka i nagrania wideo)"
+        },
+        {
+          "title": "R. Featherstone, Rigid Body Dynamics Algorithms (RNEA, CRBA, ABA)"
+        }
+      ],
+      "notes": [
+        "minuty wyznaczone: ≈18 h / 5 tematów, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m3.t3-2.q1": {
+      "prompt": "Ramię 2R, masy punktowe m1 = m2 = 1 kg w łokciu i na końcówce, l1 = l2 = 1 m, przy q2 = π/2. Podaj M11, M12 i M22.",
+      "explanation": "cos q2 = 0, więc M11 = (m1+m2)l1² + m2l2² = 3, M12 = m2l2² = 1 oraz M22 = m2l2² = 1."
+    },
+    "rd.m3.t3-2.q2": {
+      "prompt": "Wahadło (m = 1 kg, l = 0.5 m, q mierzone od pionu skierowanego w dół) jest utrzymywane w bezruchu przy q = π/2. Jakiego momentu silnika to wymaga?",
+      "explanation": "W spoczynku ml²q̈ = 0, więc τ = mgl·sin q = 1·9.81·0.5·1 = 4.905 N·m."
+    },
+    "rd.m3.t3-2.q3": {
+      "prompt": "Który człon w M(q)q̈ + b(q,q̇) + g(q) = τ jest kwadratowy względem prędkości w przegubach?",
+      "explanation": "b zawiera człony Coriolisa i odśrodkowe, które są iloczynami prędkości w przegubach.",
+      "options": [
+        "M(q)q̈",
+        "b(q, q̇)",
+        "g(q)",
+        "τ"
+      ]
+    },
+    "rd.m3.t3-2.q4": {
+      "prompt": "Które wyrażenie jest członem grawitacyjnym g(q)?",
+      "explanation": "−∂L/∂q zawiera +∂U/∂q, które przechodzi na lewą stronę równania jako g(q).",
+      "options": [
+        "∂U/∂q",
+        "∂T/∂q",
+        "d/dt(∂L/∂q̇)",
+        "−∂U/∂q"
+      ]
+    },
+    "rd.m3.t3-2.q5": {
+      "prompt": "Macierz mas płaskiego ramienia 2R zależy od kąta w barku q1.",
+      "explanation": "Energia kinetyczna zależy tylko od względnej geometrii członów, więc M zależy od q2, ale nie od q1. Od q1 zależy natomiast grawitacja."
+    },
+    "rd.m3.t3-2.L1": {
+      "title": "Równanie ruchu wahadła prostego",
+      "statement": "Wyprowadź równanie ruchu wahadła prostego: ml²q̈ + mgl·sin q = τ.",
+      "hints": [
+        "Masa znajduje się w punkcie (l sin q, −l cos q), więc T = ½ m l² q̇² oraz U = −m g l cos q.",
+        "Dynamika prosta dzieli przez m l²; dynamika odwrotna mnoży przez tę wielkość.",
+        "Sprawdź bilans mocy: dE/dt musi być równe q̇·τ."
+      ]
+    },
+    "rd.m3.t3-2.L2": {
+      "title": "Równania ruchu ramienia 2R a sympy",
+      "statement": "Wyprowadź ręcznie równania ruchu ramienia 2R i sprawdź je w sympy.",
+      "hints": [
+        "Zapisz prędkości łokcia i końcówki, podnieś je do kwadratu i pogrupuj wyrazy przy q̇1², q̇1q̇2 i q̇2², aby odczytać M.",
+        "Dla h = m2 l1 l2 sin q2: b = (−h(2q̇1q̇2 + q̇2²), h q̇1²).",
+        "Grawitacja działa wzdłuż −y: U = g(m1 y1 + m2 y2), więc g(q) zawiera wyrazy z cos q1 i cos(q1 + q2)."
+      ]
+    },
+    "rd.m3.t3-2.L3": {
+      "title": "Wahadło na wózku w sympy",
+      "statement": "Wyprowadź równania wahadła na wózku w sympy i zasymuluj je.",
+      "hints": [
+        "Masa wahadła znajduje się w punkcie (x + l sin θ, −l cos θ). Zróżniczkuj i podnieś do kwadratu, aby otrzymać T.",
+        "M = [[mc + mp, mp l cos θ], [mp l cos θ, mp l²]]; tylko wiersz wózka ma człon prędkościowy: −mp l sin θ θ̇².",
+        "Pęd poziomy p_x = ∂L/∂ẋ zmienia się tylko pod wpływem F, więc dp_x/dt = F. To dobre samodzielne sprawdzenie."
+      ]
+    },
+    "rd.m3.t3-2.L4": {
+      "title": "Przestrzenne ramię 3R z tabeli członów",
+      "statement": "Automatycznie wyprowadź równania ruchu przestrzennego ramienia 3R z rozłożoną bezwładnością członów na podstawie tabeli członów.",
+      "hints": [
+        "Wykonaj raz kinematykę prostą i zapamiętaj dla każdego przegubu początek o_j w układzie świata, oś z_j oraz dla każdego członu jego macierz obrotu R_i i środek masy c_i.",
+        "Kolumna j jakobianu środka masy (j ≤ i): część liniowa z_j × (c_i − o_j), część kątowa z_j. Użyj tensora bezwładności w układzie świata R I Rᵀ.",
+        "Aby obliczyć b, zbuduj dM/dq_k różnicami centralnymi, a następnie b = (Σ_k dM/dq_k q̇_k) q̇ − ½ [q̇ᵀ dM/dq_k q̇]_k."
+      ]
+    },
+    "rd.m3.t3-3": {
+      "title": "Rzutowane równania Newtona–Eulera i algorytmy rekurencyjne",
+      "objectives": [
+        "M = Σ(J_Sᵢᵀ·m·J_Sᵢ + J_Rᵢᵀ·I·J_Rᵢ) (rzutowane równania Newtona–Eulera stosowane na ETH), rekurencyjny algorytm Newtona–Eulera (RNEA) dla dynamiki odwrotnej oraz algorytm złożonego ciała sztywnego (CRBA, composite rigid-body algorithm) dla M(q)."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Wynik Twojego RNEA zgadza się z równaniami ruchu z formalizmu Lagrange'a z dokładnością 1e-9 dla losowych stanów."
+        },
+        {
+          "id": "ac2",
+          "text": "Twój CRBA daje symetryczną, dodatnio określoną macierz M."
+        }
+      ],
+      "widget": {
+        "description": "Na podstawie C.4 Laboratorium dynamiki: wahadło, wahadło podwójne, wahadło na wózku, ramię; edycja mas; wybór metody całkowania i dt; wykres energii; macierz M(q) na żywo"
+      },
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L): strona kursu i notatki do wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (bezpłatna książka i nagrania wideo)"
+        },
+        {
+          "title": "R. Featherstone, Rigid Body Dynamics Algorithms (RNEA, CRBA, ABA)"
+        }
+      ],
+      "notes": [
+        "minuty wyznaczone: ≈18 h / 5 tematów, zaokrąglone do 5 min",
+        "widżet wywnioskowany z C.4 (dynamics-lab, używany w T0.6, moduł 3)"
+      ]
+    },
+    "rd.m3.t3-3.q1": {
+      "prompt": "Jaka jest złożoność obliczeniowa RNEA (dynamiki odwrotnej) dla łańcucha szeregowego o n przegubach?",
+      "explanation": "Jeden przebieg na zewnątrz i jeden w kierunku podstawy, a każdy z nich odwiedza każdy człon jeden raz.",
+      "options": [
+        "O(n)",
+        "O(n²)",
+        "O(n³)",
+        "O(2ⁿ)"
+      ]
+    },
+    "rd.m3.t3-3.q2": {
+      "prompt": "Zastosuj sumę jakobianów dla ramienia 2R z masami punktowymi m1 = m2 = 1 kg, l1 = l2 = 1 m, przy q = (0, π/2). Podaj M11, M12 i M22.",
+      "explanation": "J1ᵀJ1 = [[1,0],[0,0]], J2ᵀJ2 = [[2,1],[1,1]]; ich suma to [[3,1],[1,1]], zgodnie z formalizmem Lagrange'a."
+    },
+    "rd.m3.t3-3.q3": {
+      "prompt": "Wywołujesz RNEA z q̇ = 0, q̈ = e_i (wektor jednostkowy) i wyłączoną grawitacją. Co zwraca?",
+      "explanation": "Bez prędkości i bez grawitacji τ = M(q)e_i, czyli kolumna i macierzy M. Wywołanie n razy buduje M (CRBA jest szybszym sposobem).",
+      "options": [
+        "Kolumnę i macierzy M(q)",
+        "Wiersz i macierzy Coriolisa",
+        "Wektor grawitacji",
+        "Zero"
+      ]
+    },
+    "rd.m3.t3-3.q4": {
+      "prompt": "Jak RNEA zwykle uwzględnia grawitację?",
+      "explanation": "Nadanie podstawie przyspieszenia g skierowanego w górę jest równoważne działaniu grawitacji na każdy człon, bez dodatkowego kosztu.",
+      "options": [
+        "Nadaje podstawie fikcyjne przyspieszenie −g_vec (w górę), które propaguje się do każdego członu",
+        "Na końcu dodaje m_i·g_vec do każdego momentu w przegubie",
+        "Wykonuje osobny przebieg tylko dla grawitacji",
+        "Nie może uwzględnić grawitacji"
+      ]
+    },
+    "rd.m3.t3-3.q5": {
+      "prompt": "CRBA oblicza dynamikę prostą q̈ bez tworzenia macierzy mas.",
+      "explanation": "CRBA buduje M(q); dynamika prosta wymaga potem rozwiązania układu równań. To algorytm ciała przegubowego (ABA) pomija M."
+    },
+    "rd.m3.t3-3.L1": {
+      "title": "Macierz mas ramienia 2R jako suma jakobianów",
+      "statement": "Oblicz M dla ramienia 2R jako sumę jakobianów. Pokaż, że jest równa wynikowi z formalizmu Lagrange'a.",
+      "hints": [
+        "Masa 1 znajduje się w punkcie (l1 c1, l1 s1): jej jakobian ma zerową drugą kolumnę.",
+        "Masa 2 jest na końcówce: J2 = [[−l1 s1 − l2 s12, −l2 s12], [l1 c1 + l2 c12, l2 c12]].",
+        "M = m1 J1ᵀJ1 + m2 J2ᵀJ2. Masy punktowe nie mają członu obrotowego."
+      ]
+    },
+    "rd.m3.t3-3.L2": {
+      "title": "Płaski algorytm RNEA",
+      "statement": "Zaimplementuj RNEA dla łańcuchów płaskich.",
+      "hints": [
+        "Przechowuj kąt bezwzględny θ, prędkość kątową ω i przyspieszenie kątowe α jako sumy narastające q, q̇ i q̈.",
+        "Przyspieszenie punktu w odległości d wzdłuż członu: a_joint + α d (−sin θ, cos θ) − ω² d (cos θ, sin θ).",
+        "Zacznij od a_base = (0, g). W przebiegu wstecz licz momenty względem przegubu danego członu: τ_i to właśnie ten moment."
+      ]
+    },
+    "rd.m3.t3-3.L3": {
+      "title": "Przestrzenne algorytmy RNEA i CRBA",
+      "statement": "Zaimplementuj RNEA i CRBA dla łańcuchów przestrzennych, weryfikowane względem biblioteki referencyjnej (Pinocchio) w ukrytych przypadkach testowych.",
+      "hints": [
+        "Propaguj przyspieszenie początku układu przegubu z użyciem ω i ω̇ poprzedniego członu: a_o,i = a_o,i−1 + ω̇ × d + ω × (ω × d).",
+        "ω̇_i = ω̇_i−1 + z_i q̈_i + ω_i−1 × z_i q̇_i. Ostatni wyraz łatwo pominąć.",
+        "CRBA: buduj ciało złożone (masa, środek masy, tensor bezwładności względem środka masy) od końcówki. Dla jednostkowego q̈_i: F = m_C z_i × (c_C − o_i), N = I_C z_i, M_ji = z_j·(N + (c_C − o_j) × F)."
+      ]
+    },
+    "rd.m3.t3-3.L4": {
+      "title": "Porównanie wydajności algorytmu ciała przegubowego",
+      "statement": "Zaimplementuj algorytm ciała przegubowego (ABA, O(n)) dla dynamiki prostej i porównaj jego wydajność z rozwiązaniem układu równań o koszcie O(n³).",
+      "hints": [
+        "Przebieg 1: v_i = v_i−1 + S_i q̇_i, c_i = v_i × S_i q̇_i, p_i = v_i ×* I_i v_i.",
+        "Przebieg 2 (od końcówki do podstawy): U = I^A S, D = Sᵀ U, u = τ − Sᵀ p^A; człon poprzedzający otrzymuje I^A − U Uᵀ/D oraz p^A + I^a c + U u/D.",
+        "Przebieg 3 (od podstawy do końcówki): a_0 = (0, 0, g), q̈_i = (u_i − U_iᵀ(a_i−1 + c_i))/D_i, a_i = a_i−1 + c_i + S_i q̈_i."
+      ]
+    },
+    "rd.m3.t3-4": {
+      "title": "Właściwości równań ruchu i siły zewnętrzne",
+      "objectives": [
+        "M jest symetryczna i dodatnio określona, Ṁ − 2C jest skośnie symetryczna, bilans energii, wpływ zewnętrznych sił i momentów (wrench) przez Jᵀ F oraz kontakty jako więzy."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz zweryfikować numerycznie wszystkie te właściwości."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz obliczyć momenty w przegubach potrzebne do utrzymania obciążenia na efektorze końcowym: τ = g(q) − Jᵀ F."
+        }
+      ],
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L): strona kursu i notatki do wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (bezpłatna książka i nagrania wideo)"
+        },
+        {
+          "title": "R. Featherstone, Rigid Body Dynamics Algorithms (RNEA, CRBA, ABA)"
+        }
+      ],
+      "notes": [
+        "minuty wyznaczone: ≈18 h / 5 tematów, zaokrąglone do 5 min",
+        "brak widżetu: C.4 Laboratorium dynamiki nie ma funkcji sił zewnętrznych ani kontaktu, więc żadne laboratorium nie pasuje jednoznacznie"
+      ]
+    },
+    "rd.m3.t3-4.q1": {
+      "prompt": "Ramię 2R, l1 = l2 = 1 m, masy punktowe m1 = m2 = 1 kg, wyprostowane poziomo (q = 0), trzyma na końcówce ładunek 1 kg. Podaj τ1 i τ2.",
+      "explanation": "g(q) = (29.43, 9.81), J = [[0,0],[2,1]], F_ext = (0, −9.81); τ = g − JᵀF_ext = (49.05, 19.62) N·m."
+    },
+    "rd.m3.t3-4.q2": {
+      "prompt": "N = Ṁ − 2C zbudowano z symboli Christoffela. Ile wynosi zᵀ N z dla dowolnego wektora z?",
+      "explanation": "N jest skośnie symetryczna, więc jej forma kwadratowa jest równa zeru dla każdego z."
+    },
+    "rd.m3.t3-4.q3": {
+      "prompt": "Każda macierz C spełniająca C(q, q̇)q̇ = b(q, q̇) sprawia, że Ṁ − 2C jest skośnie symetryczna.",
+      "explanation": "Wiele macierzy C odtwarza b, ale tylko wybór oparty na symbolach Christoffela gwarantuje skośną symetrię."
+    },
+    "rd.m3.t3-4.q4": {
+      "prompt": "W danej konfiguracji elipsoida prędkości ma półoś o długości σ w kierunku u. Jaka jest półoś elipsoidy sił w kierunku u?",
+      "explanation": "Obie elipsoidy mają wspólne lewe wektory osobliwe macierzy J; półosie prędkości to σ_i, a półosie sił to 1/σ_i (dualność kinetostatyczna).",
+      "options": [
+        "σ",
+        "1/σ",
+        "σ²",
+        "Jest skierowana w innym kierunku"
+      ]
+    },
+    "rd.m3.t3-4.q5": {
+      "prompt": "Robot musi naciskać na ścianę siłą F_d (siła wywierana przez robota). Jaki moment w przegubach jest do tego potrzebny w spoczynku? Konwencja: M q̈ + b + g = τ + Jᵀ F_ext.",
+      "explanation": "Ściana oddziałuje na robota siłą F_ext = −F_d, więc τ = g − JᵀF_ext = g + JᵀF_d.",
+      "options": [
+        "τ = g(q) + Jᵀ F_d",
+        "τ = g(q) − Jᵀ F_d",
+        "τ = Jᵀ F_d",
+        "τ = g(q)"
+      ]
+    },
+    "rd.m3.t3-4.L1": {
+      "title": "Momenty statyczne przy ładunku",
+      "statement": "Oblicz momenty statyczne potrzebne do utrzymania ładunku 1 kg ramieniem 2R.",
+      "hints": [
+        "F_ext to siła działająca na robota: wiszący ładunek ciągnie w dół, F_ext = (0, −m_p g).",
+        "τ = g(q) − Jᵀ F_ext. Sprawdzenie: ładunek m_p na końcówce jest równoważny ramieniu z masą końcówki m2 + m_p.",
+        "Gdy ramię jest skierowane pionowo w górę, grawitacja nie ma ramienia siły i wszystkie momenty są zerowe."
+      ]
+    },
+    "rd.m3.t3-4.L2": {
+      "title": "Skośna symetria Ṁ − 2C",
+      "statement": "Zweryfikuj numerycznie, że Ṁ − 2C jest skośnie symetryczna.",
+      "hints": [
+        "Od q2 zależą tylko M11 i M12: dM/dq2 = [[−2h, −h], [−h, 0]], gdzie h = m2 l1 l2 sin q2.",
+        "Macierz Christoffela: C = [[−h q̇2, −h(q̇1 + q̇2)], [h q̇1, 0]].",
+        "Ṁ = (dM/dq2) q̇2. Sprawdź numerycznie, że N + Nᵀ = 0 dla kilku losowych stanów."
+      ]
+    },
+    "rd.m3.t3-4.L3": {
+      "title": "Elipsoida sił",
+      "statement": "Oblicz elipsoidę sił (dualność z elipsoidą prędkości).",
+      "hints": [
+        "np.linalg.svd(J) zwraca U, s, Vt, przy czym s jest już posortowane malejąco.",
+        "Półosie elipsoidy sił to 1/s; odwróć kolejność zarówno półosi, jak i osi, aby półosie pozostały posortowane malejąco.",
+        "Samodzielne sprawdzenie: dla każdej osi siły F = r·u musi spełniać Fᵀ J Jᵀ F = 1."
+      ]
+    },
+    "rd.m3.t3-4.L4": {
+      "title": "Dynamika z więzami przy kontakcie",
+      "statement": "Dodaj więz kontaktowy J_c·q̈ + J̇_c·q̇ = 0. Wyznacz siłę kontaktu (dynamika z więzami).",
+      "hints": [
+        "Zbuduj K = [[M, −Jcᵀ], [Jc, 0]] za pomocą np.block i rozwiąż K x = [τ − h; −J̇c q̇].",
+        "λ to siła działająca na robota; przy powyższej konwencji znaków wchodzi do równań jako +Jcᵀλ.",
+        "Dla przypiętego ramienia 2R w spoczynku b = 0 i J̇c q̇ = 0, więc h = g(q)."
+      ]
+    },
+    "rd.m3.t3-5": {
+      "title": "Symulacja i metody całkowania numerycznego",
+      "objectives": [
+        "dynamika prosta q̈ = M⁻¹(τ − b − g).",
+        "Jawna metoda Eulera, półniejawna (symplektyczna) metoda Eulera i RK4.",
+        "Krok całkowania, stabilność i dryf energii."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz wyjaśnić i pokazać, dlaczego jawna metoda Eulera zwiększa energię wahadła, a symplektyczna metoda Eulera nie powoduje dryfu."
+        }
+      ],
+      "widget": {
+        "description": "To samo wahadło podwójne symulowane trzema metodami całkowania obok siebie. Suwaki sterują dt, widoczny jest też wykres energii."
+      },
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L): strona kursu i notatki do wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (bezpłatna książka i nagrania wideo)"
+        },
+        {
+          "title": "R. Featherstone, Rigid Body Dynamics Algorithms (RNEA, CRBA, ABA)"
+        }
+      ],
+      "notes": [
+        "minuty wyznaczone: ≈18 h / 5 tematów, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m3.t3-5.q1": {
+      "prompt": "Wahadło bez tarcia jest symulowane przez długi czas ze stałym krokiem. Która metoda całkowania sprawia, że jego energia stale rośnie?",
+      "explanation": "Jawna metoda Eulera „pompuje” energię do oscylatorów; symplektyczna metoda Eulera utrzymuje ją w ograniczonym zakresie; RK4 powoli traci jej znikomą ilość.",
+      "options": [
+        "Jawna metoda Eulera",
+        "Półniejawna (symplektyczna) metoda Eulera",
+        "RK4",
+        "Żadna z nich"
+      ]
+    },
+    "rd.m3.t3-5.q2": {
+      "prompt": "Przez jaki czynnik jawna metoda Eulera mnoży energię oscylatora liniowego o ω = 10 rad/s w każdym kroku h = 0.01 s?",
+      "explanation": "Czynnik wynosi 1 + ω²h² = 1 + 100·0.0001 = 1.01: wzrost o 1% na krok."
+    },
+    "rd.m3.t3-5.q3": {
+      "prompt": "Półniejawna metoda Eulera dla oscylatora nietłumionego jest stabilna, dopóki ω·h jest mniejsze od 2. Jaki jest największy stabilny krok dla ω = 100 rad/s?",
+      "explanation": "h_max = 2/ω = 0.02 s."
+    },
+    "rd.m3.t3-5.q4": {
+      "prompt": "Klasyczna metoda RK4 jest metodą symplektyczną.",
+      "explanation": "RK4 nie jest symplektyczna; jej błąd energii jest znikomy w pojedynczym kroku, ale w długich symulacjach powoli dryfuje."
+    },
+    "rd.m3.t3-5.q5": {
+      "prompt": "Która aktualizacja odpowiada półniejawnej (symplektycznej) metodzie Eulera?",
+      "explanation": "Najpierw prędkość, potem położenie z nową prędkością. Opcja 2 to jawna metoda Eulera.",
+      "options": [
+        "q̇⁺ = q̇ + h q̈(q), następnie q⁺ = q + h q̇⁺",
+        "q⁺ = q + h q̇, następnie q̇⁺ = q̇ + h q̈(q)",
+        "q⁺ = q + h q̇⁺, gdzie q̇⁺ wyznacza się z równania niejawnego względem q⁺",
+        "Średnia z nachyleń jawnej metody Eulera na początku i na końcu kroku"
+      ]
+    },
+    "rd.m3.t3-5.L1": {
+      "title": "Wahadło w jawnej metodzie Eulera",
+      "statement": "Zasymuluj wahadło proste jawną metodą Eulera.",
+      "hints": [
+        "Obie aktualizacje korzystają ze starego stanu: oblicz q̈ z Q[k], zanim cokolwiek nadpiszesz.",
+        "Energia na jednostkę masy: ½ l² q̇² − g l cos q. Zadbaj, aby działało to na tablicach numpy.",
+        "Po 10 s przy dt = 0.01 z q0 = 1 rad energia powyżej najniższego punktu mniej więcej się podwaja."
+      ]
+    },
+    "rd.m3.t3-5.L2": {
+      "title": "Porównanie trzech metod całkowania",
+      "statement": "Porównaj 3 metody całkowania i narysuj wykres energii.",
+      "hints": [
+        "Symplektyczna metoda Eulera: najpierw zaktualizuj q̇, potem użyj nowego q̇ do obliczenia q.",
+        "RK4 dla stanu (q, q̇): cztery obliczenia nachylenia, wagi 1, 2, 2, 1 podzielone przez 6.",
+        "Narysuj E(t) dla wszystkich trzech: Euler rośnie, symplektyczny oscyluje wokół E0, RK4 wygląda płasko."
+      ]
+    },
+    "rd.m3.t3-5.L3": {
+      "title": "Tarcie w przegubie i ograniczenia ruchu",
+      "statement": "Dodaj tarcie w przegubie i ograniczenia ruchu (metodą funkcji kary).",
+      "hints": [
+        "Użyj np.tanh(qd / eps) dokładnie tak jak w treści zadania; twarda funkcja sign() daje inne liczby.",
+        "Tłumienie ogranicznika działa tylko wtedy, gdy przegub przekroczył ograniczenie.",
+        "Zsumuj momenty od grawitacji, tarcia i ogranicznika, podziel przez m l², a następnie wykonaj krok półniejawnej metody Eulera."
+      ]
+    },
+    "rd.m3.t3-5.L4": {
+      "title": "Odbijająca się piłka z kontaktami",
+      "statement": "Zaimplementuj krokowe całkowanie w czasie z kontaktami (LCP lub kontakt miękki) dla piłki odbijającej się od płaszczyzny.",
+      "hints": [
+        "Wnikanie δ = r − y. Brak siły, gdy δ ≤ 0; ogranicz k δ − c v od dołu zerem, aby podłoże nigdy nie ciągnęło.",
+        "Czas trwania kontaktu to π√(m/k), około 16 ms dla m = 0.5 kg i k = 2e4 N/m. dt = 5e-4 s daje około 30 kroków na kontakt.",
+        "Wykrywaj najwyższe punkty lotu tam, gdzie prędkość zmienia znak z dodatniego na niedodatni."
+      ]
+    }
+  }
+}

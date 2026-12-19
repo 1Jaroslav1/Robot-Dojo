@@ -1,0 +1,43 @@
+/** UI strings, namespace "task" (task cards, grader status, test results; English is the source). */
+const messages = {
+  levels: { easy: "easy", medium: "medium", hard: "hard", expert: "expert" },
+  optionalBlackBelt: "optional · black belt",
+  passed: "passed",
+  statementNotTranslated: "This task is not translated yet; it is shown in English.",
+  comingSoon: "The editor and tests for this task are being authored.",
+  editorLabel: "Python editor for {code}: {title}",
+  run: "Run",
+  runTitle: "Run the visible example tests",
+  noVisibleTests: "No visible tests for this task",
+  submit: "Submit",
+  submission: "Submission",
+  resetCode: "Reset code",
+  runHelp: "Run = visible tests · Submit = visible + hidden tests",
+  hint: "Hint {n}:",
+  showHint: "Show hint {n}/{total}",
+  referenceSolution: "Reference solution",
+  solutionReadOnly: "Reference solution (read only)",
+  solutionWarning: "Seeing the solution now ends your own attempt. Show it?",
+  showSolution: "Show solution",
+  showSolutionConfirm: "Show solution…",
+  keepTrying: "Keep trying",
+  solutionUnlock: {
+    one: "The solution unlocks after you pass, or after {count} failed submit ({fails}/{count}).",
+    other: "The solution unlocks after you pass, or after {count} failed submits ({fails}/{count}).",
+  },
+  grader: {
+    loading: "Loading the Python runtime (Pyodide + numpy, about 15 MB the first time)…",
+    running: "Running your code (10 s limit)…",
+    error: "Python runtime failed to load: {error}. Check your connection and try again.",
+  },
+  results: {
+    timeout: "Time limit exceeded",
+    infra: "Could not run: {error}",
+    loadError: "Your code raised an error before the tests ran",
+    none: "No tests ran",
+    passed: { one: "{passed}/{count} test passed", other: "{passed}/{count} tests passed" },
+    hidden: "hidden test {n}",
+    output: "Output (print)",
+  },
+} as const;
+export default messages;

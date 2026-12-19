@@ -1,0 +1,11 @@
+# L1: Inertia of a rod, a box and a cylinder
+
+Write three functions that return inertia values about the centre of mass (COM) or, for the rod, about its end.
+
+- `rod_end(m, L)`: scalar moment of inertia of a thin uniform rod of mass `m` and length `L` about an axis through one end, perpendicular to the rod.
+- `box_com(m, a, b, c)`: 3×3 inertia tensor of a solid box with side lengths `a`, `b`, `c` along the body x, y, z axes, about its COM.
+- `cylinder_com(m, r, h)`: 3×3 inertia tensor of a solid cylinder with radius `r` and height `h`, axis along body z, about its COM.
+
+All inputs are SI units (kg, m) and the outputs are in kg·m². Return numpy arrays for the tensors.
+
+Check: a 2 kg rod that is 0.6 m long gives `rod_end(2, 0.6) = 0.24`.

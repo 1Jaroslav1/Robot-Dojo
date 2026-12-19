@@ -1,0 +1,234 @@
+{
+  "id": "rd.m0.t0-3",
+  "code": "T0.3",
+  "slug": "linear-systems-rank-null-space-least-squares",
+  "file_slug": "t0-3-linear-systems-rank-null-space-least-squares",
+  "module_id": "rd.m0",
+  "order": 3,
+  "title": "Linear systems, rank, null space, least squares",
+  "minutes": 90,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "Ax = b and its three cases (one, none or infinitely many solutions), rank and the rank–nullity theorem, the column space and the null space, the normal equations and least squares, the pseudo-inverse, and where robotics needs them (redundant arms, over-determined calibration)."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can find the rank and a basis of the null space of a small matrix by hand.",
+      "verified_by": [
+        "task:rd.m0.t0-3.L1",
+        "quiz:rd.m0.t0-3.q1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can solve an over-determined system by least squares and explain the residual geometrically (it is orthogonal to the column space).",
+      "verified_by": [
+        "task:rd.m0.t0-3.L2",
+        "quiz:rd.m0.t0-3.q3"
+      ]
+    },
+    {
+      "id": "ac3",
+      "text": "You can explain when to use `np.linalg.solve`, `lstsq` and `pinv`, and why forming (AᵀA)⁻¹ is numerically worse.",
+      "verified_by": [
+        "task:rd.m0.t0-3.L3",
+        "quiz:rd.m0.t0-3.q5"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m0.t0-3.q1",
+        "prompt": "What is the rank of [[1, 0, 2], [0, 1, 3], [1, 1, 5]]?",
+        "explanation": "Row 3 = row 1 + row 2, and rows 1 and 2 are independent, so the rank is 2. Rank–nullity then gives a null space of dimension 3 − 2 = 1, spanned by (−2, −3, 1).",
+        "status": "ready",
+        "source_text": "What is the rank of [[1, 0, 2],[0, 1, 3],[1, 1, 5]]? Answer: 2.",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 2,
+        "tolerance": 0
+      },
+      {
+        "id": "rd.m0.t0-3.q2",
+        "prompt": "The 6×7 geometric Jacobian of a 7-DoF arm has rank 5 at some configuration. Give the dimension of its null space (joint motions that do not move the end effector) and the number of independent end-effector twist directions the arm cannot produce there.",
+        "explanation": "Rank–nullity on the 7 columns: 7 − 5 = 2 independent self-motions. The reachable twists form the column space (dimension 5) inside ℝ⁶, so 6 − 5 = 1 direction is lost (the left null space). The arm is redundant (null space ≥ 1 everywhere) and at this configuration also singular (rank < 6).",
+        "status": "ready",
+        "source_text": "A 3×5 matrix has rank 3. What is the dimension of its null space? Answer: 2.",
+        "difficulty": "senior",
+        "type": "numeric",
+        "answer": [
+          2,
+          1
+        ],
+        "tolerance": 0,
+        "answer_labels": [
+          "null space",
+          "lost twist directions"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-3.q3",
+        "prompt": "True or false: the least-squares residual b − Ax* is orthogonal to every column of A.",
+        "explanation": "That is the normal equations: Aᵀ(b − Ax*) = 0. Geometrically Ax* is the orthogonal projection of b onto the column space, and the residual is what is left over, perpendicular to that space.",
+        "status": "ready",
+        "source_text": "True or false: the least-squares residual b − Ax* is orthogonal to every column of A. Answer: true.",
+        "difficulty": "mid",
+        "type": "truefalse",
+        "answer": true
+      },
+      {
+        "id": "rd.m0.t0-3.q4",
+        "prompt": "Fit y = c0 + c1·t to the points (t, y) = (0, 1), (1, 2), (2, 4) by least squares. Give c0 and c1.",
+        "explanation": "A = [[1, 0], [1, 1], [1, 2]], AᵀA = [[3, 3], [3, 5]] and Aᵀy = (7, 10). det AᵀA = 6, so (c0, c1) = [[5, −3], [−3, 3]]·(7, 10) / 6 = (5/6, 9/6) = (0.833, 1.5). Residuals (1 − 0.833, 2 − 2.333, 4 − 3.833) = (0.167, −0.333, 0.167) sum to zero and are orthogonal to t = (0, 1, 2).",
+        "status": "ready",
+        "source_text": "Solve the least-squares problem for A = [[1],[1],[1]] and b = (1, 2, 6). Answer: 3.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          0.833333,
+          1.5
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "c0",
+          "c1"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-3.q5",
+        "prompt": "J is a 2×3 Jacobian of rank 2 and v a desired task velocity. Which numpy expression gives the joint velocity q̇ that achieves v exactly and has the smallest norm?",
+        "explanation": "J⁺ = Jᵀ(JJᵀ)⁻¹ for a full-row-rank J gives the minimum-norm exact solution. solve needs a square matrix. JᵀJ is 3×3 with rank 2, so it is singular: that formula is the over-determined least-squares one. Jᵀv (the Jacobian transpose) points in a useful direction but does not satisfy Jq̇ = v in general.",
+        "status": "ready",
+        "source_text": "Which numpy expression gives the minimum-norm solution of an under-determined system: `np.linalg.solve(A, b)`, `np.linalg.pinv(A) @ b` or `np.linalg.inv(A) @ b`? Answer: `np.linalg.pinv(A) @ b`.",
+        "difficulty": "senior",
+        "type": "mcq",
+        "options": [
+          "np.linalg.solve(J, v)",
+          "np.linalg.pinv(J) @ v",
+          "np.linalg.inv(J.T @ J) @ J.T @ v",
+          "J.T @ v"
+        ],
+        "answer": [
+          1
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m0.t0-3.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Rank and null space by hand",
+      "statement": "Find the rank and a null-space basis of [[1, 2, 3],[2, 4, 6],[1, 0, 1]].",
+      "reference_answer": "rank 2, null space spanned by (−1, −1, 1)",
+      "hints": [
+        "Eliminate to reduced row echelon form: pivot, scale the pivot row to 1, clear the column above AND below. Columns without a pivot are the free variables.",
+        "For each free variable f: set x_f = 1, the other free variables to 0, and read the pivot variables from R: x_p = −R[row of p, f].",
+        "Use a tolerance relative to max|A| when deciding that a pivot is zero, otherwise rounding noise like 1e-17 counts as a pivot and the rank comes out too large."
+      ],
+      "files": {
+        "statement_mdx": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L1.mdx",
+        "starter": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L1_starter.py",
+        "tests_visible": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L1_tests_visible.py",
+        "tests_hidden": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L1_tests_hidden.py",
+        "solution": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-3.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Line fit three ways",
+      "statement": "Fit a line y = a·x + b to 50 noisy points with the normal equations, with `lstsq` and with `pinv`, and compare the results.",
+      "hints": [
+        "The design matrix has one row (x_i, 1) per point; the unknowns are (a, b).",
+        "Weighted least squares is ordinary least squares after multiplying row i of A and y_i by √w_i.",
+        "If all x are equal, the two columns of A are parallel, AᵀA is singular and the line is not determined. pinv then picks the shortest (a, b) among all minimisers."
+      ],
+      "files": {
+        "statement_mdx": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L2.mdx",
+        "starter": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L2_starter.py",
+        "tests_visible": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L2_tests_visible.py",
+        "tests_hidden": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L2_tests_hidden.py",
+        "solution": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-3.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Normal equations vs QR",
+      "statement": "Show numerically that the normal equations lose about twice as many digits as QR on an ill-conditioned problem (a degree-10 polynomial fit), and explain it with κ(AᵀA) = κ(A)².",
+      "hints": [
+        "Householder: for column k take x = R[k:, k], set v = x + sign(x0)·|x|·e1, normalise, and apply R[k:, k:] −= 2 v (vᵀ R[k:, k:]). The sign choice avoids cancellation.",
+        "Accumulate Q by applying the same reflections from the right to an identity matrix: Q[:, k:] −= 2 (Q[:, k:] v) vᵀ. Keep the first n columns.",
+        "κ(AᵀA) = κ(A)²: the normal equations lose about 2·log10 κ(A) digits, QR about log10 κ(A). With κ(A) ≈ 2e7 that is roughly 13 versus 6–7 digits."
+      ],
+      "files": {
+        "statement_mdx": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L3.mdx",
+        "starter": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L3_starter.py",
+        "tests_visible": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L3_tests_visible.py",
+        "tests_hidden": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L3_tests_hidden.py",
+        "solution": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-3.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Minimum norm plus null-space objective",
+      "statement": "Find the minimum-norm solution of an under-determined system (3 equations, 7 unknowns), then add a secondary objective in the null space with x = A⁺b + (I − A⁺A)z. Verify that Ax = b still holds and that the secondary objective improves. This previews T2.4.",
+      "hints": [
+        "With A = U Σ Vᵀ, the pseudo-inverse is V Σ⁺ Uᵀ where Σ⁺ inverts only σ_i > rtol·σ_1 and puts 0 elsewhere. That cut-off is what keeps x bounded near a singularity.",
+        "I − A⁺A projects onto the null space: A(I − A⁺A) = 0, so adding (I − A⁺A)z never disturbs Ax = b.",
+        "For the weighted objective take the null-space basis Z = the rows of Vᵀ beyond the rank, write x = x0 + Z y and set the gradient in y to zero: (ZᵀWZ) y = ZᵀW (c − x0)."
+      ],
+      "files": {
+        "statement_mdx": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L4.mdx",
+        "starter": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L4_starter.py",
+        "tests_visible": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L4_tests_visible.py",
+        "tests_hidden": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L4_tests_hidden.py",
+        "solution": "t0-3-linear-systems-rank-null-space-least-squares/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "MIT 18.06SC Linear Algebra (OCW)",
+      "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/",
+      "note": "the four fundamental subspaces, least squares, the pseudo-inverse"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+      "note": "chapter 6: numerical inverse kinematics with the pseudo-inverse"
+    },
+    {
+      "title": "NumPy linear algebra reference (numpy.linalg)",
+      "url": "https://numpy.org/doc/stable/reference/routines.linalg.html",
+      "note": "solve, lstsq, pinv, matrix_rank and their rcond / tol arguments"
+    },
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 8 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

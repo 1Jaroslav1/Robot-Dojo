@@ -1,0 +1,22 @@
+Rozłóż wymagany wektor sił i momentów (wrench) na stopy płaskiego robota stojącego na nierównym podłożu. Każda stopa ma własną normalną do podłoża. Rozwiąż to jako zadanie QP i zgłoś, kiedy jest to niemożliwe.
+
+### Model
+
+- Stopy $p_i \in \mathbb{R}^2$ w płaszczyźnie x–z z jednostkowymi normalnymi do podłoża $n_i$; wektor styczny to $t_i = (n_{i,z}, -n_{i,x})$.
+- Niewiadome: siły stóp $f_i = (f_{i,x}, f_{i,z})$, czyli siły, którymi podłoże działa na robota.
+- Wymagany wypadkowy wektor sił i momentów względem środka masy $c$: $\sum_i f_i = (F_x, F_z)$ oraz $\sum_i (p_i - c)\times f_i = M_y$, gdzie $a \times b = a_x b_z - a_z b_x$.
+- Każda stopa: $0 \le f_i\cdot n_i \le f_{max}$ oraz $|f_i\cdot t_i| \le \mu\, f_i\cdot n_i$.
+- Funkcja celu: minimalizuj $\sum_i \|f_i\|^2$.
+
+Funkcja `solve_qp(H, f, A_eq, b_eq, A_in, b_in)` jest dostarczona ($\min \tfrac12 x^T H x + f^T x$, $A_{eq}x = b_{eq}$, $A_{in}x \le b_{in}$). Gdy żaden zestaw sił nie spełnia ograniczeń, zwróć `None` (wskazówka: QP ze zmiennymi swobodnymi, jak w T5.3 L4).
+
+### Twoja funkcja
+
+```python
+def distribute_wrench(feet, normals, com, wrench, mu, fmax):
+    """(k, 2) optimal foot forces, or None when the wrench cannot be produced."""
+```
+
+### Co sprawdzają testy
+
+Równowagę, stożki tarcia i ograniczenia sił, optymalność w porównaniu z referencyjnym QP oraz zwrócenie `None` w przypadku niedopuszczalnym (za małe tarcie dla żądanego pchnięcia).

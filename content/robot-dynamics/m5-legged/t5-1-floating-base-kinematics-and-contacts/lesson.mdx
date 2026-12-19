@@ -1,0 +1,28 @@
+## Why it matters
+
+An arm is bolted to a table; ANYmal, Spot and every humanoid are not. Their base floats, and the only thing that holds it up is a set of feet pressing on the ground. Before you can control such a robot you need coordinates that include the base, and a precise statement of what "a foot stays on the ground" means. That statement, $J_c u = 0$, sits inside every legged controller from static standing to running.
+
+## Concept
+
+**Generalised coordinates.** Stack the base pose and the joint angles:
+$$q = \begin{pmatrix} r_{IB} \\ \mathbf q_{IB} \\ q_j \end{pmatrix} \in \mathbb{R}^{3 + 4 + n_j},\qquad u = \begin{pmatrix} v_B \\ \omega_B \\ \dot q_j \end{pmatrix} \in \mathbb{R}^{6 + n_j}.$$
+With a quaternion the position vector has one more entry than the velocity vector, so in general $\dot q \ne u$; the two are linked by $\dot q = E(q)\,u$. A 12-joint quadruped has 19 position and 18 velocity coordinates.
+
+**Contact constraint.** The velocity of foot $i$ is linear in $u$: $\dot p_i = J_i(q)\,u$. For a 3D point foot,
+$$J_i = \begin{bmatrix} I_3 & -[p_i - r_{IB}]_\times & C_{IB}\, J_{leg,i} \end{bmatrix}$$
+when $v_B$ and $\omega_B$ are expressed in the world frame. A foot in firm contact does not move, so stacking the stance feet gives the **support (contact) Jacobian** and the constraint
+$$J_c(q)\,u = 0, \qquad J_c = \begin{bmatrix} J_1 \\ \vdots \\ J_k \end{bmatrix} \in \mathbb{R}^{3k \times n_u}.$$
+
+**Motions that keep the feet still** are exactly the null space of $J_c$: $u = N_c\,\xi$ with $J_c N_c = 0$. With four feet (12 constraints, 18 velocities) six base motions remain: the robot can shift and tilt its body without lifting a foot. Splitting $J_c = [J_b \;\; J_j]$ into base and joint columns, a desired base motion $u_b$ needs joint rates
+$$J_j\,\dot q_j = -J_b\,u_b .$$
+Each foot depends only on the base and its own leg, so $J_j$ is block diagonal and each leg can be solved on its own.
+
+## Worked example
+
+A planar leg (thigh and shank 0.25 m) hangs from a hip at the base origin. With the base at $(0, 0.4)$, $\theta = 0$, hip angle $\alpha = 0.4$ and knee angle $\beta = -0.8$:
+
+- Thigh angle $\varphi_1 = 0.4$, shank angle $\varphi_2 = -0.4$, with $d(\varphi) = (\sin\varphi, -\cos\varphi)$.
+- Knee $= (0.25\sin 0.4,\; 0.4 - 0.25\cos 0.4) = (0.0974,\; 0.1697)$; foot $=$ knee $+ (0.25\sin(-0.4),\; -0.25\cos 0.4) = (0,\; -0.0606)$.
+- Rotating a vector by $+90°$, $(a, b) \mapsto (-b, a)$, gives each Jacobian column: base $x$ → $(1, 0)$, base $z$ → $(0, 1)$, $\theta$ → $\perp(p - r_B) = (0.4606, 0)$, hip → $\perp(p - p_{hip}) = (0.4606, 0)$, knee → $\perp(p - p_{knee}) = (0.2303, -0.0974)$.
+
+To raise the base by $0.1$ m/s with the foot fixed: $J_j \dot q_j = -(0, 0.1)$ with $J_j = \begin{bmatrix}0.4606 & 0.2303\\ 0 & -0.0974\end{bmatrix}$, so $\dot\beta = 1.03$ rad/s and $\dot\alpha = -0.51$ rad/s: the knee straightens and the hip rotates back.

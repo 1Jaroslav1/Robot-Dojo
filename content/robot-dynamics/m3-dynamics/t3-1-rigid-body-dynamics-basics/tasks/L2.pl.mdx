@@ -1,0 +1,9 @@
+# L2: Obrót i przesunięcie tensora bezwładności
+
+Tensor bezwładności ciała zwykle znamy w jego własnym układzie B, względem środka masy. Algorytmy dynamiki potrzebują go w innym układzie A, a często również względem innego punktu. Zaimplementuj:
+
+- `rotate_inertia(C_AB, I_B)`: ten sam tensor bezwładności wyrażony w układzie A, $I_A = C_{AB}\, I_B\, C_{AB}^\top$.
+- `shift_inertia(I_com, m, r)`: twierdzenie Steinera. `I_com` jest liczony względem środka masy, a `r` (wektor 3-elementowy) to położenie środka masy względem nowego punktu odniesienia, w tym samym układzie. Zwróć $I_P = I_{com} + m\,(r^\top r\, E - r\, r^\top)$.
+- `inertia_about_point(I_com_B, m, C_AB, r_A)`: najpierw obrót, potem przesunięcie. `r_A` to położenie środka masy względem nowego punktu, w układzie A.
+
+Wszystkie tablice to tablice numpy o wymiarze 3×3 lub o długości 3.

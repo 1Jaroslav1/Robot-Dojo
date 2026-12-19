@@ -1,0 +1,13 @@
+# L2: Pairwise distances by broadcasting
+
+A lidar gives you a point cloud `P` of shape `(N, d)`. Collision checks and nearest-neighbour searches start from the matrix of all pairwise distances `D[i, j] = ‖p_i − q_j‖`.
+
+Implement:
+
+- `pairwise_distances(P, Q=None)`: `P` has shape `(N, d)`, `Q` shape `(M, d)`; return the `(N, M)` distance matrix. With `Q=None` use `Q = P`. Use the **difference-broadcast** method: `P[:, None, :] - Q[None, :, :]` has shape `(N, M, d)`; square, sum over the last axis, take the root. No Python loops.
+- `pairwise_loop(P)`: the same matrix for `Q = P` with two nested Python loops. It is your reference; use it to check the broadcast version on 50 points.
+- `nearest_neighbour(P)`: for every point the index of its nearest **other** point, shape `(N,)`, without loops. Hint: set the diagonal to `np.inf` before `argmin`.
+
+Write the shape of every intermediate array in a comment before you run it.
+
+**What is tested:** 1000 random 3D points against `np.linalg.norm` on sampled pairs, the loop version on 50 points, an exactly zero diagonal and exact symmetry, `d = 2`, two different clouds, a single point, duplicate points (distance 0, still each other's nearest neighbour), and that `pairwise_distances` and `nearest_neighbour` contain no Python loops.

@@ -1,0 +1,16 @@
+### Stability limit of force control (optional)
+
+A 1-DoF model of force control against a spring wall with stiffness $k_e$, sampled every $\Delta t$, with the force sensor one sample late. With penetration $x$ and velocity $v$:
+
+$$
+u_k = F_d + K_f\big(F_d - k_e x_{k-1}\big) - D v_k,\quad
+v_{k+1} = v_k + \tfrac{\Delta t}{m}\big(u_k - k_e x_k\big),\quad
+x_{k+1} = x_k + \Delta t\, v_{k+1}.
+$$
+
+1. `transition_matrix(k_env, Kf, m, D, dt)` returns the 3×3 matrix $A$ with $s_{k+1} = A s_k + \text{const}$ for the state $s_k = (x_k, v_k, x_{k-1})$.
+2. `stability_limit(Kf, m, D, dt)` returns the largest $k_e$ in $[1, 10^9]$ N/m for which the spectral radius of $A$ is below 1. Bisection on $\log_{10} k_e$ works well.
+
+**Hidden tests:** the matrix for two parameter sets; the limit for $K_f \in \{0, 0.5, 1, 2, 4\}$ ($m = 1$ kg, $D = 20$ N s/m, $\Delta t = 1$ ms) within 1 %, falling as $K_f$ grows; a simulation just below the limit decays and just above it grows.
+
+Then explain it with passivity: the delayed force feedback adds energy at high frequency, and a stiffer wall or a larger $K_f$ raises the loop gain until that energy is no longer dissipated by $D$.

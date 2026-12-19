@@ -1,0 +1,21 @@
+Implement the cascaded attitude controller used on most flight controllers: an outer loop turns the angle error into a desired body rate, and an inner loop turns the rate error into a torque.
+
+### Model
+
+- Attitude as ZYX Euler angles $\eta = (\phi, \theta, \psi)$ (roll, pitch, yaw), body rates $\omega$, inertia $J$ (3×3).
+- Outer loop (P): $\omega_d = k_\eta \odot \operatorname{wrap}(\eta_d - \eta)$, where $\operatorname{wrap}$ maps each angle into $[-\pi, \pi)$ and $\odot$ is element-wise.
+- Inner loop (P with gyroscopic compensation): $\tau = J\,\big(k_\omega \odot (\omega_d - \omega)\big) + \omega \times J\omega$.
+- Simplification: Euler-angle rates are treated as body rates, which is accurate near hover (small roll and pitch).
+
+### Your function
+
+```python
+def attitude_torque(rpy, omega, rpy_des, J, k_angle, k_rate):
+    """rpy, omega, rpy_des, k_angle, k_rate: 3-vectors; J: 3x3. Returns the body torque (3,)."""
+```
+
+### What the tests check
+
+- Exact torque for given inputs, including the $\omega \times J\omega$ term.
+- Angle wrapping: a yaw target of 350° seen from 0° is a −10° error.
+- A 3D quaternion simulation starting at $(0.3, -0.2, 0.5)$ rad with gains $k_\eta = 6$, $k_\omega = 25$ settles below 1° within 1.5 s and overshoots by less than 10%.

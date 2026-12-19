@@ -1,0 +1,18 @@
+# L2: Euler a RK4 na oscylatorze
+
+Masa na sprężynie z tłumikiem albo przegub z regulatorem PD spełnia
+
+$$\ddot x + 2\zeta\omega\,\dot x + \omega^2 x = 0 .$$
+
+Zapisz to jako układ pierwszego rzędu w stanie $s = (x, v)$ z $v = \dot x$, scałkuj dwiema metodami i porównaj z rozwiązaniem dokładnym.
+
+Zaimplementuj:
+
+- `oscillator_rhs(zeta, omega)`: zwraca funkcję `f(t, s)` dającą $\dot s = (v,\ -2\zeta\omega v - \omega^2 x)$.
+- `euler(f, s0, t_end, n)` oraz `rk4(f, s0, t_end, n)`: `n` równych kroków od $t = 0$; zwróć całą trajektorię o wymiarze `(n + 1, len(s0))`, z `s0` w wierszu 0. Przekazuj do `f` poprawne czasy etapów (testy używają `f` zależnej od czasu). RK4 musi wywołać `f` dokładnie 4 razy na krok.
+- `analytic(zeta, omega, x0, v0, t)`: dokładne $x(t)$ we wszystkich trzech przypadkach:
+  - $\zeta < 1$: $x = e^{-\zeta\omega t}\big(x_0\cos\omega_d t + \frac{v_0 + \zeta\omega x_0}{\omega_d}\sin\omega_d t\big)$, gdzie $\omega_d = \omega\sqrt{1 - \zeta^2}$;
+  - $\zeta = 1$: $x = \big(x_0 + (v_0 + \omega x_0)t\big)e^{-\omega t}$;
+  - $\zeta > 1$: $x = c_1 e^{r_1 t} + c_2 e^{r_2 t}$ z dwoma pierwiastkami rzeczywistymi $r_{1,2}$; wyznacz $c_1, c_2$ z $x(0) = x_0$, $\dot x(0) = v_0$.
+
+**Co jest testowane:** prawa strona równania, to, że `analytic` spełnia równanie i oba warunki początkowe dla $\zeta \in \{0;\ 0{,}1;\ 0{,}7;\ 1;\ 2;\ 5\}$, wymiary trajektorii, RK4 względem `analytic` z dokładnością $10^{-7}$ we wszystkich przypadkach, stosunki błędów przy podwojeniu $n$ (około 2 dla Eulera, około 16 dla RK4), 4 wywołania na krok, poprawne czasy etapów oraz czynnik wzrostu energii $(1 + \Delta t^2)$ na krok metody Eulera dla nietłumionego oscylatora.

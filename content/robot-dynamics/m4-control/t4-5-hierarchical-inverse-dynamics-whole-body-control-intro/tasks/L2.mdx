@@ -1,0 +1,12 @@
+### Two tasks with null-space projection
+
+Write
+
+- `nullspace_two_tasks(J1, b1, J2, b2)`: strict priority of task 1 ($J_1\ddot q = b_1$) over task 2 ($J_2\ddot q = b_2$):
+  $\ddot q_1 = J_1^+b_1$, $N_1 = I - J_1^+J_1$, $\ddot q = \ddot q_1 + N_1(J_2N_1)^+(b_2 - J_2\ddot q_1)$.
+  $J_2N_1$ is rank deficient by construction, so use `np.linalg.pinv(J2 @ N1, 1e-10)` to cut tiny singular values.
+- `torques(M, h, ddq)`: inverse dynamics $\tau = M\ddot q + h$.
+
+The lesson example ($J_1 = [1\ 0\ 0]$, $b_1 = 1$, $J_2 = [[1, 1, 0], [0, 0, 1]]$, $b_2 = (3, -1)$) gives $\ddot q = (1, 2, -1)$.
+
+**Hidden tests:** the example; five random conflicting pairs on 4 joints (task 2 has 3 rows, so not everything fits). Task 1 must hold exactly and the result must equal the best task-2 solution inside the null space of task 1. Plus a torque check.

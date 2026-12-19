@@ -1,0 +1,33 @@
+# Projekt 2: Sterownik kinematyki odwrotnej dla ramienia redundantnego
+
+Dostajesz ramię o 7 stopniach swobody wzorowane na KUKA iiwa (klasyczne DH, wszystkie przesunięcia członów $a_i = 0$, ograniczenia przegubów i ograniczenia prędkości przegubów zawarte w szablonie kodu). Napisz sterownik kinematyczny, który sprawi, że efektor końcowy będzie podążał po trajektorii pozy w kształcie ósemki.
+
+## Co piszesz
+
+- `manipulability(J)`: wskaźnik $w = \sqrt{\det(J J^\top)}$, do bieżącego odczytu.
+- `controller_step(q, ref, dt)`: zwraca polecenie prędkości przegubów $\dot q$ (kształt `(7,)`). `ref` zawiera zadaną pozę i skręt (twist) w danej chwili w układzie świata: `ref["p"]`, `ref["R"]`, `ref["v"]`, `ref["w"]`. Symulator całkuje $q \leftarrow q + \Delta t\,\dot q$ z $\Delta t = 0.02$ s.
+
+Dobry sterownik łączy trzy elementy z tego modułu:
+
+$$
+\dot q = J^{\#}_{\lambda}\left(\begin{bmatrix} v_d \\ \omega_d \end{bmatrix} + K \begin{bmatrix} p_d - p \\ \operatorname{rotvec}(C_d C^\top) \end{bmatrix}\right) + \left(I - J^{+}J\right)\left(-k_0 \nabla H(q)\right)
+$$
+
+- metodę najmniejszych kwadratów z tłumieniem $J^{\#}_{\lambda} = J^\top (J J^\top + \lambda^2 I)^{-1}$ z $\lambda$, które rośnie tylko w pobliżu osobliwości,
+- sprzężenie zwrotne w przestrzeni zadania od błędu położenia i orientacji,
+- składnik z przestrzeni zerowej, który odpycha przeguby od ich ograniczeń, na przykład $H(q) = \tfrac12 \sum_i \big((q_i - \bar q_i)/(q_{\max,i} - q_{\min,i})\big)^2$.
+
+Każde polecenie musi mieścić się w ograniczeniach prędkości przegubów `QD_MAX`.
+
+## Jak jest oceniany
+
+Ukryte testy uruchamiają twój `controller_step` w pętli i mierzą wynik na własnej kopii modelu robota.
+
+1. **Ósemka:** jeden okres 8 s, start dokładnie na trajektorii. Przegub 5 startuje 15° od swojego ograniczenia, a sterownik bez unikania ograniczeń w przestrzeni zerowej przekracza je.
+   - maksymalny błąd położenia poniżej 2 mm i błąd orientacji poniżej 1°,
+   - brak przekroczeń ograniczeń przegubów, każde polecenie w granicach prędkości.
+2. **W pobliżu osobliwości:** ścieżka trwająca 6 s, która prostuje łokieć przez pełne wyprostowanie i z powrotem.
+   - prędkości przegubów pozostają poniżej 60% ograniczenia prędkości (sama ścieżka wymaga mniej niż 35%),
+   - błąd położenia pozostaje poniżej 10 mm i na końcu wraca poniżej 2 mm, brak przekroczeń ograniczeń przegubów.
+
+Wykresy pokazują błędy śledzenia i manipulowalność w czasie dla obu przebiegów.

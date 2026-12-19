@@ -1,0 +1,13 @@
+# L3: SVD z rozkładu własnego AᵀA
+
+Oblicz SVD macierzy $2\times3$ (a właściwie dowolnego kształtu) na podstawie `np.linalg.eigh(A.T @ A)`; `np.linalg.svd` jest zablokowane podczas działania twojego kodu.
+
+- `svd_via_eig(A, rtol=1e-7)` → `(U, s, Vt)`, w wersji cienkiej: przy $p = \min(m, n)$ `U` ma wymiary $(m, p)$, `s` ma kształt $(p,)$ z wartościami nieujemnymi i malejącymi, `Vt` ma wymiary $(p, n)$, a $A = U\operatorname{diag}(s)V^\top$.
+  1. wyznacz rozkład własny $A^\top A$, posortuj malejąco, zachowaj $p$ par: $\sigma_i = \sqrt{\max(\lambda_i, 0)}$;
+  2. **ustal znaki**, budując $u_i = Av_i/\sigma_i$ (drugie wywołanie `eigh(A @ A.T)` daje wektory własne z przypadkowymi znakami i wtedy $U\Sigma V^\top$ nie odtwarza $A$);
+  3. dla $\sigma_i \le$ `rtol`$\cdot\sigma_1$ ustaw $\sigma_i = 0$ i uzupełnij $U$ wektorami ortonormalnymi (Gram–Schmidt względem kolumn, które już masz).
+- `smallest_sigma_two_ways(A)` → `(via_eig, via_svd)`: najmniejsza wartość osobliwa z twojej funkcji i z `np.linalg.svd`.
+
+**Wyjaśnij**, dlaczego ta droga jest numerycznie gorsza: $A^\top A$ ma wartości własne $\sigma_i^2$, obliczane z błędem bezwzględnym rzędu $\varepsilon\sigma_1^2$. Każde $\sigma_i$ poniżej około $\sqrt\varepsilon\,\sigma_1 \approx 1{,}5\cdot10^{-8}\sigma_1$ ginie w tym szumie (stąd domyślne `rtol`), podczas gdy SVD z biblioteki LAPACK działa bezpośrednio na $A$ i rozróżnia $\sigma_i$ aż do około $\varepsilon\,\sigma_1$.
+
+**Co jest testowane:** 50 losowych macierzy $2\times3$ i pięć innych kształtów ($3\times2$, $4\times4$, $1\times5$, $5\times1$, $6\times3$): wymiary, ortonormalne `U` i `Vt`, malejące nieujemne `s`, $U\Sigma V^\top = A$ i zgodność z prawdziwymi wartościami osobliwymi, wszystko przy zablokowanym `svd`; odtworzenie zarówno $A$, jak i $-A$ (obsługa znaków); $\operatorname{diag}(-3, 1)$ daje $(3, 1)$; macierz rzędu 1 z testu diagnostycznego $[[1,2,3],[2,4,6]]$ daje $(\sqrt{70}, 0)$ z uzupełnionym ortonormalnym `U`; macierz zerowa; macierz $4\times4$ rzędu 1; macierz z $\sigma = (1, 10^{-10})$, dla której `np.linalg.svd` zachowuje $10^{-10}$ z dokładnością względną $10^{-5}$, a twoja droga przez rozkład własny myli się o ponad 10%.

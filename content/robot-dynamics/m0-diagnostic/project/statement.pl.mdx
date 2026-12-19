@@ -1,0 +1,29 @@
+# Projekt 0: Zestaw narzędzi NumPy dla robotyki
+
+Zbuduj `rd.toolkit`, mały moduł przetestowanych funkcji pomocniczych, z których moduły 1–3 będą wciąż korzystać: macierz skośnie symetryczną iloczynu wektorowego, sprawdzenie macierzy obrotu, rząd / jądro (przestrzeń zerową) / wskaźnik uwarunkowania / najmniejsze kwadraty oparte na SVD oraz ogólną procedurę całkowania równań różniczkowych. Trafia tu wszystko, czego nauczyłeś się w T0.1–T0.8, a ukryte testy są surowsze niż w którymkolwiek pojedynczym temacie.
+
+## Co zaimplementować
+
+Praca jest podzielona na dwa pliki startowe, uruchamiane razem, w kolejności.
+
+`starter_1_linalg.py`
+
+- `skew(w)`: $[w]_\times$, gdzie $[w]_\times b = w \times b$. Dla `w` o wymiarze `(N, 3)` zwróć od razu cały stos `(N, 3, 3)`.
+- `unskew(S)`: odwrotność, także dla stosów. Użyj części skośnie symetrycznej $\tfrac12(S - S^\top)$, aby lekko zaszumiona macierz nadal dawała najlepszy wektor.
+- `is_rotation(C, tol=1e-9)`: `True` tylko dla macierzy 3×3 z $\max\lvert C^\top C - I\rvert \le$ `tol` **oraz** $\det C > 0$. Odbicie (det = −1), macierz przeskalowana, zły wymiar lub NaN dają `False`, nigdy wyjątek.
+- `rank(A, tol=None)`: liczbę wartości osobliwych większych od `tol`; domyślnie $\max(m, n)\cdot\varepsilon\cdot\sigma_\text{max}$ (ta sama reguła co w NumPy).
+- `null_space(A, tol=None)`: bazę ortonormalną zbioru $\{x : Ax = 0\}$ jako **kolumny**, wymiar `(n, n − rank)`. Weź ostatnie prawe wektory osobliwe z `np.linalg.svd(A, full_matrices=True)`. Kwadratowa macierz pełnego rzędu daje wymiar `(n, 0)`.
+- `condition_number(A)`: $\sigma_\text{max}/\sigma_\text{min}$, `np.inf`, gdy $\sigma_\text{min} = 0$.
+- `lstsq_fit(A, b, tol=None)`: rozwiązanie najmniejszych kwadratów o minimalnej normie $x = V\Sigma^{+}U^\top b$, gdzie $\Sigma^{+}$ odwraca tylko wartości osobliwe większe od `tol`.
+
+`starter_2_integrate.py`
+
+- `integrate(f, x0, t, method="rk4")`: scałkuj $\dot x = f(t, x)$ na podanej siatce czasu `t`, która może być **nierównomierna** (użyj $h_k = t_{k+1} - t_k$). `"euler"` albo `"rk4"`; każda inna wartość zgłasza `ValueError`. Zwróć wymiar `(len(t), len(x0))` z `x0` w wierszu 0.
+
+Funkcje oparte na SVD muszą naprawdę używać SVD: podczas ich działania testy podmieniają `np.linalg.matrix_rank`, `pinv`, `lstsq`, `cond` i `inv` na funkcje zgłaszające błąd.
+
+## Jak jest oceniany
+
+- **pc1, poprawność i przypadki brzegowe.** `skew`/`unskew` pojedynczo i dla stosów; `is_rotation` na losowych obrotach, odbiciu, $-I$, macierzy przeskalowanej i zaburzonej, złym wymiarze i NaN; rząd i jądro macierzy niepełnego rzędu w pięciu wymiarach; macierz prawie osobliwa z $\sigma = (1;\ 10^{-3};\ 10^{-17})$ i trzema tolerancjami; macierz zerowa, jednostkowa i macierz 3×2; dopasowanie prostej i rozwiązanie o minimalnej normie dla macierzy niepełnego rzędu.
+- **pc2, rząd RK4.** Na $\dot x = -x$ błąd w $t = 1$ musi spadać $16 \pm 2$ razy przy każdym zmniejszeniu kroku o połowę (n = 10, 20, 40, 80); wykres trafia na stronę. Euler zmniejsza błąd o połowę; losowa nierównomierna siatka odtwarza $\sin t$ z dokładnością $10^{-6}$.
+- **pc3, bez pętli Pythona.** `skew`, `unskew`, `is_rotation`, `rank`, `null_space` i `condition_number` nie mogą zawierać pętli `for` ani `while` (testy czytają ich kod bajtowy).

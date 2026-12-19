@@ -1,0 +1,31 @@
+Build the flight controller of a small racing quadrotor that flies a course of six gates in a gusty hall. Everything from Module 6 comes together here: the X-configuration mixer, the 6-DoF model, the cascaded structure and the geometric attitude controller.
+
+### The course
+
+- Drone: $m = 1$ kg, $J = \operatorname{diag}(0.01, 0.01, 0.02)$ kg·m², arm length $L = 0.2$ m, yaw coefficient $c = 0.02$ m, X configuration as in T6.1 (rotor 1 front-right counter-clockwise, 2 front-left clockwise, 3 rear-left counter-clockwise, 4 rear-right clockwise). Each rotor delivers 0 to 5 N; the simulator clips your commands to that range.
+- Start: hovering at rest at $(0, -1, 1)$ m, level.
+- Six gate centres, to be passed in order: $(2, 0, 1.5)$, $(4, 2, 2)$, $(2.5, 4, 1.2)$, $(0, 4, 2.5)$, $(-2, 2, 1.5)$, $(0, 0, 1)$ m.
+- Air: linear drag $F_d = -0.3\,(v - v_\text{wind})$ N. The wind is either a steady 3 m/s along $+x$, or a seeded random wind (a mean of 1.5 to 2.5 m/s in a random horizontal direction plus gusts) whose speed never exceeds 3 m/s.
+- The simulator integrates with RK4 at $\Delta t = 20$ ms and calls your controller once per step (zero-order hold).
+
+### Scoring (simplified from a real race)
+
+- **Gate error:** while gate $i$ is the active gate the grader records your closest approach to its centre. The gate is scored once you have come within 1 m and then moved 0.5 m away from that closest point; the last gate is scored over the second after you first come within 30 cm. Every gate error must be below 15 cm.
+- **No collisions:** the drone must never touch the ground ($z \ge 0$) and must stay inside the hall ($|x|, |y| \le 8$ m, $z \le 5$ m). Gate frames are not modelled as obstacles; the 15 cm error bound stands in for flying through the opening.
+- **Time limit:** 25 s of simulated flight. There is no lap-time score.
+
+### What you write
+
+```python
+class RacingController:
+    def __init__(self, params, gates): ...
+    def update(self, t, state, dt):
+        """state = [p, v, q (w, x, y, z), omega_body]; returns 4 rotor thrusts (N)."""
+```
+
+The starter gives you the quaternion-to-rotation function and the mixer. A design that works: a reference point that slides toward the active gate at about 1.5 m/s, a position PID with velocity feed-forward and anti-windup, the desired attitude from $a + g e_z$, and the SO(3) attitude law of T6.2 L3.
+
+### Hidden tests
+
+1. All six gates under 15 cm, no collision, steady 3 m/s wind.
+2. The same with a seeded random wind. This run also returns the flown path, the gate positions and the per-gate errors for the plot.

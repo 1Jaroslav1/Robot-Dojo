@@ -1,0 +1,13 @@
+# L3: Normal equations vs Householder QR
+
+Show numerically that the normal equations lose about **twice as many digits** as QR on an ill-conditioned problem, and explain it with $\kappa(A^\top A) = \kappa(A)^2$. You write the QR yourself: `np.linalg.qr`, `lstsq`, `svd`, `pinv`, `solve`, `inv`, `eig`, `eigh` and `cholesky` are blocked while your QR and back substitution run.
+
+- `vander(x, deg)`: columns $1, x, \dots, x^{\text{deg}}$.
+- `householder_qr(A)` → thin `Q` $(m, n)$, `R` $(n, n)$ upper triangular. For column $k$ reflect $x = R_{k:,k}$ onto a multiple of $e_1$ with $v = x + \operatorname{sign}(x_0)\lVert x\rVert e_1$ and $H = I - 2vv^\top/(v^\top v)$. Householder keeps $Q$ orthonormal to rounding level even for $\kappa(A) \approx 10^7$, which Gram–Schmidt (T0.2 L4) cannot.
+- `back_substitution(R, c)`: solve $Rx = c$ from the last row up.
+- `solve_qr(A, b)`: $R x = Q^\top b$. `solve_normal(A, b)`: `np.linalg.solve(A.T @ A, A.T @ b)`.
+- `study(n_points=50, deg=10)`: $x$ = `linspace(0, 1, n_points)`, $A$ = `vander(x, deg)`, exact coefficients $c = (1, \dots, 1)$, $b = Ac$. Return a dict with `kappa_A`, `kappa_AtA` (`np.linalg.cond`), `err_normal`, `err_qr` ($\lVert \hat c - c\rVert/\lVert c\rVert$) and `digits_normal`, `digits_qr` (digits lost, $\log_{10}(\text{err}/\varepsilon)$).
+
+With $\kappa(A) \approx 2\cdot10^7$ you should see QR lose about 6–7 digits and the normal equations about 13.
+
+**What is tested:** `vander`; Householder QR on five shapes (including a zero leading entry) with numpy's solvers blocked; $\lVert Q^\top Q - I\rVert < 10^{-13}$ on the degree-10 Vandermonde matrix (Gram–Schmidt fails this); back substitution; `solve_qr` against `lstsq` with $A^\top r = 0$; the study: correct $\kappa(A)$, $\kappa(A^\top A)/\kappa(A)^2$ within a factor 10, consistent digit counts, QR error $< 10^{-7}$, normal-equation error $> 1000\times$ QR error, and the ratio of digits lost between 1.5 and 4; a well-conditioned degree-4 fit where both methods are accurate.

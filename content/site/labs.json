@@ -1,0 +1,62 @@
+{
+  "labs": [
+    {
+      "id": "frame-lab",
+      "title": "Frame Lab",
+      "description": "Rotate frames with any representation, see conversions, gimbal lock, SLERP",
+      "used_in": [
+        "rd.m1.t1-1",
+        "rd.m1.t1-2",
+        "rd.m1.t1-3"
+      ]
+    },
+    {
+      "id": "arm-lab",
+      "title": "Arm Lab",
+      "description": "Pick a robot (2R, 3R, UR5-like, 7-DoF), drag joints or target, see FK/IK/Jacobian/ellipsoids/workspace",
+      "used_in": [
+        "rd.m0.t0-4",
+        "rd.m1.t1-4",
+        "rd.m2"
+      ]
+    },
+    {
+      "id": "dynamics-lab",
+      "title": "Dynamics Lab",
+      "description": "Pendulum, double pendulum, cart-pole, arm; edit masses; pick integrator & dt; energy plot; live M(q)",
+      "used_in": [
+        "rd.m0.t0-6",
+        "rd.m3"
+      ]
+    },
+    {
+      "id": "control-lab",
+      "title": "Control Lab",
+      "description": "Arm + controller selector (PD, PD+g, CTC, OSC, impedance), gain sliders, step & tracking plots, wall contact, payload change",
+      "used_in": [
+        "rd.m4"
+      ]
+    },
+    {
+      "id": "legged-lab",
+      "title": "Legged Lab",
+      "description": "Planar quadruped/biped, CoM drag, support polygon, friction cones, force QP, trot",
+      "used_in": [
+        "rd.m5"
+      ]
+    },
+    {
+      "id": "drone-lab",
+      "title": "Drone Lab",
+      "description": "Quadrotor, rotor sliders, controller gains, waypoints, wind",
+      "used_in": [
+        "rd.m6"
+      ]
+    }
+  ],
+  "shared_features": [
+    "reset, share (the state is stored in the URL) and export CSV of the plotted data",
+    "a \"show the math\" panel with the live matrices",
+    "a seed control so runs are reproducible"
+  ]
+}

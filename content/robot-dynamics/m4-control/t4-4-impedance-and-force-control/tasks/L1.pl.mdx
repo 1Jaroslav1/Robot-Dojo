@@ -1,0 +1,9 @@
+### Siła kontaktu w stanie ustalonym
+
+Efektor końcowy ze sterowaniem impedancyjnym ma sztywność $k_r$ (N/m). Jego punkt zadany leży na głębokości $d$ za powierzchnią ściany o sztywności $k_e$ (N/m). Obie sprężyny działają szeregowo.
+
+Napisz `contact_force(k_robot, k_env, depth)`, która zwraca `(F, penetration)`: ustaloną siłę kontaktu w N oraz to, jak głęboko efektor końcowy wnika w ścianę, w m.
+
+Sprawdź na przykładzie z lekcji: $k_r = 500$, $k_e = 5000$, $d = 0.022$ daje $F = 10$ N i wnikanie 2 mm.
+
+**Testy ukryte:** przykład; kilka par sztywności, dla których musi być spełniony bilans sił $k_r(d - \delta) = k_e\delta$; prawie sztywna ściana, dla której $F \to k_r d$.

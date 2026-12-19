@@ -1,0 +1,15 @@
+# L2: Jakobian zamiany współrzędnych biegunowych na kartezjańskie
+
+Odwzorowanie $f(r, \varphi) = (r\cos\varphi,\ r\sin\varphi)$ zamienia współrzędne biegunowe na punkt na płaszczyźnie. To kinematyka prosta robota z jednym przegubem obrotowym ($\varphi$) i jednym teleskopowym ($r$).
+
+1. **Ręcznie.** Zapisz jakobian $2\times 2$ $J = \frac{\partial(x, y)}{\partial(r, \varphi)}$: pierwsza kolumna to pochodna po $r$, druga po $\varphi$.
+2. **Numerycznie.** Napisz ogólny jakobian z różnic centralnych dla dowolnej $f:\mathbb{R}^n \to \mathbb{R}^m$. Kolumna $j$ to $\big(f(x + h e_j) - f(x - h e_j)\big)/(2h)$, gdzie $e_j$ to $j$-ty wektor jednostkowy.
+
+Zaimplementuj:
+
+- `jac_polar(r, phi)`: jakobian analityczny.
+- `central_diff_jacobian(f, x, h=1e-6)`: wymiar `(m, n)` dla dowolnej liczby wejść `n` i wyjść `m`.
+
+Funkcja `polar_to_cartesian` jest podana.
+
+**Co jest testowane:** znane wartości, 20 losowych punktów, $\det J = r$ (dlaczego pole skaluje się z $r$?), jakobian numeryczny względem analitycznego z dokładnością $10^{-6}$, niekwadratowa funkcja $\mathbb{R}^3 \to \mathbb{R}^2$ (wymiar $2 \times 3$), to, że naprawdę używasz wzoru **centralnego**, oraz to, że wywołujesz `f` dokładnie $2n$ razy.

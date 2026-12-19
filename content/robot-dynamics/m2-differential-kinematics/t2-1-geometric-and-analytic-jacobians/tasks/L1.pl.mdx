@@ -1,0 +1,13 @@
+# L1: Jakobian ramienia 2R w danej konfiguracji
+
+Płaskie ramię 2R ma człony $l_1, l_2$. Położenie jego efektora końcowego to
+
+$$
+x = l_1 \cos q_1 + l_2 \cos(q_1 + q_2), \qquad y = l_1 \sin q_1 + l_2 \sin(q_1 + q_2).
+$$
+
+1. Wyprowadź ręcznie jakobian położeniowy $2 \times 2$, $J = \partial(x, y)/\partial(q_1, q_2)$.
+2. Zaimplementuj `jacobian_2r(q, l1=1.0, l2=1.0)`, która zwraca go jako tablicę numpy o kształcie `(2, 2)`.
+3. Ustaw `J_GIVEN` na swój jakobian dla $q = (0, 90°)$, $l_1 = l_2 = 1$.
+
+Wypisz wzór samodzielnie; testy porównują go z różnicami skończonymi w losowych konfiguracjach i dla losowych długości członów.

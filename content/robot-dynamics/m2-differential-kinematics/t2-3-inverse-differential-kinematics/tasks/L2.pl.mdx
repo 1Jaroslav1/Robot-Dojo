@@ -1,0 +1,14 @@
+# L2: Pseudoodwrotność i DLS, śledzenie odcinka prostej
+
+Zaimplementuj:
+
+- `pinv_solve(J, xdot)`: $\dot q = J^{+}\dot x$.
+- `dls_solve(J, xdot, lam)`: $\dot q = J^\top (J J^\top + \lambda^2 I)^{-1}\dot x$. Musi działać dla dowolnego $J$ o wymiarach $m \times n$ oraz dla osobliwego $J$.
+- `track_line_2r(q0, p_start, p_end, T, dt, method, lam=0.0, K=10.0)`: zasymuluj płaskie ramię 2R ($l_1 = l_2 = 1$), które podąża za odcinkiem prostej $x_d(t) = p_{start} + \tfrac{t}{T}(p_{end} - p_{start})$, startując z `q0` (które umieszcza chwytak w `p_start`). Dla każdego kroku $k = 0, \dots, N-1$ z $N =$ `round(T / dt)`:
+  1. $t = k\,\Delta t$, $x = \text{FK}(q)$,
+  2. $\dot q = $ solve$\big(J(q),\ \dot x_d + K(x_d(t) - x)\big)$ za pomocą `pinv_solve` (`method="pinv"`) lub `dls_solve` (`method="dls"`),
+  3. zapisz $t$, $q$, $x$, $x_d(t)$, $\dot q$, a następnie $q \leftarrow q + \Delta t\,\dot q$.
+
+  Zwróć słownik tablic numpy z kluczami `"t"` (N,), `"q"` (N, 2), `"x"` (N, 2), `"xd"` (N, 2), `"qdot"` (N, 2).
+
+Testy sprawdzają wzory, dokładne śledzenie na dobrze uwarunkowanym odcinku oraz, na odcinku wychodzącym poza pełne wyprostowanie do $(2.05, 0)$, czyli poza zasięg (przez osobliwość wyprostowania), że DLS utrzymuje prędkości przegubów znacznie poniżej tych z pseudoodwrotności. Normy prędkości przegubów z obu przebiegów są rysowane na wykresie.

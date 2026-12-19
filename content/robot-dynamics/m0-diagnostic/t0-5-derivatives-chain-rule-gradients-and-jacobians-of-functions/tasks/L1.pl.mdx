@@ -1,0 +1,14 @@
+# L1: Reguła łańcuchowa i pochodne cząstkowe
+
+Plan każe obliczyć $\frac{d}{dt}\cos^2(q(t))$ oraz $\frac{\partial f}{\partial x}$ dla $f(x, y) = x^2 y + \sin y$. Najpierw policz to na kartce, potem zamień każdy wynik w funkcję. Pamiętaj: kropka oznacza „pochodną po czasie”, więc `qd` to $\dot q$, a `qdd` to $\ddot q$.
+
+Zaimplementuj:
+
+- `d_cos2_dt(q, qd)`: $\frac{d}{dt}\cos^2(q(t))$. Użyj reguły łańcuchowej dwa razy: zewnętrzny kwadrat, potem cosinus, potem $q(t)$.
+- `d_sin_sum_dt(q1, q2, qd1, qd2)`: $\frac{d}{dt}\sin(q_1(t) + q_2(t))$, czyli wyraz, który pojawia się w kinematyce ramienia 2R.
+- `dd_sin_dt2(q, qd, qdd)`: **drugą** pochodną po czasie $\frac{d^2}{dt^2}\sin(q(t))$. Oprócz reguły łańcuchowej potrzebujesz reguły iloczynu.
+- `grad_f(x, y)`: gradient $\nabla f = (\partial f/\partial x,\ \partial f/\partial y)$ jako tablicę numpy z 2 liczbami.
+
+Wszystkie funkcje powinny działać także wtedy, gdy `q`, `qd`, `qdd` są tablicami numpy.
+
+**Co jest testowane:** znane wartości (np. $\frac{d}{dt}\cos^2 q = -2$ dla $q = \pi/4$, $\dot q = 2$), porównanie z różnicami centralnymi wzdłuż losowych trajektorii $q(t) = a\sin(\omega t) + b$, druga pochodna przy stałej prędkości (**nie** jest zerem), gradient w 20 losowych punktach oraz wejścia tablicowe.

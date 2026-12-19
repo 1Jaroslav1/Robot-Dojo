@@ -1,0 +1,10 @@
+### Critically damped pendulum PD
+
+A point mass $m$ hangs on a massless rod of length $l$. The angle $q$ is measured from the $+x$ axis and gravity points along $-y$, so the gravity torque is $g(q) = m\,9.81\,l\cos q$.
+
+Write two functions:
+
+- `critical_pd_gains(m, l, omega_n)` returns `(Kp, Kd)` so that the loop with gravity compensation has natural frequency `omega_n` and damping ratio $\zeta = 1$.
+- `pd_gravity_torque(q, dq, q_d, Kp, Kd, m, l)` returns $\tau = K_p(q_d - q) - K_d\dot q + g(q)$.
+
+**Hidden tests:** gains for several $(m, l, \omega_n)$; $\zeta$ computed from your gains equals 1; a simulated step from −0.4 rad to 0.6 rad with $\omega_n = 8$ rad/s must not overshoot (below 0.2 %) and must follow the ideal curve $e_0(1+\omega_n t)e^{-\omega_n t}$ within 3 mrad.

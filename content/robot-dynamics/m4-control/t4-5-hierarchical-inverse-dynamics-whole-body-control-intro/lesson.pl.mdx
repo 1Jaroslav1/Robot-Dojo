@@ -1,0 +1,45 @@
+## Dlaczego to ważne
+
+Humanoid albo robot czworonożny z ramieniem musi jednocześnie utrzymać równowagę, stawiać stopy, sięgać dłonią i respektować ograniczenia silników. Regulatory całego ciała (whole-body control) w robotach takich jak ANYmal i Atlas rozwiązują ten problem co milisekundę jako stos zadań z priorytetami. W tym temacie budujesz wersję z dwoma zadaniami dla ramienia o nieruchomej podstawie, która przenosi się wprost do Modułu 5.
+
+## Koncepcja
+
+**Jedno zadanie jako problem najmniejszych kwadratów.** Zadanie żąda przyspieszenia efektora końcowego $\ddot x^*$. Ponieważ $\ddot x = J\ddot q + \dot J\dot q$, jest to równanie liniowe
+
+$$
+J\,\ddot q = \ddot x^* - \dot J\dot q \quad\Longrightarrow\quad \min_{\ddot q}\ \|A\ddot q - b\|^2,\ \ A = J,\ b = \ddot x^* - \dot J\dot q .
+$$
+
+Rozwiązanie o minimalnej normie to $\ddot q = A^+ b$. Następnie dynamika odwrotna daje moment: $\tau = M\ddot q + h$, $h = b(q,\dot q) + g(q)$.
+
+**Dwa zadania ze ścisłym priorytetem (rzutowanie na przestrzeń zerową).** Rozwiąż zadanie 1, a potem używaj tylko tych ruchów, które go nie zaburzają:
+
+$$
+\ddot q_1 = J_1^+ b_1, \quad N_1 = I - J_1^+J_1, \quad
+\ddot q = \ddot q_1 + N_1\,(J_2N_1)^+\,(b_2 - J_2\ddot q_1).
+$$
+
+Zadanie 1 jest spełnione dokładnie, jeśli to możliwe; zadanie 2 na tyle, na ile pozwala przestrzeń zerowa. Macierz $J_2 N_1$ z konstrukcji ma niepełny rząd, więc w pseudoodwrotności odetnij bardzo małe wartości osobliwe.
+
+**Dodanie nierówności: hierarchia zadań QP.** Rzutowanie nie radzi sobie z ograniczeniami takimi jak $\tau_{min} \le \tau \le \tau_{max}$. Podstaw $\tau = M\ddot q + h$ i rozwiąż jedno zadanie programowania kwadratowego (QP) na każdy poziom priorytetu:
+
+$$
+\begin{aligned}
+\text{poziom 1:}\quad & \ddot q_1^* = \arg\min \tfrac12\|J_1\ddot q - b_1\|^2 + \tfrac{\varepsilon}{2}\|\ddot q\|^2 \ \ \text{p.o.}\ \ \tau_{min} \le M\ddot q + h \le \tau_{max},\\
+\text{poziom 2:}\quad & \min \tfrac12\|J_2\ddot q - b_2\|^2 + \tfrac{\varepsilon}{2}\|\ddot q\|^2 \ \ \text{p.o. ograniczenia oraz}\ \ J_1\ddot q = J_1\ddot q_1^* .
+\end{aligned}
+$$
+
+(„p.o.” = „przy ograniczeniach”.) Równość zachowuje to, co osiągnął poziom 1, więc priorytet jest zachowany nawet wtedy, gdy ograniczenia uniemożliwiają dokładne spełnienie zadania 1. Mały współczynnik $\varepsilon$ sprawia, że każde zadanie QP jest ściśle wypukłe, więc ma jednoznaczne rozwiązanie.
+
+**Kompromis.** Rzutowanie to kilka pseudoodwrotności (mikrosekundy), ale może zadać momenty, których silniki nie są w stanie wytworzyć. Hierarchia QP respektuje ograniczenia i łagodnie degraduje jakość, kosztem iteracyjnego solvera. Rzeczywiste regulatory używają szybkich solverów metodą zbioru aktywnego (active-set) lub punktu wewnętrznego (interior-point) i obsługują ponad 30 zmiennych z częstotliwością 1 kHz.
+
+## Przykład obliczeniowy
+
+Robot o 3 przegubach, zadanie 1: $J_1 = [1\ 0\ 0]$, $b_1 = 1$; zadanie 2: $J_2 = \begin{bmatrix}1 & 1 & 0\\ 0 & 0 & 1\end{bmatrix}$, $b_2 = (3,\ -1)$.
+
+1. $\ddot q_1 = J_1^+ b_1 = (1, 0, 0)$.
+2. $N_1 = \mathrm{diag}(0, 1, 1)$, więc $J_2N_1 = \begin{bmatrix}0 & 1 & 0\\ 0 & 0 & 1\end{bmatrix}$.
+3. Residuum zadania 2: $b_2 - J_2\ddot q_1 = (3 - 1,\ -1) = (2,\ -1)$.
+4. $(J_2N_1)^+(2, -1) = (0, 2, -1)$, więc $\ddot q = (1, 2, -1)$. Oba zadania są spełnione: $J_1\ddot q = 1$ oraz $J_2\ddot q = (3, -1)$.
+5. Załóżmy teraz $M = I$, $h = 0$ oraz $|\tau_i| \le 1.5$ N m. Wtedy $\tau = \ddot q$ narusza ograniczenie w przegubie 2. QP zachowuje $\ddot q_1 = 1$ (zadanie 1 nadal jest wykonalne), a poziom 2 daje $\ddot q = (1,\ 1.5,\ -1)$: zadanie 2 jest spełnione tylko częściowo, ale żaden silnik nie jest przeciążony.

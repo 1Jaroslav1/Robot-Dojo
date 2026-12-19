@@ -1,0 +1,40 @@
+## Dlaczego to ważne
+
+Robot, który sprząta stół, poleruje drzwi samochodu albo otwiera szufladę, styka się ze sztywnym otoczeniem. Czyste sterowanie pozycyjne albo traci wtedy kontakt, albo naciska ogromnymi, nieprzewidywalnymi siłami, bo milimetr uchybu przy sztywnej ścianie oznacza setki niutonów. Sterowanie impedancyjne i sterowanie siłowe pozwalają robotowi zachowywać się jak sprężyna z tłumikiem albo naciskać wybraną siłą; właśnie dlatego ramię Franka można bezpiecznie dotykać.
+
+## Koncepcja
+
+**Sterowanie impedancyjne** sprawia, że efektor końcowy zachowuje się jak sprężyna z tłumikiem wokół punktu zadanego $x_0$:
+
+$$
+F = K\,(x_0 - x) - D\,\dot x, \qquad \tau = J^\top F + g(q).
+$$
+
+Siła zewnętrzna $F_{ext}$ odchyla wtedy efektor końcowy w stanie ustalonym o $K^{-1}F_{ext}$. Bez kształtowania bezwładności pozorna masa to własna bezwładność ramienia $\Lambda$; z pełnym prawem sterowania w przestrzeni operacyjnej możesz wybrać także masę pozorną.
+
+**Kontakt ze ścianą.** Jeśli punkt zadany leży na głębokości $d$ za ścianą o sztywności $k_e$, sprężyna robota $k_r$ i ściana działają szeregowo. W spoczynku $k_r(d - \delta) = k_e\,\delta$, gdzie $\delta$ to wnikanie (penetracja), więc
+
+$$
+F = \frac{k_r k_e}{k_r + k_e}\, d, \qquad \delta = \frac{F}{k_e}.
+$$
+
+Dla sztywnej ściany ($k_e \to \infty$) siła wynosi po prostu $k_r d$: siłę ustawiasz, umieszczając punkt zadany za powierzchnią.
+
+**Sterowanie hybrydowe siłowo-pozycyjne.** Podziel zadanie macierzą selekcji na kierunki sterowane ruchowo (wzdłuż stołu) i kierunki sterowane siłowo (normalna). Wzdłuż normalnej zadaj
+
+$$
+F_n = -\big(F_d + K_f\,(F_d - F_{meas}) + K_i\!\int (F_d - F_{meas})\,dt\big) - D_n\,\dot x_n ,
+$$
+
+czyli nacisk ze sprzężenia w przód (feedforward), sprzężenie zwrotne od siły i tłumienie, a w kierunku stycznym użyj sterowania ruchem w przestrzeni operacyjnej. Człony sprzężenia zwrotnego i całkujący są po to, by poradzić sobie z tarciem i błędami modelu.
+
+**Stabilność przy sztywnym otoczeniu.** Sprzężenie zwrotne od siły przez sztywny kontakt mnoży wzmocnienie pętli przez $k_e$. Przy próbkowaniu i opóźnieniu czujnika to wzmocnienie nie może rosnąć bez ograniczeń: powyżej pewnej granicy pętla w każdej próbce wprowadza energię, a kontakt zaczyna drgać (chattering). Spojrzenie od strony pasywności: regulator, który zachowuje się wyłącznie jak sprężyny i tłumiki (układ pasywny), jest stabilny w kontakcie z dowolnym pasywnym otoczeniem, niezależnie od jego sztywności. Sprzężenie zwrotne od siły z opóźnieniem nie jest pasywne przy wysokich częstotliwościach, więc wymaga małego wzmocnienia, dodatkowego tłumienia albo podatnej warstwy pośredniej.
+
+## Przykład obliczeniowy
+
+Sprężyna robota $k_r = 500$ N/m, ściana $k_e = 5000$ N/m, punkt zadany $d = 22$ mm za powierzchnią.
+
+1. Sztywność zastępcza połączenia szeregowego: $\frac{500 \cdot 5000}{5500} = 454.5$ N/m.
+2. Siła kontaktu: $454.5 \cdot 0.022 = 10.0$ N.
+3. Wnikanie: $\delta = 10 / 5000 = 2$ mm; sprężyna robota rozciąga się o $22 - 2 = 20$ mm, a $500 \cdot 0.020 = 10$ N równoważy ścianę.
+4. Aby naciskać z siłą 10 N na nieznaną powierzchnię, zamknąłbyś raczej pętlę siłową: zacznij od 10 N w sprzężeniu w przód i pozwól, by $K_f$ oraz $K_i$ usunęły pozostały uchyb wywołany tarciem albo błędnym ładunkiem.

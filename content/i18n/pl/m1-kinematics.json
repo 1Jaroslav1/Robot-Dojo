@@ -1,0 +1,412 @@
+{
+  "locale": "pl",
+  "entries": {
+    "rd.m1": {
+      "title": "Obroty, układy współrzędnych i kinematyka prosta",
+      "notes": [
+        "nagłówek w planie: „Obroty, układy współrzędnych i kinematyka prosta (≈14 h)”"
+      ]
+    },
+    "rd.m1.project": {
+      "title": "Projekt 1: Model kinematyczny ramienia o 6 stopniach swobody",
+      "statement": "Zbuduj bibliotekę kinematyki prostej (`rd.kinematics`) dla ramienia o 6 stopniach swobody (6-DoF) na podstawie tabeli członów. Zwizualizuj wszystkie układy współrzędnych.",
+      "pass_criteria": [
+        {
+          "id": "pc1",
+          "text": "kinematyka prosta zgadza się z pozami referencyjnymi w 20 konfiguracjach testowych (błąd położenia < 1e-6 m, błąd orientacji < 1e-6 rad)"
+        },
+        {
+          "id": "pc2",
+          "text": "układy współrzędnych są rysowane poprawnie"
+        }
+      ],
+      "widget": {
+        "description": "Wywnioskowane z C.4 Laboratorium manipulatora: wybierz robota (2R, 3R, podobny do UR5, 7-DoF), przeciągaj przeguby lub cel, oglądaj FK/IK/jakobian/elipsoidy/przestrzeń roboczą"
+      }
+    },
+    "rd.m1.test.a": {
+      "statement": "Przekształć kąty Eulera ZYX na kwaternion dla zadanego zestawu kątów."
+    },
+    "rd.m1.test.b": {
+      "statement": "Oblicz T⁻¹ dla zadanego przekształcenia i przekształć punkt."
+    },
+    "rd.m1.test.c": {
+      "statement": "Napisz funkcję kinematyki prostej dla nowego ramienia 3R (przestrzennego, niepłaskiego). Jest oceniana ukrytymi przypadkami testowymi."
+    },
+    "rd.m1.t1-1": {
+      "title": "Reprezentacje obrotów",
+      "objectives": [
+        "macierze obrotu, kąty Eulera (ZYX i XYZ), reprezentacja oś–kąt, wektor obrotu i kwaterniony jednostkowe.",
+        "Konwersje między nimi.",
+        "Osobliwości (blokada przegubu Cardana, gimbal lock) i podwójne pokrycie."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz w kodzie przeliczać między wszystkimi pięcioma reprezentacjami. Błąd konwersji w obie strony (round trip) musi być mniejszy niż 1e-9."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz podać własności macierzy obrotu: CᵀC = I oraz det C = +1."
+        },
+        {
+          "id": "ac3",
+          "text": "Potrafisz wyjaśnić, dlaczego kąty Eulera ZYX są osobliwe przy pochyleniu θ = ±90° i dlaczego q oraz −q to ten sam obrót."
+        }
+      ],
+      "widget": {
+        "description": "Układ współrzędnych 3D, który obracasz suwakami dla każdej reprezentacji, a wszystkie pozostałe reprezentacje aktualizują się na bieżąco. Przycisk „gimbal lock” ustawia pochylenie na 90° i pokazuje, że dwa suwaki robią teraz to samo."
+      },
+      "further_reading": [
+        {
+          "title": "Strona kursu ETH Robot Dynamics (151-0851-00L) i notatki z wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈14 h / 4 tematy, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m1.t1-1.q1": {
+      "prompt": "Podaj kwaternion jednostkowy (w, x, y, z) dla obrotu o 90° wokół osi z (konwencja Hamiltona, część skalarna pierwsza).",
+      "explanation": "q = (cos(θ/2), u·sin(θ/2)) dla θ = 90° i u = (0, 0, 1) daje (√2/2, 0, 0, √2/2). Z powodu połowy kąta q oraz −q opisują ten sam obrót (podwójne pokrycie), więc (−√2/2, 0, 0, −√2/2) również jest akceptowane."
+    },
+    "rd.m1.t1-1.q2": {
+      "prompt": "Macierz C jest macierzą obrotu tylko wtedy, gdy CᵀC = I, a det C równa się jakiej wartości?",
+      "explanation": "Sam warunek CᵀC = I dopuszcza det C = −1, co oznacza odbicie (zamienia prawoskrętny układ współrzędnych w lewoskrętny). Właściwe obroty mają det C = +1."
+    },
+    "rd.m1.t1-1.q3": {
+      "prompt": "Prawda czy fałsz: pochodne kątów Eulera są równe prędkości kątowej.",
+      "explanation": "Pochodne są liczone wokół osi, które poruszają się razem z poprzednimi obrotami, więc ω = E(χ)·χ̇, gdzie E zależy od konfiguracji. E jest osobliwa przy pochyleniu ±90°, gdzie żadne pochodne kątów Eulera nie dają niektórych prędkości kątowych."
+    },
+    "rd.m1.t1-1.q4": {
+      "prompt": "Ile liczb przechowuje kwaternion jednostkowy i ile więzów spełniają te liczby?",
+      "explanation": "Cztery liczby (w, x, y, z) z jednym więzem w² + x² + y² + z² = 1 zostawiają 3 stopnie swobody, tyle samo co każdy obrót. Macierz obrotu ma 9 liczb i 6 więzów.",
+      "answer_labels": [
+        "liczby",
+        "więzy"
+      ]
+    },
+    "rd.m1.t1-1.L1": {
+      "title": "Elementarne macierze obrotu",
+      "statement": "Zapisz Rx(φ), Ry(θ) i Rz(ψ). Sprawdź, że Rz(90°)·[1,0,0]ᵀ = [0,1,0]ᵀ.",
+      "hints": [
+        "Każda macierz zostawia swoją oś nieruchomą: rot_x ma 1 w lewym górnym rogu i zera w pozostałej części tego wiersza i tej kolumny.",
+        "Kolumny rot_z(psi) to obrazy osi x, y, z: x przechodzi na (cos ψ, sin ψ, 0), a y na (−sin ψ, cos ψ, 0).",
+        "rot_y jest nietypowa: reguła prawej dłoni wokół y obraca z w stronę x, więc +sin θ stoi w wierszu 0, kolumnie 2, a −sin θ w wierszu 2, kolumnie 0."
+      ]
+    },
+    "rd.m1.t1-1.L2": {
+      "title": "Konwersje: kąty Eulera, macierz, kwaternion",
+      "statement": "Zaimplementuj `euler_zyx_to_rotmat`, `rotmat_to_quat` i `quat_to_rotmat`. Sprawdź konwersję w obie strony na 1000 losowych próbkach.",
+      "hints": [
+        "euler_zyx_to_rotmat to iloczyn trzech macierzy elementarnych w kolejności Rz · Ry · Rx; użyj ponownie swoich funkcji z L1.",
+        "quat_to_rotmat: elementy poza przekątną to sumy i różnice w rodzaju 2(xy − wz) i 2(xy + wz). Zanim zrobisz cokolwiek innego, przetestuj ją na obrocie o 90° wokół z.",
+        "rotmat_to_quat: w = ½√(1 + ślad C) działa dla większości próbek, ale wybranie najpierw największej z wartości: ślad, C00, C11, C22 (metoda Shepperda) pozwala uniknąć dzielenia przez bardzo małe w. Na końcu zmień znak, jeśli w jest ujemne."
+      ]
+    },
+    "rd.m1.t1-1.L3": {
+      "title": "Iloczyn kwaternionów i SLERP",
+      "statement": "Zaimplementuj mnożenie kwaternionów i SLERP. Pokaż, że liniowa interpolacja kątów Eulera daje inną ścieżkę niż SLERP, i narysuj obie.",
+      "hints": [
+        "Zapisz p ⊗ q za pomocą części skalarnej i wektorowej: (pw·qw − pv·qv, pw·qv + qw·pv + pv × qv). To kolejność w iloczynie wektorowym sprawia, że jest to iloczyn Hamiltona.",
+        "SLERP: θ = arccos(q0·q1), a następnie q(t) = (sin((1−t)θ)·q0 + sin(tθ)·q1) / sin θ. Jeśli iloczyn skalarny jest ujemny, najpierw zmień znak q1.",
+        "W max_path_deviation zbuduj kwaternion z kątów Eulera jako quat_mul(quat_mul(qz, qy), qx), przejdź pętlą po t = linspace(0, 1, n) i zapamiętaj największą wartość 2·arccos(|p·q|)."
+      ]
+    },
+    "rd.m1.t1-1.L4": {
+      "title": "Odporna funkcja rotmat_to_quat (metoda Shepperda)",
+      "statement": "Zaimplementuj numerycznie odporną funkcję `rotmat_to_quat` metodą Shepperda. Przetestuj ją na obrotach bliskich 180°, przy których metoda naiwna zawodzi.",
+      "hints": [
+        "4w² = 1 + ślad, 4x² = 1 + 2·C00 − ślad, 4y² = 1 + 2·C11 − ślad, 4z² = 1 + 2·C22 − ślad. Największa z tych wartości wynosi co najmniej 1.",
+        "Gdy znasz największą składową, pozostałe otrzymasz z C21 − C12, C02 − C20, C10 − C01 (te z udziałem w) oraz C01 + C10, C02 + C20, C12 + C21 (między x, y, z), każdą podzieloną przez 4 razy znaną składową.",
+        "Na końcu znormalizuj kwaternion i zmień znak całości, jeśli w jest ujemne."
+      ]
+    },
+    "rd.m1.t1-2": {
+      "title": "Przekształcenia jednorodne i układy współrzędnych",
+      "objectives": [
+        "T_AB = [[C_AB, r_AB],[0,1]].",
+        "Składanie, odwracanie, interpretacja czynna i bierna oraz notacja układów współrzędnych."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz składać i odwracać przekształcenia bez numerycznego odwracania macierzy, korzystając z T⁻¹ = [[Cᵀ, −Cᵀr],[0,1]]."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz wyrazić w układzie A punkt dany w układzie B."
+        }
+      ],
+      "widget": {
+        "description": "Drzewo układów współrzędnych (świat → baza → człon → narzędzie), w którym przeciągasz układy i na bieżąco odczytujesz każde T."
+      },
+      "further_reading": [
+        {
+          "title": "Strona kursu ETH Robot Dynamics (151-0851-00L) i notatki z wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈14 h / 4 tematy, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m1.t1-2.q1": {
+      "prompt": "T_AB ma C_AB = Rz(90°) i r_AB = (1, 0, 0). Punkt ma w układzie B współrzędne p_B = (1, 0, 0). Jakie są jego współrzędne p_A w układzie A?",
+      "explanation": "p_A = C_AB·p_B + r_AB = (0, 1, 0) + (1, 0, 0) = (1, 1, 0). Rz(90°) obraca oś x na oś y."
+    },
+    "rd.m1.t1-2.q2": {
+      "prompt": "Dla tego samego T_AB (C_AB = Rz(90°), r_AB = (1, 0, 0)): jaka jest część translacyjna T_BA = T_AB⁻¹?",
+      "explanation": "Translacja przekształcenia odwrotnego to −C_ABᵀ·r_AB = −Rz(−90°)·(1, 0, 0) = −(0, −1, 0) = (0, 1, 0). Jest to początek układu A zapisany w układzie B, a nie po prostu −r_AB."
+    },
+    "rd.m1.t1-2.q3": {
+      "prompt": "T_AB to czysta translacja o (1, 0, 0). T_BC ma C_BC = Rz(90°) i r_BC = (0, 2, 0). Gdzie w układzie A leży punkt p_C = (1, 0, 0)?",
+      "explanation": "Najpierw do B: p_B = Rz(90°)·(1, 0, 0) + (0, 2, 0) = (0, 3, 0). Potem do A: p_A = p_B + (1, 0, 0) = (1, 3, 0). Równoważnie p_A = T_AB·T_BC·p_C."
+    },
+    "rd.m1.t1-2.q4": {
+      "prompt": "Co opisuje wektor w notacji _A r_AB używanej w tym kursie?",
+      "explanation": "Indeksy po r mówią, skąd i dokąd (z A do B); lewy indeks mówi, w którym układzie zapisane są liczby (A). To dokładnie kolumna translacji T_AB.",
+      "options": [
+        "Położenie początku układu B względem początku układu A, ze współrzędnymi zapisanymi w układzie A",
+        "Położenie początku układu A względem początku układu B, ze współrzędnymi zapisanymi w układzie A",
+        "Położenie początku układu B względem początku układu A, ze współrzędnymi zapisanymi w układzie B",
+        "Obrót, który przeprowadza układ A na układ B"
+      ]
+    },
+    "rd.m1.t1-2.L1": {
+      "title": "Przekształcenie punktu",
+      "statement": "Oblicz T_AB·p dla podanych liczb.",
+      "hints": [
+        "Zacznij od np.eye(4) i wypełnij lewy górny blok 3×3 macierzą C, a pierwsze trzy elementy ostatniej kolumny wektorem r.",
+        "transform_point nie potrzebuje iloczynu 4×4: C @ p + r daje od razu wektor 3-elementowy.",
+        "Jeśli wolisz postać jednorodną, dopisz 1 do p, pomnóż przez T i odrzuć ostatni element."
+      ]
+    },
+    "rd.m1.t1-2.L2": {
+      "title": "Odwrotność przekształcenia w postaci jawnej",
+      "statement": "Zaimplementuj `inv_T` i sprawdź, że T·T⁻¹ = I.",
+      "hints": [
+        "Rozdziel T na C = T[:3, :3] i r = T[:3, 3].",
+        "Obrót odwrotny to C.T, a translacja odwrotna musi cofnąć r po obrocie: −C.T @ r.",
+        "Sprawdź się za pomocą T @ inv_T(T), co musi dać macierz jednostkową 4×4."
+      ]
+    },
+    "rd.m1.t1-2.L3": {
+      "title": "Kamera na robocie",
+      "statement": "Rozwiąż zadanie z kamerą zamontowaną na robocie: mając T_world_base, T_base_tool i T_tool_cam, wyznacz współrzędne punktu świata w układzie kamery.",
+      "hints": [
+        "Zapisz nazwy układów obok każdej macierzy: T_world_base · T_base_tool · T_tool_cam = T_world_cam, wewnętrzne nazwy się skracają.",
+        "Potrzebujesz kierunku przeciwnego (ze świata do kamery), więc odwróć T_world_cam wzorem jawnym.",
+        "Następnie zastosuj wynik do p_world: obrót razy punkt plus translacja."
+      ]
+    },
+    "rd.m1.t1-2.L4": {
+      "title": "Kalibracja ręka–oko, AX = XB",
+      "statement": "Wykonaj kalibrację ręka–oko (AX = XB) na danych syntetycznych metodą Tsaia–Lenza lub metodą najmniejszych kwadratów.",
+      "hints": [
+        "Wektor obrotu z macierzy obrotu: θ = arccos((ślad − 1)/2), a oś z operacji vee na (C − Cᵀ)/(2 sin θ).",
+        "Algorytm Kabscha: dla H = Σ β_i α_iᵀ oraz H = U·S·Vᵀ obrót to V·diag(1, 1, det(V·Uᵀ))·Uᵀ.",
+        "Ułóż bloki 3×3 (C_Ai − I) w macierz 3N×3, a wektory C_X·r_Bi − r_Ai w wektor o 3N elementach, po czym użyj np.linalg.lstsq."
+      ]
+    },
+    "rd.m1.t1-3": {
+      "title": "Prędkość kątowa i pochodne obrotów",
+      "objectives": [
+        "macierz skośnie symetryczna [ω]×, Ċ_IB = [ω_I]× C_IB, odwzorowanie pochodnych kątów Eulera na ω (ω = E(χ)·χ̇) oraz kinematyka kwaternionów q̇ = ½ q ⊗ (0, ω)."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz wyprowadzić E(χ) dla kątów Eulera ZYX."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz scałkować prędkość kątową do orientacji bez dryfu det C."
+        }
+      ],
+      "widget": {
+        "description": "Wirujące ciało z wektorem ω. Porównujesz całkowanie C (z ponowną ortonormalizacją i bez niej) z całkowaniem kwaternionu, a wykres na żywo pokazuje dryf det C."
+      },
+      "further_reading": [
+        {
+          "title": "Strona kursu ETH Robot Dynamics (151-0851-00L) i notatki z wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈14 h / 4 tematy, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m1.t1-3.q1": {
+      "prompt": "Dla ω = (1, 2, 3): jaki jest element w wierszu 1, kolumnie 2 (numeracja od 1) macierzy skośnie symetrycznej [ω]×?",
+      "explanation": "[ω]× = [[0, −ω3, ω2], [ω3, 0, −ω1], [−ω2, ω1, 0]], więc element (1, 2) to −ω3 = −3. Transponowana macierz dałaby +3 i liczyłaby b × ω zamiast ω × b."
+    },
+    "rd.m1.t1-3.q2": {
+      "prompt": "Dla ω = (1, 2, 3) oblicz [ω]× · ω.",
+      "explanation": "[ω]×·ω = ω × ω = 0 dla każdego ω: oś obrotu to jedyny kierunek, którego obrót nie zmienia. Macierze skośnie symetryczne spełniają też [ω]×ᵀ = −[ω]×."
+    },
+    "rd.m1.t1-3.q3": {
+      "prompt": "Dla kątów Eulera ZYX χ = (z, y, x): gdzie macierz odwzorowania E(χ) w ω = E(χ)·χ̇ jest osobliwa?",
+      "explanation": "det E = −cos y. Przy y = ±90° oś przechylenia pokrywa się z osią odchylenia (blokada przegubu Cardana), dwie kolumny E stają się równoległe, a niektóre prędkości kątowe wymagają nieskończonych pochodnych kątów Eulera.",
+      "options": [
+        "Przy pochyleniu y = ±90°, niezależnie od odchylenia i przechylenia",
+        "Przy odchyleniu z = ±90°",
+        "Przy przechyleniu x = 0",
+        "Nigdy; E jest zawsze odwracalna"
+      ]
+    },
+    "rd.m1.t1-3.q4": {
+      "prompt": "Dlaczego po całkowaniu q̇ = ½·q ⊗ (0, ω) jawnymi krokami metody Eulera ponownie normalizujesz kwaternion?",
+      "explanation": "q̇ jest styczne do sfery jednostkowej, więc krok po prostej kończy się poza nią: ‖q + Δt·q̇‖² = ‖q‖²(1 + Δt²|ω|²/4). Kwaternion niejednostkowy daje przeskalowaną, nieortonormalną macierz, więc po każdym kroku dzielisz przez normę (albo używasz odwzorowania wykładniczego).",
+      "options": [
+        "Każdy krok Eulera opuszcza sferę jednostkową i norma rośnie, a obroty reprezentują tylko kwaterniony jednostkowe",
+        "Normalizacja przelicza kwaternion z układu ciała do układu świata",
+        "Usuwa podwójne pokrycie, tak że q i −q się różnią",
+        "Jest potrzebna tylko wtedy, gdy ω jest zerowe"
+      ]
+    },
+    "rd.m1.t1-3.L1": {
+      "title": "Macierz skośnie symetryczna wektora ω",
+      "statement": "Oblicz [ω]× dla ω = (1,2,3).",
+      "hints": [
+        "Wiersz 0 macierzy [w]× musi dawać pierwszą współrzędną w × v, czyli w2·v3 − w3·v2.",
+        "Przekątna jest zerowa, a macierz jest antysymetryczna, więc potrzebujesz tylko trzech różnych liczb.",
+        "vee odczytuje je z powrotem: w1 = S[2, 1], w2 = S[0, 2], w3 = S[1, 0]."
+      ]
+    },
+    "rd.m1.t1-3.L2": {
+      "title": "Dryf naiwnego całkowania orientacji",
+      "statement": "Całkuj stałe ω przez 10 s krokami metody Eulera na C i na q. Narysuj normę i błąd ortogonalności.",
+      "hints": [
+        "ω w układzie ciała mnoży się z prawej strony: C + dt · C @ skew(ω). Mnożenie z lewej jest dla ω w układzie świata.",
+        "W kroku kwaternionowym zbuduj kwaternion czysty (0, ω) i użyj swojego iloczynu Hamiltona; nie normalizuj.",
+        "W drift_histories ustaw element 0 obu tablic na 0 (macierz jednostkowa jest dokładna) i po każdym kroku dopisz jedną wartość."
+      ]
+    },
+    "rd.m1.t1-3.L3": {
+      "title": "Odwzorowanie pochodnych kątów Eulera E(χ) dla ZYX",
+      "statement": "Wyprowadź i zaimplementuj E(χ) dla ZYX. Znajdź, gdzie jest osobliwa.",
+      "hints": [
+        "Pochodna odchylenia to obrót wokół osi z świata: pierwsza kolumna E to (0, 0, 1).",
+        "Pochodna pochylenia to obrót wokół osi y po odchyleniu, czyli Rz(z)·e_y. Pochodna przechylenia to obrót wokół Rz(z)·Ry(y)·e_x.",
+        "det E = −cos y, więc is_singular_zyx potrzebuje tylko sprawdzenia, czy |cos y| jest mniejsze od tol."
+      ]
+    },
+    "rd.m1.t1-3.L4": {
+      "title": "Całkowanie przez odwzorowanie wykładnicze",
+      "statement": "Zaimplementuj całkowanie przez odwzorowanie wykładnicze, C_{k+1} = C_k·exp([ω]× dt), korzystając ze wzoru Rodriguesa. Pokaż, że dla stałego ω jest ono dokładne.",
+      "hints": [
+        "θ = |ω|·dt oraz K = skew(ω/|ω|); wtedy exp = I + sin θ·K + (1 − cos θ)·K @ K.",
+        "Zabezpiecz dzielenie: poniżej θ = 1e-8 zwróć I + S + ½·S @ S, gdzie S = skew(ω)·dt.",
+        "Dla stałego ω macierz kroku jest za każdym razem taka sama; oblicz ją raz i n razy pomnóż przez nią C z prawej strony."
+      ]
+    },
+    "rd.m1.t1-4": {
+      "title": "Kinematyka prosta manipulatorów szeregowych",
+      "objectives": [
+        "łańcuch przekształceń T_0E(q) = T_01(q1)·T_12(q2)···, parametry DH (klasyczne i zmodyfikowane) w porównaniu z iloczynem eksponent oraz przestrzeń robocza."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz ręcznie zapisać kinematykę prostą płaskich ramion 2R i 3R."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz zaimplementować ogólną kinematykę prostą na podstawie tabeli członów w stylu URDF."
+        },
+        {
+          "id": "ac3",
+          "text": "Potrafisz narysować osiągalną przestrzeń roboczą ramienia 2R."
+        }
+      ],
+      "widget": {
+        "description": "Płaskie ramię 2R/3R i ramię o 6 stopniach swobody (model podobny do UR5). Suwaki przegubów pokazują liczbowo pozę efektora końcowego, a przycisk „rysuj przestrzeń roboczą” próbkuje przestrzeń roboczą."
+      },
+      "further_reading": [
+        {
+          "title": "Strona kursu ETH Robot Dynamics (151-0851-00L) i notatki z wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈14 h / 4 tematy, zaokrąglone do 5 min",
+        "q4: odpowiedź jest w planie; treść pytania i dystraktory opracowane samodzielnie",
+        "L1: odpowiedź przeniesiona z treści zadania do reference_answer"
+      ]
+    },
+    "rd.m1.t1-4.q1": {
+      "prompt": "Płaskie ramię 2R ma l1 = 1 m i l2 = 0.5 m oraz q = (90°, −90°) (q2 względem członu 1). Gdzie znajduje się efektor końcowy?",
+      "explanation": "Człon 1 jest skierowany wzdłuż +y: łokieć w (0, 1). Kąt bezwzględny członu 2 to q1 + q2 = 0°, więc dodaje on (0.5, 0): narzędzie w (0.5, 1)."
+    },
+    "rd.m1.t1-4.q2": {
+      "prompt": "Płaskie ramię 3R ma l1 = l2 = l3 = 1 m i q = (0°, 90°, 90°). Podaj położenie efektora końcowego i orientację φ = q1 + q2 + q3 w radianach.",
+      "explanation": "Kąty skumulowane wynoszą 0°, 90° i 180°, więc człony dodają (1, 0), (0, 1) i (−1, 0): położenie (0, 1), a ostatni człon jest skierowany wzdłuż −x, φ = π."
+    },
+    "rd.m1.t1-4.q3": {
+      "prompt": "Czym jest długość członu a_i w klasycznej (standardowej) konwencji DH?",
+      "explanation": "T_(i−1,i) = Rot_z(θ_i)·Trans_z(d_i)·Trans_x(a_i)·Rot_x(α_i). Druga odpowiedź to d_i, trzecia to skręcenie członu α_i, a ostatnia to θ_i.",
+      "options": [
+        "Odległość wzdłuż x_i między osiami z_(i−1) i z_i (ich wspólna normalna)",
+        "Odległość wzdłuż z_(i−1) między x_(i−1) i x_i",
+        "Kąt wokół x_i między z_(i−1) i z_i",
+        "Kąt przegubu wokół z_(i−1)"
+      ]
+    },
+    "rd.m1.t1-4.q4": {
+      "prompt": "Jaki kształt ma osiągalna przestrzeń robocza płaskiego ramienia 2R o długościach członów l1 i l2 i nieograniczonych przegubach?",
+      "explanation": "Kąt łokcia wyznacza odległość od podstawy, która zmienia się od |l1 − l2| (ramię złożone) do l1 + l2 (ramię wyprostowane); kąt barku obraca ten pierścień dookoła. Pełnym kołem jest tylko wtedy, gdy l1 = l2.",
+      "options": [
+        "Pierścień kołowy o promieniu wewnętrznym |l1 − l2| i zewnętrznym l1 + l2",
+        "Pełne koło o promieniu l1 + l2",
+        "Okrąg (krzywa) o promieniu l1 + l2",
+        "Kwadrat o boku l1 + l2"
+      ]
+    },
+    "rd.m1.t1-4.L1": {
+      "title": "Położenie efektora końcowego ramienia 2R",
+      "statement": "Dla ramienia 2R z l1 = l2 = 1 i q = (0, 90°) wyznacz położenie efektora końcowego.",
+      "hints": [
+        "Łokieć jest w punkcie (l1 cos q1, l1 sin q1).",
+        "Kąt bezwzględny członu 2 to q1 + q2, a nie q2.",
+        "Zwróć np.array([x, y])."
+      ]
+    },
+    "rd.m1.t1-4.L2": {
+      "title": "Płaskie ramię 3R z orientacją",
+      "statement": "Zaimplementuj kinematykę prostą płaskiego ramienia 3R, łącznie z orientacją.",
+      "hints": [
+        "np.cumsum(q) daje kąt bezwzględny każdego członu.",
+        "x to suma l_i·cos(i-ty kąt skumulowany), a y to samo z sin.",
+        "φ to ostatni kąt skumulowany; nie trzeba go sprowadzać do przedziału."
+      ]
+    },
+    "rd.m1.t1-4.L3": {
+      "title": "Ogólna kinematyka prosta z tabeli DH",
+      "statement": "Zaimplementuj ogólną kinematykę prostą na podstawie tabeli DH. Sprawdź ją z dostarczonymi wartościami referencyjnymi dla ramienia podobnego do UR5.",
+      "hints": [
+        "Najpierw zbuduj dh_transform jako iloczyn czterech macierzy 4×4; rozwiń go do postaci jawnej dopiero wtedy, gdy testy przejdą.",
+        "Pamiętaj, że θ_i = q_i + theta_offset_i.",
+        "Jeśli położenie bazowe UR5 się nie zgadza, sprawdź kolejność: klasyczne DH to Rot_z, Trans_z, Trans_x, Rot_x."
+      ]
+    },
+    "rd.m1.t1-4.L4": {
+      "title": "Kinematyka prosta z pliku URDF",
+      "statement": "Sparsuj prosty plik URDF (XML) i automatycznie zbuduj kinematykę prostą.",
+      "hints": [
+        "Zapamiętaj każdy przegub pod nazwą jego członu nadrzędnego (parent); korzeń to człon, który nigdy nie występuje jako podrzędny (child).",
+        "Przekształcenie origin: translacja xyz i obrót Rz(yaw)·Ry(pitch)·Rx(roll) z atrybutu rpy.",
+        "Tylko przeguby revolute i continuous zużywają element q; przeguby fixed wnoszą wyłącznie przekształcenie origin."
+      ]
+    }
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "id": "rd.m5.t5-2",
+  "code": "T5.2",
+  "slug": "floating-base-dynamics",
+  "file_slug": "t5-2-floating-base-dynamics",
+  "module_id": "rd.m5",
+  "order": 2,
+  "title": "Floating-base dynamics",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "M·u̇ + b + g = Sᵀτ + J_cᵀ·λ, underactuation through the selection matrix S, and constraint-consistent (projected) dynamics."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain why the base is not directly actuated, and simulate a falling floating-base robot that lands on its feet with contacts.",
+      "verified_by": [
+        "task:rd.m5.t5-2.L2",
+        "task:rd.m5.t5-2.L3",
+        "quiz:rd.m5.t5-2.q1"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "legged-lab",
+    "params": {
+      "mode": "floating-base-dynamics",
+      "robot": "planar-biped"
+    },
+    "description": "Inferred from C.4 Legged Lab: Planar quadruped/biped, CoM drag, support polygon, friction cones, force QP, trot"
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m5.t5-2.q1",
+        "prompt": "Why can the base of a legged robot not be moved directly by its motors?",
+        "explanation": "S = [0 I] puts torques only into the joint rows. The six base rows of the EOM contain only inertia, gravity and contact forces, so the base moves only through forces the ground applies at the feet.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "Because the base is much heavier than the legs",
+          "Because the mass matrix is singular in the base rows",
+          "Because Sᵀτ has zeros in the six base rows, so only contact forces can change the robot's total momentum",
+          "Because the base Jacobian is not invertible"
+        ],
+        "answer": [
+          2
+        ]
+      },
+      {
+        "id": "rd.m5.t5-2.q2",
+        "prompt": "A quadruped has 12 actuated joints and a 3D floating base. What is the shape (rows, columns) of the selection matrix S in M u̇ + b + g = Sᵀτ + J_cᵀλ?",
+        "explanation": "τ ∈ ℝ¹² and u ∈ ℝ¹⁸, so S is 12 × 18 and Sᵀτ is an 18-vector with zeros in the base rows.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          12,
+          18
+        ],
+        "tolerance": 0,
+        "answer_labels": [
+          "rows",
+          "columns"
+        ]
+      },
+      {
+        "id": "rd.m5.t5-2.q3",
+        "prompt": "During a flight phase (no contacts), the centre of mass of a legged robot accelerates with −g whatever the joint torques are.",
+        "explanation": "Joint torques are internal forces. Without contact forces the base rows of the EOM say that the total linear momentum changes only through gravity.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "truefalse",
+        "answer": true
+      },
+      {
+        "id": "rd.m5.t5-2.q4",
+        "prompt": "A 30 kg quadruped stands still on flat ground. What is the sum of the vertical contact forces λ_z of its four feet (g = 9.81 m/s²)?",
+        "explanation": "With u = u̇ = 0 the vertical base row of the EOM reads Σλ_z = m g = 30 · 9.81 = 294.3 N.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 294.3,
+        "tolerance": 0.1,
+        "unit": "N"
+      },
+      {
+        "id": "rd.m5.t5-2.q5",
+        "prompt": "Which property makes P = I − J_c⁺J_c useful in floating-base dynamics?",
+        "explanation": "P J_cᵀ = J_cᵀ − J_c⁺J_c J_cᵀ = 0 (J_c⁺ = J_cᵀ(J_cJ_cᵀ)⁻¹), so multiplying the EOM by P removes the unknown contact forces λ.",
+        "status": "ready",
+        "difficulty": "senior",
+        "type": "mcq",
+        "options": [
+          "P J_cᵀ = 0, so P(M u̇ + b + g) = P Sᵀτ no longer contains λ",
+          "P M = M P, so P diagonalises the mass matrix",
+          "P S = 0, so the joint torques drop out",
+          "P is the inverse of the mass matrix restricted to the contacts"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m5.t5-2.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Term dimensions for a quadruped",
+      "statement": "Write the dimension of every term for a quadruped.",
+      "hints": [
+        "Start from n_j = legs × joints per leg; n_u = 6 + n_j and n_q = 7 + n_j.",
+        "λ stacks contact_dim numbers per contact, so J_c is (n_contacts·contact_dim) × n_u.",
+        "With no contacts the shapes are (0, n_u) and (0,): use tuples, not None."
+      ],
+      "files": {
+        "statement_mdx": "t5-2-floating-base-dynamics/tasks/L1.mdx",
+        "starter": "t5-2-floating-base-dynamics/tasks/L1_starter.py",
+        "tests_visible": "t5-2-floating-base-dynamics/tasks/L1_tests_visible.py",
+        "tests_hidden": "t5-2-floating-base-dynamics/tasks/L1_tests_hidden.py",
+        "solution": "t5-2-floating-base-dynamics/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m5.t5-2.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Free-falling planar biped",
+      "statement": "Simulate a free-falling planar biped.",
+      "hints": [
+        "Solve M u̇ = Sᵀτ − b − g with np.linalg.solve; do not invert M.",
+        "Semi-implicit Euler: update u first, then q with the new u.",
+        "Store the initial state as row 0 so that the arrays have N + 1 rows."
+      ],
+      "files": {
+        "statement_mdx": "t5-2-floating-base-dynamics/tasks/L2.mdx",
+        "starter": "t5-2-floating-base-dynamics/tasks/L2_starter.py",
+        "tests_visible": "t5-2-floating-base-dynamics/tasks/L2_tests_visible.py",
+        "tests_hidden": "t5-2-floating-base-dynamics/tasks/L2_tests_hidden.py",
+        "solution": "t5-2-floating-base-dynamics/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m5.t5-2.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Stand still with contacts",
+      "statement": "Add contacts and stand still under gravity.",
+      "hints": [
+        "At rest the controller must make Sᵀτ + J_cᵀλ = g(q) solvable: solve [Sᵀ J_cᵀ][τ; λ] = g with np.linalg.lstsq and keep τ.",
+        "Add joint PD on top: τ = τ_ff + K_p(q_ref − q)_joints − K_d u_joints. Moderate gains (a few hundred N·m/rad) keep the contact forces inside the cone.",
+        "If a foot pulls on the ground in the test, your gains are too aggressive or the feed-forward ignores the contacts."
+      ],
+      "files": {
+        "statement_mdx": "t5-2-floating-base-dynamics/tasks/L3.mdx",
+        "starter": "t5-2-floating-base-dynamics/tasks/L3_starter.py",
+        "tests_visible": "t5-2-floating-base-dynamics/tasks/L3_tests_visible.py",
+        "tests_hidden": "t5-2-floating-base-dynamics/tasks/L3_tests_hidden.py",
+        "solution": "t5-2-floating-base-dynamics/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m5.t5-2.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Constraint-consistent dynamics",
+      "statement": "Implement constraint-consistent dynamics via a null-space projector P = I − J_c⁺·J_c.",
+      "hints": [
+        "np.linalg.pinv(Jc) gives J_c⁺; P = I − J_c⁺J_c.",
+        "Stack the rows [P M; J_c] and the right-hand side [P(Sᵀτ − h); −J̇_c u] and use np.linalg.lstsq: the stacked matrix has full column rank.",
+        "For λ solve J_cᵀλ = M u̇ + h − Sᵀτ in the least-squares sense."
+      ],
+      "files": {
+        "statement_mdx": "t5-2-floating-base-dynamics/tasks/L4.mdx",
+        "starter": "t5-2-floating-base-dynamics/tasks/L4_starter.py",
+        "tests_visible": "t5-2-floating-base-dynamics/tasks/L4_tests_visible.py",
+        "tests_hidden": "t5-2-floating-base-dynamics/tasks/L4_tests_hidden.py",
+        "solution": "t5-2-floating-base-dynamics/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Tedrake, Underactuated Robotics (MIT 6.8210 notes)",
+      "url": "https://underactuated.csail.mit.edu/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 4 topics, rounded to 5 min",
+    "widget inferred from C.4 (legged-lab, used in Module 5)"
+  ]
+}

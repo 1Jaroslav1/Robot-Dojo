@@ -1,0 +1,15 @@
+# L1: Macierz skośnie symetryczna wektora ω
+
+Zaimplementuj `skew(w)`, która zwraca macierz 3×3 `[w]×` o własności `[w]× · v = w × v` dla każdego wektora `v`:
+
+```
+[w]× = [[  0,  -w3,  w2],
+        [ w3,    0, -w1],
+        [-w2,   w1,   0]]
+```
+
+Zaimplementuj też odwzorowanie odwrotne `vee(S)`, które przyjmuje skośnie symetryczną macierz 3×3 i zwraca wektor 3-elementowy `w` taki, że `skew(w) = S`.
+
+Sprawdzenie: `skew((1, 2, 3))` to `[[0, -3, 2], [3, 0, -1], [-2, 1, 0]]`.
+
+**Co jest testowane:** powyższy przykład, `skew(a) @ b == np.cross(a, b)` na losowych wektorach (transponowana macierz zmienia znak i nie przechodzi), `[w]×ᵀ = −[w]×`, `[w]× · w = 0` oraz `vee(skew(w)) = w`.

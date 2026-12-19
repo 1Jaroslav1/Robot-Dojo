@@ -1,0 +1,35 @@
+{
+  "locale": "pl",
+  "entries": {
+    "rd.final": {
+      "optional_capstone": "przenieś regulator z Projektu 4 do ROS 2 z `ros2_control` na symulowanym robocie Franka w Gazebo lub MuJoCo.",
+      "quick_questions": {
+        "weighting_note": "Plan: „25 pytań ze wszystkich modułów, losowanych i ważonych w stronę modułów 2–4”. Wagi 2:1 to wybór konwertera."
+      }
+    },
+    "rd.final.t1": {
+      "statement": "Kinematyka prosta + jakobian nowego robota: kinematyka prosta T_IE(q) i geometryczny jakobian [J_P; J_R] w układzie świata dla ramienia RRP (obrót bazy wokół osi pionowej, pochylenie barku, człon teleskopowy z przesunięciem narzędzia)."
+    },
+    "rd.final.t2": {
+      "statement": "Równania ruchu układu o 2 stopniach swobody: M(q), b(q, q̇) i g(q) pionowego ramienia o dwóch członach z rozłożoną bezwładnością członów (grawitacja −y)."
+    },
+    "rd.final.t3": {
+      "statement": "Śledzenie metodą momentu obliczanego (computed torque): zaimplementuj regulator dynamika odwrotna + PD dla pionowego ramienia 2R i śledź sinusoidalną trajektorię przegubową, także przy błędzie modelu ±10 %."
+    },
+    "rd.final.t4": {
+      "statement": "QP sił kontaktu: rozłóż wymagany wektor siła–moment (wrench) na kontakty punktowe z ostrosłupami tarcia, minimalizując sumę kwadratów sił, i wykrywaj podparcia niedopuszczalne."
+    },
+    "rd.final.open1": {
+      "statement": "Zaprojektuj regulator dla ramienia o 7 stopniach swobody, które otwiera drzwi.",
+      "rubric": [
+        "Modeluje drzwi jako więz kinematyczny: klamka porusza się po okręgu wokół osi zawiasu, więc swobodny jest tylko jeden kierunek, a kierunki promieniowy i osiowy są ograniczone.",
+        "Wybiera strukturę regulatora w przestrzeni zadania (sterowanie w przestrzeni operacyjnej lub sterowanie impedancyjne w układzie klamki) na bazie kompensacji grawitacji i dynamiki, a nie sztywne sterowanie położeniem przegubów.",
+        "Sprawia, że kierunki ograniczone są podatne (mała sztywność albo sterowanie siłą z małą siłą zadaną), a ruch wymusza tylko w swobodnym kierunku stycznym, dzięki czemu siły wewnętrzne pozostają ograniczone.",
+        "Radzi sobie z nieznanym zawiasem: estymuje oś i promień zawiasu na bieżąco ze zmierzonego toru klamki albo aktualizuje kierunek styczny na podstawie zmierzonej prędkości lub siły.",
+        "Wykorzystuje 7. stopień swobody w przestrzeni zerowej do zadania drugorzędnego (postawa, ograniczenia przegubów, łokieć z dala od drzwi), nie zakłócając zadania związanego z klamką.",
+        "Podaje konkretne liczby i środki bezpieczeństwa: wartości wzmocnień lub sztywności, ograniczenia sił i momentów, nasycenie oraz zatrzymanie lub wycofanie przy nadmiernej sile.",
+        "Uzasadnia stabilność w kontakcie: pasywność regulatora impedancyjnego, dobór tłumienia albo sprawdzenie układu zamkniętego względem sztywnego otoczenia."
+      ]
+    }
+  }
+}

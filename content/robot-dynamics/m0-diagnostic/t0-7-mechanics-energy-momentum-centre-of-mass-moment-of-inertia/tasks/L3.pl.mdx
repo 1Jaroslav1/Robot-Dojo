@@ -1,0 +1,24 @@
+# L3: Prędkość i naciąg wahadła oraz energia wahadła podwójnego
+
+Masa punktowa `m` na nieważkim pręcie o długości `l` zostaje puszczona bez prędkości początkowej pod kątem `θ0` (w radianach, mierzonym od pionu w dół).
+
+**Część 1, ręcznie.** Zasada zachowania energii daje prędkość w najniższym punkcie, $v = \sqrt{2gl(1 - \cos\theta_0)}$. W najniższym punkcie masa porusza się po okręgu, więc pręt musi ciągnąć z siłą $S = mg + mv^2/l = mg(3 - 2\cos\theta_0)$. Dla 60° to dokładnie $2mg$.
+
+**Część 2, symulacja.** Scałkuj $\ddot\theta = -\tfrac{g}{l}\sin\theta$ własną metodą RK4 (bez scipy), startując z $(\theta, \dot\theta) = (\theta_0, 0)$. Wykonuj kroki, aż $\theta$ po raz pierwszy zmieni znak, zinterpoluj liniowo wewnątrz tego kroku do $\theta = 0$ i odczytaj tam $\dot\theta$. Wtedy prędkość $= l|\dot\theta|$, a naciąg $= mg + ml\dot\theta^2$.
+
+**Część 3, wahadło podwójne (double pendulum).** Dwie masy punktowe: $m_1$ na pręcie $l_1$ od punktu zawieszenia i $m_2$ na pręcie $l_2$ zawieszonym na $m_1$. Przy obu kątach mierzonych od pionu w dół i $V = 0$ na wysokości zawieszenia
+
+$$T = \tfrac12 (m_1 + m_2) l_1^2 \dot\theta_1^2 + \tfrac12 m_2 l_2^2 \dot\theta_2^2 + m_2 l_1 l_2 \dot\theta_1 \dot\theta_2 \cos(\theta_1 - \theta_2),$$
+
+$$V = -(m_1 + m_2) g l_1 \cos\theta_1 - m_2 g l_2 \cos\theta_2 .$$
+
+Zanim zaufasz członowi sprzężenia, wyprowadź go sam z prędkości kartezjańskiej $m_2$. Właśnie tę energię powinien zachowywać symulator.
+
+Zaimplementuj:
+
+- `bottom_speed(l, theta0, g=9.81)`, `bottom_tension(m, l, theta0, g=9.81)`.
+- `simulate_pendulum(l, theta0, g, dt, t_end)`: zwraca `(t, theta, omega)`, każde o kształcie `(n+1,)`, gdzie `n = round(t_end/dt)`.
+- `measure_bottom(m, l, theta0, g=9.81, dt=1e-3)`: zwraca `(speed, tension)` z symulacji.
+- `double_pendulum_energy(state, m1, m2, l1, l2, g=9.81)`, gdzie `state = (θ1, θ2, ω1, ω2)`.
+
+**Co jest testowane:** wzory analityczne, kształt wyniku symulacji i dryf jej energii (poniżej 1e-8), okres dla małych kątów, prędkość i naciąg z symulacji w granicach 1e-4 (względnie) od wartości analitycznych dla losowych wahadeł i ujemnego kąta startu, energia wahadła podwójnego porównana z położeniami i prędkościami policzonymi we współrzędnych kartezjańskich oraz to, że twoja energia pozostaje stała (do 1e-6) wzdłuż chaotycznego ruchu wahadła podwójnego scałkowanego przez test.

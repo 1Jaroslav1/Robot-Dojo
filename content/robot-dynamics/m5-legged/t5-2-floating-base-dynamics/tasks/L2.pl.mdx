@@ -1,0 +1,26 @@
+Upuść dwunoga z powietrza przy wyłączonych silnikach. Nic nie dotyka podłoża, więc $\lambda = 0$ i $\tau = 0$, a robot powinien spadać jak każda bryła sztywna: jego środek masy porusza się po paraboli, a moment pędu względem środka masy pozostaje stały, nawet gdy nogi się wymachują.
+
+### Model (dostarczony w pliku startowym)
+
+Płaski dwunóg w płaszczyźnie x–z: tułów (baza, 10 kg) i dwie nogi, każda z udem i podudziem o długości 0.3 m. $q = (x, z, \theta, \alpha_L, \beta_L, \alpha_R, \beta_R)$, $u = \dot q$, a kąty przegubów stosują konwencję z T5.1 (kąt 0 wskazuje w dół, dodatni przeciwnie do ruchu wskazówek zegara). Plik startowy daje ci:
+
+- `biped_dynamics(q, u)` → `M, b, g` takie, że $M\dot u + b + g = S^T\tau + J_c^T\lambda$,
+- `foot_kinematics(q, u)` → położenia stóp (2, 2), $J_c$ (4×7) oraz $\dot J_c u$ (4,),
+- `S` (4×7), `com_position(q)`, `total_mass()`.
+
+### Twoja funkcja
+
+```python
+def step(q, u, tau, dt):
+    """One semi-implicit Euler step: u+ = u + dt M^-1 (S^T tau - b - g), q+ = q + dt u+."""
+
+def simulate(q0, u0, T, dt, tau_fn=None):
+    """Run int(round(T/dt)) steps. tau_fn(t, q, u) gives the joint torques (zeros when None).
+    Returns (qs, us), arrays of shape (N+1, 7) including the initial state."""
+```
+
+### Co sprawdzają testy
+
+- Jeden krok w porównaniu z krokiem referencyjnym.
+- Spadek trwający 0.5 s z początkowym obrotem i ruchem nóg: środek masy zgadza się z $z_0 + \dot z_0 t - \tfrac12 g t^2$ (z dokładnością do 3 mm) i porusza się ze stałą prędkością poziomą, a moment pędu względem środka masy pozostaje w granicach 1% wartości początkowej.
+- Momenty wewnętrzne (`tau_fn`, która „kopie” nogami) nie zmieniają ruchu środka masy.

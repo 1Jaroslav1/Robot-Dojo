@@ -1,0 +1,568 @@
+{
+  "$comment": "Module 2 (differential kinematics and inverse kinematics) authored content: quick checks, hints, verified_by. Authored files live in content/robot-dynamics/m2-differential-kinematics/.",
+  "entries": {
+    "rd.m2.t2-1": {
+      "verified_by": {
+        "ac1": [
+          "task:L1",
+          "quiz:q4",
+          "test:a"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rd.m2.t2-1.q1": {
+      "type": "numeric",
+      "prompt": "What are the dimensions (rows, columns) of the geometric Jacobian of a 6-DoF arm (linear and angular velocity stacked)?",
+      "answer": [
+        6,
+        6
+      ],
+      "answer_labels": [
+        "rows",
+        "columns"
+      ],
+      "tolerance": 0,
+      "difficulty": "junior",
+      "explanation": "One row per end-effector velocity component (3 linear + 3 angular) and one column per joint, so 6 x 6.",
+      "status": "ready"
+    },
+    "rd.m2.t2-1.q2": {
+      "type": "mcq",
+      "prompt": "What does column i of the geometric Jacobian represent?",
+      "options": [
+        "The end-effector twist produced by a unit rate of joint i, with all other joints still",
+        "The position of joint i in the base frame",
+        "The torque needed at joint i to hold the end-effector",
+        "End-effector coordinate i as a function of all joint angles"
+      ],
+      "answer": [
+        0
+      ],
+      "difficulty": "junior",
+      "explanation": "J q̇ = Σ J_i q̇_i, so setting q̇ = e_i leaves exactly column i: the linear and angular velocity caused by joint i alone.",
+      "status": "ready"
+    },
+    "rd.m2.t2-1.q3": {
+      "type": "mcq",
+      "prompt": "For a prismatic joint i with axis n_i, what is its Jacobian column (J_P,i ; J_R,i)?",
+      "options": [
+        "(n_i ; 0)",
+        "(n_i × r_iE ; n_i)",
+        "(0 ; n_i)",
+        "(r_iE ; 0)"
+      ],
+      "answer": [
+        0
+      ],
+      "difficulty": "junior",
+      "explanation": "Sliding along n_i translates everything after the joint along n_i and rotates nothing, so J_P,i = n_i and J_R,i = 0. (n_i × r_iE ; n_i) is the revolute column.",
+      "status": "ready"
+    },
+    "rd.m2.t2-1.q4": {
+      "type": "numeric",
+      "prompt": "A planar 2R arm with l1 = 1 m and l2 = 0.5 m is at q = (90°, 0). Joint 1 turns at 1 rad/s and joint 2 is still. What is the end-effector velocity (vx, vy) in m/s?",
+      "answer": [
+        -1.5,
+        0
+      ],
+      "answer_labels": [
+        "vx",
+        "vy"
+      ],
+      "unit": "m/s",
+      "tolerance": 0.001,
+      "difficulty": "mid",
+      "explanation": "The hand is at (0, 1.5). Column 1 is (−l1 sin q1 − l2 sin(q1+q2), l1 cos q1 + l2 cos(q1+q2)) = (−1.5, 0), and q̇ = (1, 0) picks exactly that column.",
+      "status": "ready"
+    },
+    "rd.m2.t2-1.L1": {
+      "hints": [
+        "Differentiate x and y with respect to q1 first (both terms depend on q1), then with respect to q2 (only the second term does).",
+        "At q = (0, 90°): sin q1 = 0, cos q1 = 1, sin(q1+q2) = 1, cos(q1+q2) = 0.",
+        "Check each column with the cross product n_i × r_iE, with n_i = e_z."
+      ],
+      "reference_answer": "[[−1, −1],[1, 0]]"
+    },
+    "rd.m2.t2-1.L2": {
+      "hints": [
+        "Keep a list of all frames T_0,0 = I, T_0,1, ..., T_0,n while you run forward kinematics: column i needs the z axis and origin of frame i−1.",
+        "For the angular finite difference, (C(q+h e_i) − C(q−h e_i))/(2h) · C(q)^T is the skew matrix [ω]×; read ω from entries (2,1), (0,2), (1,0).",
+        "A prismatic joint adds q_i to d_i, not to θ_i, and contributes nothing to J_R."
+      ]
+    },
+    "rd.m2.t2-1.L3": {
+      "hints": [
+        "Write ω as ż e_z + ẏ (R_z(z) e_y) + ẋ (R_z(z) R_y(y) e_x); the three vectors are the columns of E.",
+        "det E = −cos y, so it vanishes at pitch ±90°.",
+        "J_A keeps J_P unchanged and replaces J_R by E⁻¹ J_R (use np.linalg.solve)."
+      ]
+    },
+    "rd.m2.t2-1.L4": {
+      "hints": [
+        "Each entry of J is a sum of l_k sin φ_k or l_k cos φ_k terms; differentiate each with the chain rule, d/dt sin φ_k = cos φ_k · φ̇_k.",
+        "φ̇_k is a cumulative sum of the joint rates: np.cumsum(qd).",
+        "For the check, J̇ q̇ is the part of the hand acceleration that remains when q̈ = 0."
+      ]
+    },
+    "rd.m2.t2-2.L1": {
+      "hints": [
+        "Multiply out (−l1 s1 − l2 s12)(l2 c12) − (−l2 s12)(l1 c1 + l2 c12); the l2² terms cancel.",
+        "Use sin(a − b) = sin a cos b − cos a sin b with a = q1 + q2, b = q1.",
+        "det J = 0 when sin q2 = 0."
+      ],
+      "reference_answer": "det J = l1·l2·sin q2; singular at q2 = 0 and q2 = π",
+      "reference_value": [
+        0,
+        3.141592653589793
+      ]
+    },
+    "rd.m2.t2-2.L2": {
+      "hints": [
+        "For a square J, √det(J Jᵀ) = |det J|; for non-square J use the product of the singular values or √det(J Jᵀ).",
+        "Clip det(J Jᵀ) at 0 before the square root: round-off can make it slightly negative.",
+        "Build W with a double loop or vectorise; W[i, j] belongs to q1s[i] and q2s[j]."
+      ]
+    },
+    "rd.m2.t2-2.L3": {
+      "hints": [
+        "σ_min(J) = np.linalg.svd(J, compute_uv=False)[-1].",
+        "Near a zero σ_min behaves like |angle − root|: scan, take local minima below a small threshold, then refine each with golden-section search inside one grid step on each side.",
+        "The lost direction is the last column of U in J = U Σ Vᵀ: at the singularity Jᵀ u = 0."
+      ]
+    },
+    "rd.m2.t2-2.L4": {
+      "hints": [
+        "For the 2R arm w depends only on the distance r of the point from the base: cos q2 = (r² − l1² − l2²)/(2 l1 l2), w = l1 l2 √(1 − cos² q2).",
+        "w is largest at r² = l1² + l2²; the best line keeps every point near that circle.",
+        "A coarse grid over centres followed by a local refinement is enough to reach 98% of the optimum."
+      ]
+    },
+    "rd.m2.t2-3.L1": {
+      "hints": [
+        "Use the determinant from T2.2: det J = l1 l2 sin q2.",
+        "Swap the diagonal entries, negate the off-diagonal ones, divide by det J.",
+        "Check: at q = (0, 90°) the inverse is [[0, 1], [−1, −1]]."
+      ],
+      "reference_answer": "J⁻¹ = 1/(l1 l2 sin q2) · [[l2 c12, l2 s12], [−l1 c1 − l2 c12, −l1 s1 − l2 s12]]; at q = (0, 90°): [[0, 1], [−1, −1]]",
+      "reference_value": [
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ]
+    },
+    "rd.m2.t2-3.L2": {
+      "hints": [
+        "Use np.linalg.solve(J @ J.T + lam**2 * np.eye(m), xdot) rather than an explicit inverse.",
+        "The feed-forward velocity of the line is constant: (p_end − p_start)/T.",
+        "Record q before you update it, so q[0] is q0."
+      ]
+    },
+    "rd.m2.t2-3.L3": {
+      "hints": [
+        "Compute the SVD once and apply the gains σ_i/(σ_i² + λ²) per singular direction.",
+        "When λ = 0 and some σ_i = 0, use gain 0 for that direction instead of dividing by zero.",
+        "λ must be 0 for σ_min ≥ ε and approach λ_max as σ_min → 0."
+      ]
+    },
+    "rd.m2.t2-3.L4": {
+      "hints": [
+        "Scaling: s = min(1, min_i q̇_max,i / |q̇_i|), then return s · q̇.",
+        "Clamping changes each component by a different factor, so J q̇ can point elsewhere.",
+        "For the angle use arccos of the normalised dot product, clipped to [−1, 1]."
+      ]
+    },
+    "rd.m2.t2-4.L1": {
+      "hints": [
+        "cos q2 = (x² + y² − l1² − l2²)/(2 l1 l2); unreachable if it is outside [−1, 1].",
+        "q1 = atan2(y, x) − atan2(l2 sin q2, l1 + l2 cos q2) for each sign of q2.",
+        "Wrap angles with (a + π) % (2π) − π and map −π to π."
+      ],
+      "reference_answer": "cos q2 = (x²+y²−l1²−l2²)/(2 l1 l2), q2 = ±acos(·), q1 = atan2(y, x) − atan2(l2 sin q2, l1 + l2 cos q2)"
+    },
+    "rd.m2.t2-4.L2": {
+      "hints": [
+        "Position IK uses only the first three rows of J.",
+        "Damp the step (λ ≈ 1e-3) and cap the largest joint change at about 0.5 rad; a larger λ slows convergence near singular poses.",
+        "The orientation error must be world-frame: rotvec(C_d Cᵀ), not rotvec(Cᵀ C_d)."
+      ]
+    },
+    "rd.m2.t2-4.L3": {
+      "hints": [
+        "∇H_i = (q_i − q̄_i)/(q_max,i − q_min,i)².",
+        "N = I − J⁺J; check J N ≈ 0 and N N ≈ N.",
+        "The secondary velocity is q̇0 = −k0 ∇H; the projector keeps it from moving the hand."
+      ]
+    },
+    "rd.m2.t2-4.L4": {
+      "hints": [
+        "Carry two things through the loop: the joint rate so far and the projector N onto the remaining null space.",
+        "Pseudo-invert J_k N with your own SVD cut-off: drop singular values below rcond · σ_max(J_k).",
+        "Update N ← N − (J_k N)⁺ (J_k N) after each task."
+      ]
+    },
+    "rd.m2.t2-5.L1": {
+      "hints": [
+        "Hamilton product: w = w1w2 − v1·v2, v = w1 v2 + w2 v1 + v1 × v2.",
+        "Flip the error quaternion to w ≥ 0 before taking the angle, so the error takes the short way.",
+        "θ = 2 atan2(‖v‖, w) is accurate for small and large angles alike."
+      ]
+    },
+    "rd.m2.t2-5.L2": {
+      "hints": [
+        "p_d is a cosine/sine circle; v_d is its time derivative, radius · ω · (−sin, cos).",
+        "q̇ = solve(J(q), v_d + K (p_d − fk(q))).",
+        "Without the feed-forward v_d the arm lags the reference by about |v_d|/K."
+      ]
+    },
+    "rd.m2.t2-5.L3": {
+      "hints": [
+        "Stack [v_d + Kp e_p; ω_d + Ko e_o] and solve with the 6×6 Jacobian.",
+        "e_o = rotvec(C_d Cᵀ), the world-frame error that matches J_R.",
+        "For C_d(t) = R_z(θ(t)) C0 the feed-forward angular velocity is θ̇ e_z."
+      ]
+    },
+    "rd.m2.t2-5.L4": {
+      "hints": [
+        "ṡ = (30u² − 60u³ + 30u⁴)/T with u = t/T.",
+        "Scale the change Δ = q̇_cmd − q̇_prev by one common factor so that max_i |Δ_i| = a_max Δt.",
+        "Keep the feedback term after the move ends so the arm settles exactly on p_b."
+      ]
+    },
+    "rd.m2.t2-2": {
+      "verified_by": {
+        "ac1": [
+          "task:L1",
+          "task:L2",
+          "quiz:q1",
+          "quiz:q2"
+        ],
+        "ac2": [
+          "task:L3",
+          "quiz:q3",
+          "widget"
+        ]
+      }
+    },
+    "rd.m2.t2-2.q1": {
+      "type": "numeric",
+      "prompt": "A planar 2R arm has l1 = 1 m and l2 = 0.5 m. What is det J at q = (40°, 30°)?",
+      "answer": 0.25,
+      "tolerance": 0.001,
+      "difficulty": "junior",
+      "explanation": "det J = l1 l2 sin q2 = 1 · 0.5 · sin 30° = 0.25. It does not depend on q1.",
+      "status": "ready"
+    },
+    "rd.m2.t2-2.q2": {
+      "type": "mcq",
+      "prompt": "Which configurations of a planar 2R arm are singular?",
+      "options": [
+        "q2 = 0 or q2 = π, for any q1",
+        "q1 = 0, for any q2",
+        "q1 = q2",
+        "None: a 2R arm has no singularities"
+      ],
+      "answer": [
+        0
+      ],
+      "difficulty": "junior",
+      "explanation": "det J = l1 l2 sin q2 vanishes exactly when the arm is fully stretched (q2 = 0) or fully folded (q2 = π); q1 only rotates the whole arm.",
+      "status": "ready"
+    },
+    "rd.m2.t2-2.q3": {
+      "type": "mcq",
+      "prompt": "Write J = U Σ Vᵀ. At a singular configuration with σ_min = 0, what is the left singular vector u_min (the column of U for σ_min)?",
+      "options": [
+        "An end-effector direction that no joint rate can produce",
+        "A joint motion that does not move the end-effector",
+        "The direction in which the end-effector moves fastest",
+        "The axis of the joint that has reached its limit"
+      ],
+      "answer": [
+        0
+      ],
+      "difficulty": "mid",
+      "explanation": "Jᵀ u_min = 0, so u_min is orthogonal to every column of J: velocity along it is unreachable. The joint motion that does not move the end-effector is the right singular vector v_min.",
+      "status": "ready"
+    },
+    "rd.m2.t2-2.q4": {
+      "type": "numeric",
+      "prompt": "What is the manipulability index w = √det(J Jᵀ) of J = [[1, 0, 0], [0, 2, 0]]?",
+      "answer": 2,
+      "tolerance": 0.001,
+      "difficulty": "mid",
+      "explanation": "J Jᵀ = diag(1, 4), det = 4, √4 = 2. Equivalently w is the product of the singular values 1 · 2.",
+      "status": "ready"
+    },
+    "rd.m2.t2-3": {
+      "verified_by": {
+        "ac1": [
+          "task:L2",
+          "task:L3",
+          "quiz:q2",
+          "widget",
+          "test:b"
+        ]
+      },
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "A 2R arm with l1 = l2 = 1 m is at q = (0, 90°), where J = [[−1, −1], [1, 0]]. Which joint rates (q̇1, q̇2) in rad/s move the hand at ẋ = (0.1, 0) m/s?",
+          "answer": [
+            0,
+            -0.1
+          ],
+          "answer_labels": [
+            "q̇1",
+            "q̇2"
+          ],
+          "unit": "rad/s",
+          "tolerance": 0.001,
+          "difficulty": "junior",
+          "explanation": "J⁻¹ = [[0, 1], [−1, −1]], so q̇ = J⁻¹ ẋ = (0, −0.1). Check: J (0, −0.1) = (0.1, 0).",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "Damped least squares scales the component along a singular direction by σ/(σ² + λ²). What is that gain for σ = 0.01 and λ = 0.1?",
+          "answer": 0.990099,
+          "tolerance": 0.001,
+          "difficulty": "mid",
+          "explanation": "0.01/(0.0001 + 0.01) ≈ 0.99, instead of 1/σ = 100 for the pseudo-inverse.",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "With damping λ = 0.05, what is the largest possible gain σ/(σ² + λ²) of DLS over all σ ≥ 0?",
+          "answer": 10,
+          "tolerance": 0.001,
+          "difficulty": "mid",
+          "explanation": "The gain peaks at σ = λ with value 1/(2λ) = 10. That bound is why DLS joint rates cannot blow up.",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: for a redundant arm whose J has full row rank, J⁺ẋ is the joint-rate vector of smallest norm that achieves ẋ exactly.",
+          "answer": true,
+          "difficulty": "mid",
+          "explanation": "J⁺ = Jᵀ(J Jᵀ)⁻¹ solves min ‖q̇‖ subject to J q̇ = ẋ; any other solution adds a null-space component and is longer.",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "What happens as you increase a constant damping λ in DLS?",
+          "options": [
+            "Joint rates near singularities shrink, but tracking error grows everywhere",
+            "Tracking becomes exact everywhere",
+            "Joint rates near singularities grow",
+            "Nothing changes away from singularities"
+          ],
+          "answer": [
+            0
+          ],
+          "difficulty": "junior",
+          "explanation": "λ trades accuracy for bounded rates. A constant λ also biases well-conditioned directions slightly, which is why adaptive damping switches it on only near singularities.",
+          "status": "ready"
+        }
+      ]
+    },
+    "rd.m2.t2-4": {
+      "verified_by": {
+        "ac1": [
+          "task:L2",
+          "quiz:q3",
+          "test:c"
+        ],
+        "ac2": [
+          "task:L3",
+          "quiz:q4",
+          "widget",
+          "project"
+        ]
+      },
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "A 2R arm with l1 = l2 = 1 m must reach (1, 1). Give the solution with q2 > 0 as (q1, q2) in radians.",
+          "answer": [
+            0,
+            1.570796
+          ],
+          "answer_labels": [
+            "q1",
+            "q2"
+          ],
+          "unit": "rad",
+          "tolerance": 0.001,
+          "difficulty": "junior",
+          "explanation": "cos q2 = (2 − 2)/2 = 0, so q2 = π/2; q1 = atan2(1, 1) − atan2(1, 1 + 0) = 0. The other solution is (π/2, −π/2).",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "A 7-DoF arm tracks a full 6D end-effector pose with a full-rank Jacobian. How many dimensions does the null space of J have?",
+          "answer": 1,
+          "tolerance": 0,
+          "difficulty": "junior",
+          "explanation": "dim null(J) = n − rank J = 7 − 6 = 1: the elbow self-motion.",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "Iterative IK uses the world-frame geometric Jacobian. Which orientation error goes with it?",
+          "options": [
+            "rotvec(C_d Cᵀ), the error rotation expressed in the world frame",
+            "rotvec(Cᵀ C_d), the error rotation expressed in the end-effector frame",
+            "The difference of the ZYX Euler angles",
+            "Either one: they are always equal"
+          ],
+          "answer": [
+            0
+          ],
+          "difficulty": "mid",
+          "explanation": "J_R maps q̇ to ω in the world frame, so the error fed to it must be world-frame too. rotvec(Cᵀ C_d) is the same rotation expressed in the end-effector frame; mixing frames makes the solver diverge.",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: adding a null-space term (I − J⁺J) q̇0 to q̇ = J⁺ẋ changes the end-effector velocity.",
+          "answer": false,
+          "difficulty": "junior",
+          "explanation": "J (I − J⁺J) = J − J J⁺ J = 0, so the extra term moves the joints without moving the end-effector.",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "In the recursive (Siciliano–Slotine) task-priority scheme, how does a lower-priority task act?",
+          "options": [
+            "Only inside the null space of all higher-priority tasks",
+            "It is averaged with the higher tasks by weights",
+            "It overrides a higher task when its error is larger",
+            "It is solved first and the higher tasks are projected into its null space"
+          ],
+          "answer": [
+            0
+          ],
+          "difficulty": "mid",
+          "explanation": "Each task k is solved with (J_k N_{k−1})⁺, where N_{k−1} projects onto the common null space of tasks 1..k−1, so it cannot disturb them.",
+          "status": "ready"
+        }
+      ]
+    },
+    "rd.m2.t2-5": {
+      "verified_by": {
+        "ac1": [
+          "task:L2",
+          "task:L3",
+          "quiz:q3"
+        ]
+      },
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "Hamilton quaternions (w, x, y, z): the current orientation is (1, 0, 0, 0) and the desired one is (cos 45°, 0, 0, sin 45°). What is the rotation-vector error φ of q_d ⊗ q⁻¹ (in rad)?",
+          "answer": [
+            0,
+            0,
+            1.570796
+          ],
+          "answer_labels": [
+            "φx",
+            "φy",
+            "φz"
+          ],
+          "unit": "rad",
+          "tolerance": 0.001,
+          "difficulty": "junior",
+          "explanation": "The error quaternion is q_d itself: a rotation of 2 · 45° = 90° about z, so φ = (0, 0, π/2).",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: because q and −q describe the same rotation, the error quaternion should be flipped to w ≥ 0 before converting it to a rotation vector.",
+          "answer": true,
+          "difficulty": "junior",
+          "explanation": "Without the flip the error may describe the long way round (angle above 180°), and the controller turns the wrong way.",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "With q̇ = J⁺(ẋ_d + K(x_d − x)) and K = 20 1/s, the error obeys ė = −K e. After how many seconds has an initial error dropped to 1/e of its value?",
+          "answer": 0.05,
+          "unit": "s",
+          "tolerance": 0.001,
+          "difficulty": "mid",
+          "explanation": "e(t) = e(0) exp(−K t), so the time constant is 1/K = 0.05 s.",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "What does the feed-forward term ẋ_d contribute to q̇ = J⁺(ẋ_d + K(x_d − x))?",
+          "options": [
+            "It moves the arm along the moving reference, so feedback only has to correct small drift",
+            "It removes the need for the Jacobian",
+            "It keeps the arm away from singularities",
+            "It is needed only for orientation, not position"
+          ],
+          "answer": [
+            0
+          ],
+          "difficulty": "junior",
+          "explanation": "Without ẋ_d the arm only reacts to error, so it lags a moving target by about ‖ẋ_d‖/K.",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "A move uses the quintic time scaling s(u) = 10u³ − 15u⁴ + 6u⁵ with u = t/T and T = 2 s. What is the peak value of ṡ, in 1/s?",
+          "answer": 0.9375,
+          "unit": "1/s",
+          "tolerance": 0.001,
+          "difficulty": "mid",
+          "explanation": "ṡ = (30u² − 60u³ + 30u⁴)/T peaks at u = 0.5 with 1.875/T = 0.9375 1/s.",
+          "status": "ready"
+        }
+      ]
+    },
+    "rd.m2.project": {
+      "criteria": {
+        "pc3": {
+          "metrics": [
+            {
+              "name": "peak_joint_rate_fraction_of_limit_near_singularity",
+              "comparator": "<",
+              "value": 0.6
+            }
+          ]
+        }
+      }
+    },
+    "rd.m2.test.a": {
+      "rubric": [
+        "J_P columns: (−l1 s1 − l2 s12, l1 c1 + l2 c12, 0), (−l2 s12, l2 c12, 0), (0, 0, −1)",
+        "J_R columns: e_z, e_z, 0",
+        "Twist = J q̇ and rank 3"
+      ]
+    },
+    "rd.m2.test.b": {
+      "rubric": [
+        "dls matches Jᵀ(JJᵀ + λ²I)⁻¹v for any J",
+        "Circle tracked with error below 2 mm",
+        "Bounded joint rates through the singular line, recovery below 2 mm"
+      ]
+    },
+    "rd.m2.test.c": {
+      "rubric": [
+        "Bug located: orientation error rotvec(Cᵀ C_d) is in the end-effector frame while J_R is world-frame",
+        "Fix: rotvec(C_d Cᵀ)",
+        "Solver converges on at least 95% of random targets"
+      ]
+    }
+  }
+}

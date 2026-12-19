@@ -1,0 +1,244 @@
+{
+  "id": "rd.m0.t0-4",
+  "code": "T0.4",
+  "slug": "eigenvalues-eigenvectors-and-the-svd",
+  "file_slug": "t0-4-eigenvalues-eigenvectors-and-the-svd",
+  "module_id": "rd.m0",
+  "order": 4,
+  "title": "Eigenvalues, eigenvectors and the SVD",
+  "minutes": 90,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "Av = λv and the characteristic polynomial, the eigen-decomposition of symmetric matrices (real eigenvalues, orthogonal eigenvectors), positive definiteness, the SVD A = UΣVᵀ and its geometric meaning (rotate, stretch, rotate), the condition number, and low-rank approximation."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can compute the eigenvalues and eigenvectors of a 2×2 matrix by hand.",
+      "verified_by": [
+        "task:rd.m0.t0-4.L1",
+        "quiz:rd.m0.t0-4.q1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can explain the SVD geometrically: the unit circle maps to an ellipse whose semi-axes are σᵢ along the columns of U.",
+      "verified_by": [
+        "widget:rd.m0.t0-4",
+        "task:rd.m0.t0-4.L3",
+        "quiz:rd.m0.t0-4.q5"
+      ]
+    },
+    {
+      "id": "ac3",
+      "text": "You can test positive definiteness in three ways (eigenvalues, Cholesky, leading minors).",
+      "verified_by": [
+        "task:rd.m0.t0-4.L1",
+        "quiz:rd.m0.t0-4.q3"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "arm-lab",
+    "params": {
+      "mode": "manipulability",
+      "robot": "2R",
+      "showEllipsoid": true
+    },
+    "description": "the 2R arm from the Arm Lab with the velocity ellipse on. Drag the joints and watch the ellipse axes follow the singular vectors and singular values of J."
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m0.t0-4.q1",
+        "prompt": "Give the eigenvalues of [[4, 1], [2, 3]], smallest first.",
+        "explanation": "The characteristic polynomial is λ² − (tr A)λ + det A = λ² − 7λ + 10 = (λ − 2)(λ − 5). Check: the eigenvalues add up to the trace 7 and multiply to the determinant 10.",
+        "status": "ready",
+        "source_text": "Give the eigenvalues of [[4, 1],[2, 3]], smallest first. Answer: 2 and 5.",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          2,
+          5
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "λ1",
+          "λ2"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-4.q2",
+        "prompt": "Give the singular values of the shear [[1, 1], [0, 1]], largest first.",
+        "explanation": "Singular values are the square roots of the eigenvalues of AᵀA = [[1, 1], [1, 2]]: λ = (3 ± √5)/2, so σ = (1 ± √5)/2 in absolute value, 1.618 and 0.618. Both eigenvalues of A are 1, but the shear stretches one direction and shrinks another, which only the SVD sees. σ1·σ2 = |det A| = 1.",
+        "status": "ready",
+        "source_text": "Give the singular values of [[3, 0],[4, 0]]. Answer: 5 and 0.",
+        "difficulty": "senior",
+        "type": "numeric",
+        "answer": [
+          1.618034,
+          0.618034
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "σ1",
+          "σ2"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-4.q3",
+        "prompt": "True or false: a symmetric 3×3 matrix whose diagonal entries are all positive and whose determinant is positive must be positive definite.",
+        "explanation": "Counter-example: A = [[1, 2, 2], [2, 1, 2], [2, 2, 1]] has a positive diagonal and det A = 5, but its eigenvalues are 5, −1, −1 (two negative eigenvalues multiply to a positive number). Sylvester's criterion needs ALL leading minors positive, and here the 2×2 minor is 1 − 4 = −3. Cholesky fails on it too.",
+        "status": "ready",
+        "source_text": "True or false: a symmetric matrix with all eigenvalues positive is positive definite. Answer: true.",
+        "difficulty": "senior",
+        "type": "truefalse",
+        "answer": false
+      },
+      {
+        "id": "rd.m0.t0-4.q4",
+        "prompt": "A planar 2R arm with l1 = l2 = 1 has the Jacobian J = [[−1, −1], [1, 0]] at q = (0, 90°). Give its 2-norm condition number σ_max/σ_min.",
+        "explanation": "JᵀJ = [[2, 1], [1, 1]] has eigenvalues (3 ± √5)/2 = 2.618 and 0.382, so σ = 1.618 and 0.618 and κ = 1.618/0.618 = 2.618. The velocity ellipse has semi-axes 1.618 and 0.618; manipulability w = σ1·σ2 = |det J| = 1. As the arm stretches out (q2 → 0) σ_min → 0 and κ → ∞.",
+        "status": "ready",
+        "source_text": "What is the 2-norm condition number of diag(10, 0.1)? Answer: 100.",
+        "difficulty": "senior",
+        "type": "numeric",
+        "answer": 2.618034,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rd.m0.t0-4.q5",
+        "prompt": "In the SVD A = UΣVᵀ (σ1 ≥ σ2 ≥ …), which vector is the input direction that A stretches the most?",
+        "explanation": "A v1 = σ1 u1: v1 lives in the input space (for a Jacobian, joint space) and is mapped onto u1 in the output space (task space) with gain σ1. U holds output directions. For a non-symmetric A the top eigenvector is generally a different direction.",
+        "status": "ready",
+        "source_text": "Which SVD factor holds the input directions that are stretched most, U or V? Answer: V.",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "The first column of V",
+          "The first column of U",
+          "The first row of U",
+          "The eigenvector of A with the largest eigenvalue"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m0.t0-4.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "2×2 eigen-decomposition",
+      "statement": "Find the eigenvalues and eigenvectors of [[2, 1],[1, 2]].",
+      "reference_answer": "λ = 1 with (1, −1) and λ = 3 with (1, 1)",
+      "hints": [
+        "For [[a, b], [b, d]] write m = (a + d)/2 and r = √(((a − d)/2)² + b²); the eigenvalues are m ± r. Compute r with np.hypot, not as √(tr²/4 − det), which cancels badly when the eigenvalues are close.",
+        "The eigenvector of m + r is (cos θ, sin θ) with θ = ½·atan2(2b, a − d); the other one is perpendicular to it. When r = 0 every direction is an eigenvector: return the identity.",
+        "For is_pos_def: wrap np.linalg.cholesky in try / except np.linalg.LinAlgError, and compute the leading minors with np.linalg.det(A[:k, :k]) for k = 1 … n."
+      ],
+      "files": {
+        "statement_mdx": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L1.mdx",
+        "starter": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L1_starter.py",
+        "tests_visible": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L1_tests_visible.py",
+        "tests_hidden": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L1_tests_hidden.py",
+        "solution": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-4.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Power iteration",
+      "statement": "Implement power iteration with a Rayleigh quotient for the largest eigenvalue, and compare it with `np.linalg.eigh`.",
+      "hints": [
+        "Each step: w = A v, λ = v·w (the Rayleigh quotient), check ‖w − λv‖, then v = w/‖w‖. Check the residual BEFORE normalising, with the same v you return.",
+        "The convergence factor is |λ2/λ1| per step. If |λ2| = |λ1| (for example +3 and −3) the vector keeps jumping between the two eigenvectors and never settles: that is the case that must end in RuntimeError.",
+        "Deflation: after finding (λ, v), the matrix A − λ v vᵀ has the same eigenvectors, with λ replaced by 0. For sigma_max run the iteration on JᵀJ and take the square root."
+      ],
+      "files": {
+        "statement_mdx": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L2.mdx",
+        "starter": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L2_starter.py",
+        "tests_visible": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L2_tests_visible.py",
+        "tests_hidden": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L2_tests_hidden.py",
+        "solution": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-4.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "SVD from AᵀA",
+      "statement": "Compute the SVD of a 2×3 matrix from the eigen-decomposition of AᵀA, fix the signs so that A = UΣVᵀ holds, and explain why this route is numerically worse than `np.linalg.svd`.",
+      "hints": [
+        "np.linalg.eigh(A.T @ A) returns eigenvalues in ascending order: reverse them and the columns of V, then keep the first p = min(m, n).",
+        "Do not compute U from a separate eigh(A @ A.T): its eigenvectors have arbitrary signs. Set u_i = A v_i / σ_i so that A v_i = σ_i u_i holds by construction.",
+        "When σ_i is (numerically) zero there is no A v_i to divide: fill those columns of U by Gram–Schmidt against the columns you already have, starting from unit vectors e1, e2, …"
+      ],
+      "files": {
+        "statement_mdx": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L3.mdx",
+        "starter": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L3_starter.py",
+        "tests_visible": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L3_tests_visible.py",
+        "tests_hidden": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L3_tests_hidden.py",
+        "solution": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-4.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Low-rank image compression",
+      "statement": "Compress a grayscale image with a rank-k SVD. Plot the relative error against k and check it against the Eckart–Young result ‖A − A_k‖₂ = σ_{k+1}.",
+      "hints": [
+        "A_k = U[:, :k] · diag(s[:k]) · Vt[:k]; with broadcasting that is (U[:, :k] * s[:k]) @ Vt[:k].",
+        "Eckart–Young: ‖A − A_k‖₂ = σ_{k+1} and ‖A − A_k‖_F = √(σ_{k+1}² + … + σ_r²). smallest_rank needs only the singular values.",
+        "Randomized: Y = A Ω captures the dominant column space; each power step Q ← qr(A · qr(Aᵀ Q)) sharpens it by a factor (σ_{k+1}/σ_k)². Then B = QᵀA is small and its SVD is cheap."
+      ],
+      "files": {
+        "statement_mdx": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L4.mdx",
+        "starter": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L4_starter.py",
+        "tests_visible": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L4_tests_visible.py",
+        "tests_hidden": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L4_tests_hidden.py",
+        "solution": "t0-4-eigenvalues-eigenvectors-and-the-svd/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "3Blue1Brown, Essence of linear algebra (video series)",
+      "url": "https://www.3blue1brown.com/topics/linear-algebra",
+      "note": "eigenvectors and eigenvalues as directions a map only stretches"
+    },
+    {
+      "title": "MIT 18.06SC Linear Algebra (OCW)",
+      "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/",
+      "note": "symmetric and positive definite matrices, the SVD"
+    },
+    {
+      "title": "Halko, Martinsson & Tropp, Finding structure with randomness (arXiv:0909.4061)",
+      "url": "https://arxiv.org/abs/0909.4061",
+      "note": "randomized low-rank approximation, used in L4"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+      "note": "section 5.4: manipulability ellipsoids from the singular values of J"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 8 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

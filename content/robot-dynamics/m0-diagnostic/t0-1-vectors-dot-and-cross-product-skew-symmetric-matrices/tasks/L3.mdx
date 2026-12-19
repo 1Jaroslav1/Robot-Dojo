@@ -1,0 +1,16 @@
+# L3: Skew-matrix identities and the exponential map
+
+**Prove** (on paper, using the vector triple product $a \times (b \times c) = b\,(a\cdot c) - c\,(a\cdot b)$):
+
+1. $[a]_\times[a]_\times = a a^\top - (a^\top a)\,I$;
+2. $[a]_\times^3 = -\lVert a\rVert^2\,[a]_\times$;
+3. hence $\exp([\phi]_\times) = I + \dfrac{\sin\theta}{\theta}[\phi]_\times + \dfrac{1 - \cos\theta}{\theta^2}[\phi]_\times^2$ with $\theta = \lVert\phi\rVert$ (group the odd and even terms of the power series).
+
+Then **implement** (the starter gives you `skew`):
+
+- `skew_sq(a)`: $[a]_\times^2$ from identity 1, without a matrix product.
+- `skew_power(a, n)`: $[a]_\times^n$ for any integer $n \ge 0$ in closed form from identity 2. `np.linalg.matrix_power` is blocked.
+- `rodrigues_coeffs(theta)`: $(A, B) = (\sin\theta/\theta,\ (1-\cos\theta)/\theta^2)$, accurate for every $\theta \ge 0$: the limits at $\theta = 0$ are $(1, \tfrac12)$, and for tiny $\theta$ the subtraction $1 - \cos\theta$ cancels to 0, so you need $2\sin^2(\theta/2)$ or a Taylor series.
+- `expm_skew(phi)`: the rotation matrix $\exp([\phi]_\times)$.
+
+**What is tested:** `skew_sq` against the product on 300 vectors (symmetric, trace $-2\lVert a\rVert^2$); `skew_power` for $n = 0 \dots 25$ against repeated products, with `matrix_power` blocked; the period-2 pattern for a unit axis; `rodrigues_coeffs` at $\theta = 0$ and down to $10^{-12}$ with relative accuracy $10^{-12}$; `expm_skew` against a 60-term power series, orthogonality, $\det = 1$, fixed axis $C\phi = \phi$, no NaN at tiny angles, and composition about one axis.

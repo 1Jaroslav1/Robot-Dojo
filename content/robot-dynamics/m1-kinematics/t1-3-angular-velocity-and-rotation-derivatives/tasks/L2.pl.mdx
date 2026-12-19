@@ -1,0 +1,19 @@
+# L2: Dryf naiwnego całkowania orientacji
+
+Ciało obraca się ze stałą prędkością kątową `ω_B` podaną w jego układzie **ciała**. Dokładna kinematyka to
+
+- macierz obrotu: `Ċ = C · [ω_B]×`
+- kwaternion: `q̇ = ½ · q ⊗ (0, ω_B)`
+
+Kroki jawnej metody Eulera (`x ← x + dt·ẋ`) nie zachowują ortonormalności `C` ani jednostkowej długości `q`. Zaimplementuj:
+
+- `step_rotmat(C, omega_B, dt)`: jeden krok metody Eulera, `C + dt · C · [ω_B]×`.
+- `step_quat(q, omega_B, dt)`: jeden krok metody Eulera, `q + dt · ½ · q ⊗ (0, ω_B)`, z iloczynem Hamiltona `⊗` i `q = (w, x, y, z)`. **Nie** normalizuj.
+- `reorthonormalize(C)`: najbliższa macierz obrotu do `C`, z rozkładu SVD `C = U·S·Vᵀ` → `U·Vᵀ` (zmień znak ostatniej kolumny `U`, jeśli wyznacznik wyszedłby −1).
+- `drift_histories(omega_B, dt, T)`: zacznij od tożsamości (`C = I`, `q = (1, 0, 0, 0)`), wykonaj `n = round(T / dt)` kroków każdego integratora i zwróć dwie tablice numpy o długości `n + 1`:
+  - `orth_err[k] = ‖C_kᵀ·C_k − I‖_F` (norma Frobeniusa),
+  - `norm_err[k] = |‖q_k‖ − 1|`.
+
+Testy uruchamiają `ω_B = (0.3, −0.5, 1.0)` rad/s, `dt = 0.01` s przez 10 s i rysują obie krzywe.
+
+**Co jest testowane:** pojedyncze kroki z losowego stanu początkowego różnego od tożsamości (tu nie przechodzi mnożenie z lewej zamiast z prawej), obie historie względem rozwiązania referencyjnego z błędem względnym 1e-9, wzór jawny `‖q_n‖ = (1 + dt²·|ω|²/4)^(n/2)` oraz to, że `reorthonormalize` zwraca właściwy obrót, równy wejściu, gdy wejście już jest obrotem.

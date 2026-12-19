@@ -1,0 +1,11 @@
+# L2: Euler angles, rotation matrices and quaternions
+
+Implement three conversions:
+
+- `euler_zyx_to_rotmat(chi)`: `chi = (z, y, x)` are ZYX Euler angles in radians (yaw, pitch, roll). Return `C = Rz(z) · Ry(y) · Rx(x)` as a 3×3 array.
+- `quat_to_rotmat(q)`: `q = (w, x, y, z)` is a unit Hamilton quaternion, scalar first. Return the 3×3 rotation matrix it represents.
+- `rotmat_to_quat(C)`: the inverse. Return a unit quaternion `(w, x, y, z)` with **`w ≥ 0`** (q and −q are the same rotation; the course always returns the `w ≥ 0` one).
+
+Conventions: `C` maps body coordinates to world coordinates (`C_IB`), so 90° about z is `q = (√2/2, 0, 0, √2/2)` and `quat_to_rotmat` of it maps `[1, 0, 0]` to `[0, 1, 0]`.
+
+**What is tested:** the 90° reference values, the ZYX multiplication order against `Rz·Ry·Rx` (an XYZ order fails), the `w ≥ 0` sign rule, unit norm, and round trips on 1000 random samples in both directions (`q → C → q` and `χ → C → q → C`) with error below 1e-9.

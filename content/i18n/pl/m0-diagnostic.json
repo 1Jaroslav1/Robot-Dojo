@@ -1,0 +1,139 @@
+{
+  "locale": "pl",
+  "entries": {
+    "rd.m0.diagnostic": {
+      "on_fail": "Jeśli uzyskasz mniej niż 70%, strona wskaże ci materiały do powtórki.",
+      "refreshers": [
+        {
+          "id": "linear-algebra",
+          "title": "Algebra liniowa",
+          "links": [
+            {
+              "note": "macierze, rząd, wartości własne, SVD"
+            },
+            {
+              "note": "intuicja geometryczna"
+            }
+          ]
+        },
+        {
+          "id": "vectors",
+          "title": "Wektory i iloczyn wektorowy",
+          "links": [
+            {
+              "note": "wektory, iloczyn wektorowy, obroty"
+            },
+            {
+              "note": "intuicja geometryczna"
+            }
+          ]
+        },
+        {
+          "id": "calculus-odes",
+          "title": "Rachunek różniczkowy i równania różniczkowe",
+          "links": [
+            {
+              "note": "liniowe równania różniczkowe pierwszego rzędu"
+            }
+          ]
+        },
+        {
+          "id": "mechanics",
+          "title": "Mechanika",
+          "links": [
+            {
+              "note": "wektory, iloczyn wektorowy, obroty"
+            }
+          ]
+        },
+        {
+          "id": "numpy",
+          "title": "NumPy",
+          "links": [
+            {
+              "note": "tablice, rozgłaszanie (broadcasting), linalg.solve"
+            }
+          ]
+        }
+      ]
+    },
+    "rd.m0.diagnostic.q1": {
+      "prompt": "Oblicz iloczyn A·B dla A = [[1, 2, 0], [0, 1, 0], [0, 0, 2]] i B = [[1, 0, 1], [0, 1, 0], [1, 0, 0]]. Wpisz 9 elementów wierszami.",
+      "explanation": "Element (i, j) to iloczyn i-tego wiersza A przez j-tą kolumnę B. Pierwszy wiersz A to (1, 2, 0): z pierwszą kolumną B (1, 0, 1) daje 1, z drugą kolumną (0, 1, 0) daje 2, z trzecią kolumną (1, 0, 0) daje 1. Trzeci wiersz (0, 0, 2) wybiera podwojony trzeci wiersz B: (2, 0, 0)."
+    },
+    "rd.m0.diagnostic.q2": {
+      "prompt": "Wyznacz wartości własne macierzy [[2, 0], [0, 3]] (od najmniejszej).",
+      "explanation": "Dla macierzy diagonalnej (lub trójkątnej) wartości własne to elementy na przekątnej: det([[2 − λ, 0], [0, 3 − λ]]) = (2 − λ)(3 − λ) = 0."
+    },
+    "rd.m0.diagnostic.q3": {
+      "prompt": "Podaj wartości osobliwe macierzy diagonalnej diag(−3, 1), od największej.",
+      "explanation": "Wartości osobliwe nigdy nie są ujemne. Dla macierzy diagonalnej są to moduły elementów przekątnej, uporządkowane malejąco: diag(−3, 1) = U·diag(3, 1)·Vᵀ, gdzie U = diag(−1, 1) i V = I."
+    },
+    "rd.m0.diagnostic.q4": {
+      "prompt": "Jaki jest rząd macierzy 2×3 [[1, 2, 3], [2, 4, 6]]?",
+      "explanation": "Drugi wiersz jest dwukrotnością pierwszego, więc tylko jeden wiersz jest liniowo niezależny: rząd wynosi 1."
+    },
+    "rd.m0.diagnostic.q5": {
+      "prompt": "Oblicz wyznacznik macierzy [[4, 1], [2, 3]].",
+      "explanation": "det [[a, b], [c, d]] = a·d − b·c = 4·3 − 1·2 = 10."
+    },
+    "rd.m0.diagnostic.q6": {
+      "prompt": "Rozwiąż równanie ẋ = −2x z warunkiem początkowym x(0) = 1.",
+      "explanation": "Liniowe równanie różniczkowe zwyczajne pierwszego rzędu ẋ = a·x ma rozwiązanie x(t) = x(0)·e^(a·t). Dla a = −2 i x(0) = 1 stan maleje jak e^(−2t). Odpowiedź 1 − 2t to tylko przybliżenie Taylora pierwszego rzędu.",
+      "options": [
+        "x(t) = e^(−2t)",
+        "x(t) = e^(2t)",
+        "x(t) = 1 − 2t",
+        "x(t) = −2·e^(−2t)"
+      ]
+    },
+    "rd.m0.diagnostic.q7": {
+      "prompt": "Dla a = (a1, a2, a3): która macierz [a]× spełnia a × b = [a]×·b dla każdego wektora b?",
+      "explanation": "Pierwsza współrzędna iloczynu wektorowego a × b to a2·b3 − a3·b2, więc pierwszy wiersz to (0, −a3, a2); wiersze 2 i 3 powstają według tego samego wzoru. Druga odpowiedź to transpozycja, która oblicza b × a = −(a × b).",
+      "options": [
+        "[[0, −a3, a2], [a3, 0, −a1], [−a2, a1, 0]]",
+        "[[0, a3, −a2], [−a3, 0, a1], [a2, −a1, 0]]",
+        "[[a1, 0, 0], [0, a2, 0], [0, 0, a3]]",
+        "[[0, −a1, a2], [a1, 0, −a3], [−a2, a3, 0]]"
+      ]
+    },
+    "rd.m0.diagnostic.q8": {
+      "prompt": "Rozgłaszanie (broadcasting) w numpy: zaimplementuj center_columns(X), która odejmuje od X (kształt (n, m)) średnią każdej kolumny, bez pętli w Pythonie i bez modyfikowania X.",
+      "explanation": "X.mean(axis=0) ma kształt (m,); numpy rozgłasza (broadcasting) go na wszystkie n wierszy, więc X − X.mean(axis=0) zwraca w jednej linii nową, wycentrowaną tablicę, nie zmieniając X."
+    },
+    "rd.m0.diagnostic.q9": {
+      "prompt": "numpy linalg.solve: zaimplementuj solve_system(A, b), która zwraca x spełniające A·x = b, używając np.linalg.solve (bez jawnego obliczania macierzy odwrotnej).",
+      "explanation": "np.linalg.solve(A, b) rozkłada A raz (rozkład LU) i jest szybsze oraz dokładniejsze niż np.linalg.inv(A) @ b."
+    },
+    "rd.m0.diagnostic.q10": {
+      "prompt": "Oblicz pochodną po czasie funkcji sin(q(t)).",
+      "explanation": "Reguła łańcuchowa (pochodna funkcji złożonej): d/dt sin(q) = cos(q)·dq/dt. Pominięcie czynnika q̇ to typowy błąd; ma on znaczenie w każdym członie z prędkościami przegubów w kinematyce robotów.",
+      "options": [
+        "cos(q(t))·q̇(t)",
+        "cos(q(t))",
+        "−cos(q(t))·q̇(t)",
+        "sin(q̇(t))"
+      ]
+    },
+    "rd.m0.diagnostic.q11": {
+      "prompt": "Jaka jest energia kinetyczna punktu materialnego o masie m poruszającego się z prędkością v?",
+      "explanation": "T = ½·m·v². m·g·h to energia potencjalna, a ½·m·v ma złą jednostkę (jak pęd, a nie energia).",
+      "options": [
+        "½·m·v²",
+        "m·v²",
+        "m·g·h",
+        "½·m·v"
+      ]
+    },
+    "rd.m0.diagnostic.q12": {
+      "prompt": "Oblicz moment bezwładności jednorodnego pręta (masa m, długość L) względem osi przechodzącej przez jego koniec.",
+      "explanation": "Względem środka wynosi on mL²/12; twierdzenie Steinera (o osiach równoległych) dodaje m·(L/2)² = mL²/4, co daje mL²/12 + mL²/4 = mL²/3.",
+      "options": [
+        "mL²/3",
+        "mL²/12",
+        "mL²/2",
+        "mL²"
+      ]
+    }
+  }
+}

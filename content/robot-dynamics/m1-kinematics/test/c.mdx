@@ -1,0 +1,13 @@
+# Test (c): Forward kinematics of a spatial 3R arm
+
+A new arm has three revolute joints and does **not** move in a plane. Its forward kinematics, written as a chain of elementary transforms (all lengths in metres), is
+
+`T_0E(q) = Rz(q1) · Tz(0.4) · Ry(q2) · Tx(0.5) · Ty(0.1) · Ry(q3) · Tx(0.3)`
+
+where `Rz`, `Ry` are 4×4 rotations about the current z and y axes and `Tx`, `Ty`, `Tz` are 4×4 translations along the current axes. Joint 1 is a base yaw, joints 2 and 3 are shoulder and elbow pitch, and the elbow sits 0.1 m to the side of the upper arm.
+
+Implement `fk_spatial_3r(q)`, which returns `T_0E` as a 4×4 numpy array.
+
+Check: at `q = 0` the tool is at `(0.8, 0.1, 0.4)` with the identity orientation.
+
+**Graded by hidden tests:** the home pose, a pure base yaw of 90°, the arm pointing straight up (`q2 = −90°`), and random configurations against a reference (position and rotation to 1e-12). Both position and orientation are checked.

@@ -1,0 +1,40 @@
+## Why it matters
+
+A Franka arm has seven joints but a hand pose has only six numbers, so for most poses there is a one-parameter family of joint configurations: the elbow can swing without moving the hand. Controllers on such arms use that spare freedom to stay away from joint limits and obstacles while the hand keeps doing its job. The same idea, stacked several levels deep, lets ANYmal's whole-body controller keep its feet planted while it reaches with an arm.
+
+## Concept
+
+**Inverse kinematics** finds $q$ with $x(q) = x_d$. For a 2R arm there is a closed form with two solutions: $\cos q_2 = \frac{x^2 + y^2 - l_1^2 - l_2^2}{2 l_1 l_2}$, $q_2 = \pm\arccos(\cdot)$, then $q_1 = \operatorname{atan2}(y, x) - \operatorname{atan2}(l_2 \sin q_2,\ l_1 + l_2 \cos q_2)$.
+
+For general arms, iterate a Newton / Gauss–Newton step with damping:
+
+$$
+e = \begin{bmatrix} p_d - p(q) \\ \operatorname{rotvec}\!\left(C_d\, C(q)^\top\right) \end{bmatrix}, \qquad q \leftarrow q + J^\top\!\left(J J^\top + \lambda^2 I\right)^{-1} e .
+$$
+
+The orientation error is a world-frame rotation vector, matching the world-frame $J_R$.
+
+**Redundancy.** If $n \gt m$, every $\dot q$ of the form
+
+$$
+\dot q = J^{+}\dot x + \left(I - J^{+}J\right)\dot q_0
+$$
+
+achieves $J\dot q = \dot x$, because $N = I - J^{+}J$ projects onto the null space of $J$. Choosing $\dot q_0 = -k_0\nabla H(q)$ for a cost $H$ (for example distance from the joint-range centres) improves a secondary goal without disturbing the hand.
+
+**Task priority** (Siciliano–Slotine) stacks tasks $(J_1, \dot x_1), (J_2, \dot x_2), \dots$:
+
+$$
+\dot q_1 = J_1^{+}\dot x_1, \qquad \dot q_k = \dot q_{k-1} + \left(J_k N_{k-1}\right)^{+}\left(\dot x_k - J_k \dot q_{k-1}\right),
+$$
+
+where $N_{k-1}$ projects onto the common null space of tasks $1, \dots, k-1$. A lower task never changes what a higher task achieves.
+
+## Worked example
+
+2R arm, $l_1 = l_2 = 1$, target $(1, 1)$. Then $\cos q_2 = (2 - 2)/2 = 0$, so $q_2 = \pm 90°$.
+
+- $q_2 = +90°$: $q_1 = 45° - \operatorname{atan2}(1, 1) = 0°$. Check: $(\cos 0 + \cos 90°,\ \sin 0 + \sin 90°) = (1, 1)$.
+- $q_2 = -90°$: $q_1 = 45° - \operatorname{atan2}(-1, 1) = 90°$. Check: $(\cos 90° + \cos 0,\ \sin 90° + \sin 0) = (1, 1)$.
+
+Null space: a planar 3R arm with unit links at $q = (0, 90°, -90°)$ has position Jacobian $\begin{bmatrix} -1 & -1 & 0 \\ 2 & 1 & 1 \end{bmatrix}$. The vector $(1, -1, -1)$ satisfies $J n = 0$: turning the joints at those relative rates moves the links but keeps the hand still.

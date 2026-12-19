@@ -1,0 +1,574 @@
+{
+  "$comment": "Hand-authored data the parser cannot derive from 01-Robotics-Curriculum-and-Robot-Dynamics-Plan.md. Keyed by content id. Shorthand refs in verified_by: task:L2, quiz:q1, quiz, widget, project, test (expanded relative to the topic/module). See README.md.",
+  "subject": {
+    "id": "robot-dynamics",
+    "code": "rd",
+    "reference_urls": [
+      "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html",
+      "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+      "https://link.springer.com/book/10.1007/978-1-84628-642-1",
+      "https://link.springer.com/book/10.1007/978-1-4899-7560-7",
+      "https://manipulation.csail.mit.edu/"
+    ],
+    "default_further_reading": [
+      { "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes", "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html" },
+      { "title": "Lynch & Park, Modern Robotics (free book and videos)", "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics" }
+    ]
+  },
+  "entries": {
+    "rd.m0": { "slug": "m0-diagnostic", "level": "beginner", "further_reading_extra": [{ "title": "MIT 18.06SC Linear Algebra (OCW)", "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/", "note": "matrices, rank, eigenvalues, SVD" }] },
+    "rd.m0.diagnostic": {
+      "refreshers": [
+        { "id": "linear-algebra", "title": "Linear algebra", "question_ids": ["rd.m0.diagnostic.q1", "rd.m0.diagnostic.q2", "rd.m0.diagnostic.q3", "rd.m0.diagnostic.q4", "rd.m0.diagnostic.q5"], "topics": ["rd.m0.t0-2", "rd.m0.t0-3", "rd.m0.t0-4"],
+          "links": [{ "title": "MIT 18.06SC Linear Algebra (OCW)", "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/", "note": "matrices, rank, eigenvalues, SVD" }, { "title": "3Blue1Brown: Essence of linear algebra", "url": "https://www.3blue1brown.com/topics/linear-algebra", "note": "geometric intuition" }] },
+        { "id": "vectors", "title": "Vectors and cross products", "question_ids": ["rd.m0.diagnostic.q7"], "topics": ["rd.m0.t0-1"],
+          "links": [{ "title": "Lynch & Park, Modern Robotics, Appendix and Chapter 3", "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", "note": "vectors, cross products, rotations" }, { "title": "3Blue1Brown: Essence of linear algebra", "url": "https://www.3blue1brown.com/topics/linear-algebra", "note": "geometric intuition" }] },
+        { "id": "calculus-odes", "title": "Calculus and ODEs", "question_ids": ["rd.m0.diagnostic.q6", "rd.m0.diagnostic.q10"], "topics": ["rd.m0.t0-5", "rd.m0.t0-6"],
+          "links": [{ "title": "MIT 18.03SC Differential Equations (OCW)", "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/", "note": "first-order linear ODEs" }] },
+        { "id": "mechanics", "title": "Mechanics", "question_ids": ["rd.m0.diagnostic.q11", "rd.m0.diagnostic.q12"], "topics": ["rd.m0.t0-7"],
+          "links": [{ "title": "Lynch & Park, Modern Robotics, Appendix and Chapter 3", "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", "note": "vectors, cross products, rotations" }] },
+        { "id": "numpy", "title": "NumPy", "question_ids": ["rd.m0.diagnostic.q8", "rd.m0.diagnostic.q9"], "topics": ["rd.m0.t0-8"],
+          "links": [{ "title": "NumPy: the absolute basics for beginners", "url": "https://numpy.org/doc/stable/user/absolute_beginners.html", "note": "arrays, broadcasting, linalg.solve" }] }
+      ]
+    },
+    "rd.m0.t0-1": { "verified_by": { "ac1": ["task:L1", "quiz:q1"], "ac2": ["task:L2", "quiz:q2"], "ac3": ["task:L3"] } },
+    "rd.m0.t0-1.L1": { "title": "Dot, cross product and angle" },
+    "rd.m0.t0-1.L2": { "title": "skew and unskew helpers" },
+    "rd.m0.t0-1.L3": { "title": "Skew-matrix identities" },
+    "rd.m0.t0-1.L4": { "title": "Point–line and line–line distances" },
+    "rd.m0.t0-2": { "verified_by": { "ac1": ["task:L1"], "ac2": ["task:L2", "quiz:q1"], "ac3": ["task:L3", "quiz:q4"] } },
+    "rd.m0.t0-2.L1": { "title": "Products that do not commute" },
+    "rd.m0.t0-2.L2": { "title": "Cofactor determinant and adjugate inverse" },
+    "rd.m0.t0-2.L3": { "title": "Gaussian elimination with pivoting" },
+    "rd.m0.t0-2.L4": { "title": "Classical vs modified Gram–Schmidt" },
+    "rd.m0.t0-3": { "verified_by": { "ac1": ["task:L1", "quiz:q1"], "ac2": ["task:L2", "quiz:q3"], "ac3": ["task:L3", "quiz:q5"] } },
+    "rd.m0.t0-3.L1": { "title": "Rank and null space by hand" },
+    "rd.m0.t0-3.L2": { "title": "Line fit three ways" },
+    "rd.m0.t0-3.L3": { "title": "Normal equations vs QR" },
+    "rd.m0.t0-3.L4": { "title": "Minimum norm plus null-space objective" },
+    "rd.m0.t0-4": { "widget": { "id": "arm-lab", "params": { "mode": "manipulability", "robot": "2R", "showEllipsoid": true } }, "verified_by": { "ac1": ["task:L1", "quiz:q1"], "ac2": ["widget", "task:L3"], "ac3": ["task:L2", "quiz:q3"] } },
+    "rd.m0.t0-4.L1": { "title": "2×2 eigen-decomposition" },
+    "rd.m0.t0-4.L2": { "title": "Power iteration" },
+    "rd.m0.t0-4.L3": { "title": "SVD from AᵀA" },
+    "rd.m0.t0-4.L4": { "title": "Low-rank image compression" },
+    "rd.m0.t0-5": { "verified_by": { "ac1": ["task:L1", "quiz:q1"], "ac2": ["task:L2", "task:L3"], "ac3": ["quiz:q5"] } },
+    "rd.m0.t0-5.L1": { "title": "Chain rule and partial derivatives" },
+    "rd.m0.t0-5.L2": { "title": "Polar-to-Cartesian Jacobian" },
+    "rd.m0.t0-5.L3": { "title": "Finite-difference step study" },
+    "rd.m0.t0-5.L4": { "title": "Dual-number autodiff" },
+    "rd.m0.t0-6": { "widget": { "id": "dynamics-lab", "params": { "mode": "integrator-compare", "system": "pendulum", "integrators": ["explicit-euler", "semi-implicit-euler", "rk4"], "dtSlider": true, "energyPlot": true } }, "verified_by": { "ac1": ["task:L1", "quiz:q2"], "ac2": ["task:L2", "widget"], "ac3": ["task:L3"] } },
+    "rd.m0.t0-6.L2": { "title": "Euler vs RK4 on an oscillator" },
+    "rd.m0.t0-6.L3": { "title": "Convergence order and stability" },
+    "rd.m0.t0-6.L4": { "title": "Adaptive RK45 on a stiff ODE" },
+    "rd.m0.t0-7": { "verified_by": { "ac1": ["task:L1", "task:L2"], "ac2": ["task:L3"], "ac3": ["quiz:q3"] } },
+    "rd.m0.t0-7.L2": { "title": "Rod inertia two ways" },
+    "rd.m0.t0-7.L3": { "title": "Pendulum speed and tension" },
+    "rd.m0.t0-7.L4": { "title": "Composite inertia tensor" },
+    "rd.m0.t0-8": { "verified_by": { "ac1": ["task:L1", "quiz:q1"], "ac2": ["task:L2", "task:L3"], "ac3": ["quiz:q4"] } },
+    "rd.m0.t0-8.L1": { "title": "Views, copies and slicing" },
+    "rd.m0.t0-8.L2": { "title": "Pairwise distances by broadcasting" },
+    "rd.m0.t0-8.L3": { "title": "Batched rotations" },
+    "rd.m0.t0-8.L4": { "title": "Vectorised batch FK" },
+    "rd.m0.t0-6.L1": { "title": "Solve ẋ = −2x", "reference_value": 0.40600585 },
+    "rd.m0.t0-7.L1": { "title": "Centre of mass of two masses", "reference_value": [0.66666667, 1] },
+    "rd.m0.t0-7.q4": { "type": "numeric", "answer": 9.90454441, "tolerance": 0.01, "unit": "m/s", "status": "ready" },
+    "rd.m0.project": {
+      "criteria": {
+        "pc2": { "metrics": [{ "name": "rk4_error_ratio_when_halving_dt", "comparator": "within", "value": 16, "tolerance": 2 }] }
+      }
+    },
+    "rd.m1": { "slug": "m1-kinematics", "level": "beginner" },
+    "rd.m2": { "slug": "m2-differential-kinematics", "level": "mid", "further_reading_extra": [{ "title": "R. Tedrake, Robotic Manipulation (MIT 6.4210 notes)", "url": "https://manipulation.csail.mit.edu/" }] },
+    "rd.m3": { "slug": "m3-dynamics", "level": "mid", "further_reading_extra": [{ "title": "R. Featherstone, Rigid Body Dynamics Algorithms (RNEA, CRBA, ABA)", "url": "https://link.springer.com/book/10.1007/978-1-4899-7560-7" }] },
+    "rd.m4": { "slug": "m4-control", "level": "senior", "further_reading_extra": [{ "title": "R. Tedrake, Robotic Manipulation (MIT 6.4210 notes)", "url": "https://manipulation.csail.mit.edu/" }] },
+    "rd.m5": { "slug": "m5-legged", "level": "senior", "further_reading_extra": [{ "title": "R. Tedrake, Underactuated Robotics (MIT 6.8210 notes)", "url": "https://underactuated.csail.mit.edu/" }] },
+    "rd.m6": { "slug": "m6-rotorcraft", "level": "senior", "further_reading_extra": [{ "title": "R. Tedrake, Underactuated Robotics (MIT 6.8210 notes)", "url": "https://underactuated.csail.mit.edu/" }] },
+
+    "rd.m0.diagnostic.q1": { "intended_type": "numeric", "notes": ["plan gives no matrices; author them"] },
+    "rd.m0.diagnostic.q2": {
+      "type": "numeric",
+      "answer": [2, 3],
+      "answer_labels": ["lambda_1", "lambda_2"],
+      "tolerance": 0.001,
+      "explanation": "For a diagonal matrix the eigenvalues are the diagonal entries.",
+      "status": "draft"
+    },
+    "rd.m0.diagnostic.q3": { "intended_type": "numeric", "notes": ["plan gives no matrix; author it"] },
+    "rd.m0.diagnostic.q4": { "intended_type": "numeric", "notes": ["plan gives no matrix; author it"] },
+    "rd.m0.diagnostic.q5": { "intended_type": "numeric", "notes": ["plan gives no matrix; author it"] },
+    "rd.m0.diagnostic.q6": {
+      "type": "mcq",
+      "options": ["x(t) = e^(−2t)", "x(t) = e^(2t)", "x(t) = 1 − 2t", "x(t) = −2·e^(−2t)"],
+      "answer": [0],
+      "status": "draft"
+    },
+    "rd.m0.diagnostic.q7": { "intended_type": "mcq" },
+    "rd.m0.diagnostic.q8": {
+      "type": "code",
+      "prompt": "Numpy broadcasting: implement center_columns(X), which subtracts each column's mean from X (shape (n, m)) without Python loops.",
+      "starter_file": "code/m0-diagnostic/q8_starter.py",
+      "tests_file": "code/m0-diagnostic/q8_tests.py",
+      "status": "draft"
+    },
+    "rd.m0.diagnostic.q9": {
+      "type": "code",
+      "prompt": "Numpy linalg.solve: implement solve_system(A, b), which returns x with A·x = b using np.linalg.solve (no explicit inverse).",
+      "starter_file": "code/m0-diagnostic/q9_starter.py",
+      "tests_file": "code/m0-diagnostic/q9_tests.py",
+      "status": "draft"
+    },
+    "rd.m0.diagnostic.q10": {
+      "type": "mcq",
+      "options": ["cos(q(t))·q̇(t)", "cos(q(t))", "−cos(q(t))·q̇(t)", "sin(q̇(t))"],
+      "answer": [0],
+      "status": "draft"
+    },
+    "rd.m0.diagnostic.q11": {
+      "type": "mcq",
+      "options": ["½·m·v²", "m·v²", "m·g·h", "½·m·v"],
+      "answer": [0],
+      "status": "draft"
+    },
+    "rd.m0.diagnostic.q12": {
+      "type": "mcq",
+      "prompt": "Compute the moment of inertia of a uniform rod (mass m, length L) about its end.",
+      "options": ["mL²/3", "mL²/12", "mL²/2", "mL²"],
+      "answer": [0],
+      "status": "draft",
+      "notes": ["answer mL²/3 is in the plan; prompt reworded so it does not reveal it; distractors authored"]
+    },
+
+    "rd.m1.t1-1": {
+      "widget": { "id": "frame-lab", "params": { "mode": "representations", "representations": ["rotmat", "euler-zyx", "euler-xyz", "angle-axis", "rotation-vector", "quaternion"], "gimbalLockButton": true } },
+      "verified_by": {
+        "ac1": ["task:L2"],
+        "ac2": ["quiz:q2", "task:L1"],
+        "ac3": ["widget", "quiz:q1"]
+      }
+    },
+    "rd.m1.t1-1.L1": { "title": "Elementary rotation matrices", "reference_answer": "Rz(90°)·[1,0,0]ᵀ = [0,1,0]ᵀ", "reference_value": [0, 1, 0] },
+    "rd.m1.t1-1.L2": { "title": "Euler, matrix and quaternion conversions" },
+    "rd.m1.t1-1.L3": { "title": "Quaternion product and SLERP" },
+    "rd.m1.t1-1.L4": { "title": "Robust rotmat_to_quat (Shepperd)" },
+    "rd.m1.t1-1.q1": {
+      "type": "numeric",
+      "answer": [0.70710678, 0, 0, 0.70710678],
+      "answer_labels": ["w", "x", "y", "z"],
+      "tolerance": 0.001,
+      "explanation": "q and −q are the same rotation, so (−√2/2, 0, 0, −√2/2) is also accepted.",
+      "alternatives": [[-0.70710678, 0, 0, -0.70710678]],
+      "status": "ready"
+    },
+    "rd.m1.t1-1.q2": { "type": "numeric", "answer": 1, "tolerance": 0, "status": "ready" },
+    "rd.m1.t1-1.q4": { "type": "numeric", "answer": [4, 1], "answer_labels": ["numbers", "constraints"], "tolerance": 0, "status": "ready" },
+
+    "rd.m1.t1-2": {
+      "widget": { "id": "frame-lab", "params": { "mode": "frame-tree", "frames": ["world", "base", "link", "tool"] } },
+      "verified_by": {
+        "ac1": ["task:L2"],
+        "ac2": ["task:L1", "task:L3"]
+      }
+    },
+    "rd.m1.t1-2.L1": { "title": "Transform a point" },
+    "rd.m1.t1-2.L2": { "title": "Closed-form transform inverse" },
+    "rd.m1.t1-2.L3": { "title": "Camera-on-robot frame chain" },
+    "rd.m1.t1-2.L4": { "title": "Hand-eye calibration AX = XB" },
+    "rd.m1.t1-2.q4": { "intended_type": "mcq" },
+
+    "rd.m1.t1-3": {
+      "widget": { "id": "frame-lab", "params": { "mode": "angular-velocity", "integrators": ["rotmat", "rotmat-reorthonormalised", "quaternion"], "plot": "det-drift" } },
+      "verified_by": {
+        "ac1": ["task:L3"],
+        "ac2": ["task:L2", "task:L4", "widget"]
+      }
+    },
+    "rd.m1.t1-3.L1": { "title": "Skew matrix of ω" },
+    "rd.m1.t1-3.L2": { "title": "Euler-step integration drift" },
+    "rd.m1.t1-3.L3": { "title": "Derive E(χ) for ZYX" },
+    "rd.m1.t1-3.L4": { "title": "Exponential-map integration" },
+
+    "rd.m1.t1-4": {
+      "widget": { "id": "arm-lab", "params": { "mode": "forward-kinematics", "robots": ["2R", "3R", "ur5-like"], "drawWorkspace": true } },
+      "verified_by": {
+        "ac1": ["task:L1", "task:L2"],
+        "ac2": ["task:L3", "task:L4", "project"],
+        "ac3": ["widget", "quiz:q4"]
+      }
+    },
+    "rd.m1.t1-4.L1": { "title": "2R arm end-effector position", "reference_value": [1, 1] },
+    "rd.m1.t1-4.L2": { "title": "3R planar FK with orientation" },
+    "rd.m1.t1-4.L3": { "title": "Generic FK from a DH table" },
+    "rd.m1.t1-4.L4": { "title": "FK from a parsed URDF" },
+    "rd.m1.t1-4.q3": { "intended_type": "mcq" },
+    "rd.m1.t1-4.q4": {
+      "type": "mcq",
+      "prompt": "What is the shape of the reachable workspace of a planar 2R arm with link lengths l1 and l2?",
+      "options": [
+        "An annulus with inner radius |l1 − l2| and outer radius l1 + l2",
+        "A full disc of radius l1 + l2",
+        "A circle (curve) of radius l1 + l2",
+        "A square of side l1 + l2"
+      ],
+      "answer": [0],
+      "status": "draft",
+      "notes": ["answer is in the plan; prompt and distractors authored"]
+    },
+
+    "rd.m1.project": {
+      "widget": { "id": "arm-lab", "params": { "mode": "forward-kinematics", "robots": ["6dof"], "showAllFrames": true }, "inferred": true },
+      "criteria": {
+        "pc1": {
+          "metrics": [
+            { "name": "position_error", "comparator": "<", "value": 1e-6, "unit": "m" },
+            { "name": "rotation_error", "comparator": "<", "value": 1e-6, "unit": "rad" }
+          ]
+        }
+      }
+    },
+    "rd.m1.test.a": { "grading": "auto-numeric" },
+    "rd.m1.test.b": { "grading": "auto-numeric" },
+
+    "rd.m2.t2-1": {
+      "widget": { "id": "arm-lab", "params": { "mode": "jacobian", "showVelocityArrows": true, "showJacobianColumns": true } },
+      "verified_by": {
+        "ac1": ["task:L1"],
+        "ac2": ["task:L2"]
+      }
+    },
+    "rd.m2.t2-1.L1": { "title": "2R Jacobian at a configuration", "reference_value": [[-1, -1], [1, 0]] },
+    "rd.m2.t2-1.L2": { "title": "Geometric Jacobian with FD check" },
+    "rd.m2.t2-1.L3": { "title": "Analytic Jacobian for ZYX" },
+    "rd.m2.t2-1.L4": { "title": "Jacobian time derivative" },
+    "rd.m2.t2-1.q1": {
+      "type": "numeric",
+      "prompt": "What are the dimensions (rows, columns) of the geometric Jacobian of a 6-DoF arm (linear and angular velocity stacked)?",
+      "answer": [6, 6],
+      "answer_labels": ["rows", "columns"],
+      "tolerance": 0,
+      "status": "draft"
+    },
+    "rd.m2.t2-1.q2": {
+      "type": "mcq",
+      "prompt": "What does column i of the geometric Jacobian represent?",
+      "options": [
+        "The end-effector twist produced by a unit rate of joint i, with all other joints still",
+        "The position of joint i in the base frame",
+        "The torque needed at joint i to hold the end-effector",
+        "End-effector coordinate i as a function of all joint angles"
+      ],
+      "answer": [0],
+      "status": "draft"
+    },
+    "rd.m2.t2-1.q3": {
+      "type": "mcq",
+      "prompt": "For a prismatic joint i with axis n_i, what is its Jacobian column (J_P,i ; J_R,i)?",
+      "options": ["(n_i ; 0)", "(n_i × r_iE ; n_i)", "(0 ; n_i)", "(r_iE ; 0)"],
+      "answer": [0],
+      "status": "draft"
+    },
+
+    "rd.m2.t2-2": {
+      "widget": { "id": "arm-lab", "params": { "mode": "manipulability", "showEllipsoid": true, "jointSpaceHeatmap": true } },
+      "verified_by": {
+        "ac1": ["task:L1", "task:L2"],
+        "ac2": ["task:L3", "widget"]
+      }
+    },
+    "rd.m2.t2-2.L1": { "title": "Symbolic det J for 2R", "reference_answer": "det J = l1·l2·sin q2 (stated in the T2.2 acceptance criteria)" },
+    "rd.m2.t2-2.L2": { "title": "Manipulability map over joint space" },
+    "rd.m2.t2-2.L3": { "title": "UR5-like singularities via SVD" },
+    "rd.m2.t2-2.L4": { "title": "Place task for best manipulability" },
+
+    "rd.m2.t2-3": {
+      "widget": { "id": "arm-lab", "params": { "mode": "inverse-differential", "solvers": ["pseudo-inverse", "dls"], "lambdaSlider": true, "jointRatePlot": true } },
+      "verified_by": {
+        "ac1": ["task:L2", "task:L3", "widget"]
+      }
+    },
+    "rd.m2.t2-3.L1": { "title": "Invert the 2R Jacobian by hand" },
+    "rd.m2.t2-3.L2": { "title": "Pseudo-inverse and DLS line tracking" },
+    "rd.m2.t2-3.L3": { "title": "Adaptive damping" },
+    "rd.m2.t2-3.L4": { "title": "Joint-velocity limits by rescaling" },
+
+    "rd.m2.t2-4": {
+      "widget": { "id": "arm-lab", "params": { "mode": "redundancy", "robot": "7dof", "nullSpaceSlider": true, "taskStackEditor": true } },
+      "verified_by": {
+        "ac1": ["task:L2"],
+        "ac2": ["task:L3", "widget"]
+      }
+    },
+    "rd.m2.t2-4.L1": { "title": "Analytic 2R IK, both solutions" },
+    "rd.m2.t2-4.L2": { "title": "Iterative IK: position, then orientation" },
+    "rd.m2.t2-4.L3": { "title": "Null-space joint-limit avoidance" },
+    "rd.m2.t2-4.L4": { "title": "Three-level task hierarchy" },
+
+    "rd.m2.t2-5": {
+      "widget": { "id": "arm-lab", "params": { "mode": "trajectory-tracking" }, "inferred": true },
+      "verified_by": {
+        "ac1": ["task:L2", "task:L3"]
+      }
+    },
+    "rd.m2.t2-5.L1": { "title": "Quaternion orientation error" },
+    "rd.m2.t2-5.L2": { "title": "Track a circle (position)" },
+    "rd.m2.t2-5.L3": { "title": "Track a full pose" },
+    "rd.m2.t2-5.L4": { "title": "Real-time-safe trajectory tracking" },
+
+    "rd.m2.project": {
+      "widget": { "id": "arm-lab", "params": { "mode": "redundancy", "robot": "7dof", "trajectory": "figure-8", "manipulabilityReadout": true }, "inferred": true },
+      "criteria": {
+        "pc1": {
+          "metrics": [
+            { "name": "max_position_tracking_error", "comparator": "<", "value": 2, "unit": "mm" },
+            { "name": "max_orientation_tracking_error", "comparator": "<", "value": 1, "unit": "deg" }
+          ]
+        },
+        "pc2": { "metrics": [{ "name": "joint_limit_violations", "comparator": "==", "value": 0 }] }
+      }
+    },
+    "rd.m2.test.a": { "grading": "auto-numeric" },
+
+    "rd.m3.t3-1": {
+      "widget": { "id": "dynamics-lab", "params": { "mode": "free-body", "body": "t-handle" } },
+      "verified_by": {
+        "ac1": ["task:L1", "task:L2"]
+      }
+    },
+    "rd.m3.t3-1.L1": { "title": "Inertia of a rod about its end" },
+    "rd.m3.t3-1.L2": { "title": "Inertia rotation and shift" },
+    "rd.m3.t3-1.L3": { "title": "T-handle flip simulation" },
+    "rd.m3.t3-1.L4": { "title": "Momentum and energy conservation check" },
+
+    "rd.m3.t3-2": {
+      "widget": { "id": "dynamics-lab", "params": { "mode": "double-pendulum", "editMassesAndLengths": true, "showMassMatrix": true, "energyPlot": true } },
+      "verified_by": {
+        "ac1": ["task:L2"],
+        "ac2": ["task:L2", "task:L3"]
+      }
+    },
+    "rd.m3.t3-2.L1": { "title": "Single pendulum equation of motion", "reference_answer": "ml²q̈ + mgl·sin q = τ" },
+    "rd.m3.t3-2.L2": { "title": "2R equations of motion vs sympy" },
+    "rd.m3.t3-2.L3": { "title": "Cart-pole with sympy" },
+    "rd.m3.t3-2.L4": { "title": "3R spatial arm from a link table" },
+
+    "rd.m3.t3-3": {
+      "widget": { "id": "dynamics-lab", "params": { "mode": "arm", "showMassMatrix": true }, "inferred": true },
+      "verified_by": {
+        "ac1": ["task:L2", "task:L3"],
+        "ac2": ["task:L3"]
+      }
+    },
+    "rd.m3.t3-3.L1": { "title": "2R mass matrix via Jacobian sum" },
+    "rd.m3.t3-3.L2": { "title": "Planar RNEA" },
+    "rd.m3.t3-3.L3": { "title": "Spatial RNEA and CRBA" },
+    "rd.m3.t3-3.L4": { "title": "Articulated-body algorithm benchmark" },
+
+    "rd.m3.t3-4": {
+      "widget": null,
+      "notes": ["no widget: C.4 Dynamics Lab lists no external-force or contact feature, so no lab clearly applies"],
+      "verified_by": {
+        "ac1": ["task:L2"],
+        "ac2": ["task:L1"]
+      }
+    },
+    "rd.m3.t3-4.L1": { "title": "Static torques for a payload" },
+    "rd.m3.t3-4.L2": { "title": "Skew-symmetry of Ṁ − 2C" },
+    "rd.m3.t3-4.L3": { "title": "Force ellipsoid" },
+    "rd.m3.t3-4.L4": { "title": "Constrained dynamics with contact" },
+
+    "rd.m3.t3-5": {
+      "widget": { "id": "dynamics-lab", "params": { "mode": "integrator-compare", "system": "double-pendulum", "integrators": ["explicit-euler", "semi-implicit-euler", "rk4"], "dtSlider": true, "energyPlot": true } },
+      "verified_by": {
+        "ac1": ["task:L2", "widget"]
+      }
+    },
+    "rd.m3.t3-5.L1": { "title": "Explicit Euler pendulum" },
+    "rd.m3.t3-5.L2": { "title": "Compare three integrators" },
+    "rd.m3.t3-5.L3": { "title": "Joint friction and limits" },
+    "rd.m3.t3-5.L4": { "title": "Bouncing ball with contacts" },
+
+    "rd.m3.project": {
+      "widget": { "id": "dynamics-lab", "params": { "mode": "arm", "robot": "3dof", "payload": true, "integrator": "semi-implicit-euler" }, "inferred": true },
+      "criteria": {
+        "pc1": { "metrics": [{ "name": "energy_drift", "comparator": "<", "value": 0.5, "unit": "%" }] },
+        "pc3": { "metrics": [{ "name": "real_time_factor", "comparator": ">=", "value": 1 }] }
+      }
+    },
+    "rd.m3.test.a": { "grading": "self-rubric" },
+
+    "rd.m4.t4-1": {
+      "widget": { "id": "control-lab", "params": { "mode": "joint-pd", "robot": "2R", "controller": "pd", "gravityCompensationToggle": true, "stepResponsePlot": true } },
+      "verified_by": {
+        "ac1": ["task:L2", "widget"]
+      }
+    },
+    "rd.m4.t4-1.L1": { "title": "Critically damped pendulum PD" },
+    "rd.m4.t4-1.L2": { "title": "Gravity compensation on 2R" },
+    "rd.m4.t4-1.L3": { "title": "Lyapunov function plot" },
+    "rd.m4.t4-1.L4": { "title": "PID with anti-windup" },
+
+    "rd.m4.t4-2": {
+      "widget": { "id": "control-lab", "params": { "mode": "computed-torque", "controller": "ctc", "payloadChange": true }, "inferred": true },
+      "verified_by": {
+        "ac1": ["task:L1", "task:L2"],
+        "ac2": ["task:L3"]
+      }
+    },
+    "rd.m4.t4-2.L1": { "title": "Gains for ωn and ζ", "reference_value": [100, 20] },
+    "rd.m4.t4-2.L2": { "title": "Computed-torque on 3-DoF simulator" },
+    "rd.m4.t4-2.L3": { "title": "Payload-error robustness study" },
+    "rd.m4.t4-2.L4": { "title": "Adaptive payload estimation" },
+
+    "rd.m4.t4-3": {
+      "widget": { "id": "control-lab", "params": { "mode": "operational-space", "controller": "osc", "nullSpacePostureToggle": true } },
+      "verified_by": {
+        "ac1": ["task:L2"]
+      }
+    },
+    "rd.m4.t4-3.L1": { "title": "Task-space inertia Λ" },
+    "rd.m4.t4-3.L2": { "title": "Position-only operational-space control" },
+    "rd.m4.t4-3.L3": { "title": "Orientation and null-space posture" },
+    "rd.m4.t4-3.L4": { "title": "OSC vs kinematic control" },
+
+    "rd.m4.t4-4": {
+      "widget": { "id": "control-lab", "params": { "mode": "impedance", "controller": "impedance", "wall": true, "forcePlot": true } },
+      "verified_by": {
+        "ac1": ["task:L3", "widget"]
+      }
+    },
+    "rd.m4.t4-4.L1": { "title": "Steady-state contact force" },
+    "rd.m4.t4-4.L2": { "title": "Free-space impedance control" },
+    "rd.m4.t4-4.L3": { "title": "Hybrid force/position wiping" },
+    "rd.m4.t4-4.L4": { "title": "Stability limit and passivity" },
+
+    "rd.m4.t4-5": {
+      "widget": null,
+      "notes": ["no widget: C.4 Control Lab lists no multi-task / QP feature, so no lab clearly applies"],
+      "verified_by": {
+        "ac1": ["task:L3"]
+      }
+    },
+    "rd.m4.t4-5.L1": { "title": "One task as least squares" },
+    "rd.m4.t4-5.L2": { "title": "Two tasks with null-space projection" },
+    "rd.m4.t4-5.L3": { "title": "Hierarchical QP with limits" },
+    "rd.m4.t4-5.L4": { "title": "Compare timing and quality" },
+
+    "rd.m4.project": {
+      "widget": { "id": "control-lab", "params": { "mode": "wiping", "robot": "7dof", "controller": "osc", "hybridForce": true, "tiltedTable": true }, "inferred": true },
+      "criteria": {
+        "pc1": { "metrics": [{ "name": "contact_force", "comparator": "within", "value": 10, "tolerance": 2, "unit": "N", "fraction_of_time": 0.9 }] },
+        "pc2": { "metrics": [{ "name": "path_error", "comparator": "<", "value": 5, "unit": "mm" }] },
+        "pc3": { "metrics": [{ "name": "payload_change", "comparator": "within", "value": 0, "tolerance": 30, "unit": "%" }] }
+      }
+    },
+    "rd.m4.test.a": { "grading": "auto-numeric" },
+    "rd.m4.test.c": { "grading": "auto-numeric" },
+
+    "rd.m5.t5-1": {
+      "widget": { "id": "legged-lab", "params": { "mode": "contacts", "robot": "planar-quadruped" }, "inferred": true },
+      "verified_by": {
+        "ac1": ["task:L2", "task:L3"]
+      }
+    },
+    "rd.m5.t5-1.L1": { "title": "Count quadruped coordinates", "reference_value": [18, 19] },
+    "rd.m5.t5-1.L2": { "title": "Stacked foot Jacobians" },
+    "rd.m5.t5-1.L3": { "title": "Base motion with fixed feet" },
+    "rd.m5.t5-1.L4": { "title": "3D quadruped contact kinematics" },
+
+    "rd.m5.t5-2": {
+      "widget": { "id": "legged-lab", "params": { "mode": "floating-base-dynamics", "robot": "planar-biped" }, "inferred": true },
+      "verified_by": {
+        "ac1": ["task:L2", "task:L3"]
+      }
+    },
+    "rd.m5.t5-2.L1": { "title": "Term dimensions for a quadruped" },
+    "rd.m5.t5-2.L2": { "title": "Free-falling planar biped" },
+    "rd.m5.t5-2.L3": { "title": "Stand still with contacts" },
+    "rd.m5.t5-2.L4": { "title": "Constraint-consistent dynamics" },
+
+    "rd.m5.t5-3": {
+      "widget": { "id": "legged-lab", "params": { "mode": "static-balance", "robot": "planar-quadruped", "slope": true, "comDrag": true, "frictionSlider": true } },
+      "verified_by": {
+        "ac1": ["task:L1"],
+        "ac2": ["task:L3"]
+      }
+    },
+    "rd.m5.t5-3.L1": { "title": "CoM in support triangle" },
+    "rd.m5.t5-3.L2": { "title": "Least-squares weight distribution" },
+    "rd.m5.t5-3.L3": { "title": "Friction-cone force QP" },
+    "rd.m5.t5-3.L4": { "title": "Maximum slope vs μ", "reference_answer": "maximum slope angle = tan⁻¹μ" },
+
+    "rd.m5.t5-4": {
+      "widget": { "id": "legged-lab", "params": { "mode": "trot", "robot": "planar-quadruped" }, "inferred": true },
+      "verified_by": {
+        "ac1": ["task:L3"]
+      }
+    },
+    "rd.m5.t5-4.L1": { "title": "Trot gait diagram" },
+    "rd.m5.t5-4.L2": { "title": "Swing-foot spline" },
+    "rd.m5.t5-4.L3": { "title": "Planar trot at 0.3 m/s" },
+    "rd.m5.t5-4.L4": { "title": "Raibert push recovery" },
+
+    "rd.m5.project": {
+      "widget": { "id": "legged-lab", "params": { "mode": "trot", "robot": "planar-quadruped", "slope": true, "push": true }, "inferred": true },
+      "criteria": {
+        "pc1": {
+          "metrics": [
+            { "name": "slope_angle", "comparator": ">=", "value": 15, "unit": "deg" },
+            { "name": "friction_coefficient", "comparator": "<=", "value": 0.6 }
+          ]
+        },
+        "pc2": { "metrics": [{ "name": "trot_distance", "comparator": ">=", "value": 5, "unit": "m" }] },
+        "pc3": { "metrics": [{ "name": "push_impulse", "comparator": ">=", "value": 50, "unit": "N·s" }] }
+      }
+    },
+    "rd.m5.test.a": { "grading": "auto-numeric" },
+
+    "rd.m6.t6-1": {
+      "widget": { "id": "drone-lab", "params": { "mode": "rotor-sliders", "rotors": 4 } },
+      "verified_by": {
+        "ac1": ["task:L2"],
+        "ac2": ["task:L3"]
+      }
+    },
+    "rd.m6.t6-1.L1": { "title": "Hover thrust per rotor", "reference_value": 2.4525, "notes": ["reference_value = mg/4 = 9.81/4 = 2.4525 N; the plan rounds to 2.45 N"] },
+    "rd.m6.t6-1.L2": { "title": "X-configuration allocation matrix" },
+    "rd.m6.t6-1.L3": { "title": "6-DoF quaternion simulation" },
+    "rd.m6.t6-1.L4": { "title": "Rotor dynamics, saturation, drag" },
+
+    "rd.m6.t6-2": {
+      "widget": { "id": "drone-lab", "params": { "mode": "waypoints", "controllerGains": true, "wind": true }, "inferred": true },
+      "verified_by": {
+        "ac1": ["task:L2", "project"]
+      }
+    },
+    "rd.m6.t6-2.L1": { "title": "Hover linearisation", "reference_answer": "ẍ = g·θ" },
+    "rd.m6.t6-2.L2": { "title": "Cascaded PID" },
+    "rd.m6.t6-2.L3": { "title": "Geometric SO(3) attitude control" },
+    "rd.m6.t6-2.L4": { "title": "Minimum-snap trajectory" },
+
+    "rd.m6.project": {
+      "widget": { "id": "drone-lab", "params": { "mode": "waypoints", "gates": 6, "wind": true }, "inferred": true },
+      "criteria": {
+        "pc1": { "metrics": [{ "name": "collisions", "comparator": "==", "value": 0 }] },
+        "pc2": { "metrics": [{ "name": "gate_error", "comparator": "<", "value": 15, "unit": "cm" }] },
+        "pc3": { "metrics": [{ "name": "max_wind_speed", "comparator": ">=", "value": 3, "unit": "m/s" }] }
+      }
+    },
+    "rd.m6.test.a": { "grading": "auto-numeric" },
+
+    "rd.final": {
+      "weighting": { "rd.m1": 1, "rd.m2": 2, "rd.m3": 2, "rd.m4": 2, "rd.m5": 1, "rd.m6": 1 },
+      "weighting_note": "Plan: \"25 questions from all modules, randomised and weighted toward Modules 2–4.\" The 2:1 weights are a converter choice."
+    },
+    "rd.final.open1": {
+      "status": "draft",
+      "rubric": [
+        "Models the door: the hinge is a kinematic constraint, so the handle moves on a circle about the hinge axis.",
+        "Uses compliant interaction control (impedance or hybrid force/position) along the constrained directions instead of stiff position control.",
+        "Uses operational-space control for the grasped handle and the redundant DoF for a null-space posture or joint-limit task.",
+        "States gains, force limits and torque limits, and argues stability when in contact with the stiff door.",
+        "Handles the unknown hinge radius or axis (estimates it online or relies on compliance)."
+      ]
+    }
+  }
+}

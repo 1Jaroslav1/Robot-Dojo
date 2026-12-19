@@ -1,0 +1,35 @@
+## Why it matters
+
+A drone's IMU measures angular velocity hundreds of times a second, and the flight controller must turn those readings into an attitude without it slowly going wrong. ANYmal's state estimator does the same with its body IMU. How you integrate ω decides whether the orientation stays a valid rotation, and Euler-angle rates blow up exactly when a drone pitches straight up.
+
+## Concept
+
+**Skew matrix.** The cross product with $\omega$ is a linear map, written as a matrix:
+
+$$[\omega]_\times = \begin{bmatrix} 0 & -\omega_3 & \omega_2 \\ \omega_3 & 0 & -\omega_1 \\ -\omega_2 & \omega_1 & 0 \end{bmatrix}, \qquad [\omega]_\times v = \omega \times v.$$
+
+It is skew-symmetric ($[\omega]_\times^\top = -[\omega]_\times$) and $[\omega]_\times \omega = 0$.
+
+**Rotation-matrix derivative.** For a body frame B moving in the inertial frame I,
+
+$$\dot C_{IB} = [{}_I\omega]_\times\, C_{IB} = C_{IB}\,[{}_B\omega]_\times ,$$
+
+with ${}_I\omega = C_{IB}\,{}_B\omega$. Gyros measure the body-frame ${}_B\omega$.
+
+**Euler-angle rates are not ω.** For ZYX angles $\chi = (z, y, x)$ the relation is linear but configuration-dependent:
+
+$${}_I\omega = E(\chi)\,\dot\chi, \qquad E(\chi) = \begin{bmatrix} 0 & -\sin z & \cos y \cos z \\ 0 & \cos z & \cos y \sin z \\ 1 & 0 & -\sin y \end{bmatrix}.$$
+
+The columns are the yaw, pitch and roll axes written in I. $\det E = -\cos y$, so $E$ is singular at pitch $\pm 90^\circ$, which is the gimbal lock of the previous topic seen through rates.
+
+**Quaternion kinematics.** $\dot q = \tfrac12\, q \otimes (0, {}_B\omega)$. A plain Euler step $q \leftarrow q + \Delta t\,\dot q$ always increases $\lVert q \rVert$, and a step on $C$ breaks $C^\top C = I$. Fixes: renormalise $q$, re-orthonormalise $C$ with an SVD, or step with the exact exponential $C_{k+1} = C_k \exp([{}_B\omega]_\times \Delta t)$, which stays a rotation.
+
+## Worked example
+
+A body spins at ${}_B\omega = (0, 0, 1)$ rad/s. Take one Euler step of $\Delta t = 0.1$ s from $C = I$ and $q = (1, 0, 0, 0)$.
+
+1. **Matrix step.** $C_1 = I + 0.1\,[\omega]_\times = \begin{bmatrix} 1 & -0.1 & 0 \\ 0.1 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}$.
+2. **Orthogonality error.** Each of the first two columns has length $\sqrt{1 + 0.01} \approx 1.005$, so $C_1^\top C_1 = \mathrm{diag}(1.01, 1.01, 1)$ and $\lVert C_1^\top C_1 - I \rVert_F = \sqrt{2}\cdot 0.01 \approx 0.0141$.
+3. **Quaternion step.** $\tfrac12\, q \otimes (0, 0, 0, 1) = (0, 0, 0, 0.5)$, so $q_1 = (1, 0, 0, 0.05)$ with norm $\sqrt{1.0025} \approx 1.00125$.
+4. **Exact answer.** The true rotation after 0.1 s is $R_z(0.1)$, i.e. $q = (\cos 0.05, 0, 0, \sin 0.05) \approx (0.99875, 0, 0, 0.04998)$. Normalising $q_1$ gives $(0.99875, 0, 0, 0.04994)$: close, but the error grows every step.
+5. **Euler rates.** At $\chi = (0, 0.5, 0)$ the yaw rate needed for ${}_I\omega = (0, 0, 1)$ is found from $E\dot\chi = \omega$. At $y = \pi/2$ the third column becomes $(0, 0, -1)$, parallel to the first, and there is no unique answer.

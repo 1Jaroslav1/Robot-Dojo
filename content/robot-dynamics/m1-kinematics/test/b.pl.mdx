@@ -1,0 +1,16 @@
+# Test (b): Odwróć przekształcenie i przenieś punkt
+
+Dane jest
+
+`T_AB = [[0, 0, 1, 1], [0, 1, 0, 2], [−1, 0, 0, 3], [0, 0, 0, 1]]`
+
+(obrót o 90° wokół y, początek układu B w punkcie `(1, 2, 3)` w A) oraz punkt `p_A = (2, 2, 2)` zapisany w układzie A.
+
+Zaimplementuj:
+
+- `inv_T(T)`: odwrotność w postaci jawnej `[[Cᵀ, −Cᵀ·r], [0, 1]]` przekształcenia jednorodnego 4×4 (bez `np.linalg.inv`).
+- `point_in_B(T_AB, p_A)`: ten sam punkt zapisany w układzie B, jako wektor 3-elementowy.
+
+Dla podanych liczb `p_B = (1, 0, 1)`.
+
+**Oceniane testami ukrytymi:** podane przekształcenie i punkt, układ bloków odwrotności, `T·T⁻¹ = I` na losowych przekształceniach oraz `point_in_B` względem rozwiązania referencyjnego na losowych danych (numeryczne odwracanie jest wyłączone).

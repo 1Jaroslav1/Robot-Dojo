@@ -1,0 +1,22 @@
+# Test (b): Damped pendulum with RK4, energy and error order
+
+Combines second-order ODEs and RK4 (T0.6), energy (T0.7) and the chain rule (T0.5).
+
+A point mass $m$ on a massless rod of length $l$ swings under gravity with a viscous damper at the pivot (torque $-c\,\dot\theta$):
+
+$$\ddot\theta = -\frac{g}{l}\sin\theta - \frac{c}{m l^2}\,\dot\theta .$$
+
+Use the state $s = (\theta, \omega, W)$ with $\omega = \dot\theta$ and a third component $\dot W = c\,\omega^2$, the power lost in the damper, so $W(t)$ is the energy dissipated so far.
+
+Implement:
+
+- `pendulum_rhs(t, s, m, l, g, c)`: $\dot s$ as an array of 3.
+- `rk4(f, s0, t_end, n)`: `n` classic RK4 steps; return the final state.
+- `energy(theta, omega, m, l, g)`: $E = \tfrac12 m l^2\omega^2 + m g l(1 - \cos\theta)$ (zero at rest at the bottom). Must work on arrays.
+- `energy_rate(s, m, l, g, c)`: $\dot E = \frac{\partial E}{\partial\theta}\dot\theta + \frac{\partial E}{\partial\omega}\dot\omega$ by the chain rule, using your `pendulum_rhs` for $\dot\omega$. Simplify on paper first: what should it equal?
+- `energy_at(t_end, n, theta0, omega0, m, l, g, c)`: the energy at `t_end`.
+- `observed_order(t_end, n, ...)`: $\log_2\big(\lvert E_n - E_{2n}\rvert / \lvert E_{2n} - E_{4n}\rvert\big)$, the convergence order measured **without** an exact solution.
+
+The graded case: $m = 1$ kg, $l = 1$ m, $g = 9.81$, $c = 0.2$ N·m·s, released from rest at $\theta_0 = 2.5$ rad (far from the small-angle regime); report $E(5\ \text{s})$.
+
+**Graded by hidden tests:** the energy formula, the right-hand side, $\dot E = -c\omega^2$ (also checked numerically along the flow), 4 evaluations per RK4 step, $E(5\ \text{s})$ to $10^{-8}$ J with 2000 steps, the balance $E(0) - E(T) - W(T) = 0$ to $10^{-8}$ for random pendulums, energy conservation at 3 rad without damping, and an observed order between 3.6 and 4.4.

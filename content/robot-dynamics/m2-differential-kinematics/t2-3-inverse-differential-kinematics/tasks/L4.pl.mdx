@@ -1,0 +1,10 @@
+# L4: Ograniczenia prędkości przegubów przez przeskalowanie
+
+Prawdziwe przeguby mają ograniczenia prędkości $|\dot q_i| \le \dot q_{\max,i}$. Jeśli solver żąda więcej, są dwa oczywiste rozwiązania:
+
+- **obcinanie** każdego przegubu osobno: $\dot q_i \leftarrow \operatorname{clip}(\dot q_i, -\dot q_{\max,i}, \dot q_{\max,i})$,
+- **jednorodne przeskalowanie**: $\dot q \leftarrow s\,\dot q$ z $s = \min\big(1, \min_i \dot q_{\max,i}/|\dot q_i|\big)$.
+
+Zaimplementuj `clamp_joint_rates(qdot, qdot_max)`, `scale_joint_rates(qdot, qdot_max)` oraz `task_direction_error(J, qdot_ref, qdot_new)`: kąt w radianach między prędkościami efektora końcowego $J\dot q_{ref}$ i $J\dot q_{new}$ (0, jeśli któraś z nich jest zerowa).
+
+**Udowodnij to numerycznie:** testy sprawdzają na wielu losowych jakobianach, że przeskalowanie dokładnie zachowuje kierunek zadania ($J(s\dot q) = s\,J\dot q$, kąt 0) i używa największego dopuszczalnego $s$, podczas gdy obcinanie może zepchnąć efektor końcowy z kursu. Zapisz jednolinijkowe uzasadnienie w komentarzu w swoim kodzie.

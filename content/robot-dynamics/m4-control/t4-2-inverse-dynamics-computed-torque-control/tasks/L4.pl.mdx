@@ -1,0 +1,10 @@
+### Adaptacyjna estymacja ładunku, Slotine–Li (opcjonalne)
+
+Ramię 2R z T4.1 ($l = (0.6, 0.4)$ m, masy na końcach członów (2, 1) kg) przenosi na końcówce **nieznany** ładunek (w teście 1.5 kg). Otrzymany model (`model["M"](q)`, `model["C"](q, dq)`, `model["g"](q)`) opisuje ramię bez ładunku. Ponieważ ładunek znajduje się na końcówce, po prostu dodaje się do $m_2$.
+
+1. `regressor(q, dq, dq_r, ddq_r)` zwraca $Y$ (2 wartości), dla którego $Y\,m_p$ = udział ładunku w $M\ddot q_r + C\dot q_r + g$, czyli $\partial/\partial m_2$ tego wyrażenia. Użyj $C = \begin{bmatrix}-h\dot q_2 & -h(\dot q_1+\dot q_2)\\ h\dot q_1 & 0\end{bmatrix}$ z $h = m_2 l_1 l_2\sin q_2$, więc na kilogram masy na końcówce $h = l_1 l_2\sin q_2$.
+2. `class SlotineLi(model, Lam, KD, gamma, a0=0.0)` z metodą `torque(q, dq, q_d, dq_d, ddq_d, dt)`:
+   $e = q - q_d$, $\dot q_r = \dot q_d - \Lambda e$, $\ddot q_r = \ddot q_d - \Lambda(\dot q - \dot q_d)$, $s = \dot q - \dot q_r$,
+   $\tau = M\ddot q_r + C\dot q_r + g + Y\hat a - K_D s$, następnie zaktualizuj $\hat a \leftarrow \hat a - \Delta t\,\gamma\,Y^\top s$ i zapisz wynik w `self.a_hat`.
+
+**Testy ukryte:** regresor porównany z prawdziwym modelem; przebieg 4 s z $\gamma = 3$ porównany z tym samym prawem przy $\gamma = 0$. RMS uchybu śledzenia w ostatniej sekundzie musi być mniejsze niż 30 % wartości dla wersji nieadaptacyjnej, a `a_hat` musi różnić się od prawdziwego ładunku o mniej niż 0.3 kg.

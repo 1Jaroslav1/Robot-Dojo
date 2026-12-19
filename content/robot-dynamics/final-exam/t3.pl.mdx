@@ -1,0 +1,26 @@
+Śledź szybką trajektorię przegubową za pomocą **metody momentu obliczanego (computed torque)** — dynamika odwrotna plus PD — na pionowym ramieniu 2R.
+
+### Model
+
+Plik startowy dostarcza model ramienia: `model_M(q)`, `model_b(q, dq)` i `model_g(q)` z parametrami nominalnymi (to samo ramię co w zadaniu 2: $m_1 = 2$, $m_2 = 1.5$ kg, $l_1 = 0.6$ m, grawitacja $-y$). Obiekt w testach jest symulowany metodą RK4 z krokiem $\Delta t = 2$ ms, a moment jest stały w każdym kroku. Trajektoria zadana to $q_d(t) = (0.3, 0.6) + (0.5 \sin 2t,\ 0.4 \sin 3t)$ rad.
+
+### Twoja funkcja
+
+```python
+def computed_torque(q, dq, q_d, dq_d, ddq_d, kp=100.0, kd=20.0):  # -> (2,)
+```
+
+Musi zwracać
+
+$$
+\tau = \hat M(q)\big(\ddot q_d + k_d(\dot q_d - \dot q) + k_p(q_d - q)\big) + \hat b(q,\dot q) + \hat g(q),
+$$
+
+tak aby przy dokładnym modelu uchyb $e = q_d - q$ spełniał $\ddot e + k_d \dot e + k_p e = 0$ (tłumienie krytyczne dla domyślnych wzmocnień).
+
+### Co sprawdzają testy
+
+- Moment w losowych stanach i dla losowych wzmocnień.
+- Dokładny model, start przesunięty o 0.2 rad i −0.15 rad względem trajektorii zadanej: uchyb w chwili $t = 0.5$ s przebiega według $(1 + 10t)e^{-10t} e_0$, a po 1 s pozostaje mniejszy niż 2 mrad.
+- Rzeczywiste ramię ma błędy mas i momentów bezwładności ±10 %, o których twój regulator nie wie: przy $k_p = 400$, $k_d = 40$ uchyb pozostaje mniejszy niż 0.025 rad przez 2 s.
+- Wykres uchybu jest zwracany do wyświetlenia.

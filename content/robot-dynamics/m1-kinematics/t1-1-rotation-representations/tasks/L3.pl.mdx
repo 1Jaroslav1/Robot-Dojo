@@ -1,0 +1,15 @@
+# L3: Iloczyn kwaternionów i SLERP
+
+Zaimplementuj:
+
+- `quat_mul(p, q)`: iloczyn Hamiltona `p ⊗ q` dwóch kwaternionów `(w, x, y, z)`. W tej konwencji `i ⊗ j = k`, a obrót odpowiadający `p ⊗ q` to `C(p) · C(q)`.
+- `slerp(q0, q1, t)`: sferyczna interpolacja liniowa między kwaternionami jednostkowymi dla `t` z przedziału [0, 1]. Wybierz **najkrótszą drogę**: jeśli `q0 · q1` jest ujemne, użyj `−q1`. Gdy oba są prawie równe (iloczyn skalarny powyżej 0.9995), przejdź na znormalizowaną interpolację liniową, żeby nigdy nie dzielić przez bardzo mały `sin`.
+- `max_path_deviation(chi0, chi1, n=50)`: porównaj dwa sposoby przejścia od orientacji `chi0` do `chi1` (kąty Eulera ZYX `(z, y, x)`, radiany):
+  1. **Ścieżka Eulera:** interpoluj kąty liniowo, `chi(t) = (1 − t)·chi0 + t·chi1`, i zamień każdy punkt na kwaternion `q_z(z) ⊗ q_y(y) ⊗ q_x(x)`, gdzie `q_z(a) = (cos(a/2), 0, 0, sin(a/2))` i analogicznie dla pozostałych osi.
+  2. **Ścieżka SLERP:** zamień oba punkty końcowe na kwaterniony i wykonaj między nimi SLERP.
+
+  Próbkuj obie ścieżki w `t = linspace(0, 1, n)` i zwróć największy kąt (w radianach) między odpowiadającymi sobie próbkami, przy czym kąt między dwoma kwaternionami jednostkowymi to `2·arccos(min(1, |p · q|))`.
+
+Ścieżka SLERP to najkrótszy obrót (łuk koła wielkiego), więc ścieżka Eulera jest inną, dłuższą krzywą, chyba że ruch odbywa się wokół jednej stałej osi.
+
+**Co jest testowane:** `i ⊗ j = k` oraz `j ⊗ i = −k` (iloczyn w konwencji JPL lub z zamienioną kolejnością nie przechodzi), `C(p ⊗ q) = C(p)·C(q)` na losowych parach, punkty końcowe SLERP, norma jednostkowa, stała prędkość kątowa, reguła najkrótszej drogi, przypadek prawie równych kwaternionów oraz odchylenie ścieżki względem rozwiązania referencyjnego (zero dla czystego odchylenia, wyraźnie dodatnie dla połączonego ruchu odchylenie–przechylenie). Testy wysyłają też obie ścieżki na wykres.

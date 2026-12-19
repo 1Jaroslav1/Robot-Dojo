@@ -1,0 +1,11 @@
+# L1: Błąd orientacji w kwaternionach
+
+Kwaterniony są w konwencji Hamiltona, z częścią skalarną na początku: $(w, x, y, z)$.
+
+Zaimplementuj:
+
+- `quat_multiply(a, b)`: iloczyn Hamiltona $a \otimes b$.
+- `quat_conjugate(q)`: $(w, -x, -y, -z)$.
+- `quat_error(q_d, q)`: wektor obrotu (3,) dla $\xi_e = q_d \otimes q^{-1}$, wybierając krótszą drogę: odwróć $\xi_e$ tak, by $w \ge 0$, następnie $\theta = 2\operatorname{atan2}(\lVert v\rVert, w)$ i $\varphi = \theta\, v / \lVert v\rVert$ (użyj $\varphi \approx 2v$, gdy $\lVert v\rVert$ jest bardzo małe).
+
+Przykład: $q = (1, 0, 0, 0)$, $q_d = (\cos 45°, 0, 0, \sin 45°)$ daje $(0, 0, \pi/2)$.

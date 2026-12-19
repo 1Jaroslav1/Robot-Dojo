@@ -1,0 +1,13 @@
+# L1: Solve ẋ = −2x
+
+The plan's question: solve $\dot x = -2x$ with $x(0) = 3$ and evaluate $x(1)$. Read $\dot x$ as $dx/dt$: "the rate of change of $x$ is $-2$ times $x$". Separate variables, $\frac{dx}{x} = -2\,dt$, integrate, and use the initial condition.
+
+Implement:
+
+- `solve_linear(a, x0, t)`: the exact solution of $\dot x = ax$, $x(0) = x_0$. `t` may be a numpy array.
+- `time_to_fraction(a, frac)`: the time at which $x$ has decayed to `frac` of its start value (`frac = 0.5` gives the half-life).
+- `euler_linear(a, x0, t_end, n)`: explicit Euler with `n` equal steps $\Delta t = t_\text{end}/n$, returning the last value.
+
+Then compare: with $\Delta t = 0.5$ Euler gives exactly 0 at $t = 1$. Why? What happens for $\dot x = -50x$ with $\Delta t = 0.05$?
+
+**What is tested:** $x(1) = 3e^{-2} \approx 0.406$, array inputs, growth and $a = 0$, that your solution satisfies the ODE (numerical derivative), the half-life and other fractions, the Euler values for 2, 4 and 8 steps, the unstable $\dot x = -50x$ case (factor $-1.5$ per step), and first-order convergence (error ratio 2 when $n$ doubles).

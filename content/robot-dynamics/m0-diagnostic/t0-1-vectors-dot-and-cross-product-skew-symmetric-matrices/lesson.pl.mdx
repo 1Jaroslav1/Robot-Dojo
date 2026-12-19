@@ -1,0 +1,67 @@
+## Dlaczego to ważne
+
+Prawie każdy wzór kinematyki i dynamiki robotów zbudowany jest z dwóch działań na wektorach. **Iloczyn skalarny** (dot product) mierzy, jaka część jednego wektora leży wzdłuż drugiego: momenty w przegubach od sił, moc $F \cdot v$, kąty między członami. **Iloczyn wektorowy** (cross product) opisuje skutki obrotu: prędkość punktu na obracającym się członie $v = \omega \times r$, moment siły $\tau = r \times F$ i każdą kolumnę $n_i \times r_{iE}$ jakobianu dla przegubu obrotowego. W kodzie potrzebujemy obu w postaci iloczynów macierzowych, dlatego iloczyn wektorowy dostaje postać macierzową: **macierz antysymetryczną** (skew-symmetric matrix; mówi się też: skośnie symetryczną) $[a]_\times$. Wraca ona w prędkości kątowej $\dot C = [\omega]_\times C$, we wzorze Rodriguesa i w członach Coriolisa równań ruchu.
+
+## Koncepcja
+
+### Intuicja
+
+Traktuj **wektor** (vector) $a \in \mathbb{R}^3$ jak strzałkę: kierunek i długość, czyli **normę** (norm) $\lVert a\rVert = \sqrt{a_1^2 + a_2^2 + a_3^2}$. Po podzieleniu przez normę dostajemy **wektor jednostkowy** (unit vector) $\hat a = a / \lVert a \rVert$, który zachowuje tylko kierunek.
+
+- Iloczyn skalarny odpowiada na pytanie: *na ile te dwie strzałki się zgadzają?* Opuść prostopadłą z $a$ na prostą wyznaczoną przez $b$. Cień ma długość ze znakiem $\lVert a\rVert\cos\theta$, a $a \cdot b$ to ten cień razy $\lVert b\rVert$. Strzałki prostopadłe dają 0, przeciwne dają liczbę ujemną.
+- Iloczyn wektorowy odpowiada na pytanie: *jaką płaszczyznę rozpinają i jak duży jest ten kawałek płaszczyzny?* $a \times b$ jest prostopadły do obu wektorów, jego długość to **pole równoległoboku** rozpiętego na $a$ i $b$, a zwrot wyznacza **reguła prawej dłoni** (right-hand rule): zegnij palce prawej dłoni od $a$ do $b$, a kciuk wskaże $a \times b$.
+
+### Definicja
+
+$$a \cdot b = a^\top b = a_1 b_1 + a_2 b_2 + a_3 b_3 = \lVert a\rVert\,\lVert b\rVert \cos\theta,$$
+
+$$a \times b = \begin{bmatrix} a_2 b_3 - a_3 b_2 \\ a_3 b_1 - a_1 b_3 \\ a_1 b_2 - a_2 b_1 \end{bmatrix}, \qquad \lVert a \times b\rVert = \lVert a\rVert\,\lVert b\rVert \sin\theta .$$
+
+**Rzut** (projection) wektora $a$ na kierunek $b$ to $\operatorname{proj}_b a = \dfrac{a\cdot b}{b \cdot b}\, b$. Reszta $a - \operatorname{proj}_b a$ jest prostopadła do $b$.
+
+Ponieważ $a \times b$ jest liniowe względem $b$, można je zapisać jako macierz razy $b$:
+
+$$a \times b = [a]_\times\, b, \qquad [a]_\times = \begin{bmatrix} 0 & -a_3 & a_2 \\ a_3 & 0 & -a_1 \\ -a_2 & a_1 & 0 \end{bmatrix}.$$
+
+Jej własności wynikają z samego iloczynu wektorowego:
+
+- $[a]_\times^\top = -[a]_\times$ (antysymetria), bo $a \times b = -\,b \times a$;
+- $[a]_\times a = a \times a = 0$, więc **przestrzeń zerowa** (null space), czyli jądro macierzy $[a]_\times$, to prosta rozpięta przez $a$, a jej rząd wynosi 2;
+- $[a]_\times [a]_\times = a a^\top - (a^\top a)\, I$, co wynika z **podwójnego iloczynu wektorowego** (vector triple product) $a \times (b \times c) = b\,(a\cdot c) - c\,(a \cdot b)$;
+- **iloczyn mieszany** (scalar triple product) $a \cdot (b \times c) = \det[a\; b\; c]$ to objętość ze znakiem równoległościanu rozpiętego na trzech wektorach.
+
+Odwzorowanie odwrotne $[a]_\times \mapsto a$ nazywa się często *vee* lub `unskew`.
+
+### W robotyce
+
+- **Prędkość punktu na obracającym się ciele:** $v = \omega \times r = [\omega]_\times r$.
+- **Kolumny jakobianu:** przegub obrotowy $i$ o osi $n_i$ przechodzącej przez punkt $p_i$ porusza efektor końcowy z prędkością $n_i \times (r_E - p_i)$ na jednostkę prędkości przegubu. Ten wektor to kolumna $i$ macierzy $J_P$ (T2.1).
+- **Pochodna macierzy obrotu:** $\dot C_{IB} = [\omega]_\times C_{IB}$, a obrót o kąt $\theta$ wokół osi jednostkowej $u$ to $\exp(\theta [u]_\times) = I + \sin\theta\,[u]_\times + (1 - \cos\theta)\,[u]_\times^2$ (wzór Rodriguesa, T1.1, T1.3).
+- **Moment siły:** $\tau = r \times F$; w równaniach Newtona–Eulera człon $\omega \times I\omega$ to także iloczyn wektorowy.
+- **Geometria i kolizje:** odległości między kapsułami (członami) to odległości punkt–prosta i prosta–prosta, które budujesz w zadaniu L4.
+
+### Typowe błędy
+
+1. **Transponowana macierz antysymetryczna.** $[a]_\times^\top b = b \times a = -a \times b$. Zawsze sprawdź jedną kolumnę: $[a]_\times e_1$ musi być równe $a \times e_1 = (0, a_3, -a_2)$.
+2. **Kolejność czynników.** $a \times b = -\,b \times a$. W $v = \omega \times r$ zamiana czynników odwraca prędkość.
+3. **Kąt przez `arccos`.** $\arccos(a\cdot b / (\lVert a\rVert\lVert b\rVert))$ traci około połowy cyfr znaczących w pobliżu $0$ i $\pi$, a argument może przez zaokrąglenie przekroczyć 1 i dać `nan`. Używaj `atan2(|a × b|, a · b)`.
+4. **Oczekiwanie, że $[a]_\times$ jest odwracalna.** Nigdy nie jest: jej jądro to prosta rozpięta przez $a$.
+5. **Łączność.** W ogólności $(a \times b) \times c \neq a \times (b \times c)$: $(e_1 \times e_1) \times e_2 = 0$, ale $e_1 \times (e_1 \times e_2) = -e_2$.
+
+## Przykład obliczeniowy
+
+Weźmy $a = (1, 2, 2)$ i $b = (2, 0, 1)$ (zadanie L1).
+
+1. **Iloczyn skalarny:** $a \cdot b = 1\cdot 2 + 2 \cdot 0 + 2 \cdot 1 = 4$.
+2. **Normy:** $\lVert a \rVert = \sqrt{1 + 4 + 4} = 3$, $\lVert b \rVert = \sqrt{4 + 0 + 1} = \sqrt 5 \approx 2{,}236$.
+3. **Iloczyn wektorowy, składowa po składowej:**
+   - $x$: $a_2 b_3 - a_3 b_2 = 2 \cdot 1 - 2 \cdot 0 = 2$
+   - $y$: $a_3 b_1 - a_1 b_3 = 2 \cdot 2 - 1 \cdot 1 = 3$
+   - $z$: $a_1 b_2 - a_2 b_1 = 1 \cdot 0 - 2 \cdot 2 = -4$
+
+   zatem $a \times b = (2, 3, -4)$. Sprawdzenie prostopadłości: $(2, 3, -4)\cdot(1, 2, 2) = 2 + 6 - 8 = 0$ oraz $(2, 3, -4) \cdot (2, 0, 1) = 4 + 0 - 4 = 0$.
+4. **Ten sam wynik z macierzą antysymetryczną:**
+   $$[a]_\times b = \begin{bmatrix} 0 & -2 & 2 \\ 2 & 0 & -1 \\ -2 & 1 & 0 \end{bmatrix}\begin{bmatrix} 2 \\ 0 \\ 1\end{bmatrix} = \begin{bmatrix} 0 + 0 + 2 \\ 4 + 0 - 1 \\ -4 + 0 + 0 \end{bmatrix} = \begin{bmatrix} 2 \\ 3 \\ -4 \end{bmatrix}.$$
+5. **Kąt, w sposób odporny numerycznie:** $\lVert a\times b\rVert = \sqrt{4 + 9 + 16} = \sqrt{29} \approx 5{,}385$, więc $\theta = \operatorname{atan2}(5{,}385;\ 4) \approx 0{,}932$ rad $\approx 53{,}4^\circ$. Sprawdzenie: $\cos\theta = 4/(3\sqrt5) \approx 0{,}596$, $\sin\theta = \sqrt{29}/(3\sqrt5) \approx 0{,}803$ i $0{,}596^2 + 0{,}803^2 = 1$.
+6. **Pole i rzut:** równoległobok rozpięty na $a$ i $b$ ma pole $\sqrt{29} \approx 5{,}39$; rzut $a$ na $b$ to $\frac{4}{5}\,(2, 0, 1) = (1{,}6;\ 0;\ 0{,}8)$.
+7. **Sprawdzenie tożsamości:** $[a]_\times^2 = a a^\top - 9 I$. Jej przekątna to $(1 - 9, 4 - 9, 4 - 9) = (-8, -5, -5)$, a ślad $-18 = -2\lVert a\rVert^2$, zgodnie z tożsamością.

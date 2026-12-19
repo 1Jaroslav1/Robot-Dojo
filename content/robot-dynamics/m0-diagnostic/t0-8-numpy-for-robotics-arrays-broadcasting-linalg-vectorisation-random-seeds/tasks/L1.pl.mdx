@@ -1,0 +1,15 @@
+# L1: Widoki, kopie i wycinanie
+
+Zbuduj tablicę 4×3 z liczbami 0–11, weź jej drugą kolumnę, transponuj ją, wybierz wiersze 0 i 2 i zapisz, które z tych operacji tworzą kopię (copy).
+
+Zaimplementuj:
+
+- `make_grid()`: tablicę całkowitą 4×3 `[[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]]`.
+- `second_column(a)`: kolumnę o indeksie 1 jako **widok** (view) `a` (kształt `(4,)` dla siatki).
+- `transpose(a)`: transpozycję jako **widok** `a`.
+- `rows_0_and_2(a)`: wiersze 0 i 2 przez indeksowanie zaawansowane (`a[[0, 2]]`). To jest **kopia**.
+- `copy_report()`: słownik, który dla każdej operacji mówi, czy tworzy kopię (`True`), czy widok (`False`), z kluczami `"second_column"`, `"transpose"`, `"fancy_rows"`, `"flatten"` (`a.flatten()`) i `"ravel_contiguous"` (`a.ravel()` na ciągłej tablicy).
+
+Sprawdź odpowiedzi przez `np.shares_memory`, zanim napiszesz raport.
+
+**Co jest testowane:** wartości i kształty, to, że `second_column` i `transpose` współdzielą pamięć z `a` (zapis przez nie zmienia `a`), a `rows_0_and_2` nie, na siatce i na losowej tablicy zmiennoprzecinkowej, oraz pięć wpisów raportu.

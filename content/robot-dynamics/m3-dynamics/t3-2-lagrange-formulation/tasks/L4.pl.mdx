@@ -1,0 +1,19 @@
+# L4: Przestrzenne ramię 3R z tabeli członów
+
+Napisz kod, który buduje równania ruchu **dowolnego** szeregowego łańcucha przegubów obrotowych na podstawie tabeli członów, a następnie zastosuj go do przestrzennego ramienia 3R z rozłożoną bezwładnością członów. Grawitacja to `gvec = [0, 0, -9.81]` (oś z skierowana w górę).
+
+**Tabela członów.** `table` to lista słowników, po jednym dla każdego przegubu `i`:
+
+- `"p"`: położenie przegubu `i` w układzie członu `i-1` (dla pierwszego przegubu w układzie świata).
+- `"axis"`: jednostkowy wektor osi przegubu, w tych samych współrzędnych.
+- `"m"`: masa członu; `"c"`: środek masy w układzie członu `i`; `"I"`: tensor bezwładności 3×3 względem środka masy w układzie członu `i`.
+
+Układ `i` powstaje z układu `i-1` przez przesunięcie o `p`, a następnie obrót `Rot(axis, q_i)` (wzór Rodriguesa). Dla `q = 0` wszystkie układy są równoległe do układu świata.
+
+Zaimplementuj:
+
+- `mass_matrix(table, q)`: $M = \sum_i J_{v,i}^\top m_i J_{v,i} + J_{\omega,i}^\top R_i I_i R_i^\top J_{\omega,i}$ (energia kinetyczna z formalizmu Lagrange'a zapisana za pomocą jakobianów środków mas).
+- `gravity_vector(table, q, gvec)`: $g(q) = \partial U / \partial q = -\sum_i J_{v,i}^\top m_i\, g_{vec}$.
+- `coriolis_vector(table, q, qd)`: $b = \dot M \dot q - \tfrac12 \nabla_q (\dot q^\top M \dot q)$. Wystarczą centralne różnice skończone Twojej funkcji `mass_matrix` (krok rzędu 1e-6).
+
+Testy ukryte porównują Twoje człony z niezależnym modelem opartym na rekurencyjnym algorytmie Newtona–Eulera dla losowych stanów z ustalonym ziarnem (M i g z dokładnością 1e-9, b z dokładnością 1e-6). Wersja symboliczna w sympy to dobre ćwiczenie poza platformą; program oceniający korzysta wyłącznie z numpy.

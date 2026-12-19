@@ -1,0 +1,25 @@
+A quadrotor is differentially flat: position and yaw determine the whole state and the inputs. Thrust follows from acceleration, attitude from the thrust direction, body rates from jerk, torques from snap. So a smooth position trajectory with small snap is one the motors can actually fly. Generate the minimum-snap trajectory through a list of waypoints, and the thrust that flatness predicts along it.
+
+### Model
+
+- Each axis is planned independently as a piecewise polynomial of degree 7. Segment $i$ uses local time $s \in [0, T_i]$: $p_i(s) = \sum_{j=0}^{7} c_{ij}\, s^j$.
+- Cost: $\sum_i \int_0^{T_i} \big(p_i^{(4)}(s)\big)^2\, ds$ (snap squared), segment durations fixed.
+- Constraints: segment $i$ starts at waypoint $i$ and ends at waypoint $i+1$; velocity, acceleration and jerk are zero at the first and last waypoint (rest to rest).
+- Useful fact: the optimum is the degree-7 spline whose derivatives 1 to 6 are continuous at every interior waypoint. That gives exactly $8n$ linear equations for $8n$ unknowns per axis.
+- Flatness: the thrust needed along the path is $T(t) = m\,\lVert \ddot p(t) + g e_z \rVert$.
+
+### Your function
+
+```python
+def min_snap(waypoints, durations):
+    """waypoints (n+1, d), durations (n,) -> coefficients (n, 8, d)."""
+
+def feedforward_thrust(coeffs, durations, t, m=1.0, g=9.81):
+    """Thrust (N) along a 3D trajectory at global time t."""
+```
+
+### What the tests check
+
+- Shape, waypoints hit, zero velocity, acceleration and jerk at both ends, continuity up to snap at interior knots.
+- The snap cost is no larger than the optimum of an independent quadratic program solved in the test (random waypoints and durations).
+- At rest the thrust is $mg$, and in flight it matches $m\lVert\ddot p + g e_z\rVert$. The 3D path is plotted.

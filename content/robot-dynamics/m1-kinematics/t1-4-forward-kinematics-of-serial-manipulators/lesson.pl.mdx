@@ -1,0 +1,35 @@
+## Dlaczego to ważne
+
+Za każdym razem, gdy ramię Franka podaje, gdzie jest jego chwytak, wykonuje kinematykę prostą: na wejściu odczyty enkoderów przegubów, na wyjściu poza narzędzia. ANYmal robi to samo dla każdej nogi, żeby wiedzieć, gdzie są jego stopy. Kinematyka prosta (forward kinematics, FK) jest podstawą wszystkiego, co pojawi się dalej w kursie: jakobiany, kinematyka odwrotna i dynamika zaczynają się właśnie od niej.
+
+## Koncepcja
+
+Manipulator szeregowy to łańcuch sztywnych członów połączonych przegubami. Każdemu członowi przypisz układ współrzędnych; każdy przegub dodaje jedno przekształcenie, które zależy od jego własnego kąta:
+
+$$T_{0E}(q) = T_{01}(q_1)\,T_{12}(q_2)\cdots T_{n-1,n}(q_n)\,T_{nE}.$$
+
+**Płaskie ramię 2R** (płaszczyzna x–y, człony $l_1$, $l_2$, kąt $q_2$ mierzony względem członu 1):
+
+$$x = l_1\cos q_1 + l_2\cos(q_1 + q_2), \qquad y = l_1\sin q_1 + l_2\sin(q_1 + q_2).$$
+
+Płaskie ramię 3R dodaje trzeci składnik, a kąt narzędzia to $\varphi = q_1 + q_2 + q_3$.
+
+**Klasyczne parametry Denavita–Hartenberga (DH).** Cztery liczby na przegub wyznaczają każde przekształcenie:
+
+$$T_{i-1,i} = R_z(\theta_i)\,T_z(d_i)\,T_x(a_i)\,R_x(\alpha_i),$$
+
+gdzie $\theta_i$ to kąt przegubu wokół $z_{i-1}$, $d_i$ to przesunięcie wzdłuż $z_{i-1}$, $a_i$ to długość członu wzdłuż $x_i$ (wspólnej normalnej osi $z_{i-1}$ i $z_i$), a $\alpha_i$ to skręcenie wokół $x_i$. *Zmodyfikowana* notacja DH wykonuje najpierw ruch wzdłuż $x$ i inaczej umieszcza układy; nigdy nie mieszaj obu konwencji w jednej tabeli.
+
+**Iloczyn eksponent** (product of exponentials). Alternatywa, która nie wymaga układów DH: $T(q) = e^{[S_1]q_1}\cdots e^{[S_n]q_n} M$, gdzie $M$ to poza w położeniu bazowym, a $S_i$ to osie śrubowe przegubów w tym położeniu.
+
+**Przestrzeń robocza.** Ramię 2R sięga każdego punktu w odległości $r$ od podstawy, dla której $|l_1 - l_2| \le r \le l_1 + l_2$: to pierścień kołowy (pełne koło tylko wtedy, gdy $l_1 = l_2$).
+
+## Przykład obliczeniowy
+
+Ramię 2R ma $l_1 = l_2 = 1$ m oraz $q = (0, 90^\circ)$.
+
+1. **Człon 1.** Leży wzdłuż osi x: łokieć jest w punkcie $(l_1\cos 0, l_1\sin 0) = (1, 0)$.
+2. **Człon 2.** Jego kąt bezwzględny to $q_1 + q_2 = 90^\circ$, więc dodaje $(\cos 90^\circ, \sin 90^\circ) = (0, 1)$.
+3. **Narzędzie.** $(1, 0) + (0, 1) = (1, 1)$ m.
+4. **To samo w notacji DH.** Wiersze $(a, \alpha, d, \theta) = (1, 0, 0, q_1)$ oraz $(1, 0, 0, q_2)$. $T_{01} = R_z(0)\,T_x(1)$ umieszcza układ 1 w punkcie $(1, 0)$; $T_{12} = R_z(90^\circ)\,T_x(1)$ przesuwa o 1 m wzdłuż obróconej osi x, która wskazuje kierunek osi y świata. Iloczyn znów umieszcza narzędzie w $(1, 1)$.
+5. **Sprawdzenie przestrzeni roboczej.** $r = \sqrt2 \approx 1.414$ leży między $|1 - 1| = 0$ a $2$, więc punkt jest osiągalny.

@@ -1,0 +1,12 @@
+# L1: Iloczyn skalarny, iloczyn wektorowy i kąt
+
+Dla $a = (1, 2, 2)$ i $b = (2, 0, 1)$ oblicz $a \cdot b$, $a \times b$ oraz kąt między wektorami, najpierw ręcznie (przykład obliczeniowy z lekcji), a potem w kodzie. Zaimplementuj:
+
+- `cross(a, b)`: iloczyn wektorowy dwóch wektorów 3D rozpisany składowa po składowej. `np.cross` jest niedozwolone.
+- `angle(a, b)`: kąt w radianach z przedziału $[0, \pi]$. Musi być dokładny dla **każdego** kąta, także $10^{-7}$ rad oraz dokładnie równoległych lub przeciwnie skierowanych wektorów. Zgłoś `ValueError`, jeśli któryś wektor jest zerowy.
+- `project(a, b)`: rzut wektora `a` na kierunek `b` (`b` nie musi być jednostkowy). Zgłoś `ValueError`, jeśli `b` jest zerowy.
+- `triangle_area(p, q, r)`: pole trójkąta o wierzchołkach `p`, `q`, `r` w 3D.
+
+Oczekiwane wyniki dla przykładu z planu: $a \cdot b = 4$, $a \times b = (2, 3, -4)$, kąt $\approx 0{,}932$ rad.
+
+**Co jest testowane:** przykład z planu; `cross` porównywane ze wzorem składowym na 200 losowych parach przy zablokowanym `np.cross`; prostopadłość, antyprzemienność i iloczyn mieszany $= \det[a\,b\,c]$; kąt porównywany z wartością wzorcową na 300 losowych parach, dokładnie $0$ i $\pi$ dla wektorów równoległych i przeciwnie skierowanych oraz dokładność względna $10^{-6}$ dla kątów aż do $3\cdot10^{-8}$ (tu `arccos` zawodzi); `ValueError` dla wektorów zerowych; własności rzutu; pola trójkątów, także zdegenerowanego (punkty współliniowe).

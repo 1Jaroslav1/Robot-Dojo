@@ -1,0 +1,28 @@
+Put the biped on the ground with both feet planted and make it stand still. The base is not actuated: every newton that holds the torso up has to come from the joints, through the contact forces. Write a joint-torque controller that holds a reference pose.
+
+### Model (provided in the starter)
+
+A planar biped in the x–z plane: torso (the base, 10 kg) plus two legs, each with a thigh and a shank of 0.3 m. $q = (x, z, \theta, \alpha_L, \beta_L, \alpha_R, \beta_R)$, $u = \dot q$, and the joint angles follow the T5.1 convention (angle 0 points down, counter-clockwise positive). The starter gives you:
+
+- `biped_dynamics(q, u)` → `M, b, g` with $M\dot u + b + g = S^T\tau + J_c^T\lambda$,
+- `foot_kinematics(q, u)` → feet positions (2, 2), $J_c$ (4×7) and $\dot J_c u$ (4,),
+- `S` (4×7), `com_position(q)`, `total_mass()`.
+
+### Contact model used by the tests
+
+The feet are pinned to the ground (bilateral point contacts). The tests solve
+$$\begin{bmatrix} M & -J_c^T \\ J_c & 0\end{bmatrix}\begin{bmatrix}\dot u\\ \lambda\end{bmatrix} = \begin{bmatrix} S^T\tau - b - g \\ -\dot J_c u - 2\zeta\omega J_c u - \omega^2 (p - p_0)\end{bmatrix}$$
+every 2 ms (Baumgarte stabilisation). A real foot can only push and can slide, so the tests also require $\lambda_z > 0$ and $|\lambda_x| \le 0.6\,\lambda_z$ at both feet at all times.
+
+### Your function
+
+```python
+def standing_controller(q, u, q_ref):
+    """Joint torques tau (4,) that keep the biped standing at q_ref (both feet on the ground)."""
+```
+
+A good structure: gravity compensation that is consistent with the contacts (solve $S^T\tau + J_c^T\lambda = g(q)$ for $\tau$ and $\lambda$ together) plus PD on the joint angles.
+
+### What the tests check
+
+Starting at $q_{ref}$ with a velocity disturbance that respects the contacts, after 1.5 s the base is within 5 mm and 0.01 rad of the reference, the base speed is below 1 cm/s, and the contact forces stayed inside the friction cone the whole time.

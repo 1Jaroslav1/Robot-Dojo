@@ -1,0 +1,12 @@
+# L2: Planar RNEA
+
+Implement the recursive Newton–Euler algorithm for an `n`-link planar chain of revolute joints in the vertical x–y plane, gravity along $-y$.
+
+`links` is a list of dicts, one per link: `"l"` length, `"m"` mass, `"c"` distance of the COM from the link's joint along the link, `"I"` scalar inertia about the COM (about z). Joint angles are relative: link $i$ points at absolute angle $\theta_i = q_1 + \dots + q_i$ from the x-axis.
+
+`rnea_planar(links, q, qd, qdd, g=9.81)` returns $\tau = M(q)\ddot q + b(q,\dot q) + g(q)$.
+
+- **Forward pass** (base to tip): absolute angular velocity and acceleration of each link, then the acceleration of each COM and of the next joint. Start the base with an upward acceleration $g$ to include gravity for free.
+- **Backward pass** (tip to base): force $f_i = m_i a_{c,i} + f_{i+1}$ and moment about joint $i$: $n_i = I_i\alpha_i + r_{c,i}\times m_i a_{c,i} + r_{l,i}\times f_{i+1} + n_{i+1}$, so $\tau_i = n_i$.
+
+The hidden tests compare with the Lagrange model of the 2R point-mass arm and with an independent projected Newton–Euler model of 3- and 4-link arms, to 1e-9 on seeded random states.

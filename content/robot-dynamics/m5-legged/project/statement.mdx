@@ -1,0 +1,31 @@
+Build the controller of a planar quadruped that can stand on a slope, trot across the lab and shrug off a kick. You write two functions; the grader runs them in three scenarios on a simplified robot.
+
+### The robot and the simulator
+
+The robot is a 40 kg single rigid body (pitch inertia 1.6 kg·m²) with four massless legs, seen from the side: hips at $\pm 0.3$ m along the body, nominal hip height $z_0 = 0.45$ m above the ground, maximum leg length 0.6 m, ground friction $\mu = 0.6$, at most 800 N normal force per foot. The parameters are in the dictionary `ROBOT` in the starter. State `state = [x, z, theta, vx, vz, omega]` (x forward, z up, `theta` counter-clockwise, gravity $-z$, $g = 9.81$).
+
+`simulate_trot(stance_forces, footstep, v_des, T, P, push)` is the same simulator as in T5.4, extended with a sloped ground ($z = x\tan\alpha$, `P["slope"] = alpha`) and a standing mode (`P["gait"] = "stand"`, all four feet down). The trot uses 0.25 s stance and 0.25 s swing. The friction cone is measured against the ground normal, so on a slope "inside the cone" means $|f_t| \le \mu f_n$ with $f_n$, $f_t$ the normal and tangential components.
+
+The robot **falls** when a stance force leaves the friction cone (it slips), a stance leg gets longer than 0.6 m, the body height above the ground leaves $[0.225, 0.65]$ m, or $|\theta| > 0.5$ rad.
+
+### What you write
+
+```python
+def stance_forces(state, feet, stance, v_des, P):
+    """(4, 2) ground forces (fx, fz) on the robot, world frame. Use P["slope"] for the ground normal."""
+
+def footstep(state, hip_x, t_left, v_des, P):
+    """Touch-down x of a swing foot (called every step of a swing)."""
+```
+
+Everything from Module 5 is fair game: a PD wrench, a friction-cone force distribution (least squares with clipping, or the QP of T5.3), and Raibert footsteps from T5.4.
+
+### Pass criteria (hidden tests)
+
+1. **Slope.** On a 15° slope with $\mu = 0.6$ in standing mode, the robot holds its pose for 3 s: no slip, body drift below 1 cm and $|\theta|$ below 0.02 rad.
+2. **Trot 5 m.** On flat ground with $v_{des} = 0.6$ m/s it covers 5 m within 14 s without falling.
+3. **Push.** Trotting at 0.5 m/s it receives a 50 N·s horizontal push (1.25 m/s for 40 kg), once forward and once backward, and does not fall; 1.5 s after the push its mean speed is within 0.1 m/s of 0.5 m/s.
+
+### Simplifications
+
+The plan asks for a planar quadruped; this one has a single rigid body with massless legs (the model behind MIT's convex-MPC controllers), point feet, instantaneous force control and swing legs that follow a spline exactly. Slipping is treated as falling instead of being simulated. The plots show the trot (position, speed, height) and the speed around the push.

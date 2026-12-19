@@ -1,0 +1,10 @@
+# L3: Wahadło na wózku: wyprowadzenie i symulacja
+
+Wózek o masie `mc` przesuwa się po poziomej szynie (położenie $x$). Na wózku, na przegubie bez tarcia, wisi wahadło z masą punktową `mp` w odległości `l`. Kąt wahadła $\theta$ mierzymy od **pionu skierowanego w dół**, więc masa znajduje się w punkcie $(x + l\sin\theta,\ -l\cos\theta)$. Grawitacja działa wzdłuż $-y$. Siła $F$ pcha wózek; przegub wahadła nie jest napędzany, więc $\tau = (F, 0)$. Przyjmij $q = (x, \theta)$.
+
+1. Wyprowadź $M(q)$, $b(q,\dot q)$ i $g(q)$ metodą Lagrange'a. Wyprowadzenie w sympy poza platformą to dobre sprawdzenie, ale program oceniający korzysta wyłącznie z numpy.
+2. Zaimplementuj:
+   - `cartpole_M(q, mc, mp, l)`, `cartpole_b(q, qd, mc, mp, l)`, `cartpole_g(q, mc, mp, l, g=9.81)`
+   - `simulate_cartpole(q0, qd0, F, dt, n_steps, mc, mp, l)`: stała siła `F` działająca na wózek; zwraca `(Q, QD)`, dwie tablice o kształcie `(n_steps + 1, 2)`. Zastosuj RK4 do stanu $(q, \dot q)$.
+
+Testy ukryte uruchamiają wahadło z położenia bliskiego pionowi w górę na 2 s. Przy $F = 0$ energia i pęd poziomy $p_x = (m_c+m_p)\dot x + m_p l\cos\theta\,\dot\theta$ muszą pozostać stałe. Przy $F \neq 0$ pęd $p_x$ musi rosnąć jak $F t$.

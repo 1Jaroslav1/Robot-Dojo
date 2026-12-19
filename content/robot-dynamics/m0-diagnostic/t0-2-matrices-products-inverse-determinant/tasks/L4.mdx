@@ -1,0 +1,12 @@
+# L4: Classical vs modified Gram–Schmidt
+
+Implement the thin QR factorisation $A = QR$ of an $(m, n)$ matrix ($m \ge n$) twice. `np.linalg.qr` (and `svd`, `lstsq`, `pinv`, `eig`, `eigh`, `cholesky`) are blocked while your factorisations run. $Q$ is $(m, n)$ with orthonormal columns, $R$ is $(n, n)$ upper triangular with $R_{jj} > 0$; raise `ValueError` when a column is (numerically) dependent on the earlier ones.
+
+- `cgs_qr(A)` — **classical**: $r_{ij} = q_i^\top a_j$ for all $i < j$ with the *original* column $a_j$, then $v = a_j - \sum_i r_{ij} q_i$.
+- `mgs_qr(A)` — **modified**: as soon as $q_j$ is known, subtract its component from every *remaining* column, so later projections use the updated columns.
+- `orthogonality_loss(Q)` $= \lVert Q^\top Q - I\rVert_F$.
+- `loss_study(kappas, m=40, n=10, seed=0)` → `(kappa, loss_cgs, loss_mgs)` per $\kappa$ on $A = U\operatorname{diag}(\texttt{logspace}(0, -\log_{10}\kappa, n))V^\top$, with $U$ then $V$ drawn per $\kappa$ from `np.random.default_rng(seed)` as `np.linalg.qr(rng.normal(size=...))[0]`.
+
+**Explain** the result: in exact arithmetic both are identical. In floating point, CGS projects every $q_i$ out of the same original column, so the rounding errors of earlier $q_i$ stay in $q_j$ and the loss grows like $\kappa^2\varepsilon$. MGS removes them step by step (it is a sequence of projections), and its loss grows only like $\kappa\varepsilon$. Householder QR (T0.3 L3) reaches $\varepsilon$ independently of $\kappa$.
+
+**What is tested:** five well-conditioned shapes from $6\times1$ to $20\times7$: shapes, $QR = A$, upper triangular $R$ with positive diagonal, orthonormal $Q$, with the factorisations blocked; agreement with numpy's (sign-normalised, hence unique) thin QR; `ValueError` for a dependent column; `orthogonality_loss` on two known matrices; at $\kappa = 10^8$ and $10^{10}$: MGS loss $\le 10^3\kappa\varepsilon$, CGS loss $\ge 100\times$ MGS loss, both still reproduce $A$; `loss_study` reproducible from the seed, with CGS loss growing more than 1000-fold from $\kappa = 10^2$ to $10^{10}$.

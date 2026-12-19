@@ -1,0 +1,12 @@
+# L1: 2R mass matrix via the Jacobian sum
+
+Use the same 2R arm as in T3.2 (vertical plane, massless links, point mass `m1` at the elbow and `m2` at the tip, $q_1$ from the x-axis, $q_2$ relative). Point masses have no rotational inertia, so the projected Newton–Euler sum reduces to
+
+$$M(q) = J_1^\top m_1 J_1 + J_2^\top m_2 J_2,$$
+
+where $J_i$ is the 2×2 position Jacobian of mass $i$. Implement:
+
+- `link_jacobians_2r(q, l1, l2)`: returns `(J1, J2)`. Mass 1 does not move with joint 2, so the second column of `J1` is zero.
+- `M_jacobian_sum(q, m1, m2, l1, l2)`: the 2×2 mass matrix from the sum.
+
+The hidden tests check that your result equals the Lagrange matrix from T3.2 entry by entry.

@@ -1,0 +1,23 @@
+Now let the feet push in any direction, but only as friction allows. Find the 3D foot forces $f_i$ (force of the ground on the robot) that hold the robot still with the smallest $\sum \|f_i\|^2$, subject to a linearised friction cone (a pyramid) at every foot. This is the core of the balance controllers that run on ANYmal and Spot.
+
+### Model
+
+Flat ground, normal $+z$, gravity $-z$, $g = 9.81$.
+
+$$\min_f \sum_i \|f_i\|^2 \quad \text{s.t.}\quad \sum_i f_i = \begin{pmatrix}0\\0\\mg\end{pmatrix},\quad \sum_i (p_i - c)\times f_i = 0,$$
+$$f_{i,z} \ge 0,\qquad |f_{i,x}| \le \mu f_{i,z},\qquad |f_{i,y}| \le \mu f_{i,z}.$$
+
+The starter provides `solve_qp(H, f, A_eq, b_eq, A_in, b_in)` for $\min \tfrac12 x^T H x + f^T x$ with $A_{eq}x = b_{eq}$, $A_{in}x \le b_{in}$. Stack the unknowns as $x = (f_1, f_2, f_3, f_4) \in \mathbb{R}^{12}$.
+
+### Your function
+
+```python
+def contact_forces_qp(feet, com, mass, mu):
+    """(4, 3) foot forces solving the friction-cone QP above."""
+```
+
+### What the tests check
+
+- Equilibrium (force and moment) to 1e-6.
+- Every force is inside its pyramid (to 1e-6).
+- The objective equals the optimum of a reference solver, including a low-friction case where the cones are active and a plain least-squares answer would slip.

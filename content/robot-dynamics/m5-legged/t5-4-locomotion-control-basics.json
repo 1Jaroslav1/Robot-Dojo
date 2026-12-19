@@ -1,0 +1,206 @@
+{
+  "id": "rd.m5.t5-4",
+  "code": "T5.4",
+  "slug": "locomotion-control-basics",
+  "file_slug": "t5-4-locomotion-control-basics",
+  "module_id": "rd.m5",
+  "order": 4,
+  "title": "Locomotion control basics",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "gaits (trot, walk), swing and stance, whole-body control for locomotion, and a short view of MPC- and RL-based locomotion today (ANYmal, Spot)."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can make a planar quadruped trot in simulation using a simple gait scheduler with a stance-force QP and swing-leg PD.",
+      "verified_by": [
+        "task:rd.m5.t5-4.L3",
+        "project:rd.m5.project"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "legged-lab",
+    "params": {
+      "mode": "trot",
+      "robot": "planar-quadruped"
+    },
+    "description": "Inferred from C.4 Legged Lab: Planar quadruped/biped, CoM drag, support polygon, friction cones, force QP, trot"
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m5.t5-4.q1",
+        "prompt": "In a trot, which legs are on the ground at the same time?",
+        "explanation": "A trot moves the diagonal pairs together: LF with RH, and RF with LH.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "LF and RF",
+          "LF and LH",
+          "LF and RH",
+          "All four, alternating with a flight phase"
+        ],
+        "answer": [
+          2
+        ]
+      },
+      {
+        "id": "rd.m5.t5-4.q2",
+        "prompt": "In a walk with duty factor 0.75, how many feet are on the ground on average?",
+        "explanation": "Each leg is in stance 75% of the time, so on average 4 · 0.75 = 3 feet are down (and with evenly spread offsets it is exactly 3 at all times).",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 3,
+        "tolerance": 0
+      },
+      {
+        "id": "rd.m5.t5-4.q3",
+        "prompt": "Raibert's neutral foothold lies half a stance length ahead of the hip at touch-down. For v = 0.5 m/s and a stance time of 0.2 s, how far ahead is it (in m)?",
+        "explanation": "Offset = v·T_stance/2 = 0.5 · 0.2 / 2 = 0.05 m. The hip then passes over the foot symmetrically during stance.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 0.05,
+        "tolerance": 0.001,
+        "unit": "m"
+      },
+      {
+        "id": "rd.m5.t5-4.q4",
+        "prompt": "A robot trotting faster than commanded should, by Raibert's heuristic, place its next footholds further forward than the neutral point.",
+        "explanation": "The feedback term k(v − v_des) is positive, so the foot lands ahead of the neutral point and the following stance brakes the body.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "truefalse",
+        "answer": true
+      },
+      {
+        "id": "rd.m5.t5-4.q5",
+        "prompt": "In the stance-force controller of a trotting quadruped, what decides the foot forces at each control step?",
+        "explanation": "A body PD law (or MPC) gives the desired wrench; it is distributed over the stance feet by a QP with friction cones and force limits, and the joint torques follow from τ = −Jᵀf.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "A QP that distributes a desired body wrench over the stance feet subject to friction cones",
+          "Inverse kinematics of the swing feet",
+          "The gait table alone",
+          "A PD loop on each joint angle with no model of the body"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m5.t5-4.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Trot gait diagram",
+      "statement": "Draw a gait diagram for a trot.",
+      "hints": [
+        "Store the offsets and duty factors in a dictionary keyed by gait name.",
+        "With phi = np.arange(n)[:, None] / n, the table is ((phi + offsets) % 1 < duty).astype(int).",
+        "Raise ValueError for an unknown gait name."
+      ],
+      "files": {
+        "statement_mdx": "t5-4-locomotion-control-basics/tasks/L1.mdx",
+        "starter": "t5-4-locomotion-control-basics/tasks/L1_starter.py",
+        "tests_visible": "t5-4-locomotion-control-basics/tasks/L1_tests_visible.py",
+        "tests_hidden": "t5-4-locomotion-control-basics/tasks/L1_tests_hidden.py",
+        "solution": "t5-4-locomotion-control-basics/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m5.t5-4.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Swing-foot spline",
+      "statement": "Implement a swing-foot trajectory (a spline).",
+      "hints": [
+        "Use s = t/T and the smooth step 3s² − 2s³ for both coordinates; its derivative vanishes at both ends.",
+        "Add the bump 64·h·s³(1 − s)³ to z: it is h at s = ½ and has zero slope at the ends.",
+        "Differentiate with the chain rule: d/dt = (1/T)·d/ds."
+      ],
+      "files": {
+        "statement_mdx": "t5-4-locomotion-control-basics/tasks/L2.mdx",
+        "starter": "t5-4-locomotion-control-basics/tasks/L2_starter.py",
+        "tests_visible": "t5-4-locomotion-control-basics/tasks/L2_tests_visible.py",
+        "tests_hidden": "t5-4-locomotion-control-basics/tasks/L2_tests_hidden.py",
+        "solution": "t5-4-locomotion-control-basics/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m5.t5-4.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Planar trot at 0.3 m/s",
+      "statement": "Get a planar quadruped trotting at 0.3 m/s.",
+      "hints": [
+        "Desired wrench: (m k_v(v_des − v_x), m(g + k_z(z₀ − z) − d_z v_z), I(−k_θθ − d_θω)); gains around k_v = 4, k_z = k_θ = 150, d = 25 work.",
+        "Build A (3 × 2k) with rows Σf_x, Σf_z and Σ(r_x f_z − r_z f_x), r = foot − CoM; solve with lstsq; clip f_z to [0, f_max] and f_x to ±0.98 μ f_z.",
+        "Footstep: hip_x + v_x·t_left + v_x·T_stance/2 already gives a steady trot."
+      ],
+      "files": {
+        "statement_mdx": "t5-4-locomotion-control-basics/tasks/L3.mdx",
+        "starter": "t5-4-locomotion-control-basics/tasks/L3_starter.py",
+        "tests_visible": "t5-4-locomotion-control-basics/tasks/L3_tests_visible.py",
+        "tests_hidden": "t5-4-locomotion-control-basics/tasks/L3_tests_hidden.py",
+        "solution": "t5-4-locomotion-control-basics/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m5.t5-4.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Raibert push recovery",
+      "statement": "Add push recovery with a footstep heuristic (Raibert).",
+      "hints": [
+        "Implement the formula literally; np.clip(offset, −r, r) with r = 0.9·√(L_max² − z₀²).",
+        "Your L3 stance controller can stay as it is; the push tests check that the robot survives and slows back to 0.3 m/s.",
+        "If a leg over-extends after the push, check the sign of k(v_x − v_des): a too-fast robot must step further forward."
+      ],
+      "files": {
+        "statement_mdx": "t5-4-locomotion-control-basics/tasks/L4.mdx",
+        "starter": "t5-4-locomotion-control-basics/tasks/L4_starter.py",
+        "tests_visible": "t5-4-locomotion-control-basics/tasks/L4_tests_visible.py",
+        "tests_hidden": "t5-4-locomotion-control-basics/tasks/L4_tests_hidden.py",
+        "solution": "t5-4-locomotion-control-basics/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Tedrake, Underactuated Robotics (MIT 6.8210 notes)",
+      "url": "https://underactuated.csail.mit.edu/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 4 topics, rounded to 5 min",
+    "widget inferred from C.4 (legged-lab, used in Module 5)"
+  ]
+}

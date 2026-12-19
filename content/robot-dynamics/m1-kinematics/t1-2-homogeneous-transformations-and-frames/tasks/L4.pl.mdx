@@ -1,0 +1,14 @@
+# L4: Kalibracja ręka–oko, AX = XB
+
+Kamera jest zamocowana na kołnierzu narzędziowym robota w nieznanej pozie `X = T_tool_cam`. Przeprowadzasz robota przez kilka ruchów. Dla ruchu i znasz ruch narzędzia `A_i` (z kinematyki prostej, między dwiema pozami robota) i ruch kamery `B_i` (z obserwacji nieruchomej szachownicy). Ponieważ kamera jest zamocowana sztywno,
+
+`A_i · X = X · B_i`  dla każdego i.
+
+Zaimplementuj `hand_eye(As, Bs)`, która przyjmuje dwie listy przekształceń 4×4 i zwraca estymatę `X` w postaci macierzy 4×4. Użyj dwuetapowej metody najmniejszych kwadratów:
+
+1. **Obrót.** Części obrotowe spełniają `C_Ai = C_X · C_Bi · C_Xᵀ`, więc wektory obrotu (oś × kąt) spełniają `α_i = C_X · β_i`. Wyznacz `α_i` i `β_i` za pomocą logarytmu macierzowego, a potem znajdź obrót, który najlepiej przekształca wszystkie `β_i` na `α_i` (rozwiązanie SVD/Kabscha ortogonalnego problemu Prokrustesa; wymuś `det = +1`).
+2. **Przesunięcie.** Przy znanym `C_X` każdy ruch daje `(C_Ai − I)·r_X = C_X·r_Bi − r_Ai`. Ułóż wszystkie te równania jedno pod drugim i rozwiąż je za pomocą `np.linalg.lstsq`.
+
+Potrzebujesz co najmniej dwóch ruchów o nierównoległych osiach obrotu. Wszystkie ruchy testowe mają kąty obrotu od 0.3 do 2.5 rad, więc twój logarytm nie musi obsługiwać 180°.
+
+**Co jest testowane:** dokładne odtworzenie z danych bez szumu (obrót i przesunięcie z dokładnością 1e-8), poprawność przekształcenia wynikowego (`CᵀC = I`, `det = +1`) oraz to, że przy małym szumie pomiarowym błąd pozostaje poniżej 5 mrad i 5 mm.

@@ -1,0 +1,13 @@
+# Test (a): Jądro macierzy z SVD i ruch własny ramienia 3R
+
+Łączy SVD i rząd (T0.3, T0.4), macierz skośnie symetryczną (T0.1) oraz jakobian funkcji (T0.5).
+
+Zaimplementuj:
+
+- `null_space(A, tol=None)`: bazę ortonormalną zbioru $\{x : Ax = 0\}$ jako **kolumny**, wymiar `(n, n − r)`, z `np.linalg.svd(A, full_matrices=True)`: wiersze $V^\top$ należące do zerowych wartości osobliwych. Wartość osobliwa liczy się jako zero, gdy jest $\le$ `tol`; domyślnie $\max(m, n)\cdot\varepsilon\cdot\sigma_\text{max}$. Kwadratowa macierz pełnego rzędu daje wymiar `(n, 0)`. Podczas testów `np.linalg.matrix_rank`, `pinv` i `lstsq` są wyłączone.
+- `jacobian_3r(q, L)`: jakobian $2\times 3$ położenia chwytaka płaskiego ramienia 3R, $x = \sum_k L_k\cos\varphi_k$, $y = \sum_k L_k\sin\varphi_k$, gdzie $\varphi_k = q_1 + \dots + q_k$. Wyprowadź go ręcznie.
+- `self_motion(q, L, tol=None)`: `null_space(jacobian_3r(q, L), tol)`, czyli kierunki ruchu przegubów, które w pierwszym przybliżeniu nie przesuwają chwytaka.
+
+Zanim zaczniesz pisać kod, pomyśl: jakie jest jądro $[w]_\times$? Ile kierunków ruchu własnego ma ramię wyprostowane ($q_2 = q_3 = 0$)?
+
+**Oceniane ukrytymi testami:** macierze niepełnego rzędu w pięciu wymiarach (w tym wysoka i rzędu zero), pełny rząd i macierz zerowa, prawie osobliwa macierz $4\times 4$ z $\sigma = (3;\ 1;\ 10^{-7};\ 10^{-18})$ i trzema tolerancjami, $\operatorname{null}([w]_\times) = \operatorname{span}(w)$, twój jakobian względem różnic centralnych dla 20 losowych ramion, chwytak przesuwający się tylko o $O(\varepsilon^2)$ wzdłuż kierunku ruchu własnego oraz osobliwe ramię wyprostowane (jądro 2-wymiarowe; w jego pobliżu wynik zależy od `tol`).

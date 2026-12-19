@@ -1,0 +1,9 @@
+# L4: Robust rotmat_to_quat (Shepperd's method)
+
+The textbook conversion computes `w = ½·√(1 + trace C)` and then divides the off-diagonal differences by `4w`. Near a 180° rotation the trace approaches −1, so `w` goes to zero and the division blows up (or `√` of a tiny negative number gives `nan`).
+
+Implement `rotmat_to_quat_robust(C)` using **Shepperd's method**: compute the four candidates `trace C`, `C[0,0]`, `C[1,1]`, `C[2,2]`, pick the largest, and recover the quaternion component that belongs to it first (it is guaranteed to be at least ½ in size, so the divisions are safe). Then get the other three components from sums and differences of off-diagonal entries.
+
+Return a unit quaternion `(w, x, y, z)` with `w ≥ 0` (Hamilton, scalar first). When `w` is exactly 0 either sign of the vector part is accepted.
+
+**What is tested:** exact 180° rotations about the coordinate axes and about skewed axes, rotations within 1e-10 rad of 180°, 500 random rotations (the matrix rebuilt from your quaternion must match `C` to 1e-10), unit norm, the `w ≥ 0` rule, and that no output contains `nan`. The starter is the naive method: run the hidden tests to watch it fail.

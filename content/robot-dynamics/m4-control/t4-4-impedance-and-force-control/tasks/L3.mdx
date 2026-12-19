@@ -1,0 +1,12 @@
+### Hybrid force/position control: wiping a table
+
+The 2R arm of L2 wipes a horizontal table whose top is the line $y = -0.3$ m (normal $+y$). The table is a stiff spring–damper: 5000 N/m and 30 N s/m. The tip starts 1 cm above the table at $x = 0.6$ m.
+
+Write `hybrid_controller(q, dq, x_d, dx_d, ddx_d, F_meas, F_d, model)`:
+
+- along $x$ (the table): track $x_d(t) = 0.6 + 0.1\sin(\pi t)$ m; `x_d`, `dx_d`, `ddx_d` are scalars;
+- along $y$ (the normal): press so that the table pushes back with `F_d` = 10 N. `F_meas` $\ge 0$ is the measured normal force on the tip.
+
+Choose your own gains. A good structure: operational-space motion control along $x$, damping only along $y$, and a normal force $-(F_d + K_f(F_d - F_{meas}))$ added to $F$ before $\tau = J^\top F + g(q)$.
+
+**Hidden tests:** a 3 s run. After 1 s the contact force must stay within **10 N ± 1 N** at every sample while sliding, and the $x$ error must stay below 5 mm. The plot shows force and sliding error.

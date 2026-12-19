@@ -1,0 +1,31 @@
+Zbuduj regulator płaskiego czworonoga, który potrafi stać na zboczu, przejść kłusem przez laboratorium i otrząsnąć się po kopnięciu. Piszesz dwie funkcje; system oceniający uruchamia je w trzech scenariuszach na uproszczonym robocie.
+
+### Robot i symulator
+
+Robot to pojedyncza bryła sztywna o masie 40 kg (moment bezwładności względem osi pochylenia 1.6 kg·m²) z czterema nogami o pomijalnej masie, widziany z boku: biodra w odległości $\pm 0.3$ m wzdłuż korpusu, nominalna wysokość bioder nad podłożem $z_0 = 0.45$ m, maksymalna długość nogi 0.6 m, współczynnik tarcia o podłoże $\mu = 0.6$, co najwyżej 800 N siły normalnej na stopę. Parametry są w słowniku `ROBOT` w pliku startowym. Stan `state = [x, z, theta, vx, vz, omega]` (x do przodu, z w górę, `theta` dodatnie przeciwnie do ruchu wskazówek zegara, grawitacja $-z$, $g = 9.81$).
+
+`simulate_trot(stance_forces, footstep, v_des, T, P, push)` to ten sam symulator co w T5.4, rozszerzony o nachylone podłoże ($z = x\tan\alpha$, `P["slope"] = alpha`) i tryb stania (`P["gait"] = "stand"`, wszystkie cztery stopy na ziemi). Kłus używa 0.25 s podporu i 0.25 s przenoszenia. Stożek tarcia jest mierzony względem normalnej do podłoża, więc na zboczu „wewnątrz stożka” oznacza $|f_t| \le \mu f_n$, gdzie $f_n$, $f_t$ to składowe normalna i styczna.
+
+Robot **upada**, gdy siła w fazie podporu wyjdzie poza stożek tarcia (stopa się ślizga), noga podporowa stanie się dłuższa niż 0.6 m, wysokość korpusu nad podłożem wyjdzie poza $[0.225, 0.65]$ m albo $|\theta| > 0.5$ rad.
+
+### Co piszesz
+
+```python
+def stance_forces(state, feet, stance, v_des, P):
+    """(4, 2) ground forces (fx, fz) on the robot, world frame. Use P["slope"] for the ground normal."""
+
+def footstep(state, hip_x, t_left, v_des, P):
+    """Touch-down x of a swing foot (called every step of a swing)."""
+```
+
+Możesz użyć wszystkiego z Modułu 5: wektora sił i momentów (wrench) z prawa PD, rozkładu sił ze stożkami tarcia (metoda najmniejszych kwadratów z obcinaniem albo QP z T5.3) oraz rozmieszczania kroków według Raiberta z T5.4.
+
+### Kryteria zaliczenia (ukryte testy)
+
+1. **Zbocze.** Na zboczu o nachyleniu 15° przy $\mu = 0.6$ w trybie stania robot utrzymuje pozę przez 3 s: bez poślizgu, z dryfem korpusu poniżej 1 cm i $|\theta|$ poniżej 0.02 rad.
+2. **Kłus na 5 m.** Na płaskim podłożu przy $v_{des} = 0.6$ m/s pokonuje 5 m w czasie do 14 s, nie przewracając się.
+3. **Pchnięcie.** Poruszając się kłusem z prędkością 0.5 m/s, otrzymuje poziome pchnięcie 50 N·s (1.25 m/s przy 40 kg), raz do przodu i raz do tyłu, i się nie przewraca; 1.5 s po pchnięciu jego średnia prędkość mieści się w granicach 0.1 m/s od 0.5 m/s.
+
+### Uproszczenia
+
+Plan wymaga płaskiego czworonoga; ten ma pojedynczą bryłę sztywną z nogami o pomijalnej masie (model stojący za regulatorami convex-MPC z MIT), punktowe stopy, natychmiastowe sterowanie siłą oraz nogi w fazie przenoszenia, które dokładnie podążają za funkcją sklejaną. Poślizg jest traktowany jak upadek, zamiast być symulowany. Wykresy pokazują kłus (położenie, prędkość, wysokość) oraz prędkość w okolicy pchnięcia.

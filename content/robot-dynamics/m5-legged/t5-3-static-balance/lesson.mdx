@@ -1,0 +1,22 @@
+## Why it matters
+
+Before a quadruped can walk it must stand, on rubble, stairs and slopes. Spot standing on a 20° ramp and ANYmal kneeling on a ship deck both solve the same small problem many hundred times a second: given where the feet are and where the centre of mass is, which foot forces hold the robot still without slipping?
+
+## Concept
+
+**Centre of mass and support polygon.** $c = \frac{1}{m}\sum_k m_k\,p_k$. On flat ground with no acceleration the robot is statically stable when the ground projection of $c$ lies inside the **support polygon**, the convex hull of the stance feet. The distance to the nearest edge is the stability margin. When the robot accelerates, the **ZMP** replaces the CoM projection: $x_{zmp} = x_c - \frac{z_c\,\ddot x_c}{g}$ (for a constant CoM height).
+
+**Force distribution.** Static balance requires
+$$\sum_i f_i = m g\,\hat z,\qquad \sum_i (p_i - c)\times f_i = 0,$$
+six equations and $3k$ unknowns. The minimum-norm solution comes from the pseudo-inverse. Real feet need, in addition, $f_{i,n} \ge 0$ and the friction cone $\|f_{i,t}\| \le \mu f_{i,n}$, usually linearised to a pyramid $|f_{i,x}|, |f_{i,y}| \le \mu f_{i,z}$. The result is a **quadratic program**:
+$$\min_f \sum_i \|f_i\|^2 \;\text{ s.t. }\; A f = b,\;\; G f \le 0 .$$
+
+**Slopes.** In the slope frame, gravity has a tangential part $m g\sin\alpha$ and a normal part $m g\cos\alpha$. Friction can hold the tangential part only while $\tan\alpha \le \mu$, so the steepest slope is $\alpha_{max} = \tan^{-1}\mu$, independent of mass. A tall robot may tip earlier, when the CoM projection along gravity leaves the support polygon.
+
+## Worked example
+
+A 12 kg robot stands on feet at $(\pm 0.3, \pm 0.15)$ m with its CoM at $(0.06, 0)$. With vertical forces only and the minimum-norm solution, each front foot carries
+$$f_{front} = \frac{m g}{4} + \frac{m g\, c_x}{4 \cdot 0.3} = 29.43 + 5.89 = 35.32\text{ N},\qquad f_{hind} = \frac{m g}{4} - \frac{m g\, c_x}{4 \cdot 0.3} = 23.54\text{ N}.$$
+Check: $2(35.32 + 23.54) = 117.7$ N $= 12 \cdot 9.81$, and the moment about the CoM is $2\cdot 35.32\cdot 0.24 - 2\cdot 23.54\cdot 0.36 = 0$.
+
+On a ramp with $\mu = 0.6$ the limit is $\tan^{-1} 0.6 = 30.96°$. At 15° the robot needs $\tan 15° = 0.27$ of friction on average, comfortably inside the cone.

@@ -1,0 +1,12 @@
+# L4: Bouncing ball with soft contact
+
+A ball of mass `m` and radius `r` falls onto the plane $y = 0$ (gravity $-y$). Model the contact as a stiff spring-damper (soft contact): with penetration $\delta = r - y$ (where $y$ is the height of the ball's centre),
+
+$$F = \begin{cases} \max(0,\ k\,\delta - c\,v) & \delta > 0 \\ 0 & \delta \le 0. \end{cases}$$
+
+The `max` makes sure the ground can only push, never pull. Implement:
+
+- `contact_force(y, v, r, k, c)`
+- `simulate_ball(y0, v0, dt, n_steps, m, r, k, c, g=9.81)`: semi-implicit Euler, $v^+ = v + h(F/m - g)$, $y^+ = y + h v^+$. Returns `(Y, V)` of length `n_steps + 1`.
+
+Pick `dt` small against the contact period $\pi\sqrt{m/k}$ (at least about 20 steps per contact). The hidden tests check: with $c = 0$ the ball bounces back to its drop height (within 3%), the penetration stays small, and with damping each bounce is lower than the last. An LCP (hard contact) solution is the other classic approach; it is welcome but not required.

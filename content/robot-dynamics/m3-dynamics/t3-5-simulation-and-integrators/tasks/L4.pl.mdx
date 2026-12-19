@@ -1,0 +1,12 @@
+# L4: Odbijająca się piłka z miękkim kontaktem
+
+Piłka o masie `m` i promieniu `r` spada na płaszczyznę $y = 0$ (grawitacja wzdłuż $-y$). Zamodeluj kontakt jako sztywną sprężynę z tłumikiem (kontakt miękki): przy wnikaniu $\delta = r - y$ (gdzie $y$ to wysokość środka piłki)
+
+$$F = \begin{cases} \max(0,\ k\,\delta - c\,v) & \delta > 0 \\ 0 & \delta \le 0. \end{cases}$$
+
+Funkcja `max` gwarantuje, że podłoże może tylko pchać, a nigdy ciągnąć. Zaimplementuj:
+
+- `contact_force(y, v, r, k, c)`
+- `simulate_ball(y0, v0, dt, n_steps, m, r, k, c, g=9.81)`: półniejawna metoda Eulera, $v^+ = v + h(F/m - g)$, $y^+ = y + h v^+$. Zwraca `(Y, V)` o długości `n_steps + 1`.
+
+Dobierz `dt` małe w porównaniu z czasem trwania kontaktu $\pi\sqrt{m/k}$ (co najmniej około 20 kroków na jeden kontakt). Testy ukryte sprawdzają, czy: przy $c = 0$ piłka odbija się z powrotem na wysokość, z której spadła (z dokładnością do 3%), wnikanie pozostaje małe, a przy tłumieniu każde kolejne odbicie jest niższe od poprzedniego. Rozwiązanie przez LCP (liniowy problem komplementarności, kontakt sztywny) to drugie klasyczne podejście; jest mile widziane, ale niewymagane.

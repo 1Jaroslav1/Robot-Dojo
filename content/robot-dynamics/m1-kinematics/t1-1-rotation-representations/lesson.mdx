@@ -1,0 +1,40 @@
+## Why it matters
+
+A Franka arm's controller, ANYmal's state estimator and a drone's attitude loop all store orientation, but each picks a different representation: matrices for chaining frames, quaternions for filtering and interpolation, Euler angles for what a human reads on a dashboard. Bugs at the borders between them (a transposed matrix, a wrong angle order, a quaternion with flipped sign) are among the most common causes of a robot that turns the wrong way.
+
+## Concept
+
+A **rotation matrix** $C_{AB}$ takes the coordinates of a vector in frame B and returns its coordinates in frame A: ${}_A r = C_{AB}\, {}_B r$. Its columns are the axes of B written in A. Every rotation matrix satisfies
+
+$$C^\top C = I, \qquad \det C = +1,$$
+
+so it has 9 numbers but only 3 degrees of freedom, and its inverse is its transpose: $C_{BA} = C_{AB}^\top$.
+
+The elementary rotations about the coordinate axes are
+
+$$R_z(\psi) = \begin{bmatrix} \cos\psi & -\sin\psi & 0 \\ \sin\psi & \cos\psi & 0 \\ 0 & 0 & 1 \end{bmatrix},$$
+
+and similarly $R_x$, $R_y$ (for $R_y$ the minus sign sits in the bottom-left entry).
+
+**Euler angles (ZYX).** Three numbers $\chi = (z, y, x)$, yaw, pitch and roll, with $C = R_z(z)\,R_y(y)\,R_x(x)$. Easy to read, but at pitch $y = \pm 90^\circ$ the first and last rotations turn about the same physical axis and one degree of freedom disappears. This is **gimbal lock**: near it, small orientation changes need huge angle changes. XYZ angles have the same problem at a different place.
+
+**Angle–axis and rotation vector.** Any rotation is a turn by an angle $\theta$ about a unit axis $u$. The rotation vector $\phi = \theta u$ packs both into three numbers, and Rodrigues' formula turns it into a matrix:
+
+$$C = I + \sin\theta\,[u]_\times + (1 - \cos\theta)\,[u]_\times^2 .$$
+
+**Unit quaternions.** Four numbers, scalar first, with one constraint $\lVert q \rVert = 1$:
+
+$$q = \left(\cos\tfrac{\theta}{2},\; u \sin\tfrac{\theta}{2}\right).$$
+
+They have no singularity and compose with the Hamilton product $q_{AC} = q_{AB} \otimes q_{BC}$. Because of the half angle, $q$ and $-q$ give the same rotation (the **double cover**); this course returns the representative with $w \ge 0$. Converting a matrix back to a quaternion is where precision is lost near $180^\circ$, which Shepperd's method fixes.
+
+## Worked example
+
+Rotate by $90^\circ$ about z and express the result in every representation.
+
+1. **Matrix.** With $\cos 90^\circ = 0$ and $\sin 90^\circ = 1$: $R_z = \begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}$. Check: $R_z\,[1, 0, 0]^\top = [0, 1, 0]^\top$, so the x axis turns onto y. $\det R_z = 0\cdot 0 - (-1)\cdot 1 = 1$.
+2. **ZYX Euler.** $\chi = (\pi/2, 0, 0)$.
+3. **Angle–axis.** $u = (0, 0, 1)$, $\theta = \pi/2 \approx 1.5708$; rotation vector $(0, 0, 1.5708)$.
+4. **Quaternion.** $\cos(\pi/4) = \sin(\pi/4) = \sqrt2/2 \approx 0.7071$, so $q = (0.7071, 0, 0, 0.7071)$. The vector $-q$ is the same rotation.
+5. **Back to the matrix.** From the quaternion, $C_{12} = 2(xy - wz) = 2(0 - 0.7071 \cdot 0.7071) = -1$ and $C_{21} = 2(xy + wz) = 1$, matching step 1.
+6. **Gimbal lock check.** Take $\chi = (0.3, \pi/2, 0)$ and $\chi = (0, \pi/2, -0.3)$. Both give the same matrix: at pitch $90^\circ$, yaw and roll trade off against each other.

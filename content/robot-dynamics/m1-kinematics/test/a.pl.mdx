@@ -1,0 +1,9 @@
+# Test (a): Kąty Eulera ZYX na kwaternion
+
+Zaimplementuj `euler_zyx_to_quat(z, y, x)`. Wejściem są kąty Eulera ZYX w **radianach** (odchylenie `z`, pochylenie `y`, przechylenie `x`) przy `C = Rz(z)·Ry(y)·Rx(x)`. Zwróć jednostkowy kwaternion Hamiltona `(w, x, y, z)` tego obrotu jako tablicę numpy, z `w ≥ 0`.
+
+Kąty, na których jesteś oceniany w pierwszej kolejności: odchylenie 30°, pochylenie 20°, przechylenie 10°. Zamień je na radiany, zanim wywołasz swoją funkcję.
+
+Wskazówka: kwaternion obrotu o kąt `a` wokół osi jednostkowej `u` to `(cos(a/2), sin(a/2)·u)`, a kolejność ZYX oznacza `q = q_z ⊗ q_y ⊗ q_x`.
+
+**Oceniane testami ukrytymi:** przypadek (30°, 20°, 10°) z dokładnością 1e-9, czyste odchylenie/pochylenie/przechylenie, reguła `w ≥ 0` oraz 200 losowych zestawów kątów sprawdzanych względem macierzy obrotu `Rz·Ry·Rx`.

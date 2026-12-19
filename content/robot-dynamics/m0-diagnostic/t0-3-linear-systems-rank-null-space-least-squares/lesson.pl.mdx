@@ -1,0 +1,77 @@
+## Dlaczego to ważne
+
+Robotyka jest pełna układów liniowych $Ax = b$, które *nie* są kwadratowe i *nie* są „ładne”. Różniczkowa kinematyka odwrotna szuka prędkości przegubów $\dot q$ takich, że $J\dot q = v$: ramię o 7 stopniach swobody ma więcej niewiadomych niż równań (nieskończenie wiele rozwiązań), a ramię o 2 stopniach swobody, od którego żądamy prędkości w 3D, ma ich za mało (zwykle brak rozwiązania). Kalibracja układa setki zaszumionych pomiarów w nadokreślony układ, który nie ma żadnego dokładnego rozwiązania. Do takich przypadków potrzebujesz **rzędu macierzy** (rank), **przestrzeni zerowej** (null space), czyli jądra, **metody najmniejszych kwadratów** (least squares) i **pseudoodwrotności Moore'a–Penrose'a** (pseudo-inverse). Te same narzędzia mówią, ile ruchów własnych ma ramię redundantne i jakich kierunków zadania nie potrafi ono wytworzyć w osobliwości.
+
+## Koncepcja
+
+### Intuicja
+
+Popatrz na $Ax$ kolumna po kolumnie: $Ax = x_1 a_1 + x_2 a_2 + \dots + x_n a_n$. Równanie $Ax = b$ pyta: *„czy $b$ da się złożyć z kolumn $A$ i jak?”*
+
+- Zbiór wszystkich takich kombinacji to **przestrzeń kolumn** (column space), czyli obraz $\mathcal{C}(A)$. Jeśli $b$ leży poza nią, rozwiązania nie ma; najlepsze, co można zrobić, to wziąć punkt $\mathcal{C}(A)$ najbliższy $b$, czyli **rzut ortogonalny** (orthogonal projection) $b$. To właśnie metoda najmniejszych kwadratów.
+- Kierunki $z$, dla których $Az = 0$, tworzą **przestrzeń zerową** $\mathcal{N}(A)$. Dodanie dowolnego $z$ do rozwiązania daje inne rozwiązanie: to są kierunki „swobodne”. Dla robota to **ruchy własne** (self-motions): ruchy przegubów, które nie poruszają efektora końcowego.
+- **Rząd** $r$ liczy niezależne kolumny (równoważnie: niezależne wiersze), czyli liczbę naprawdę różnych kierunków, które $A$ potrafi wytworzyć.
+
+### Definicja
+
+**Twierdzenie o rzędzie i defekcie** (rank–nullity theorem) dla macierzy $m\times n$:
+
+$$\operatorname{rank}A + \dim\mathcal{N}(A) = n .$$
+
+**Trzy przypadki $Ax = b$:**
+
+| przypadek | warunek | rozwiązania |
+|---|---|---|
+| dokładnie jedno | $r = n$ oraz $b \in \mathcal{C}(A)$ | $x = A^{-1}b$ (macierz kwadratowa) lub jedyne rozwiązanie LS |
+| brak | $b \notin \mathcal{C}(A)$ (możliwe, gdy $r < m$) | najmniejsze kwadraty: minimalizuj $\lVert Ax - b\rVert$ |
+| nieskończenie wiele | $b \in \mathcal{C}(A)$ oraz $r < n$ | $x = x_p + z$, $z \in \mathcal{N}(A)$ |
+
+**Rząd i przestrzeń zerowa ręcznie:** sprowadź $A$ eliminacją Gaussa–Jordana do **zredukowanej postaci schodkowej** (reduced row echelon form) $R$. Kolumny z elementami głównymi (pivot columns) są niezależne; pozostałe odpowiadają **zmiennym swobodnym** (free variables). Dla każdej zmiennej swobodnej ustaw ją na 1, pozostałe swobodne na 0 i wylicz zmienne główne: te *rozwiązania szczególne* (special solutions) tworzą bazę $\mathcal{N}(A)$.
+
+**Najmniejsze kwadraty.** Minimalizacja $\lVert Ax - b\rVert^2$ prowadzi do **równań normalnych** (normal equations)
+
+$$A^\top A\, x^\star = A^\top b \quad\Longleftrightarrow\quad A^\top(b - Ax^\star) = 0,$$
+
+więc **residuum** (residual) $b - Ax^\star$ jest ortogonalne do każdej kolumny $A$. Z wagami $w_i > 0$ minimalizujemy $\sum_i w_i (a_i^\top x - b_i)^2$: wystarczy pomnożyć wiersz $i$ przez $\sqrt{w_i}$ i rozwiązać zwykłe zadanie.
+
+**Pseudoodwrotność.** Przy rozkładzie SVD $A = U\Sigma V^\top$ (T0.4) mamy $A^+ = V\Sigma^+U^\top$, gdzie $\Sigma^+$ odwraca niezerowe wartości osobliwe. $x = A^+b$ to rozwiązanie najmniejszych kwadratów o **minimalnej normie**: obsługuje zarówno przypadek nadokreślony, jak i niedookreślony. Przypadki szczególne: $A^+ = (A^\top A)^{-1}A^\top$ przy pełnym rzędzie kolumnowym, $A^+ = A^\top(AA^\top)^{-1}$ przy pełnym rzędzie wierszowym. Macierz $P = I - A^+A$ rzutuje na $\mathcal{N}(A)$, więc
+
+$$x = A^+ b + (I - A^+A)\,z$$
+
+spełnia $Ax = b$ (o ile układ jest rozwiązywalny) dla **każdego** $z$. Wektor $z$ wybieramy tak, by służył celowi drugorzędnemu.
+
+**Którą funkcję numpy wybrać?**
+
+- `np.linalg.solve(A, b)`: kwadratowa, odwracalna $A$. Nigdy `inv(A) @ b`.
+- `np.linalg.lstsq(A, b)`: zadania nadokreślone lub z niepełnym rzędem; wewnętrznie używa SVD i zwraca rozwiązanie najmniejszych kwadratów o minimalnej normie.
+- `np.linalg.pinv(A)`: gdy potrzebujesz samej macierzy $A^+$, np. do zbudowania $I - A^+A$. Parametr `rcond` odcina bardzo małe wartości osobliwe.
+- Tworzenie $A^\top A$ podnosi współczynnik uwarunkowania do kwadratu, $\kappa(A^\top A) = \kappa(A)^2$, więc równania normalne tracą dwa razy więcej cyfr niż QR czy SVD.
+
+### W robotyce
+
+- **Ramiona redundantne:** ramię o 7 stopniach swobody ma jakobian $6\times7$; rząd 6 zostawia jednowymiarową przestrzeń zerową, „obrót łokcia”. $\dot q = J^+v + (I - J^+J)\dot q_0$ realizuje zadanie i wykorzystuje przestrzeń zerową do unikania ograniczeń przegubów lub przeszkód (T2.4).
+- **Osobliwości:** w konfiguracji osobliwej rząd spada; tracimy $m - r$ kierunków zadania (lewa przestrzeń zerowa), a pseudoodwrotność z progiem odcięcia (lub z tłumieniem, T2.3) utrzymuje prędkości przegubów w granicach.
+- **Kalibracja i identyfikacja:** długości członów, przesunięcia zer przegubów, parametry zewnętrzne kamery i parametry bezwładnościowe ładunku dopasowuje się (ważoną) metodą najmniejszych kwadratów z wielu pomiarów.
+- **Siły kontaktu:** dla robota kroczącego siły kontaktu, które dają zadany wypadkowy wektor sił i momentów (wrench) na korpusie, tworzą układ niedookreślony; rozwiązanie o minimalnej normie to punkt wyjścia przed uwzględnieniem ograniczeń tarcia (T5.3).
+
+### Typowe błędy
+
+1. **Rząd z wyznacznika.** Macierze niekwadratowe nie mają wyznacznika, a $\det = 10^{-17}$ nic nie mówi o rzędzie. Licz elementy główne albo wartości osobliwe powyżej progu.
+2. **Rząd bez tolerancji.** Przez zaokrąglenia prawie każda obliczona macierz ma pełny rząd. `matrix_rank` i `pinv` używają progu względem $\sigma_{\max}$; twój kod też musi.
+3. **`np.linalg.solve` dla macierzy niekwadratowej.** Zgłasza błąd; użyj `lstsq` lub `pinv`.
+4. **Równania normalne dla źle uwarunkowanych danych.** $\kappa(A) = 10^7$ zamienia się w $\kappa(A^\top A) = 10^{14}$: zostają tylko 2 poprawne cyfry.
+5. **Mylenie dwóch wzorów na pseudoodwrotność.** $(A^\top A)^{-1}A^\top$ wymaga niezależnych *kolumn* (macierz wysoka); $A^\top(AA^\top)^{-1}$ wymaga niezależnych *wierszy* (macierz szeroka). Dla szerokiego jakobianu $J^\top J$ jest zawsze osobliwa.
+6. **Przekonanie, że człon z przestrzeni zerowej zmienia zadanie.** $J(I - J^+J) = 0$ dokładnie; jeśli zadanie się przesuwa, błąd jest gdzie indziej (często nieaktualne $J$).
+
+## Przykład obliczeniowy
+
+$A = \begin{bmatrix}1&2&3\\2&4&6\\1&0&1\end{bmatrix}$ (zadanie L1).
+
+1. **Eliminacja.** $R_2 \leftarrow R_2 - 2R_1$ daje $(0, 0, 0)$. $R_3 \leftarrow R_3 - R_1$ daje $(0, -2, -2)$. Zamień wiersze 2 i 3, podziel przez $-2$: $(0, 1, 1)$. Wyzeruj powyżej: $R_1 \leftarrow R_1 - 2R_2 = (1, 0, 1)$. Zatem
+   $$R = \begin{bmatrix}1&0&1\\0&1&1\\0&0&0\end{bmatrix}.$$
+2. **Rząd.** Dwa elementy główne (kolumny 1 i 2), więc $\operatorname{rank}A = 2$. Pierwsze dwa wiersze $A$ były zależne ($R_2 = 2R_1$), dokładnie jak w macierzy z testu diagnostycznego $[[1,2,3],[2,4,6]]$, która ma rząd 1.
+3. **Przestrzeń zerowa.** $x_3$ jest swobodna. Ustaw $x_3 = 1$: wiersze $R$ mówią, że $x_1 + x_3 = 0$ i $x_2 + x_3 = 0$, więc $x = (-1, -1, 1)$. Sprawdzenie: $A(-1,-1,1)^\top = (-1-2+3,\ -2-4+6,\ -1+0+1) = (0, 0, 0)$. Rząd i defekt: $2 + 1 = 3$.
+4. **Najmniejsze kwadraty.** Dopasuj $y = c_0 + c_1 t$ do punktów $(0, 1), (1, 2), (2, 4)$. $A = \begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}$, $A^\top A = \begin{bmatrix}3&3\\3&5\end{bmatrix}$, $A^\top y = (7, 10)$, zatem
+   $$\begin{bmatrix}c_0\\c_1\end{bmatrix} = \frac16\begin{bmatrix}5&-3\\-3&3\end{bmatrix}\begin{bmatrix}7\\10\end{bmatrix} = \begin{bmatrix}5/6\\3/2\end{bmatrix}.$$
+   Residuum $r = y - Ac = (1/6, -1/3, 1/6)$ spełnia $A^\top r = (0, 0)$: jest ortogonalne do obu kolumn.
+5. **Minimalna norma.** Dla jednego równania $x_1 + x_2 = 2$: $A = [1\;1]$, $A^+ = A^\top/(AA^\top) = (1/2, 1/2)^\top$, więc $x = (1, 1)$, najkrótsze rozwiązanie. Rzutnik na przestrzeń zerową to $I - A^+A = \frac12\begin{bmatrix}1&-1\\-1&1\end{bmatrix}$. Dla preferencji $z = (3, 0)$: $x = (1, 1) + \frac12(3, -3) = (2{,}5;\ -0{,}5)$, co nadal spełnia $x_1 + x_2 = 2$ i jest rozwiązaniem najbliższym $(3, 0)$.

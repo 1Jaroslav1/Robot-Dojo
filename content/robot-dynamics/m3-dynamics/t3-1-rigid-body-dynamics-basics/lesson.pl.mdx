@@ -1,0 +1,31 @@
+## Dlaczego to ważne
+
+Gdy ANYmal wymachuje nogą, regulator musi wiedzieć, jak mocno ta noga opiera się rozpędzaniu w ruchu obrotowym. Tym oporem jest tensor bezwładności nogi przeniesiony do układu współrzędnych biodra. Jeśli go źle wyznaczysz, korpus będzie się chwiał przy każdym kroku. Regulator orientacji drona potrzebuje tych samych liczb, aby zamienić zadane przyspieszenie kątowe na momenty wirników.
+
+## Koncepcja
+
+Ciało sztywne opisują jego masa $m$, położenie środka masy (COM) oraz **tensor bezwładności** względem środka masy, $I_C$: symetryczna, dodatnio określona macierz 3×3. Dla prostych brył, gdy osie pokrywają się z osiami symetrii ciała:
+
+$$I_{\text{rod, end}} = \tfrac13 mL^2,\qquad I_{\text{box}} = \tfrac{m}{12}\operatorname{diag}(b^2+c^2,\ a^2+c^2,\ a^2+b^2),\qquad I_{\text{cyl},z} = \tfrac12 mr^2.$$
+
+(Tu „rod, end” oznacza pręt względem osi przez jego koniec, „box” prostopadłościan, a „cyl” walec).
+
+**Zmiana układu współrzędnych.** Jeśli $C_{AB}$ przekształca współrzędne w układzie B na współrzędne w układzie A, to $I_A = C_{AB}\, I_B\, C_{AB}^\top$. **Zmiana punktu odniesienia** (twierdzenie Steinera), gdzie $r$ to położenie środka masy względem nowego punktu:
+
+$$I_P = I_C + m\left(r^\top r\, E - r\, r^\top\right).$$
+
+**Równania Newtona–Eulera dla jednego ciała.** Pęd $p = m v_C$ i moment pędu $L_C = I_C\,\omega$ dają
+
+$$m\,a_C = F,\qquad I_C\,\dot\omega + \omega\times I_C\,\omega = T_C.$$
+
+**Człon żyroskopowy** $\omega\times I\omega$ sprawia, że wirujące ciało wykonuje precesję. Bez działania momentu zewnętrznego powoduje on też, że obrót wokół pośredniej osi głównej jest niestabilny: to efekt Dżanibekowa, czyli „przewracanie się” uchwytu w kształcie litery T (T-handle).
+
+## Przykład obliczeniowy
+
+Jednorodny pręt ma $m = 2$ kg i $L = 0.6$ m i leży wzdłuż osi x ciała.
+
+1. Względem środka masy: $I_y = I_z = \tfrac{1}{12}\cdot 2\cdot 0.36 = 0.06$ kg·m², a $I_x \approx 0$.
+2. Względem końca, gdy $r = (0.3, 0, 0)$: $m(r^\top r) = 2\cdot 0.09 = 0.18$, zatem $I_y = 0.06 + 0.18 = 0.24 = \tfrac13 mL^2$. Składowa $x$ zyskuje $0.18 - 0.18 = 0$.
+3. Obróć teraz pręt o 90° wokół osi z, czyli $C_{AB} = R_z(90°)$. Wtedy $I_A = C\,\operatorname{diag}(0, 0.24, 0.24)\,C^\top = \operatorname{diag}(0.24, 0, 0.24)$. Pręt jest teraz skierowany wzdłuż osi y, więc osiami o dużym momencie bezwładności stają się x i z.
+
+Uchwyt T o głównych momentach bezwładności $(1, 2, 3)$ kg·m², wirujący z prędkością 6 rad/s wokół osi 2 z niewielkim zaburzeniem 0.02 rad/s, po około 2 s odwraca kierunek obrotu. Ten sam obrót wokół osi 1 lub osi 3 pozostaje stabilny.

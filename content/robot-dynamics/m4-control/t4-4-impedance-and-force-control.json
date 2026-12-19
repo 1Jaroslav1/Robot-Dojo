@@ -1,0 +1,208 @@
+{
+  "id": "rd.m4.t4-4",
+  "code": "T4.4",
+  "slug": "impedance-and-force-control",
+  "file_slug": "t4-4-impedance-and-force-control",
+  "module_id": "rd.m4",
+  "order": 4,
+  "title": "Impedance and force control",
+  "minutes": 190,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "desired mass–spring–damper behaviour at the end-effector, contact with a wall, hybrid position/force control, and stability with stiff environments."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can make the arm press on a wall with a commanded force of 10 N ± 1 N while sliding along it.",
+      "verified_by": [
+        "task:rd.m4.t4-4.L3",
+        "widget:rd.m4.t4-4",
+        "quiz:rd.m4.t4-4.q3"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "control-lab",
+    "params": {
+      "mode": "impedance",
+      "controller": "impedance",
+      "wall": true,
+      "forcePlot": true
+    },
+    "description": "an arm and a wall. Stiffness sliders control the robot and the environment, and the contact force is plotted."
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m4.t4-4.q1",
+        "prompt": "Robot stiffness 1000 N/m, wall stiffness 1000 N/m, set-point 20 mm behind the wall surface. Steady contact force?",
+        "explanation": "Series stiffness 1000·1000/2000 = 500 N/m; F = 500 · 0.02 = 10 N (penetration 10 mm).",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 10,
+        "tolerance": 0.01,
+        "unit": "N"
+      },
+      {
+        "id": "rd.m4.t4-4.q2",
+        "prompt": "Against a rigid wall, an impedance controller with stiffness 400 N/m should press with 10 N. How far behind the surface must the set-point be?",
+        "explanation": "F = k d, so d = 10 / 400 = 0.025 m = 25 mm.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 25,
+        "tolerance": 0.1,
+        "unit": "mm"
+      },
+      {
+        "id": "rd.m4.t4-4.q3",
+        "prompt": "A robot wipes a horizontal table. In hybrid force/position control, which direction is force-controlled?",
+        "explanation": "The table constrains motion along its normal, so that is where you control force; along the surface you control motion.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "The direction normal to the table",
+          "Both directions along the table",
+          "None: everything is position-controlled",
+          "The direction of motion along the table"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m4.t4-4.q4",
+        "prompt": "A controller that behaves like a passive spring–damper at the end-effector stays stable in contact with any passive environment, however stiff.",
+        "explanation": "Coupling two passive systems gives a passive (hence stable) system; this is the main argument for impedance control in contact.",
+        "status": "ready",
+        "difficulty": "senior",
+        "type": "truefalse",
+        "answer": true
+      },
+      {
+        "id": "rd.m4.t4-4.q5",
+        "prompt": "With sampled force feedback and a one-sample sensor delay, what happens as the environment stiffness keeps increasing?",
+        "explanation": "The environment stiffness multiplies the force-loop gain; with delay the loop eventually injects energy faster than damping removes it.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "The loop gain grows until the contact becomes unstable and chatters",
+          "The contact force error goes to zero and stays stable for any stiffness",
+          "Nothing changes, since stiffness only affects the penetration",
+          "The robot becomes more passive"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m4.t4-4.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Steady-state contact force",
+      "statement": "Compute the steady-state force for a given stiffness and penetration.",
+      "hints": [
+        "Two springs in series: k = k_r k_e / (k_r + k_e).",
+        "F = k · depth, and the wall penetration is F / k_e."
+      ],
+      "files": {
+        "statement_mdx": "t4-4-impedance-and-force-control/tasks/L1.mdx",
+        "starter": "t4-4-impedance-and-force-control/tasks/L1_starter.py",
+        "tests_visible": "t4-4-impedance-and-force-control/tasks/L1_tests_visible.py",
+        "tests_hidden": "t4-4-impedance-and-force-control/tasks/L1_tests_hidden.py",
+        "solution": "t4-4-impedance-and-force-control/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m4.t4-4.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Free-space impedance control",
+      "statement": "Implement impedance control in free space and push the end-effector with the mouse to \"feel\" it.",
+      "hints": [
+        "The tip velocity is J dq; no Λ is needed for plain impedance control.",
+        "Add g(q), otherwise the tip sags before anyone pushes it.",
+        "At steady state K (x0 − x) balances the push, so the deflection is K⁻¹ F."
+      ],
+      "files": {
+        "statement_mdx": "t4-4-impedance-and-force-control/tasks/L2.mdx",
+        "starter": "t4-4-impedance-and-force-control/tasks/L2_starter.py",
+        "tests_visible": "t4-4-impedance-and-force-control/tasks/L2_tests_visible.py",
+        "tests_hidden": "t4-4-impedance-and-force-control/tasks/L2_tests_hidden.py",
+        "solution": "t4-4-impedance-and-force-control/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m4.t4-4.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Hybrid force/position wiping",
+      "statement": "Implement hybrid force/position control for wiping a table.",
+      "hints": [
+        "Pressing down means a force along −y: F_y = −(F_d + K_f (F_d − F_meas)) plus damping on ẏ.",
+        "Use operational-space motion control along x (Λ, Jdot_dq, b) so the sliding does not shake the normal force.",
+        "A small K_f (about 1) and normal damping keep the stiff contact calm; the feed-forward F_d does most of the work."
+      ],
+      "files": {
+        "statement_mdx": "t4-4-impedance-and-force-control/tasks/L3.mdx",
+        "starter": "t4-4-impedance-and-force-control/tasks/L3_starter.py",
+        "tests_visible": "t4-4-impedance-and-force-control/tasks/L3_tests_visible.py",
+        "tests_hidden": "t4-4-impedance-and-force-control/tasks/L3_tests_hidden.py",
+        "solution": "t4-4-impedance-and-force-control/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m4.t4-4.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Stability limit and passivity",
+      "statement": "Analyse the stability limit: increase the environment stiffness until the system goes unstable, then explain why using passivity.",
+      "hints": [
+        "Write v_{k+1} as a row acting on (x_k, v_k, x_{k−1}); x_{k+1} = x_k + dt v_{k+1} reuses that row.",
+        "The third row just copies x_k into the delayed slot: (1, 0, 0).",
+        "Bisect on log10(k_env) between 0 and 9, testing max |eig(A)| < 1."
+      ],
+      "files": {
+        "statement_mdx": "t4-4-impedance-and-force-control/tasks/L4.mdx",
+        "starter": "t4-4-impedance-and-force-control/tasks/L4_starter.py",
+        "tests_visible": "t4-4-impedance-and-force-control/tasks/L4_tests_visible.py",
+        "tests_hidden": "t4-4-impedance-and-force-control/tasks/L4_tests_hidden.py",
+        "solution": "t4-4-impedance-and-force-control/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Tedrake, Robotic Manipulation (MIT 6.4210 notes)",
+      "url": "https://manipulation.csail.mit.edu/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈16 h / 5 topics, rounded to 5 min"
+  ]
+}

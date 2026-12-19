@@ -1,0 +1,23 @@
+# Project 3: Dynamic simulator for a 3-DoF arm
+
+Build a small physics engine for a 3-DoF planar arm in a vertical plane (x–y, gravity $-y$, $g = 9.81$), using your own RNEA, CRBA and a semi-implicit integrator. A point-mass payload sits at the tip of the last link.
+
+**Model** (`starter_model.py`). `links` is a list of three dicts with `"l"` (length), `"m"` (mass), `"c"` (COM distance from the link's joint) and `"I"` (inertia about the COM). Joint angles are relative: link $i$ points at $\theta_i = q_1 + \dots + q_i$ from the x-axis.
+
+- `rnea(links, q, qd, qdd, g=9.81, payload=0.0)`: inverse dynamics $\tau = M\ddot q + b + g$.
+- `crba(links, q, payload=0.0)`: mass matrix from composite rigid bodies.
+- `energy(links, q, qd, payload=0.0, g=9.81)`: kinetic plus potential energy, with potential zero when every link hangs straight down (so it is a fair base for a percentage).
+
+**Simulator** (`starter_sim.py`).
+
+- `forward_dynamics(...)`: $\ddot q = M^{-1}(\tau - b - g)$ from your CRBA and RNEA.
+- `semi_implicit_step(links, q, qd, tau, dt, payload)`: $\dot q^+ = \dot q + h\ddot q(q,\dot q)$, then $q^+ = q + h\dot q^+$.
+- `simulate(links, q0, qd0, dt, T, payload)`: no actuation, no friction, returns `(t, Q, QD)`.
+
+**Pass criteria and how they are checked**
+
+1. *Energy drift < 0.5 % over 20 s at dt = 1 ms, no actuation, no friction.* The hidden test runs your `simulate` for the full 20 s (20 000 steps) from a released pose with a 0.5 kg payload and recomputes the energy with its own model. It plots the energy over time. To stay inside the browser grader's time limit, keep the inner loops fast: plain floats with `math.sin` and `math.cos` are several times faster than small numpy arrays.
+2. *Inverse dynamics matches the reference on hidden tests.* `rnea` is compared with an independent projected Newton–Euler model on seeded random states (with and without payload, and on a second arm) to 1e-9. `crba` must be symmetric, positive definite and match the same model.
+3. *Runs in real time in the browser.* The test reports your real-time factor (simulated seconds per wall-clock second) in the plot data. It is not asserted in Python, since it depends on the machine; the Dynamics Lab checks it live with the GUI.
+
+The GUI is the Dynamics Lab in arm mode. Your Python code is the engine behind it.

@@ -1,0 +1,27 @@
+Gdy wszystkie cztery stopy stoją na ziemi, robot nadal może poruszać bazą: nogi składają się i rozkładają pod nią. Znajdź ten ruch. Każde $u$ z jądra (przestrzeni zerowej) macierzy $J_c$ utrzymuje stopy w miejscu; szukasz tego, którego część bazowa jest zadaną prędkością bazy.
+
+### Model
+
+Płaski czworonóg widziany z boku, poruszający się w płaszczyźnie x–z (x do przodu, z w górę, grawitacja $-z$).
+
+- Współrzędne uogólnione (11): $q = (x, z, \theta, \alpha_0, \beta_0, \alpha_1, \beta_1, \alpha_2, \beta_2, \alpha_3, \beta_3)$, nogi w kolejności LF, RF, LH, RH. Prędkości $u = \dot q$.
+- $\theta$ to kąt bazy, dodatni przeciwnie do ruchu wskazówek zegara na rysunku (x w prawo, z w górę), więc dodatnie $\theta$ unosi przód. $R(\theta) = \begin{bmatrix}\cos\theta & -\sin\theta\\ \sin\theta & \cos\theta\end{bmatrix}$ działa na wektory $(x, z)$.
+- Noga $i$ ma biodro w punkcie $h_i$ układu korpusu (`model["hips"][i]`), udo o długości $l_1$ i podudzie o długości $l_2$. Kąty przegubów są względne: udo ma kąt bezwzględny $\varphi_1 = \theta + \alpha_i$, podudzie $\varphi_2 = \theta + \alpha_i + \beta_i$, przy czym kąt 0 wskazuje pionowo w dół, a $d(\varphi) = (\sin\varphi, -\cos\varphi)$.
+- Położenie stopy: $p_i = (x, z) + R(\theta)\,h_i + l_1\, d(\varphi_1) + l_2\, d(\varphi_2)$.
+
+### Twoja funkcja
+
+```python
+def nullspace_basis(J, tol=1e-9):
+    """Orthonormal basis N (n, n - rank J) of the null space of J."""
+
+def joint_rates_for_base_motion(q, model, v_base):
+    """Full velocity u (11,) with u[:3] = v_base and J_c(q) u = 0 for all four feet."""
+```
+
+Możesz skopiować do tego zadania swoją funkcję `contact_jacobian` z L2; testy wywołują tylko dwie funkcje powyżej. Wskazówka: zapisz $J_c = [J_b \; J_j]$ i rozwiąż $J_j \dot q_j = -J_b v_b$ metodą najmniejszych kwadratów.
+
+### Co sprawdzają testy
+
+- $J N = 0$, $N^T N = I$ oraz wymiar jądra (3 dla czterech stóp, 7 dla dwóch stóp, również dla macierzy losowych).
+- Dla kilku prędkości bazy i póz: $J_c u = 0$ oraz $u_{0:3} = v_b$.

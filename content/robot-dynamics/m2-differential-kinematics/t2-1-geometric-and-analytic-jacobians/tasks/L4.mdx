@@ -1,0 +1,14 @@
+# L4: Jacobian time derivative
+
+For a planar n-link revolute arm with link lengths $l_k$ and absolute link angles $\varphi_k = q_1 + \dots + q_k$, column $i$ of the position Jacobian is
+
+$$
+J_i = \sum_{k \ge i} l_k \begin{bmatrix} -\sin\varphi_k \\ \cos\varphi_k \end{bmatrix}.
+$$
+
+Differentiate it in time by hand ($\dot\varphi_k = \dot q_1 + \dots + \dot q_k$) and implement:
+
+- `jacobian_planar(q, lengths)`: the 2×n position Jacobian.
+- `jacobian_dot_planar(q, qd, lengths)`: $\dot J(q, \dot q)$, 2×n, from your analytic formula (no finite differences inside).
+
+The tests verify $\dot J$ against $\big(J(q + h\dot q) - J(q - h\dot q)\big)/2h$ and check the acceleration identity $\ddot x = J\ddot q + \dot J \dot q$.

@@ -1,0 +1,10 @@
+# L2: Track a circle (position)
+
+A planar 2R arm ($l_1 = 0.6$ m, $l_2 = 0.5$ m; `fk_2r` and `jac_2r` are in the starter) must draw a circle.
+
+Implement:
+
+- `circle_reference(t, center, radius, period)`: returns `(p_d, v_d)` for $p_d(t) = c + r\,(\cos\omega t, \sin\omega t)$, $\omega = 2\pi/\text{period}$.
+- `track_step(q, p_d, v_d, K)`: the joint rates $\dot q = J^{-1}(q)\big(v_d + K(p_d - \text{FK}(q))\big)$.
+
+The test starts the arm on the circle, integrates $q \leftarrow q + \Delta t\,\dot q$ with $\Delta t = 2$ ms and $K = 20$ for two periods of 2 s, and requires a maximum error below 1 mm. The error over time is plotted.

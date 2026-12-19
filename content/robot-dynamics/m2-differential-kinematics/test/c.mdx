@@ -1,0 +1,9 @@
+# Test (c): Debug a broken IK solver
+
+The starter contains a complete damped-Newton IK solver for the UR5: forward kinematics with the geometric Jacobian, a pose-error function and the iteration loop. It looks reasonable, but it almost never converges: from a start within ±0.6 rad of a solution, most runs wander off or stall.
+
+There is exactly one bug, and it is a **sign or frame** mistake. Find it and fix it. Keep the function names and signatures (`ur5_fk_jac`, `rotvec`, `pose_error`, `ik_solve`).
+
+Hints for debugging: compare the error vector with what $J\,\Delta q$ actually produces for a small $\Delta q$, and check in which frame each quantity is expressed (P6: $J$ is the world-frame geometric Jacobian $[J_P; J_R]$).
+
+The hidden tests check `pose_error` against a reference and require `ik_solve` to converge to $10^{-6}$ in fewer than 100 iterations on at least 95% of 40 random reachable targets.

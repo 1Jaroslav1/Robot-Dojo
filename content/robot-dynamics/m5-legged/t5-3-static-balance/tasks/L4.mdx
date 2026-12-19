@@ -1,0 +1,25 @@
+Tilt the ground. How steep can the slope get before the robot can no longer stand still? Use the friction-cone QP from L3 as a feasibility test and bisect on the slope angle. For a robot that is low and wide, the answer should be $\alpha_{max} = \tan^{-1}\mu$, independent of the mass. A tall, narrow robot tips over first.
+
+### Model
+
+Work in the slope frame: x points uphill along the slope, z is the slope normal. The feet $p_i$ and the CoM $c$ are fixed in this frame. On a slope of angle $\alpha$ gravity in this frame is $m g\,(-\sin\alpha, 0, -\cos\alpha)$, so the ground must supply
+$$\sum_i f_i = m g\,(\sin\alpha,\, 0,\, \cos\alpha),\qquad \sum_i (p_i - c)\times f_i = 0,$$
+with the same friction pyramids as in L3 ($f_z \ge 0$, $|f_x|, |f_y| \le \mu f_z$ in the slope frame).
+
+A problem with no solution breaks a plain QP. Test feasibility with slack variables instead: minimise $\|s\|^2$ (plus a tiny $10^{-8}\|f\|^2$) subject to $A_{eq} f + s = b_{eq}$ and the cones. The stance is feasible when the optimal $\|s\|$ is (numerically) zero, for example below $10^{-4} m g$.
+
+### Your function
+
+```python
+def can_stand(alpha, mu, feet, com, mass):
+    """True when static balance on a slope of angle alpha (rad) is possible."""
+
+def max_slope(mu, feet, com, mass):
+    """Largest feasible slope angle in radians (bisection, accuracy 1e-4 rad or better)."""
+```
+
+### What the tests check
+
+- `can_stand` just below and just above $\tan^{-1}\mu$.
+- `max_slope` for $\mu$ = 0.3 and 0.6 equals $\tan^{-1}\mu$ within 0.3°, and does not depend on the mass.
+- For $\mu = 1$ the robot (CoM 0.4 m high, feet 0.3 m in front of and behind it) tips before it slides: $\alpha_{max} = \tan^{-1}(0.3/0.4)$.

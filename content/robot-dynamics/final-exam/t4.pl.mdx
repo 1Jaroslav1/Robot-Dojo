@@ -1,0 +1,30 @@
+Znajdź siły kontaktu, które utrzymują robota w równowadze przy najmniejszym wysiłku i z poszanowaniem tarcia: to rdzeń każdego regulatora równowagi robota kroczącego.
+
+### Model
+
+Na płaskim podłożu jest $n$ kontaktów punktowych w położeniach $p_i$ (układ świata, z w górę), każdy z normalną $+z$. Kontakty muszą dostarczyć wektor siła–moment (wrench) $W = (F, M)$, przy czym $M$ jest liczony względem początku układu świata:
+
+$$
+\sum_i f_i = F, \qquad \sum_i p_i \times f_i = M .
+$$
+
+Tarcie jest przybliżone ostrosłupem $|f_{i,x}| \le \mu f_{i,z}$, $|f_{i,y}| \le \mu f_{i,z}$, co wymusza również $f_{i,z} \ge 0$. Spośród wszystkich dopuszczalnych sił wybierz te, które minimalizują $\sum_i \lVert f_i \rVert^2$. To zadanie QP; plik startowy zawiera mały solver w numpy
+
+```python
+solve_qp(H, f, A_eq, b_eq, A_in, b_in)   # min 1/2 x^T H x + f^T x,  A_eq x = b_eq,  A_in x <= b_in
+```
+
+Zawsze zwraca on wektor, nawet gdy zadanie nie ma rozwiązania, więc wynik musisz sprawdzić sam.
+
+### Twoja funkcja
+
+```python
+def contact_forces(P, W, mu, tol=1e-6):  # P: (n, 3), W: (6,) -> (n, 3) array, or None if infeasible
+```
+
+### Co sprawdzają testy
+
+- Przy dużym tarciu odpowiedź jest równa rozwiązaniu o minimalnej normie $A^{+} W$.
+- Trzy kontakty, gdy korpus przyspiesza do przodu i w bok: równowaga i ograniczenia ostrosłupa są spełnione.
+- Silne przyspieszenie w bok, które aktywuje stożki: twoje siły zgadzają się z prawdziwym optimum.
+- Zwracane jest `None`, gdy wymagane tarcie przekracza $\mu$ oraz gdy środek masy leży poza wielokątem podparcia.

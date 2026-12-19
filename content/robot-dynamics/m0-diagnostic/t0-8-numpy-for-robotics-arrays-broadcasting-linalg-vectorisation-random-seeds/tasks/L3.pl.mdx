@@ -1,0 +1,15 @@
+# L3: Partie obrotów i partie układów równań
+
+Zapis z IMU, zbiór próbkowanych orientacji chwytu czy układy członów dla 10 000 konfiguracji ramienia to **partie** (batch) macierzy 3×3 o kształcie `(n, 3, 3)`. `@`, `einsum` i `np.linalg` działają na dwóch ostatnich osiach i traktują pierwszą oś jako partię, więc jedno wywołanie obsługuje wszystkie n macierzy.
+
+Zaimplementuj (bez pętli Pythona w czterech ostatnich funkcjach):
+
+- `random_rotations(n, rng)`: `n` losowych macierzy obrotu, kształt `(n, 3, 3)`. Weź rozkład QR macierzy 3×3 o rozkładzie normalnym z `rng` (`np.linalg.qr` działa na partiach), pomnóż każdą kolumnę Q przez znak odpowiedniego elementu przekątnej R, a potem zmień znak ostatniej kolumny tam, gdzie `det < 0`. To samo ziarno generatora losowego (random seed) musi dawać te same macierze.
+- `apply_batch(C, v)`: obróć każdy wektor, `(n, 3, 3)` i `(n, 3)` → `(n, 3)`, przez `einsum` albo `@`.
+- `orthogonality_errors(C)`: kształt `(n,)`, największy moduł elementu `C_kᵀC_k − I` dla każdego k.
+- `are_rotations(C, tol=1e-9)`: tablica logiczna `(n,)`, `True`, gdy błąd ortogonalności jest co najwyżej `tol` **oraz** `det C_k > 0`. Odbicia (det = −1) i macierze przeskalowane muszą zostać odrzucone.
+- `solve_batch(A, b)`: kształty `(n, 3, 3)` i `(n, 3)` → `(n, 3)`, rozwiązanie `A_k x_k = b_k` dla każdego k. Użyj `np.linalg.solve` bez wyznaczania odwrotności. W NumPy 2.x `np.linalg.solve(A, b)` z takim `b` zgłasza błąd: dodaj końcową oś i potem ją usuń.
+
+Zmierz czas `apply_batch` w porównaniu z pętlą Pythona po 10 000 macierzach; spodziewaj się przyspieszenia 50–200×.
+
+**Co jest testowane:** kształty, wyznaczniki i ortogonalność 10 000 wygenerowanych obrotów, powtarzalność przy stałym ziarnie i różne macierze dla różnych ziaren, `apply_batch` i `solve_batch` w porównaniu z obliczeniem dla każdego elementu osobno, odrzucanie odbić i macierzy przeskalowanych, działanie `solve_batch`, gdy `np.linalg.inv` jest niedostępne, oraz brak pętli Pythona w czterech funkcjach dla partii.

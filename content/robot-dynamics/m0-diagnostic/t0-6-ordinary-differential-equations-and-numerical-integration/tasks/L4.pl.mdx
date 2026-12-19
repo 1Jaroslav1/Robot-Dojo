@@ -1,0 +1,19 @@
+# L4: Adaptacyjna metoda RK45 dla sztywnego równania
+
+Stały krok jest rozrzutny: musi być dość mały dla najtrudniejszego fragmentu trajektorii, a wszędzie indziej jest wtedy o wiele za mały. Metoda **adaptacyjna** (adaptive) szacuje własny błąd w każdym kroku i zmienia $\Delta t$. Standardowym wyborem (MATLAB `ode45`, SciPy `RK45`) jest para **Dormanda–Prince'a**: 7 etapów daje rozwiązanie rzędu 5 $x_5$ i zagnieżdżone rozwiązanie rzędu 4 $x_4$, a ich różnica szacuje błąd lokalny.
+
+Współczynniki `_C`, `_A`, `_B5`, `_B4` są w pliku startowym. Zaimplementuj:
+
+- `dopri_step(f, t, x, h)`: etapy $k_i = f\big(t + c_i h,\ x + h\sum_{j < i} a_{ij}k_j\big)$ dla $i = 1..7$; zwróć $x_5 = x + h\sum b^{(5)}_i k_i$ oraz oszacowanie błędu $e = x_5 - x_4 = h\sum (b^{(5)}_i - b^{(4)}_i)k_i$.
+- `rk45(f, t0, x0, t1, rtol=1e-6, atol=1e-9, h0=None)`:
+  1. Przycinaj krok tak, aby nigdy nie przekroczyć `t1`; ostatni zaakceptowany czas musi być dokładnie równy `t1`.
+  2. Norma błędu $E = \sqrt{\operatorname{mean}\big((e_i / s_i)^2\big)}$, gdzie $s_i = \text{atol} + \text{rtol}\cdot\max(\lvert x_i\rvert, \lvert x_{5,i}\rvert)$.
+  3. Zaakceptuj krok, jeśli $E \le 1$ (kontynuuj od $x_5$), w przeciwnym razie odrzuć go i spróbuj ponownie z tego samego punktu.
+  4. Nowy krok w obu przypadkach: $h \leftarrow h\cdot\min\big(5, \max(0{,}2;\ 0{,}9\,E^{-1/5})\big)$.
+  5. Zwróć słownik z zaakceptowanymi czasami `t`, stanami `x` (wymiar `(k, dim)`, zaczynając od `x0`), `n_accepted`, `n_rejected` i `n_feval`.
+
+Następnie przyjrzyj się **sztywności** (stiffness). Dla $\dot x = -\lambda(x - \cos t)$ rozwiązanie gładko podąża za $\cos t$, a mimo to przy $\lambda = 1000$ twoja metoda potrzebuje ponad dwudziestokrotnie więcej kroków niż przy $\lambda = 10$. Oscylator van der Pola $\ddot x - \mu(1 - x^2)\dot x + x = 0$ z $\mu = 100$ zachowuje się tak samo: kontrola błędu ciągle odrzuca większe kroki, bo metoda jawna jest **niestabilna** dla $\lvert\lambda\rvert\Delta t$ powyżej około 3,3, a nie dlatego, że trudno nadążyć za rozwiązaniem. Napisz w komentarzu, dlaczego metoda niejawna (niejawny Euler, BDF, Radau) to naprawia: jej obszar stabilności zawiera całą lewą półpłaszczyznę.
+
+Nie wywołuj `scipy`; sterowanie krokiem jest sednem zadania.
+
+**Co jest testowane:** `dopri_step` jest dokładny dla $\dot x = t^4$ (to dowodzi wag rzędu 5) przy niezerowym oszacowaniu błędu oraz dokładny z zerowym oszacowaniem dla $t^3$; stan wektorowy; dokładność zgodna z `rtol` i więcej kroków przy ostrzejszej tolerancji; pełny okres obrotu; zmienne długości kroków i liczba wywołań funkcji; van der Pol z $\mu = 1$ względem dokładnego rozwiązania odniesienia RK4; oraz przypadki sztywne: ponad 20 razy więcej kroków dla $\lambda = 1000$ niż dla $\lambda = 10$ i ponad 5 razy więcej dla van der Pola z $\mu = 100$ niż z $\mu = 1$, przy krokach ograniczonych poniżej 0,05.

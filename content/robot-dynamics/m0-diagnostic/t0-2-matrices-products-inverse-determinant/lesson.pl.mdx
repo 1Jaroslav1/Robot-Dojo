@@ -1,0 +1,72 @@
+## Dlaczego to ważne
+
+Robot to łańcuch układów współrzędnych, a każde ogniwo tego łańcucha to macierz: $T_{0E} = T_{01}\,T_{12}\cdots T_{n-1,n}$. Poprawne czytanie takiego iloczynu (który czynnik działa pierwszy, w jakim układzie jest wynik) to podstawowa umiejętność kinematyki prostej. **Macierz odwrotna** (inverse) cofa odwzorowanie: przejście z powrotem do poprzedniego układu, wyznaczenie prędkości przegubów z kwadratowego jakobianu. **Wyznacznik** (determinant) mówi, czy ta odwrotność istnieje. $\det J = 0$ to podręcznikowa definicja konfiguracji osobliwej, a $\det C = +1$ odróżnia obrót od odbicia. Wreszcie to, jak *dokładnie* komputer odwróci macierz, zależy od jej współczynnika uwarunkowania, który decyduje o tym, czy solver kinematyki odwrotnej się zbiega, czy „wybucha”.
+
+## Koncepcja
+
+### Intuicja
+
+Macierz to **odwzorowanie liniowe** (linear map): przesuwa każdy wektor, zachowuje początek układu i zachowuje proste jako proste. Jej kolumny to obrazy wektorów bazowych: $A e_1$ to kolumna 1, $A e_2$ to kolumna 2. Wszystko inne wynika z liniowości.
+
+- **Iloczyn macierzy** (matrix product) $AB$ to złożenie „najpierw $B$, potem $A$”, bo $(AB)x = A(Bx)$. Wykonanie dwóch czynności w innej kolejności daje zwykle inny wynik, więc w ogólności $AB \ne BA$: obróć o 90° i potem rozciągnij wzdłuż y, albo rozciągnij i potem obróć.
+- **Wyznacznik** to współczynnik, o jaki odwzorowanie skaluje pola (2D) lub objętości (3D), ze znakiem mówiącym, czy orientacja zostaje odwrócona. Jeśli jest równy 0, odwzorowanie spłaszcza przestrzeń do płaszczyzny, prostej lub punktu i informacja ginie: żadna odwrotność jej nie odzyska.
+- Macierz odwrotna $A^{-1}$ to odwzorowanie, które cofa $A$: $A^{-1}A = I$.
+
+### Definicja
+
+Dla macierzy $A$ o wymiarach $m\times n$ i $B$ o wymiarach $n\times p$:
+
+$$(AB)_{ij} = \sum_{k=1}^{n} A_{ik} B_{kj} \qquad \text{(wiersz } i \text{ macierzy } A \text{ razy kolumna } j \text{ macierzy } B\text{)}.$$
+
+**Transpozycja** (transpose) zamienia wiersze z kolumnami i odwraca kolejność w iloczynach: $(AB)^\top = B^\top A^\top$, $(AB)^{-1} = B^{-1}A^{-1}$.
+
+**Wyznacznik.** Dla $2\times2$: $\det\begin{bmatrix}a&b\\c&d\end{bmatrix} = ad - bc$. Dla większych macierzy stosujemy **rozwinięcie Laplace'a** (cofactor expansion) względem dowolnego wiersza $i$:
+
+$$\det A = \sum_j (-1)^{i+j} A_{ij}\, M_{ij},$$
+
+gdzie **minor** (minor) $M_{ij}$ to wyznacznik macierzy powstałej po skreśleniu wiersza $i$ i kolumny $j$, a $C_{ij} = (-1)^{i+j}M_{ij}$ to **dopełnienie algebraiczne** (cofactor). Reguły: $\det(AB) = \det A\,\det B$, $\det A^\top = \det A$, $\det(cA) = c^n \det A$ dla macierzy $n\times n$, a zamiana dwóch wierszy zmienia znak.
+
+**Macierz odwrotna.** $A$ jest odwracalna dokładnie wtedy, gdy $\det A \neq 0$ (równoważnie: pełny rząd, kolumny liniowo niezależne, $Ax = 0$ tylko dla $x = 0$). Wtedy
+
+$$A^{-1} = \frac{1}{\det A}\operatorname{adj} A, \qquad \operatorname{adj}A = C^\top,$$
+
+zatem dla $2\times2$: $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$. Wzór z **macierzą dołączoną** (adjugate) jest dobry w teorii oraz dla $2\times2$ i $3\times3$. W praktyce macierze odwraca się (a jeszcze lepiej: rozwiązuje się układy) **eliminacją Gaussa** (Gaussian elimination) z **częściowym wyborem elementu głównego** (partial pivoting).
+
+**Macierze ortogonalne** (orthogonal matrices) spełniają $Q^\top Q = I$: ich kolumny są ortonormalne, zachowują długości i kąty, a $Q^{-1} = Q^\top$. Z $\det(Q^\top Q) = (\det Q)^2 = 1$ wynika $\det Q = \pm 1$: $+1$ to obrót, $-1$ zawiera odbicie.
+
+**Współczynnik uwarunkowania** (condition number) $\kappa(A) = \lVert A\rVert\,\lVert A^{-1}\rVert$ mierzy, ile razy względne błędy danych mogą zostać wzmocnione w rozwiązaniu. Reguła praktyczna: w podwójnej precyzji (około 16 cyfr) tracisz około $\log_{10}\kappa$ cyfr.
+
+### W robotyce
+
+- **Łańcuchy układów:** ${}_A r = C_{AB}\,{}_B r$ oraz $C_{AC} = C_{AB}C_{BC}$; wewnętrzne nazwy układów się „skracają”. Iloczyn w złej kolejności to najczęstszy błąd w kinematyce.
+- **Obroty:** $C^\top C = I$ i $\det C = +1$. Odwrócenie obrotu nigdy nie wymaga numerycznego odwracania: $C^{-1} = C^\top$. Transformacje jednorodne też odwraca się wzorem zamkniętym (DECISIONS P4).
+- **Osobliwości:** kwadratowy jakobian z $\det J = 0$ utracił jeden kierunek ruchu; w pobliżu $J^{-1}$ ma ogromne elementy, a prędkości przegubów rosną bez ograniczeń (T2.2). Dla ramienia 2R $\det J = l_1 l_2 \sin q_2$.
+- **Bezwładność:** macierz mas $M(q)$ jest symetryczna i dodatnio określona, więc zawsze $\det M > 0$; obrót tensora bezwładności, $C I C^\top$, zachowuje wyznacznik i wartości własne.
+- **Numeryka:** rozkład QR (Grama–Schmidta lub Householdera) to sposób na stabilne rozwiązywanie zadań najmniejszych kwadratów w kinematyce odwrotnej i kalibracji.
+
+### Typowe błędy
+
+1. **Założenie, że $AB = BA$.** Obroty wokół różnych osi nie są przemienne; $R_z R_x \ne R_x R_z$.
+2. **$(AB)^\top = A^\top B^\top$.** Źle: kolejność się odwraca, $(AB)^\top = B^\top A^\top$.
+3. **Pominięcie znaków** $(-1)^{i+j}$ w dopełnieniach albo zapomnienie o **transpozycji** macierzy dopełnień przy tworzeniu macierzy dołączonej.
+4. **$\det(2A) = 2\det A$.** Źle dla $n > 1$: $\det(2A) = 2^n \det A$.
+5. **„$\det = \pm1$ oznacza ortogonalność”.** $\operatorname{diag}(2;\ 0{,}5)$ ma $\det = 1$ i nie jest ortogonalna.
+6. **Sprawdzanie osobliwości stałym progiem**, np. `abs(det) < 1e-12`. Wyznacznik skaluje się jak $\lVert A\rVert^n$; dobrze uwarunkowana macierz $10^{-6}I_3$ ma $\det = 10^{-18}$. Stosuj test względny, a jeszcze lepiej współczynnik uwarunkowania.
+7. **Liczenie `inv(A) @ b`**, żeby rozwiązać $Ax = b$. `np.linalg.solve(A, b)` jest szybsze i dokładniejsze.
+
+## Przykład obliczeniowy
+
+$A = \begin{bmatrix}0&-1\\1&0\end{bmatrix}$ (obrót o 90°) i $B = \begin{bmatrix}1&0\\0&2\end{bmatrix}$ (rozciągnięcie wzdłuż y dwukrotnie), jak w zadaniu L1.
+
+1. **$AB$, element po elemencie:**
+   - $(1,1)$: wiersz $(0, -1)$ · kolumna $(1, 0)$ $= 0$
+   - $(1,2)$: $(0, -1)\cdot(0, 2) = -2$
+   - $(2,1)$: $(1, 0)\cdot(1, 0) = 1$
+   - $(2,2)$: $(1, 0)\cdot(0, 2) = 0$
+
+   zatem $AB = \begin{bmatrix}0&-2\\1&0\end{bmatrix}$. Tak samo $BA = \begin{bmatrix}0&-1\\2&0\end{bmatrix}$.
+2. **Geometria.** Śledź kwadrat jednostkowy. $AB$ najpierw rozciąga go do $[0,1]\times[0,2]$, potem obraca: wierzchołek $(1,1)$ przechodzi w $(1,2)$, a następnie w $(-2, 1)$. $BA$ najpierw obraca: $(1, 1)$ przechodzi w $(-1, 1)$, potem rozciągnięcie daje $(-1, 2)$. Inne wierzchołki, więc $AB \neq BA$. Komutator wynosi $AB - BA = \begin{bmatrix}0&-1\\-1&0\end{bmatrix}$.
+3. **Wyznaczniki.** $\det A = 0\cdot0 - (-1)\cdot 1 = 1$ (obrót zachowuje pola), $\det B = 2$, a $\det(AB) = 0\cdot 0 - (-2)\cdot 1 = 2 = \det A\,\det B$. Oba iloczyny podwajają pole, choć są różnymi odwzorowaniami.
+4. **Odwrotność wzorem dla $2\times2$.** $(AB)^{-1} = \dfrac12\begin{bmatrix}0&2\\-1&0\end{bmatrix} = \begin{bmatrix}0&1\\-0{,}5&0\end{bmatrix}$. Sprawdzenie: $\begin{bmatrix}0&-2\\1&0\end{bmatrix}\begin{bmatrix}0&1\\-0{,}5&0\end{bmatrix} = \begin{bmatrix}1&0\\0&1\end{bmatrix}$. To samo daje $B^{-1}A^{-1} = \operatorname{diag}(1;\ 0{,}5)\,A^\top$ (kolejność się odwraca).
+5. **Wyznacznik $3\times3$ przez dopełnienia.** Dla $M = \begin{bmatrix}2&1&0\\0&3&0\\1&0&1\end{bmatrix}$ rozwijamy względem wiersza 2, który ma tylko jeden niezerowy element: $\det M = (+1)\cdot 3\cdot\det\begin{bmatrix}2&0\\1&1\end{bmatrix} = 3\cdot 2 = 6$.
+6. **Uwarunkowanie.** Dla $\begin{bmatrix}1&1\\1&1+10^{-10}\end{bmatrix}$ wyznacznik wynosi $10^{-10}$, a $\kappa \approx 4\cdot 10^{10}$. Zmiana $b$ na 11. cyfrze może zmienić $x$ już na pierwszej cyfrze: spodziewaj się około 6 poprawnych cyfr, a nie 16.

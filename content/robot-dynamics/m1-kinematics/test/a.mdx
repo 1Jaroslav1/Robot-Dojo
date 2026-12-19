@@ -1,0 +1,9 @@
+# Test (a): ZYX Euler angles to a quaternion
+
+Implement `euler_zyx_to_quat(z, y, x)`. The inputs are ZYX Euler angles in **radians** (yaw `z`, pitch `y`, roll `x`) with `C = Rz(z)·Ry(y)·Rx(x)`. Return the unit Hamilton quaternion `(w, x, y, z)` of that rotation as a numpy array, with `w ≥ 0`.
+
+The angles you are graded on first: yaw 30°, pitch 20°, roll 10°. Convert them to radians before you call your function.
+
+Hint: the quaternion of a rotation by `a` about a unit axis `u` is `(cos(a/2), sin(a/2)·u)`, and the ZYX order means `q = q_z ⊗ q_y ⊗ q_x`.
+
+**Graded by hidden tests:** the (30°, 20°, 10°) case to 1e-9, pure yaw/pitch/roll, the `w ≥ 0` rule, and 200 random angle sets checked against the rotation matrix `Rz·Ry·Rx`.

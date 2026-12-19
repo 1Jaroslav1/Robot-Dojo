@@ -1,0 +1,218 @@
+{
+  "id": "rd.m4.t4-1",
+  "code": "T4.1",
+  "slug": "joint-space-pd-and-gravity-compensation",
+  "file_slug": "t4-1-joint-space-pd-and-gravity-compensation",
+  "module_id": "rd.m4",
+  "order": 1,
+  "title": "Joint-space PD and gravity compensation",
+  "minutes": 190,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "τ = Kp(q_d − q) − Kd·q̇ + g(q).",
+    "The stability argument (Lyapunov), and the steady-state error without gravity compensation."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can show the steady-state error of plain PD, and that it disappears once gravity compensation is added.",
+      "verified_by": [
+        "task:rd.m4.t4-1.L2",
+        "quiz:rd.m4.t4-1.q2",
+        "quiz:rd.m4.t4-1.q4",
+        "widget:rd.m4.t4-1"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "control-lab",
+    "params": {
+      "mode": "joint-pd",
+      "robot": "2R",
+      "controller": "pd",
+      "gravityCompensationToggle": true,
+      "stepResponsePlot": true
+    },
+    "description": "a 2R arm under gravity with Kp/Kd sliders and a gravity-compensation toggle. Step-response plots show overshoot and settling time."
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m4.t4-1.q1",
+        "prompt": "A pendulum has a 2 kg point mass on a 0.5 m massless rod, with gravity compensated. Choose PD gains for ωn = 6 rad/s and ζ = 1.",
+        "explanation": "I = m l² = 0.5 kg m². Kp = I ωn² = 0.5 · 36 = 18 N m/rad, Kd = 2 ζ I ωn = 2 · 0.5 · 6 = 6 N m s/rad.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          18,
+          6
+        ],
+        "tolerance": 0.01,
+        "answer_labels": [
+          "Kp",
+          "Kd"
+        ]
+      },
+      {
+        "id": "rd.m4.t4-1.q2",
+        "prompt": "A 1 kg point mass on a 0.5 m rod is held horizontal (q_d = 0) by plain PD with Kp = 50 N m/rad and no gravity compensation. Estimate the steady-state error to first order.",
+        "explanation": "At rest Kp e = g(q) ≈ m g l = 4.905 N m, so e ≈ 4.905 / 50 = 0.098 rad (about 5.6°). The exact rest point is slightly smaller because cos q < 1 once the arm sags.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 0.0981,
+        "tolerance": 0.002,
+        "unit": "rad"
+      },
+      {
+        "id": "rd.m4.t4-1.q3",
+        "prompt": "For PD + gravity compensation with V = ½ q̇ᵀ M q̇ + ½ eᵀ Kp e, why does V̇ = −q̇ᵀ Kd q̇ prove convergence to the target?",
+        "explanation": "V̇ is only negative semi-definite: it is zero whenever q̇ = 0. LaSalle's principle adds the missing step: at q̇ = 0 with e ≠ 0 the spring Kp e accelerates the arm, so the only invariant set is the target at rest.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "V̇ ≤ 0 everywhere, and the only motion with V̇ = 0 that the closed loop can sustain is rest at e = 0 (LaSalle)",
+          "V̇ < 0 strictly everywhere, including at rest away from the target",
+          "Because M(q) is constant",
+          "Because Kd makes the system linear"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m4.t4-1.q4",
+        "prompt": "Raising Kp alone (no gravity term, no integral) can make the steady-state error of plain PD under gravity exactly zero.",
+        "explanation": "The error is about Kp⁻¹ g(q): larger Kp shrinks it but never to zero. Gravity compensation or an integral term removes it.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "truefalse",
+        "answer": false
+      },
+      {
+        "id": "rd.m4.t4-1.q5",
+        "prompt": "What problem does anti-windup solve in a PID joint controller?",
+        "explanation": "While saturated, extra integral does not change the torque but accumulates error; once the arm reaches the target the stored integral drives it far past. Clamping or back-calculation stops that.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "The integral keeps growing while the motor is saturated, which causes a large overshoot afterwards",
+          "The derivative term amplifies sensor noise",
+          "The proportional gain is too low to hold the arm",
+          "Gravity compensation becomes wrong when the payload changes"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m4.t4-1.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Critically damped pendulum PD",
+      "statement": "Tune PD for a single pendulum to be critically damped (ζ = 1).",
+      "hints": [
+        "The gravity-compensated loop is I ë + Kd ė + Kp e = 0 with I = m l². Compare it with ë + 2ζωn ė + ωn² e = 0.",
+        "Multiply both normalised gains by I: Kp = I ωn², Kd = 2 ζ I ωn.",
+        "With q measured from +x and gravity along −y, the gravity torque is m g l cos q (largest when the rod is horizontal)."
+      ],
+      "files": {
+        "statement_mdx": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L1.mdx",
+        "starter": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L1_starter.py",
+        "tests_visible": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L1_tests_visible.py",
+        "tests_hidden": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L1_tests_hidden.py",
+        "solution": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m4.t4-1.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Gravity compensation on 2R",
+      "statement": "Add gravity compensation to the 2R arm and measure the error.",
+      "hints": [
+        "Each tip mass contributes its weight times the horizontal lever arm: joint 1 carries both masses, joint 2 only m2 at l2 cos(q1 + q2).",
+        "g(q) = [(m1 + m2) g l1 cos q1 + m2 g l2 cos(q1+q2), m2 g l2 cos(q1+q2)].",
+        "For pd_offset start with e = 0 and repeat e = solve(Kp, gravity(q_d − e)) a few dozen times."
+      ],
+      "files": {
+        "statement_mdx": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L2.mdx",
+        "starter": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L2_starter.py",
+        "tests_visible": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L2_tests_visible.py",
+        "tests_hidden": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L2_tests_hidden.py",
+        "solution": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m4.t4-1.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Lyapunov function plot",
+      "statement": "Show the Lyapunov function V = ½q̇ᵀMq̇ + ½eᵀKp·e and plot it decreasing.",
+      "hints": [
+        "V is a float: 0.5 * dq @ M @ dq + 0.5 * e @ Kp @ e.",
+        "Record V before the loop, then after every step; use the mass matrix at the new q for the new V.",
+        "If V rises noticeably, check the integration order: update dq first, then q with the new dq."
+      ],
+      "files": {
+        "statement_mdx": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L3.mdx",
+        "starter": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L3_starter.py",
+        "tests_visible": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L3_tests_visible.py",
+        "tests_hidden": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L3_tests_hidden.py",
+        "solution": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m4.t4-1.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "PID with anti-windup",
+      "statement": "Add an integral term with anti-windup and compare.",
+      "hints": [
+        "Keep the integral in a dict or list captured by the inner function so it survives between calls.",
+        "Compute the unsaturated u, clip it, then integrate only if u was not clipped or if e has the opposite sign of u.",
+        "Without any integral the arm sags by about m g l cos q_d / Kp, so the integral is needed to pass."
+      ],
+      "files": {
+        "statement_mdx": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L4.mdx",
+        "starter": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L4_starter.py",
+        "tests_visible": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L4_tests_visible.py",
+        "tests_hidden": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L4_tests_hidden.py",
+        "solution": "t4-1-joint-space-pd-and-gravity-compensation/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Tedrake, Robotic Manipulation (MIT 6.4210 notes)",
+      "url": "https://manipulation.csail.mit.edu/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈16 h / 5 topics, rounded to 5 min"
+  ]
+}

@@ -1,0 +1,25 @@
+## Dlaczego to ważne
+
+Ramię Franka wycierające stół albo noga robota ANYmal napierająca na podłoże musi wiedzieć, jakie momenty w przegubach wytwarzają jaką siłę kontaktu. To odwzorowanie opisuje $J^\top$. Właściwości strukturalne równań ruchu sprawiają, że regulatory oparte na pasywności i regulatory impedancyjne są stabilne w sposób dowodliwy: $M$ jest dodatnio określona, a $\dot M - 2C$ jest skośnie symetryczna (antysymetryczna).
+
+## Koncepcja
+
+- **$M(q)$ jest symetryczna i dodatnio określona**, ponieważ energia kinetyczna $\tfrac12\dot q^\top M\dot q$ jest dodatnia dla każdego ruchu.
+- **Skośna symetria.** Jeśli $b = C(q,\dot q)\dot q$, a $C$ zbudowano z symboli Christoffela, to $N = \dot M - 2C$ spełnia $z^\top N z = 0$ dla każdego $z$. W rezultacie bilans energii ma postać $\dot E = \dot q^\top(\tau + J^\top F_{ext})$.
+- **Zewnętrzne siły i momenty (wrench).** Siła $F_{ext}$ (wywierana przez otoczenie na robota) w punkcie o jakobianie $J$ wchodzi do równań jako $J^\top F_{ext}$. Utrzymanie bezruchu wbrew niej wymaga
+
+$$\tau = g(q) - J^\top F_{ext}.$$
+
+- **Elipsoida sił.** Momenty w przegubach $\lVert\tau\rVert \le 1$ dają siły na efektorze końcowym spełniające $F^\top JJ^\top F \le 1$. Jej osie są takie same jak osie elipsoidy prędkości, a długości półosi są odwrotnościami.
+- **Kontakty jako więzy.** $J_c\ddot q + \dot J_c\dot q = 0$, rozwiązywane razem z $M\ddot q + h = \tau + J_c^\top\lambda$.
+
+## Przykład obliczeniowy
+
+Ramię 2R, $l_1 = l_2 = 1$ m, masy punktowe $m_1 = m_2 = 1$ kg, wyprostowane poziomo ($q = 0$), trzyma na końcówce ładunek o masie 1 kg.
+
+1. Grawitacja ramienia: $g(q) = 9.81\,(2\cdot 1 + 1,\ 1) = (29.43,\ 9.81)$ N·m.
+2. Jakobian końcówki dla $q = 0$: $J = \begin{pmatrix}0 & 0\\ 2 & 1\end{pmatrix}$.
+3. Ładunek ciągnie robota w dół: $F_{ext} = (0, -9.81)$ N, zatem $J^\top F_{ext} = (-19.62,\ -9.81)$.
+4. $\tau = g - J^\top F_{ext} = (49.05,\ 19.62)$ N·m.
+
+Sprawdzenie: ładunek dodaje $9.81 \cdot 2$ m w barku i $9.81\cdot 1$ m w łokciu, czyli dokładnie tę różnicę.

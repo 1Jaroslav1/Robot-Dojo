@@ -1,0 +1,31 @@
+Euler-angle controllers break down exactly when a racing or acrobatic drone needs them most: at large tilts and through flips. The geometric controller of Lee, Leok and McClamroch works directly on rotation matrices in SO(3) and recovers from almost any orientation. Implement its attitude part and the map from a desired acceleration to a desired attitude.
+
+### Model
+
+Rotation $R$ maps body to world (z up), $\omega$ is the body angular velocity, $J$ the inertia. With desired attitude $R_d$ and desired rate $\omega_d = 0$:
+
+$$
+e_R = \tfrac12\,(R_d^\top R - R^\top R_d)^\vee,\qquad
+\tau = -k_R\,e_R - k_\Omega\,\omega + \omega \times J\omega
+$$
+
+where $\hat{\cdot}$ builds the skew matrix with $\hat a\,b = a \times b$ and $(\cdot)^\vee$ is its inverse.
+
+Desired attitude from a desired world acceleration $a$ and yaw $\psi$: thrust per unit mass $T = \lVert a + g e_z\rVert$, $b_3 = (a + g e_z)/T$, $b_{1c} = (\cos\psi, \sin\psi, 0)$, $b_2 = \dfrac{b_3 \times b_{1c}}{\lVert b_3 \times b_{1c}\rVert}$, $b_1 = b_2 \times b_3$, $R_d = [b_1\ b_2\ b_3]$.
+
+### Your function
+
+```python
+def hat(w): ...
+def vee(S): ...
+def attitude_error(R, R_d): ...
+def so3_control(R, omega, R_d, J, kR, kW): ...
+def desired_rotation(a_des, yaw, g=9.81):
+    """Returns (R_d, T) with T the thrust per unit mass."""
+```
+
+### What the tests check
+
+- `hat`/`vee` round trip and cross product; $e_R = (\sin 0.3, 0, 0)$ for a 0.3 rad roll; the gyroscopic term is included.
+- `desired_rotation` gives the identity at hover, a 45° pitch for $a = (g, 0, 0)$, and an orthonormal frame whose $b_3$ is along $a + g e_z$ and whose $b_1$ respects the yaw.
+- Large flips: starting 170° rolled, 175° about a skewed axis and 120° pitched, at rest, with $k_R = 1$ and $k_\Omega = 0.2$ the attitude error falls below 2° within 2 s. The angle histories are plotted.

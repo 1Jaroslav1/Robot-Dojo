@@ -1,0 +1,16 @@
+**Design the controller for a 7-DoF arm opening a door.**
+
+A torque-controlled 7-DoF arm (think Franka or KUKA iiwa) has already grasped the handle of an ordinary hinged door. Design the control system that pulls the door open by about 90°. You do not know the exact hinge position or the door's stiffness and friction, and the handle grip is firm but not rigid.
+
+Write one to two pages. Equations, a block diagram and pseudocode are all welcome. Then grade yourself against the rubric shown with this question.
+
+### What a good answer covers
+
+- **The task model.** What the door constrains: which directions the handle can and cannot move in, and what happens if the controller fights the hinge.
+- **The control structure.** Which control law runs in which space (joint, operational, null space), and which tasks have priority.
+- **Interaction.** How the arm stays compliant along constrained directions while it drives the motion along the free one, and how the internal forces stay bounded.
+- **Uncertainty.** How the controller copes with the unknown hinge axis and radius.
+- **Numbers and safety.** Gains, rates, force and torque limits, and what makes the design stable in contact with a stiff environment.
+- **Redundancy.** What the seventh degree of freedom is used for.
+
+You may reuse anything from Modules 2–4: the Jacobian and its pseudo-inverse, inverse dynamics, operational-space control, impedance and hybrid force/position control, and task-priority control.

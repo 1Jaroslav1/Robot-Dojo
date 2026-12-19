@@ -1,0 +1,37 @@
+## Why it matters
+
+A UR5 that glues a seam or a Franka that draws on a whiteboard must follow a path in time, not just reach its end point. Feeding the desired velocity forward and correcting the remaining error with feedback is how industrial arms track such paths to well under a millimetre. Doing the same for orientation needs an error measure that works on rotations, which is where quaternions come in.
+
+## Concept
+
+Given a desired trajectory $x_d(t)$ with velocity $\dot x_d(t)$, the kinematic tracking law is
+
+$$
+\dot q = J^{+}(q)\left(\dot x_d + K\,(x_d - x)\right), \qquad K \gt 0 .
+$$
+
+If the arm follows $\dot q$ exactly, the error $e = x_d - x$ obeys $\dot e = -K e$ and decays exponentially. The feed-forward term $\dot x_d$ does the work; feedback only cleans up drift and integration error.
+
+For orientation, $x_d - x$ makes no sense. Use a rotation error instead. With unit quaternions $\xi_d$ and $\xi$ (Hamilton, $(w, x, y, z)$), the error rotation is
+
+$$
+\xi_e = \xi_d \otimes \xi^{-1}, \qquad \xi^{-1} = (w, -x, -y, -z),
+$$
+
+and its rotation vector $\varphi = \theta\, n$ (with $\xi_e = (\cos\tfrac\theta2,\ n\sin\tfrac\theta2)$) is a world-frame error that plugs into the law with the angular part of $J$:
+
+$$
+\dot q = J^{+}\begin{bmatrix} v_d + K_p (p_d - p) \\ \omega_d + K_o\, \varphi \end{bmatrix}.
+$$
+
+Since $\xi$ and $-\xi$ are the same rotation, flip $\xi_e$ to $w \ge 0$ first so the error takes the short way round.
+
+## Worked example
+
+Current orientation: identity, $\xi = (1, 0, 0, 0)$. Desired: $90°$ about $z$, $\xi_d = (\cos 45°, 0, 0, \sin 45°) \approx (0.7071, 0, 0, 0.7071)$.
+
+$\xi_e = \xi_d \otimes (1, 0, 0, 0) = \xi_d$. Its angle is $\theta = 2\operatorname{atan2}(0.7071, 0.7071) = 90° = 1.5708$ rad about $n = (0, 0, 1)$, so $\varphi = (0, 0, 1.5708)$.
+
+With $K_o = 5$ and $\omega_d = 0$, the commanded angular velocity is $(0, 0, 7.85)$ rad/s. It shrinks as the error closes, with time constant $1/K_o = 0.2$ s.
+
+Position: tracking a circle of radius $0.1$ m at $0.5$ Hz, the feed-forward speed is $2\pi \cdot 0.5 \cdot 0.1 \approx 0.314$ m/s. With $K_p = 20$ a 1 mm drift adds only $0.02$ m/s of correction.

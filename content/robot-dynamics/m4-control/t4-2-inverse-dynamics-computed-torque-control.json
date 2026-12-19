@@ -1,0 +1,229 @@
+{
+  "id": "rd.m4.t4-2",
+  "code": "T4.2",
+  "slug": "inverse-dynamics-computed-torque-control",
+  "file_slug": "t4-2-inverse-dynamics-computed-torque-control",
+  "module_id": "rd.m4",
+  "order": 2,
+  "title": "Inverse dynamics (computed-torque) control",
+  "minutes": 190,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "τ = M(q)(q̈_d + Kd·ė + Kp·e) + b + g.",
+    "This gives linear error dynamics, with gain choice ωn² = Kp and 2ζωn = Kd.",
+    "Robustness to model error."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can track a joint trajectory with a predictable damping ratio.",
+      "verified_by": [
+        "task:rd.m4.t4-2.L1",
+        "task:rd.m4.t4-2.L2",
+        "quiz:rd.m4.t4-2.q1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can show the degradation when mass parameters are wrong by ±20%.",
+      "verified_by": [
+        "task:rd.m4.t4-2.L3"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "control-lab",
+    "params": {
+      "mode": "computed-torque",
+      "controller": "ctc",
+      "payloadChange": true
+    },
+    "description": "Inferred from C.4 Control Lab: Arm + controller selector (PD, PD+g, CTC, OSC, impedance), gain sliders, step & tracking plots, wall contact, payload change"
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m4.t4-2.q1",
+        "prompt": "Computed-torque control with ωn = 10 rad/s and ζ = 1: give Kp and Kd.",
+        "explanation": "Kp = ωn² = 100 s⁻², Kd = 2 ζ ωn = 20 s⁻¹ (the plan's answer).",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          100,
+          20
+        ],
+        "tolerance": 0.000001,
+        "answer_labels": [
+          "Kp",
+          "Kd"
+        ]
+      },
+      {
+        "id": "rd.m4.t4-2.q2",
+        "prompt": "Computed-torque gains for ωn = 5 rad/s and ζ = 0.7?",
+        "explanation": "Kp = 25, Kd = 2 · 0.7 · 5 = 7.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          25,
+          7
+        ],
+        "tolerance": 0.000001,
+        "answer_labels": [
+          "Kp",
+          "Kd"
+        ]
+      },
+      {
+        "id": "rd.m4.t4-2.q3",
+        "prompt": "Critically damped CTC with ωn = 20 rad/s: after how long has a step error decayed to 2 % (solve (1 + ωn t) e^(−ωn t) = 0.02)?",
+        "explanation": "(1 + x) e^(−x) = 0.02 at x ≈ 5.83, so t = 5.83 / 20 ≈ 0.29 s.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 0.292,
+        "tolerance": 0.01,
+        "unit": "s"
+      },
+      {
+        "id": "rd.m4.t4-2.q4",
+        "prompt": "With a perfect model, what do computed-torque error dynamics look like?",
+        "explanation": "Multiplying the PD acceleration by M(q) and adding b + g cancels the arm's dynamics exactly, leaving a decoupled linear system per joint.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "ë + Kd ė + Kp e = 0 on every joint, independent of the configuration",
+          "M(q) ë + Kd ė + Kp e = 0, so the damping depends on the pose",
+          "ė + Kp e = 0 (first order)",
+          "They are nonlinear because b(q, q̇) remains"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m4.t4-2.q5",
+        "prompt": "In computed-torque control the gains Kp and Kd have the units N m/rad and N m s/rad.",
+        "explanation": "They act on the commanded acceleration before it is multiplied by M(q), so they are in s⁻² and s⁻¹.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "truefalse",
+        "answer": false
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m4.t4-2.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Gains for ωn and ζ",
+      "statement": "Choose Kp and Kd for ωn = 10 rad/s and ζ = 1.",
+      "reference_answer": "Kp = 100, Kd = 20",
+      "reference_value": [
+        100,
+        20
+      ],
+      "hints": [
+        "Match ë + Kd ė + Kp e = 0 with ë + 2ζωn ė + ωn² e = 0.",
+        "No inertia appears here: M(q) is already in the control law."
+      ],
+      "files": {
+        "statement_mdx": "t4-2-inverse-dynamics-computed-torque-control/tasks/L1.mdx",
+        "starter": "t4-2-inverse-dynamics-computed-torque-control/tasks/L1_starter.py",
+        "tests_visible": "t4-2-inverse-dynamics-computed-torque-control/tasks/L1_tests_visible.py",
+        "tests_hidden": "t4-2-inverse-dynamics-computed-torque-control/tasks/L1_tests_hidden.py",
+        "solution": "t4-2-inverse-dynamics-computed-torque-control/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m4.t4-2.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Computed-torque on 3-DoF simulator",
+      "statement": "Implement computed-torque control on the 3-DoF simulator.",
+      "hints": [
+        "Turn scalar gains into matrices with Kp * np.eye(n) so one code path handles both.",
+        "Build v = ddq_d + Kd (dq_d − dq) + Kp (q_d − q) first, then tau = M v + b + g.",
+        "If the error follows the right shape but too slowly or with overshoot, check the signs of e and ė."
+      ],
+      "files": {
+        "statement_mdx": "t4-2-inverse-dynamics-computed-torque-control/tasks/L2.mdx",
+        "starter": "t4-2-inverse-dynamics-computed-torque-control/tasks/L2_starter.py",
+        "tests_visible": "t4-2-inverse-dynamics-computed-torque-control/tasks/L2_tests_visible.py",
+        "tests_hidden": "t4-2-inverse-dynamics-computed-torque-control/tasks/L2_tests_hidden.py",
+        "solution": "t4-2-inverse-dynamics-computed-torque-control/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m4.t4-2.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Payload-error robustness study",
+      "statement": "Run a robustness study: sweep the payload error and plot the tracking RMS.",
+      "hints": [
+        "rms_sweep only loops over deltas, calls simulate(delta) and reduces (q − q_d) to one number.",
+        "Use np.sqrt(np.mean((q - q_d) ** 2)) over the whole array, all joints together.",
+        "If the δ = 0 RMS is large, your ctc is wrong, not the sweep: test it on L2 first."
+      ],
+      "files": {
+        "statement_mdx": "t4-2-inverse-dynamics-computed-torque-control/tasks/L3.mdx",
+        "starter": "t4-2-inverse-dynamics-computed-torque-control/tasks/L3_starter.py",
+        "tests_visible": "t4-2-inverse-dynamics-computed-torque-control/tasks/L3_tests_visible.py",
+        "tests_hidden": "t4-2-inverse-dynamics-computed-torque-control/tasks/L3_tests_hidden.py",
+        "solution": "t4-2-inverse-dynamics-computed-torque-control/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m4.t4-2.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Adaptive payload estimation",
+      "statement": "Add online payload estimation (adaptive control, Slotine–Li) and show the recovery.",
+      "hints": [
+        "Write M, C and g of the 2R arm with m2 = 1 and l1, l2 as given, without m1 terms: that is the regressor.",
+        "Check: at rest stretched along +x the regressor is 9.81 · (l1 + l2, l2).",
+        "Compute tau with the old a_hat, then update a_hat with −dt · gamma · (Y @ s)."
+      ],
+      "files": {
+        "statement_mdx": "t4-2-inverse-dynamics-computed-torque-control/tasks/L4.mdx",
+        "starter": "t4-2-inverse-dynamics-computed-torque-control/tasks/L4_starter.py",
+        "tests_visible": "t4-2-inverse-dynamics-computed-torque-control/tasks/L4_tests_visible.py",
+        "tests_hidden": "t4-2-inverse-dynamics-computed-torque-control/tasks/L4_tests_hidden.py",
+        "solution": "t4-2-inverse-dynamics-computed-torque-control/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Tedrake, Robotic Manipulation (MIT 6.4210 notes)",
+      "url": "https://manipulation.csail.mit.edu/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈16 h / 5 topics, rounded to 5 min",
+    "widget inferred from C.4 (control-lab, used in Module 4)",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

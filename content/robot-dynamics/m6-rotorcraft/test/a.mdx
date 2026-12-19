@@ -1,0 +1,24 @@
+Write the mixer of an X-configuration quadrotor in terms of squared rotor speeds, and invert it to find the rotor speeds that realise a requested wrench.
+
+### Model
+
+Same layout as T6.1: body $x$ forward, $y$ left, $z$ up; hubs at $d = L/\sqrt2$; rotor 1 front-right $(+d, -d)$ counter-clockwise, 2 front-left $(+d, +d)$ clockwise, 3 rear-left $(-d, +d)$ counter-clockwise, 4 rear-right $(-d, -d)$ clockwise. Thrust $f_i = k\,\omega_i^2$ along body $+z$, drag torque $b\,\omega_i^2$ against the spin (so a counter-clockwise rotor pushes the body yaw negative).
+
+$$
+\begin{bmatrix} T & \tau_x & \tau_y & \tau_z\end{bmatrix}^\top = M\,\begin{bmatrix}\omega_1^2 & \omega_2^2 & \omega_3^2 & \omega_4^2\end{bmatrix}^\top
+$$
+
+### Your function
+
+```python
+def mixer(L, k, b):
+    """4x4 M with wrench = M @ omega**2."""
+
+def rotor_speeds(wrench, L, k, b):
+    """Rotor speeds (rad/s, non-negative) that produce the wrench. Assume it is feasible."""
+```
+
+### What the tests check
+
+- $M$ for given $L$, $k$, $b$; hover of a 1 kg drone with $k = 6\cdot10^{-6}$ gives four equal speeds of about 639 rad/s.
+- Round trip $M\,\omega^2$ equals the requested wrench, and the sign pattern for roll, pitch and yaw commands.

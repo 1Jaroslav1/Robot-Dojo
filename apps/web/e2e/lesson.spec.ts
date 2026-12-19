@@ -1,0 +1,124 @@
+import { test, expect } from "@playwright/test";
+import { firstAuthoredTask, topics, SUBJECT, L, watchErrors, moduleZero } from "./helpers";
+
+const t11 = topics().find((t) => t.topic.id === "rd.m1.t1-1") ?? topics()[0];
+const lessonUrl = L("en", `/learn/${SUBJECT}/${t11.module}/${t11.topic.slug}/`);
+const lessonUrlPl = L("pl", `/learn/${SUBJECT}/${t11.module}/${t11.topic.slug}/`);
+
+test("lesson page follows the C.3 template", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(lessonUrl);
+  const headings = await page.locator("main h2").allTextContents();
+  const order = ["Why it matters", "Concept", "Interactive widget", "Worked example", "Quick check", "Tasks", "Acceptance criteria", "Further reading"];
+  expect(headings.filter((h) => order.includes(h))).toEqual(order);
+  await expect(page.getByTestId("lesson-header")).toContainText(t11.topic.id === "rd.m1.t1-1" ? "Rotation representations" : "");
+  await expect(page.getByTestId("task")).toHaveCount(4);
+  await expect(page.getByTestId("lab")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(errors).toEqual([]);
+});
+
+test("move a slider in the lesson widget", async ({ page }) => {
+  await page.goto(lessonUrl);
+  const widget = page.getByTestId("lesson-widget");
+  await expect(widget.getByTestId("lab")).toBeVisible();
+  await page.waitForTimeout(500);
+  const slider = widget.locator('input[type="range"]').first();
+  const before = await slider.inputValue();
+  await slider.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(slider).not.toHaveValue(before);
+  // the widget: acceptance criterion ticks after interaction
+  const widgetAc = page.locator('[data-testid="ac-item"]', { hasText: "" }).filter({ has: page.locator("text=widget") });
+  if ((await widgetAc.count()) > 0) await expect(widgetAc.first().locator("text=✓ widget")).toBeVisible();
+});
+
+test("answer a quick check (retry, then correct, explanation shown)", async ({ page }) => {
+  await page.goto(lessonUrl);
+  const qc = page.getByTestId("quick-check");
+  const tf = qc.locator('[data-type="truefalse"]').first();
+  // T1.1 q3: Euler-angle rates equal the angular velocity -> false
+  await tf.getByLabel("True").check();
+  await tf.getByRole("button", { name: /check/i }).click();
+  await expect(tf.getByRole("status")).toHaveText(/not quite/i);
+  await tf.getByLabel("False").check();
+  await tf.getByRole("button", { name: /check/i }).click();
+  await expect(tf.getByRole("status")).toHaveText("Correct");
+  await expect(tf.getByTestId("explanation")).toBeVisible();
+
+  const numeric = qc.locator('[data-qid="rd.m1.t1-1.q1"]');
+  if (await numeric.count()) {
+    const inputs = numeric.locator("input");
+    for (const [i, v] of ["sqrt(2)/2", "0", "0", "0.7071"].entries()) await inputs.nth(i).fill(v);
+    await numeric.getByRole("button", { name: /check/i }).click();
+    await expect(numeric.getByRole("status")).toHaveText("Correct");
+  }
+  // the answer is persisted: reload shows "done"
+  await page.reload();
+  await expect(page.getByTestId("quick-check").locator('[data-type="truefalse"]').first().getByText("done")).toBeVisible();
+});
+
+test("submit a task (Pyodide)", async ({ page }) => {
+  test.setTimeout(240_000);
+  const task = firstAuthoredTask();
+  await page.goto(task!.url);
+  const card = page.locator(`[data-task-id="${task!.taskId}"]`);
+  await expect(card).toHaveAttribute("data-available", "true");
+  await card.getByTestId("task-submit").click();
+  await expect(card.getByTestId("test-results")).toBeVisible({ timeout: 200_000 });
+  await expect(card.getByTestId("test-result").first()).toBeVisible();
+});
+
+test("Polish lesson: C.3 sections in Polish, widget between Koncepcja and Przykład obliczeniowy", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(lessonUrlPl);
+  await expect(page.locator("html")).toHaveAttribute("lang", "pl");
+  const headings = await page.locator("main h2").allTextContents();
+  const order = ["Dlaczego to ważne", "Koncepcja", "Widżet interaktywny", "Przykład obliczeniowy", "Szybki sprawdzian", "Zadania", "Kryteria akceptacji", "Dalsza lektura"];
+  expect(headings.filter((h) => order.includes(h))).toEqual(order);
+  // the Polish lesson text was split into its sections (not all in "Dlaczego to ważne")
+  const hasPl = (await page.getByTestId("not-translated").filter({ hasText: "lekcji" }).count()) === 0;
+  if (hasPl) {
+    await expect(page.locator("#concept .prose-rd")).not.toBeEmpty();
+    await expect(page.locator("#worked-example .prose-rd")).not.toBeEmpty();
+  }
+  await expect(page.locator("#widget").getByTestId("lab")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(errors).toEqual([]);
+});
+
+test("Polish quick check works (Prawda/Fałsz, Sprawdź, decimal comma)", async ({ page }) => {
+  await page.goto(lessonUrlPl);
+  const qc = page.getByTestId("quick-check");
+  const tf = qc.locator('[data-type="truefalse"]').first();
+  await tf.getByLabel("Prawda").check();
+  await tf.getByRole("button", { name: /sprawdź/i }).click();
+  await expect(tf.getByRole("status")).toHaveText(/niezupełnie/i);
+  await tf.getByLabel("Fałsz").check();
+  await tf.getByRole("button", { name: /sprawdź/i }).click();
+  await expect(tf.getByRole("status")).toHaveText("Dobrze");
+  await expect(tf.getByTestId("explanation")).toContainText("Odpowiedź:");
+
+  const numeric = qc.locator('[data-qid="rd.m1.t1-1.q1"]');
+  if (await numeric.count()) {
+    const inputs = numeric.locator("input");
+    for (const [i, v] of ["sqrt(2)/2", "0", "0", "0,7071"].entries()) await inputs.nth(i).fill(v);
+    await numeric.getByRole("button", { name: /sprawdź/i }).click();
+    await expect(numeric.getByRole("status")).toHaveText("Dobrze");
+  }
+});
+
+test("Module 0 page lists the diagnostic, refresher lessons, test and project", async ({ page }) => {
+  const m0 = moduleZero();
+  for (const locale of ["en", "pl"] as const) {
+    const errors = watchErrors(page);
+    await page.goto(L(locale, `/learn/${SUBJECT}/${m0!.slug}/`));
+    await expect(page.getByTestId("module-diagnostic")).toBeVisible();
+    if (m0!.topics.length) await expect(page.getByTestId("topic-list").locator("li")).toHaveCount(m0!.topics.length);
+    if (m0!.test) await expect(page.getByTestId("module-test-link")).toBeVisible();
+    if (m0!.project) await expect(page.getByTestId("module-project-link")).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    expect(errors).toEqual([]);
+  }
+});

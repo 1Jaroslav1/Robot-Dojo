@@ -1,0 +1,13 @@
+### PID z anti-windup (opcjonalne)
+
+Wahadło z L1 ($m = 1$ kg, $l = 0.5$ m) **nie** ma teraz kompensacji grawitacji, a jego silnik nasyca się przy $\pm\tau_{max}$. Człon całkujący może usunąć uchyb od grawitacji, ale gdy silnik jest w nasyceniu, naiwny integrator „nawija się” (windup) i ramię mocno przeregulowuje (w teście nawet przechodzi przez górne położenie).
+
+Napisz `make_pid(Kp, Ki, Kd, tau_max, dt)`, która zwraca funkcję `step(q, dq, q_d) -> tau` dla jednego przegubu, wywoływaną raz na każde `dt`:
+
+$$
+u = K_p e + K_i \textstyle\int e\,dt - K_d\dot q,\qquad \tau = \mathrm{clip}(u, -\tau_{max}, \tau_{max}),
+$$
+
+z mechanizmem anti-windup: na przykład wstrzymaj całkowanie w nasyceniu, chyba że uchyb wyprowadza $u$ z nasycenia (clamping), albo użyj metody back-calculation. Stan całki przechowuj wewnątrz domknięcia (closure).
+
+**Testy ukryte:** wymach od −90° do 45° przy $K_p = 20$, $K_i = 30$, $K_d = 2$, $\tau_{max} = 6$ N m oraz drugi przypadek. Zawsze $|\tau| \le \tau_{max}$, uchyb końcowy poniżej 2 mrad po 4 s, przeregulowanie poniżej 0.3 rad i poniżej jednej czwartej przeregulowania naiwnego PID.

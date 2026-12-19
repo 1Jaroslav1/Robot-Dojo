@@ -1,0 +1,11 @@
+# L3: UR5 singularities via SVD
+
+The starter gives you `ur5_jacobian(q)` (classic DH, world frame). Find the UR5's singularities numerically.
+
+Implement:
+
+- `sigma_min(J)`: the smallest singular value.
+- `lost_direction(J)`: the unit end-effector direction (6-vector) that is lost or nearly lost, the left singular vector of the smallest singular value.
+- `find_singular_angles(q, joint, n=720, tol=1e-6)`: keep all joints of `q` fixed except index `joint`, scan that joint over `np.linspace(-np.pi, np.pi, n, endpoint=False)`, and return a sorted list of angles in $[-\pi, \pi)$ where $\sigma_{\min} = 0$. Refine every local minimum of the scan (golden-section search or similar) and keep it only if $\sigma_{\min} \lt$ `tol` there; return each singular angle once (to within $10^{-4}$ rad; $-\pi$ and $\pi$ count as the same angle).
+
+Then use it. The scan returns every singular angle along the chosen joint: along index 2 these include the **elbow** singularity ($q_3 = 0$ or $\pi$), along index 4 the **wrist** singularity ($q_5 = 0$ or $\pi$), and along index 1, with the elbow and wrist away from theirs, only **shoulder** singularities. Joint index 0 never changes the rank. The tests compare your angles with the roots of the UR5's $\det J$.

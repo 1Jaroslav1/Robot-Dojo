@@ -1,0 +1,246 @@
+{
+  "id": "rd.m0.t0-6",
+  "code": "T0.6",
+  "slug": "ordinary-differential-equations-and-numerical-integration",
+  "file_slug": "t0-6-ordinary-differential-equations-and-numerical-integration",
+  "module_id": "rd.m0",
+  "order": 6,
+  "title": "Ordinary differential equations and numerical integration",
+  "minutes": 90,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "first- and second-order ODEs, writing a second-order ODE as a first-order system, the linear ODE ẋ = ax and its exponential solution, stability of ẋ = Ax from the eigenvalues of A, and the explicit Euler, semi-implicit Euler and RK4 integrators with their error order and stability."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can solve ẋ = ax and ẍ + 2ζωẋ + ω²x = 0 analytically and read off stability and damping.",
+      "verified_by": [
+        "task:rd.m0.t0-6.L1",
+        "quiz:rd.m0.t0-6.q2"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can turn a second-order ODE into a first-order system and integrate it with Euler and RK4.",
+      "verified_by": [
+        "task:rd.m0.t0-6.L2",
+        "widget:rd.m0.t0-6"
+      ]
+    },
+    {
+      "id": "ac3",
+      "text": "You can measure the order of an integrator from a convergence plot.",
+      "verified_by": [
+        "task:rd.m0.t0-6.L3"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "dynamics-lab",
+    "params": {
+      "mode": "integrator-compare",
+      "system": "pendulum",
+      "integrators": [
+        "explicit-euler",
+        "semi-implicit-euler",
+        "rk4"
+      ],
+      "dtSlider": true,
+      "energyPlot": true
+    },
+    "description": "a single pendulum in the Dynamics Lab with an integrator selector and a dt slider, so you can watch explicit Euler gain energy."
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m0.t0-6.q1",
+        "prompt": "For ẋ = Ax with A = [[0, 1], [−4, −1]], give the real part of the eigenvalues and the positive imaginary part (the damped oscillation frequency in rad/s).",
+        "explanation": "det(λI − A) = λ² + λ + 4 = 0 gives λ = −0.5 ± i·√15/2 = −0.5 ± 1.936i. The negative real part means the system is stable (the oscillation decays as e^(−0.5t)).",
+        "status": "ready",
+        "source_text": "Is ẋ = Ax with A = [[0, 1],[−4, −1]] stable? Answer: yes, both eigenvalues have real part −0.5.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          -0.5,
+          1.93649167
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "Re λ",
+          "Im λ"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-6.q2",
+        "prompt": "For ẍ + 2ẋ + 16x = 0, give the natural frequency ω (rad/s) and the damping ratio ζ.",
+        "explanation": "Compare with ẍ + 2ζωẋ + ω²x = 0: ω² = 16 gives ω = 4, and 2ζω = 2 gives ζ = 2/8 = 0.25 (underdamped, it oscillates). ζ is not the coefficient 2 divided by 2.",
+        "status": "ready",
+        "source_text": "For ẍ + 4ẋ + 4x = 0, give the damping ratio ζ. Answer: 1.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          4,
+          0.25
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "ω",
+          "ζ"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-6.q3",
+        "prompt": "You halve the time step of an RK4 simulation (fixed final time, error dominated by truncation). By roughly what factor does the global error shrink?",
+        "explanation": "RK4 has global error order 4: E ≈ C·Δt⁴, so halving Δt divides the error by 2⁴ = 16. Explicit Euler (order 1) would only halve it.",
+        "status": "ready",
+        "source_text": "What is the global error order of RK4? Answer: 4.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 16,
+        "tolerance": 0.5
+      },
+      {
+        "id": "rd.m0.t0-6.q4",
+        "prompt": "Take one semi-implicit (symplectic) Euler step of ẍ = −x from x = 1, v = 0 with Δt = 0.1: update v first, then x with the new v. Give the new (x, v).",
+        "explanation": "v₁ = v₀ + Δt·(−x₀) = −0.1, then x₁ = x₀ + Δt·v₁ = 1 − 0.01 = 0.99. Explicit Euler would use the old v and leave x at 1.0; the new-velocity update is what keeps the energy bounded.",
+        "status": "ready",
+        "source_text": "One explicit Euler step of ẋ = −x from x = 1 with dt = 0.1 gives what value? Answer: 0.9.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          0.99,
+          -0.1
+        ],
+        "tolerance": 0.0001,
+        "answer_labels": [
+          "x",
+          "v"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-6.q5",
+        "prompt": "What is the largest time step (in s) for which explicit Euler stays stable on ẋ = −50x?",
+        "explanation": "Each step multiplies x by (1 − 50Δt). Stability needs |1 − 50Δt| ≤ 1, i.e. Δt ≤ 2/50 = 0.04 s. At Δt = 0.05 the factor is −1.5 and the numbers oscillate and grow, although the true solution decays.",
+        "status": "ready",
+        "source_text": "True or false: explicit Euler is stable for ẋ = −50x with dt = 0.05. Answer: false.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 0.04,
+        "tolerance": 0.0001,
+        "unit": "s"
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m0.t0-6.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Solve ẋ = −2x",
+      "statement": "Solve ẋ = −2x with x(0) = 3 and evaluate x(1).",
+      "reference_answer": "3e⁻² ≈ 0.406",
+      "reference_value": 0.40600585,
+      "hints": [
+        "Separate variables: dx/x = a·dt, so ln x = a·t + C and x(t) = x₀·e^(at).",
+        "Solve x₀·e^(at) = frac·x₀ for t: t = ln(frac)/a (positive, because both are negative).",
+        "One Euler step multiplies x by (1 + a·Δt); a loop of n steps is enough."
+      ],
+      "files": {
+        "statement_mdx": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L1.mdx",
+        "starter": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L1_starter.py",
+        "tests_visible": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L1_tests_visible.py",
+        "tests_hidden": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L1_tests_hidden.py",
+        "solution": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-6.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Euler vs RK4 on an oscillator",
+      "statement": "Integrate a damped oscillator with explicit Euler and RK4 and compare both with the analytic solution.",
+      "hints": [
+        "oscillator_rhs returns an inner function f(t, s) that unpacks x, v = s and returns np.array([v, −2ζωv − ω²x]).",
+        "Allocate s = np.zeros((n + 1, len(s0))), set s[0] = s0 and fill row k + 1 from row k; RK4 evaluates f at t, t + Δt/2 (twice) and t + Δt.",
+        "Overdamped case: r₁,₂ = −ζω ± ω√(ζ² − 1); from c₁ + c₂ = x₀ and r₁c₁ + r₂c₂ = v₀ you get c₁ = (v₀ − r₂x₀)/(r₁ − r₂)."
+      ],
+      "files": {
+        "statement_mdx": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L2.mdx",
+        "starter": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L2_starter.py",
+        "tests_visible": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L2_tests_visible.py",
+        "tests_hidden": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L2_tests_hidden.py",
+        "solution": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-6.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Convergence order and stability",
+      "statement": "Make a convergence plot (error at t = 1 against dt) for Euler and RK4 and fit the slopes 1 and 4. Find the largest stable dt of explicit Euler for ẋ = −50x and explain it with the stability region.",
+      "hints": [
+        "errors_at_T: n = int(round(T/dt)) steps for each dt; the slope of log(error) against log(dt) from np.polyfit is the order.",
+        "For a complex eigenvalue λ = a + ib with a < 0: |1 + λΔt|² = (1 + aΔt)² + (bΔt)² ≤ 1 gives Δt ≤ −2a/(a² + b²). Take the minimum over all eigenvalues.",
+        "Bisection on x in [0, 10]: keep lo where |R(−x)| ≤ 1 and hi where it is > 1; the answer is lo/|λ| (about 2.785/|λ|)."
+      ],
+      "files": {
+        "statement_mdx": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L3.mdx",
+        "starter": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L3_starter.py",
+        "tests_visible": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L3_tests_visible.py",
+        "tests_hidden": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L3_tests_hidden.py",
+        "solution": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-6.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Adaptive RK45 on a stiff ODE",
+      "statement": "Implement adaptive RK45 (Dormand–Prince) with step-size control. Compare its number of steps with fixed-step RK4 on a stiff van der Pol oscillator (μ = 100), and explain why an implicit method is needed there.",
+      "hints": [
+        "Stage i uses x + h·Σ_j A[i][j]·k_j over the stages already computed; store the k's in a list and finish with x5 = x + h·(B5 @ K) and err = h·((B5 − B4) @ K).",
+        "Clip h = min(h, t1 − t) before each attempt; on rejection keep t and x and only shrink h.",
+        "Stiff case: the accepted step stays near 3.3/|λ| whatever rtol you choose; that limit comes from stability, which is why implicit methods (stable for every Δt when Re λ < 0) are used for stiff contacts."
+      ],
+      "files": {
+        "statement_mdx": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L4.mdx",
+        "starter": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L4_starter.py",
+        "tests_visible": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L4_tests_visible.py",
+        "tests_hidden": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L4_tests_hidden.py",
+        "solution": "t0-6-ordinary-differential-equations-and-numerical-integration/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "MIT 18.03 Differential Equations (OCW)",
+      "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/",
+      "note": "linear ODEs, damping, systems and stability"
+    },
+    {
+      "title": "Hairer, Nørsett & Wanner, Solving Ordinary Differential Equations I",
+      "url": "https://link.springer.com/book/10.1007/978-3-540-78862-1",
+      "note": "Runge–Kutta methods, order, step-size control"
+    },
+    {
+      "title": "Dormand & Prince (1980), A family of embedded Runge–Kutta formulae",
+      "url": "https://doi.org/10.1016/0771-050X(80)90013-3",
+      "note": "the RK45 pair behind ode45"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 8 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

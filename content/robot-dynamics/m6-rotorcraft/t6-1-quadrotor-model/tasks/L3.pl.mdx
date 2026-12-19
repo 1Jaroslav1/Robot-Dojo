@@ -1,0 +1,27 @@
+Napisz symulator o 6 stopniach swobody, na którym opiera się każde kolejne zadanie z kwadrokopterem: jeden krok całkowania równań bryły sztywnej, z orientacją zapisaną jako kwaternion jednostkowy.
+
+### Model
+
+Stan (13 liczb): położenie $p$ (układ świata), prędkość $v$ (układ świata), kwaternion $q = (w, x, y, z)$ (konwencja Hamiltona, z układu korpusu do układu świata), prędkość kątowa $\omega$ (układ korpusu).
+
+$$
+\dot p = v,\qquad \dot v = \frac{T}{m}\,C(q)\,e_z - g\,e_z,\qquad \dot q = \tfrac12\, q \otimes (0, \omega),\qquad J\dot\omega = \tau - \omega \times J\omega
+$$
+
+$[T, \tau_x, \tau_y, \tau_z] = A f$ z macierzą alokacji konfiguracji X z L2 (wirnik 1 przedni prawy CCW — przeciwnie do ruchu wskazówek zegara, 2 przedni lewy CW — zgodnie z ruchem wskazówek zegara, 3 tylny lewy CCW, 4 tylny prawy CW, piasty w $d = L/\sqrt2$, współczynnik odchylenia $c$). `params` to słownik z kluczami `m`, `g`, `J` (3×3), `L`, `c`.
+
+Wykonaj jeden krok klasycznej metody Rungego–Kutty 4. rzędu i na końcu ponownie znormalizuj kwaternion. Jawna metoda Eulera jest zbyt niedokładna dla poniższych tolerancji.
+
+### Twoja funkcja
+
+```python
+def step(state, f, params, dt):
+    """One RK4 step. state: 13-vector [p, v, q(w,x,y,z), omega_body]; f: 4 rotor thrusts (N).
+    Returns the next 13-vector with a unit quaternion."""
+```
+
+### Co sprawdzają testy
+
+- Równe siły ciągu $mg/4$ utrzymują drona w miejscu; zerowy ciąg daje swobodny spadek $z = -\tfrac12 g t^2$.
+- Sam moment odchylenia rozpędza obrót korpusu z przyspieszeniem $\tau_z/J_{zz}$, a stała prędkość kątowa korpusu daje dokładny kwaternion $q(t) = (\cos\tfrac{\omega t}{2}, \dots)$.
+- Przechylony dron przyspiesza w bok we właściwym kierunku, kwaternion pozostaje jednostkowy, a losowy lot z koziołkowaniem zgadza się z całkowaniem referencyjnym z dokładnością do $10^{-4}$.

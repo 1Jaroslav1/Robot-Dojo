@@ -1,0 +1,18 @@
+# L4: Wektoryzowana kinematyka prosta i jakobiany płaskiego ramienia 3R dla partii konfiguracji
+
+Planer oparty na próbkowaniu albo środowisko uczenia ze wzmocnieniem oblicza kinematykę prostą dla milionów konfiguracji. Tutaj piszesz kinematykę prostą i jej jakobian od razu dla całej partii (batch).
+
+Ramię jest płaskie, ma przeguby obrotowe i długości członów `L = (l1, l2, l3)`. Dla jednej konfiguracji `q = (q1, q2, q3)` bezwzględne kąty członów to `θ = (q1, q1+q2, q1+q2+q3)` oraz
+
+`x = Σ l_i cos θ_i`,  `y = Σ l_i sin θ_i`,  `φ = q1 + q2 + q3`.
+
+`Q` ma kształt `(N, 3)`, jedna konfiguracja w każdym wierszu. Zaimplementuj:
+
+- `fk_3r_batch(Q, L)`: kształt `(N, 3)`, wiersze `(x, y, φ)`. Użyj `np.cumsum(Q, axis=1)` i rozgłaszania (broadcasting) z `L`; bez pętli Pythona.
+- `joint_positions_batch(Q, L)`: kształt `(N, 4, 2)`: podstawa `(0, 0)`, łokieć, nadgarstek i koniec ramienia dla każdej konfiguracji (sumy skumulowane wektorów członów). Bez pętli.
+- `jacobian_3r_batch(Q, L)`: kształt `(N, 3, 3)`, analityczny jakobian `(x, y, φ)` względem `q`. Kolumna j wierszy pozycji to pochodna końca ramienia względem `q_j`: ruszają się tylko człony j, j+1, …, więc jest to `(−Σ_{i≥j} l_i sin θ_i, Σ_{i≥j} l_i cos θ_i)` (odwrócona suma skumulowana). Ostatni wiersz to `(1, 1, 1)`. Bez pętli.
+- `fd_jacobian_batch(Q, L, h=1e-6)`: ten sam jakobian przez **różnice centralne** dla całej partii: dla każdego przegubu j wywołaj `fk_3r_batch` na `Q ± h·e_j` (łącznie 2·3 wywołania). Pętla po 3 przegubach jest dozwolona, pętla po N konfiguracjach nie.
+
+Następnie zmierz czas `fk_3r_batch` dla N = 100 000 w porównaniu z pętlą Pythona i ogranicz tablice tymczasowe operacjami w miejscu (`out=`, `+=`). Przyspieszenie jest dla ciebie; oceniana jest poprawność i brak pętli.
+
+**Co jest testowane:** kinematyka prosta, położenia przegubów i analityczny jakobian w porównaniu z obliczeniem dla każdej konfiguracji osobno na 200 losowych konfiguracjach ze stałym ziarnem, kształty dla N = 1 i N = 100 000, analityczny jakobian w porównaniu z twoim jakobianem z różnic skończonych z dokładnością 1e-6, to, że `fd_jacobian_batch` wywołuje `fk_3r_batch` dokładnie 6 razy niezależnie od N, w konfiguracji wyprostowanej (`q2 = q3 = 0`) rząd 1 wierszy pozycji i rząd 2 pełnego jakobianu oraz brak pętli Pythona w `fk_3r_batch`, `joint_positions_batch` i `jacobian_3r_batch`.

@@ -1,0 +1,21 @@
+Robot stojący nieruchomo na trzech stopach jest statycznie stabilny, gdy rzut jego środka masy na podłoże leży wewnątrz trójkąta podparcia. Napisz ten test, a także zapas stabilności: o ile środek masy może się przesunąć, zanim opuści trójkąt.
+
+### Model
+
+- Położenia mogą być podane w 2D $(x, y)$ lub w 3D $(x, y, z)$; znaczenie mają tylko $x$ i $y$ (płaskie podłoże, grawitacja $-z$).
+- Wierzchołki trójkąta mogą być podane zgodnie z ruchem wskazówek zegara lub przeciwnie.
+- Zapas: odległość ze znakiem od środka masy do najbliższej prostej zawierającej krawędź — dodatnia wewnątrz, ujemna na zewnątrz, zero na krawędzi.
+
+### Twoja funkcja
+
+```python
+def stability_margin(com, tri):
+    """Signed distance (m) from the CoM projection to the nearest edge of the triangle."""
+
+def com_in_triangle(com, tri):
+    """True when the CoM projection is inside the triangle or on its border."""
+```
+
+### Co sprawdzają testy
+
+Przypadki wewnątrz, na zewnątrz i na krawędzi, obie kolejności wierzchołków, dane wejściowe w 3D oraz zapasy w porównaniu z odległościami policzonymi ręcznie.

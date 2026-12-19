@@ -1,0 +1,29 @@
+Spraw, aby płaski czworonóg poruszał się kłusem do przodu z prędkością 0.3 m/s. To klasyczny przepis: harmonogram chodu (gait scheduler) mówi, które stopy są na ziemi, regulator fazy podporu zamienia żądany wektor sił i momentów korpusu (wrench) na siły stóp respektujące tarcie, a reguła rozmieszczania kroków stawia przenoszone stopy tak, aby nogi pozostawały pod korpusem.
+
+### Model (symulator dostarczony w pliku startowym)
+
+Płaski czworonóg jako pojedyncza bryła sztywna (9 kg, moment bezwładności względem osi pochylenia 0.12 kg·m²) z nogami o pomijalnej masie, x do przodu, z w górę. Stan `state = [x, z, theta, vx, vz, omega]`; `theta` jest dodatnie przeciwnie do ruchu wskazówek zegara (przód w górę). Biodra są umieszczone w odległości $\pm 0.19$ m wzdłuż korpusu, nominalna wysokość środka masy $z_0 = 0.30$ m, maksymalna długość nogi 0.38 m, współczynnik tarcia $\mu = 0.6$. Wszystkie liczby są w słowniku `TROT`.
+
+`simulate_trot(stance_forces, footstep, v_des, T, P=TROT, push=None)` uruchamia chód kłusem (pary przekątne, 0.18 s podporu, 0.18 s przenoszenia) z krokiem 2 ms:
+
+- w każdym kroku wywołuje `stance_forces(state, feet, stance, v_des, P)`, która zwraca tablicę (4, 2) sił podłoża $(f_x, f_z)$ działających na robota; wpisy nóg w fazie przenoszenia są ignorowane;
+- w każdym kroku fazy przenoszenia wywołuje `footstep(state, hip_x, t_left, v_des, P)`, aby uzyskać współrzędną $x$ postawienia tej stopy ($t_{left}$ = czas do postawienia); przenoszona stopa porusza się do niej po funkcji sklejanej;
+- korpus spełnia $m\ddot{\mathbf c} = \sum f_i - m g\,\hat z$ oraz $I\ddot\theta = \sum (p_i - c)\times f_i$.
+
+Robot **upada**, gdy siła w fazie podporu wyjdzie poza stożek tarcia ($f_z \ge 0$, $|f_x| \le \mu f_z$, $f_z \le 250$ N), noga podporowa jest dłuższa niż 0.38 m, wysokość korpusu wyjdzie poza $[0.15, 0.43]$ m albo $|\theta| > 0.5$ rad. Słownik wyniku zawiera `fell`, `reason` oraz zapisy `t`, `x`, `z`, `theta`, `vx`.
+
+### Twoja funkcja
+
+```python
+def stance_forces(state, feet, stance, v_des, P):
+    """(4, 2) ground forces on the robot for the stance feet (zeros for swing feet)."""
+
+def footstep(state, hip_x, t_left, v_des, P):
+    """Touch-down x of a swing foot."""
+```
+
+Proponowana struktura: prawo PD daje żądany wektor sił i momentów $W = (m k_v(v_{des} - v_x),\; m(g + k_z(z_0 - z) - d_z v_z),\; I(-k_\theta\theta - d_\theta\omega))$; rozwiąż $A f = W$ dla stóp podporowych metodą najmniejszych kwadratów i przeskaluj lub obetnij każdą siłę tak, aby mieściła się w swoim stożku tarcia. Pierwsza reguła rozmieszczania kroków: położenie biodra w chwili postawienia stopy plus połowa długości podporu, $x = x_{hip} + v_x t_{left} + v_x T_{stance}/2$.
+
+### Co sprawdzają testy
+
+Przebieg trwający 6 s, startujący ze spoczynku: robot się nie przewraca, jego średnia prędkość do przodu w ostatnich 2 s wynosi $0.3 \pm 0.03$ m/s, a wysokość mieści się w granicach 2 cm od $z_0$.

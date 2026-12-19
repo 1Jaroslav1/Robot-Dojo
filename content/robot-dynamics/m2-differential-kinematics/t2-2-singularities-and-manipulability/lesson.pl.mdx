@@ -1,0 +1,31 @@
+## Dlaczego to ważne
+
+UR5, który ma przeprowadzić narzędzie po prostej przez punkt, w którym osie jego nadgarstka się pokrywają, nagle zacznie obracać przeguby 4 i 6 z ogromnymi prędkościami. To są konfiguracje osobliwe: jakobian traci rząd i niektórych kierunków ruchu efektora końcowego nie da się w ogóle uzyskać. Wiedza o tym, gdzie leżą osobliwości (singularities) i jak blisko jesteś jednej z nich, pozwala sterownikowi zwolnić albo je ominąć.
+
+## Koncepcja
+
+W konfiguracji osobliwej jakobian traci rząd. Dla kwadratowego $J$ oznacza to $\det J = 0$. W ogólnym przypadku użyj rozkładu według wartości osobliwych (SVD)
+
+$$
+J = U \Sigma V^\top, \qquad \Sigma = \operatorname{diag}(\sigma_1 \ge \dots \ge \sigma_m \ge 0).
+$$
+
+Kolumny $u_i$ macierzy $U$ to kierunki ruchu efektora końcowego, a $\sigma_i$ mówi, ile prędkości efektora wzdłuż $u_i$ daje jednostkowa prędkość przegubów. Gdy $\sigma_m \to 0$, kierunek $u_m$ zostaje utracony: żadna prędkość przegubów nie poruszy efektorem w tę stronę.
+
+Obraz kuli jednostkowej $\lVert\dot q\rVert \le 1$ to **elipsoida manipulowalności** (manipulability ellipsoid) o półosiach $\sigma_i u_i$. Jej objętość jest proporcjonalna do **wskaźnika manipulowalności**
+
+$$
+w(q) = \sqrt{\det\left(J J^\top\right)} = \sigma_1 \sigma_2 \cdots \sigma_m .
+$$
+
+Dla płaskiego ramienia 2R $\det J = l_1 l_2 \sin q_2$, więc jest ono osobliwe dokładnie wtedy, gdy $q_2 = 0$ (wyprostowane) lub $q_2 = \pi$ (złożone), niezależnie od $q_1$. UR5 ma trzy rodzaje osobliwości: **łokcia** ($\sin q_3 = 0$), **nadgarstka** ($\sin q_5 = 0$, osie 4 i 6 współliniowe) oraz **barku** (punkt nadgarstka leży na osi przegubu 1).
+
+## Przykład obliczeniowy
+
+Ramię 2R, $l_1 = 1$, $l_2 = 0.5$.
+
+W $q = (0, 90°)$: $J = \begin{bmatrix} -0.5 & -0.5 \\ 1 & 0 \end{bmatrix}$, $\det J = 0.5 = l_1 l_2 \sin 90°$, więc $w = 0.5$.
+
+W $q = (0, 10°)$: $\det J = 0.5 \sin 10° \approx 0.087$. Wartości osobliwe $J$ wynoszą około $1.49$ i $0.058$. Mała odpowiada $u_2 \approx (1, 0.05)$, czyli prawie kierunkowi promieniowemu: niemal wyprostowane ramię ledwo może przesunąć chwytak dalej na zewnątrz albo z powrotem do środka, choć wciąż może zamiatać nim na boki z prędkością około $1.49$ m/s na rad/s.
+
+W $q = (0, 0)$: $\sigma_2 = 0$ i $w = 0$. Kierunek promieniowy $u_2 = (1, 0)$ jest całkowicie utracony.

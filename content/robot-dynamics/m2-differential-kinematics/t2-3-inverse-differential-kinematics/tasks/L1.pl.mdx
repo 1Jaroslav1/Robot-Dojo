@@ -1,0 +1,5 @@
+# L1: Ręczne odwrócenie jakobianu 2R
+
+Weź jakobian 2R z T2.1 i odwróć go symbolicznie regułą dla macierzy $2 \times 2$: $\begin{bmatrix} a & b \\ c & d \end{bmatrix}^{-1} = \frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix}$. Uprość wyznacznik (zob. T2.2).
+
+Zaimplementuj `inverse_jacobian_2r(q, l1=1.0, l2=1.0)` na podstawie swojej postaci zamkniętej (bez `np.linalg.inv`) i zgłaszaj `ValueError`, gdy $|\sin q_2| \lt 10^{-9}$. Ustaw `JINV_GIVEN` na jej wartość w $q = (0, 90°)$, $l_1 = l_2 = 1$.

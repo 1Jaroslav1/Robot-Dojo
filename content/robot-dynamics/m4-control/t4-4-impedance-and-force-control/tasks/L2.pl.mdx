@@ -1,0 +1,15 @@
+### Sterowanie impedancyjne w przestrzeni swobodnej
+
+Zamień ramię 2R z T4.1 ($l = (0.6, 0.4)$ m, masy na końcach członów (2, 1) kg) w sprężynę z tłumikiem na końcówce.
+
+Napisz `impedance_controller(q, dq, x0, model, K, D)`, która zwraca
+
+$$
+\tau = J^\top\big(K(x_0 - x) - D\,J\dot q\big) + g(q),
+$$
+
+korzystając z `model["J"](q)` (2×2), `model["fk"](q)` i `model["g"](q)`. `K` i `D` mają wymiar 2×2.
+
+W Laboratorium sterowania możesz przeciągać końcówkę myszą i „poczuć” sprężynę. Program oceniający zamiast tego ją popycha.
+
+**Testy ukryte:** przy $K = \mathrm{diag}(300, 500)$ N/m i $D = \mathrm{diag}(40, 50)$ N s/m końcówka musi stać nieruchomo bez popychania (grawitacja skompensowana, z dokładnością do 0.1 mm). Pod działaniem siły $F = (6, -5)$ N przez 1.5 s ugięcie musi osiągnąć $K^{-1}F$ z dokładnością do 1 mm, a po zwolnieniu końcówka musi wrócić do $x_0$ z dokładnością do 1 mm.

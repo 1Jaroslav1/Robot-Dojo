@@ -1,0 +1,9 @@
+# L1: End-effector position of a 2R arm
+
+A planar arm with two revolute joints moves in the x–y plane. Link 1 has length `l1`, link 2 has length `l2`, `q1` is measured from the x axis and `q2` is measured relative to link 1 (both in radians, counter-clockwise positive).
+
+Implement `fk_2r(q, l1=1.0, l2=1.0)`, which returns the end-effector position `[x, y]` as a numpy array of shape `(2,)`.
+
+Check: with `l1 = l2 = 1` and `q = (0, 90°)` the end effector is at `(1, 1)`.
+
+**What is tested:** the plan's value `(1, 1)`, the stretched-out pose `(2, 0)`, other link lengths, random configurations against a reference, and that angles are in radians (`q2` is relative, not absolute).

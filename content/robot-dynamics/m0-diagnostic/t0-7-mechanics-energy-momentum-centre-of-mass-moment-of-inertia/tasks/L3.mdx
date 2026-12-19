@@ -1,0 +1,24 @@
+# L3: Pendulum speed and tension, and the energy of a double pendulum
+
+A point mass `m` on a massless rod of length `l` is released from rest at angle `θ0` (radians, measured from the downward vertical).
+
+**Part 1, by hand.** Energy conservation gives the speed at the bottom, $v = \sqrt{2gl(1 - \cos\theta_0)}$. At the bottom the mass moves on a circle, so the rod must pull with $S = mg + mv^2/l = mg(3 - 2\cos\theta_0)$. For 60° that is exactly $2mg$.
+
+**Part 2, by simulation.** Integrate $\ddot\theta = -\tfrac{g}{l}\sin\theta$ with your own RK4 (no scipy), starting from $(\theta, \dot\theta) = (\theta_0, 0)$. Step until $\theta$ first changes sign, interpolate linearly inside that step to $\theta = 0$, and read off $\dot\theta$ there. Then speed $= l|\dot\theta|$ and tension $= mg + ml\dot\theta^2$.
+
+**Part 3, double pendulum.** Two point masses: $m_1$ on a rod $l_1$ from the pivot, $m_2$ on a rod $l_2$ hanging from $m_1$. With both angles from the downward vertical and $V = 0$ at the pivot height,
+
+$$T = \tfrac12 (m_1 + m_2) l_1^2 \dot\theta_1^2 + \tfrac12 m_2 l_2^2 \dot\theta_2^2 + m_2 l_1 l_2 \dot\theta_1 \dot\theta_2 \cos(\theta_1 - \theta_2),$$
+
+$$V = -(m_1 + m_2) g l_1 \cos\theta_1 - m_2 g l_2 \cos\theta_2 .$$
+
+Derive the coupling term yourself from the Cartesian velocity of $m_2$ before you trust it. This energy is what a simulator should conserve.
+
+Implement:
+
+- `bottom_speed(l, theta0, g=9.81)`, `bottom_tension(m, l, theta0, g=9.81)`.
+- `simulate_pendulum(l, theta0, g, dt, t_end)`: returns `(t, theta, omega)`, each of shape `(n+1,)` with `n = round(t_end/dt)`.
+- `measure_bottom(m, l, theta0, g=9.81, dt=1e-3)`: returns `(speed, tension)` from the simulation.
+- `double_pendulum_energy(state, m1, m2, l1, l2, g=9.81)` with `state = (θ1, θ2, ω1, ω2)`.
+
+**What is tested:** the analytic formulas, the shape of the simulation output and its energy drift (below 1e-8), the small-angle period, simulated speed and tension within 1e-4 (relative) of the analytic values for random pendulums and a negative release angle, the double-pendulum energy against positions and velocities computed in Cartesian coordinates, and that your energy stays constant (to 1e-6) along a chaotic double-pendulum motion integrated by the test.

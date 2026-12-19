@@ -1,0 +1,16 @@
+### Granica stabilności sterowania siłowego (opcjonalne)
+
+Model 1-DoF sterowania siłowego przy kontakcie ze sprężystą ścianą o sztywności $k_e$, próbkowany co $\Delta t$, z czujnikiem siły opóźnionym o jedną próbkę. Dla wnikania $x$ i prędkości $v$:
+
+$$
+u_k = F_d + K_f\big(F_d - k_e x_{k-1}\big) - D v_k,\quad
+v_{k+1} = v_k + \tfrac{\Delta t}{m}\big(u_k - k_e x_k\big),\quad
+x_{k+1} = x_k + \Delta t\, v_{k+1}.
+$$
+
+1. `transition_matrix(k_env, Kf, m, D, dt)` zwraca macierz $A$ o wymiarze 3×3, dla której $s_{k+1} = A s_k + \text{const}$ dla stanu $s_k = (x_k, v_k, x_{k-1})$.
+2. `stability_limit(Kf, m, D, dt)` zwraca największe $k_e$ z przedziału $[1, 10^9]$ N/m, dla którego promień spektralny $A$ jest mniejszy od 1. Dobrze sprawdza się bisekcja po $\log_{10} k_e$.
+
+**Testy ukryte:** macierz dla dwóch zestawów parametrów; granica dla $K_f \in \{0, 0.5, 1, 2, 4\}$ ($m = 1$ kg, $D = 20$ N s/m, $\Delta t = 1$ ms) z dokładnością do 1 %, malejąca wraz ze wzrostem $K_f$; symulacja tuż poniżej granicy zanika, a tuż powyżej narasta.
+
+Następnie wyjaśnij to za pomocą pasywności: opóźnione sprzężenie zwrotne od siły dodaje energię przy wysokich częstotliwościach, a sztywniejsza ściana lub większe $K_f$ zwiększają wzmocnienie pętli, aż tłumienie $D$ przestaje tę energię rozpraszać.

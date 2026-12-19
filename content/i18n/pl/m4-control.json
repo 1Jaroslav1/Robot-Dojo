@@ -1,0 +1,518 @@
+{
+  "locale": "pl",
+  "entries": {
+    "rd.m4": {
+      "title": "Sterowanie robotami o nieruchomej podstawie",
+      "notes": [
+        "nagłówek w planie: \"Sterowanie robotami o nieruchomej podstawie (≈16 h)\""
+      ]
+    },
+    "rd.m4.project": {
+      "title": "Projekt 4: Robot wycierający stół",
+      "statement": "Ramię 7-DoF wyciera pochylony stół. Wykorzystuje sterowanie w przestrzeni operacyjnej z hybrydowym sterowaniem siłowym w kierunku normalnym do stołu oraz zadaniem postury w przestrzeni zerowej. Oceniane na płaskim ramieniu 3-DoF z jednym przegubem nadmiarowym (uproszczenie opisano w treści projektu).",
+      "pass_criteria": [
+        {
+          "id": "pc1",
+          "text": "Siła kontaktu mieści się w przedziale ±2 N wokół zadanych 10 N przez 90% czasu"
+        },
+        {
+          "id": "pc2",
+          "text": "Uchyb ścieżki pozostaje poniżej 5 mm"
+        },
+        {
+          "id": "pc3",
+          "text": "Układ wytrzymuje zmianę ładunku o ±30%"
+        }
+      ],
+      "widget": {
+        "description": "Na podstawie C.4 Laboratorium sterowania: ramię + wybór regulatora (PD, PD+g, CTC, OSC, impedancyjny), suwaki wzmocnień, wykresy odpowiedzi skokowej i śledzenia, kontakt ze ścianą, zmiana ładunku"
+      }
+    },
+    "rd.m4.test.a": {
+      "statement": "Dobierz wzmocnienia metody momentu obliczanego dla zadanej specyfikacji."
+    },
+    "rd.m4.test.b": {
+      "statement": "Zaimplementuj regulator PD z kompensacją grawitacji i zalicz ukryte testy odpowiedzi skokowej."
+    },
+    "rd.m4.test.c": {
+      "statement": "Oblicz Λ i moment sterujący w przestrzeni operacyjnej dla zadanego stanu."
+    },
+    "rd.m4.t4-1": {
+      "title": "Regulator PD w przestrzeni przegubowej i kompensacja grawitacji",
+      "objectives": [
+        "τ = Kp(q_d − q) − Kd·q̇ + g(q).",
+        "Dowód stabilności (Lapunow) oraz uchyb ustalony bez kompensacji grawitacji."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz wykazać uchyb ustalony samego regulatora PD oraz to, że znika on po dodaniu kompensacji grawitacji."
+        }
+      ],
+      "widget": {
+        "description": "Ramię 2R w polu grawitacji z suwakami Kp/Kd i przełącznikiem kompensacji grawitacji. Wykresy odpowiedzi skokowej pokazują przeregulowanie i czas ustalania."
+      },
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L): strona kursu i notatki do wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (bezpłatna książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Robotic Manipulation (notatki do kursu MIT 6.4210)"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈16 h / 5 tematów, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m4.t4-1.q1": {
+      "prompt": "Wahadło ma masę punktową 2 kg na nieważkim pręcie 0.5 m, a grawitacja jest skompensowana. Dobierz wzmocnienia PD dla ωn = 6 rad/s i ζ = 1.",
+      "explanation": "I = m l² = 0.5 kg m². Kp = I ωn² = 0.5 · 36 = 18 N m/rad, Kd = 2 ζ I ωn = 2 · 0.5 · 6 = 6 N m s/rad."
+    },
+    "rd.m4.t4-1.q2": {
+      "prompt": "Masa punktowa 1 kg na pręcie 0.5 m jest utrzymywana poziomo (q_d = 0) przez sam regulator PD z Kp = 50 N m/rad, bez kompensacji grawitacji. Oszacuj uchyb ustalony w pierwszym przybliżeniu.",
+      "explanation": "W spoczynku Kp e = g(q) ≈ m g l = 4.905 N m, więc e ≈ 4.905 / 50 = 0.098 rad (około 5.6°). Dokładny punkt spoczynku jest nieco mniejszy, bo po opadnięciu ramienia cos q < 1."
+    },
+    "rd.m4.t4-1.q3": {
+      "prompt": "Dla PD z kompensacją grawitacji i V = ½ q̇ᵀ M q̇ + ½ eᵀ Kp e: dlaczego V̇ = −q̇ᵀ Kd q̇ dowodzi zbieżności do celu?",
+      "explanation": "V̇ jest tylko ujemnie półokreślona: równa się zeru zawsze, gdy q̇ = 0. Brakujący krok daje zasada LaSalle’a: przy q̇ = 0 i e ≠ 0 sprężyna Kp e przyspiesza ramię, więc jedynym zbiorem niezmienniczym jest cel w spoczynku.",
+      "options": [
+        "V̇ ≤ 0 wszędzie, a jedynym ruchem z V̇ = 0, który układ zamknięty może podtrzymać, jest spoczynek w e = 0 (LaSalle)",
+        "V̇ < 0 ściśle wszędzie, także w spoczynku poza celem",
+        "Ponieważ M(q) jest stała",
+        "Ponieważ Kd linearyzuje układ"
+      ]
+    },
+    "rd.m4.t4-1.q4": {
+      "prompt": "Samo zwiększanie Kp (bez członu grawitacyjnego i bez całkowania) może sprawić, że uchyb ustalony samego PD w polu grawitacji będzie dokładnie równy zeru.",
+      "explanation": "Uchyb wynosi około Kp⁻¹ g(q): większe Kp go zmniejsza, ale nigdy do zera. Usuwa go kompensacja grawitacji albo człon całkujący."
+    },
+    "rd.m4.t4-1.q5": {
+      "prompt": "Jaki problem rozwiązuje mechanizm anti-windup w regulatorze PID przegubu?",
+      "explanation": "W nasyceniu dodatkowa całka nie zmienia momentu, ale kumuluje uchyb; gdy ramię dociera do celu, zgromadzona całka wypycha je daleko poza niego. Ograniczanie całki (clamping) lub back-calculation temu zapobiega.",
+      "options": [
+        "Całka rośnie, gdy silnik jest w nasyceniu, co potem powoduje duże przeregulowanie",
+        "Człon różniczkujący wzmacnia szum czujnika",
+        "Wzmocnienie proporcjonalne jest za małe, by utrzymać ramię",
+        "Kompensacja grawitacji staje się błędna po zmianie ładunku"
+      ]
+    },
+    "rd.m4.t4-1.L1": {
+      "title": "PD dla wahadła z tłumieniem krytycznym",
+      "statement": "Nastrój regulator PD dla pojedynczego wahadła tak, aby było krytycznie tłumione (ζ = 1).",
+      "hints": [
+        "Pętla z kompensacją grawitacji to I ë + Kd ė + Kp e = 0, gdzie I = m l². Porównaj ją z ë + 2ζωn ė + ωn² e = 0.",
+        "Pomnóż oba znormalizowane wzmocnienia przez I: Kp = I ωn², Kd = 2 ζ I ωn.",
+        "Gdy q mierzysz od +x, a grawitacja działa wzdłuż −y, moment grawitacji wynosi m g l cos q (największy przy poziomym pręcie)."
+      ]
+    },
+    "rd.m4.t4-1.L2": {
+      "title": "Kompensacja grawitacji w ramieniu 2R",
+      "statement": "Dodaj kompensację grawitacji do ramienia 2R i zmierz uchyb.",
+      "hints": [
+        "Każda masa na końcu członu daje swój ciężar razy poziome ramię dźwigni: przegub 1 dźwiga obie masy, przegub 2 tylko m2 na ramieniu l2 cos(q1 + q2).",
+        "g(q) = [(m1 + m2) g l1 cos q1 + m2 g l2 cos(q1+q2), m2 g l2 cos(q1+q2)].",
+        "W pd_offset zacznij od e = 0 i powtórz e = solve(Kp, gravity(q_d − e)) kilkadziesiąt razy."
+      ]
+    },
+    "rd.m4.t4-1.L3": {
+      "title": "Wykres funkcji Lapunowa",
+      "statement": "Pokaż funkcję Lapunowa V = ½q̇ᵀMq̇ + ½eᵀKp·e i narysuj jej malejący przebieg.",
+      "hints": [
+        "V to liczba zmiennoprzecinkowa: 0.5 * dq @ M @ dq + 0.5 * e @ Kp @ e.",
+        "Zapisz V przed pętlą, a potem po każdym kroku; do nowego V użyj macierzy mas w nowym q.",
+        "Jeśli V wyraźnie rośnie, sprawdź kolejność całkowania: najpierw zaktualizuj dq, potem q z nowym dq."
+      ]
+    },
+    "rd.m4.t4-1.L4": {
+      "title": "PID z anti-windup",
+      "statement": "Dodaj człon całkujący z mechanizmem anti-windup i porównaj wyniki.",
+      "hints": [
+        "Przechowuj całkę w słowniku lub liście przechwyconej przez funkcję wewnętrzną, aby przetrwała między wywołaniami.",
+        "Oblicz nienasycone u, przytnij je, a potem całkuj tylko wtedy, gdy u nie zostało przycięte albo gdy e ma znak przeciwny do u.",
+        "Bez całki ramię opada o około m g l cos q_d / Kp, więc do zaliczenia potrzebny jest człon całkujący."
+      ]
+    },
+    "rd.m4.t4-2": {
+      "title": "Sterowanie oparte na dynamice odwrotnej (metoda momentu obliczanego)",
+      "objectives": [
+        "τ = M(q)(q̈_d + Kd·ė + Kp·e) + b + g.",
+        "Daje to liniową dynamikę uchybu, z doborem wzmocnień ωn² = Kp i 2ζωn = Kd.",
+        "Odporność na błędy modelu."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz śledzić trajektorię przegubową z przewidywalnym stopniem tłumienia."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz pokazać pogorszenie działania, gdy parametry mas są błędne o ±20%."
+        }
+      ],
+      "widget": {
+        "description": "Na podstawie C.4 Laboratorium sterowania: ramię + wybór regulatora (PD, PD+g, CTC, OSC, impedancyjny), suwaki wzmocnień, wykresy odpowiedzi skokowej i śledzenia, kontakt ze ścianą, zmiana ładunku"
+      },
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L): strona kursu i notatki do wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (bezpłatna książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Robotic Manipulation (notatki do kursu MIT 6.4210)"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈16 h / 5 tematów, zaokrąglone do 5 min",
+        "widżet wywnioskowany z C.4 (control-lab, używany w Module 4)",
+        "L1: odpowiedź przeniesiona z treści zadania do reference_answer"
+      ]
+    },
+    "rd.m4.t4-2.q1": {
+      "prompt": "Sterowanie metodą momentu obliczanego z ωn = 10 rad/s i ζ = 1: podaj Kp i Kd.",
+      "explanation": "Kp = ωn² = 100 s⁻², Kd = 2 ζ ωn = 20 s⁻¹ (odpowiedź z planu)."
+    },
+    "rd.m4.t4-2.q2": {
+      "prompt": "Wzmocnienia metody momentu obliczanego dla ωn = 5 rad/s i ζ = 0.7?",
+      "explanation": "Kp = 25, Kd = 2 · 0.7 · 5 = 7."
+    },
+    "rd.m4.t4-2.q3": {
+      "prompt": "Krytycznie tłumione CTC z ωn = 20 rad/s: po jakim czasie uchyb po skoku zmaleje do 2 % (rozwiąż (1 + ωn t) e^(−ωn t) = 0.02)?",
+      "explanation": "(1 + x) e^(−x) = 0.02 dla x ≈ 5.83, więc t = 5.83 / 20 ≈ 0.29 s."
+    },
+    "rd.m4.t4-2.q4": {
+      "prompt": "Jak wygląda dynamika uchybu w metodzie momentu obliczanego przy idealnym modelu?",
+      "explanation": "Pomnożenie przyspieszenia z PD przez M(q) i dodanie b + g dokładnie kompensuje dynamikę ramienia, pozostawiając odsprzężony układ liniowy dla każdego przegubu.",
+      "options": [
+        "ë + Kd ė + Kp e = 0 w każdym przegubie, niezależnie od konfiguracji",
+        "M(q) ë + Kd ė + Kp e = 0, więc tłumienie zależy od konfiguracji",
+        "ė + Kp e = 0 (pierwszego rzędu)",
+        "Jest nieliniowa, bo pozostaje b(q, q̇)"
+      ]
+    },
+    "rd.m4.t4-2.q5": {
+      "prompt": "W sterowaniu metodą momentu obliczanego wzmocnienia Kp i Kd mają jednostki N m/rad i N m s/rad.",
+      "explanation": "Działają na zadane przyspieszenie, zanim zostanie ono pomnożone przez M(q), więc mają wymiar s⁻² i s⁻¹."
+    },
+    "rd.m4.t4-2.L1": {
+      "title": "Wzmocnienia dla ωn i ζ",
+      "statement": "Dobierz Kp i Kd dla ωn = 10 rad/s i ζ = 1.",
+      "hints": [
+        "Porównaj ë + Kd ė + Kp e = 0 z ë + 2ζωn ė + ωn² e = 0.",
+        "Bezwładność się tu nie pojawia: M(q) jest już w prawie sterowania."
+      ]
+    },
+    "rd.m4.t4-2.L2": {
+      "title": "Metoda momentu obliczanego w symulatorze 3-DoF",
+      "statement": "Zaimplementuj sterowanie metodą momentu obliczanego w symulatorze 3-DoF.",
+      "hints": [
+        "Zamień skalarne wzmocnienia na macierze przez Kp * np.eye(n), aby jedna ścieżka kodu obsługiwała oba przypadki.",
+        "Najpierw zbuduj v = ddq_d + Kd (dq_d − dq) + Kp (q_d − q), potem tau = M v + b + g.",
+        "Jeśli uchyb ma właściwy kształt, ale maleje za wolno lub z przeregulowaniem, sprawdź znaki e i ė."
+      ]
+    },
+    "rd.m4.t4-2.L3": {
+      "title": "Badanie odporności na błąd ładunku",
+      "statement": "Przeprowadź badanie odporności: zmieniaj błąd ładunku i narysuj RMS uchybu śledzenia.",
+      "hints": [
+        "rms_sweep tylko iteruje po deltas, wywołuje simulate(delta) i sprowadza (q − q_d) do jednej liczby.",
+        "Użyj np.sqrt(np.mean((q - q_d) ** 2)) dla całej tablicy, wszystkich przegubów naraz.",
+        "Jeśli RMS dla δ = 0 jest duże, błędny jest twój ctc, a nie przegląd parametrów: najpierw przetestuj go w L2."
+      ]
+    },
+    "rd.m4.t4-2.L4": {
+      "title": "Adaptacyjna estymacja ładunku",
+      "statement": "Dodaj estymację ładunku online (sterowanie adaptacyjne, Slotine–Li) i pokaż powrót do dobrego śledzenia.",
+      "hints": [
+        "Zapisz M, C i g ramienia 2R z m2 = 1 oraz danymi l1, l2, bez członów z m1: to jest regresor.",
+        "Sprawdzenie: w spoczynku, przy ramieniu wyprostowanym wzdłuż +x, regresor wynosi 9.81 · (l1 + l2, l2).",
+        "Oblicz tau ze starym a_hat, a potem zaktualizuj a_hat o −dt · gamma · (Y @ s)."
+      ]
+    },
+    "rd.m4.t4-3": {
+      "title": "Sterowanie w przestrzeni operacyjnej (przestrzeni zadania)",
+      "objectives": [
+        "Λ = (J·M⁻¹·Jᵀ)⁻¹, F = Λ·ẍ* + μ + p i τ = Jᵀ·F, plus momenty w przestrzeni zerowej dla ramion redundantnych."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz dynamicznie śledzić okrąg efektorem końcowym z uchybem < 5 mm na ramieniu 3-DoF."
+        }
+      ],
+      "widget": {
+        "description": "Plac zabaw sterowania w przestrzeni operacyjnej. Ustaw pozę docelową, reguluj sztywność i tłumienie zadania oraz włączaj i wyłączaj sterowanie posturą w przestrzeni zerowej."
+      },
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L): strona kursu i notatki do wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (bezpłatna książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Robotic Manipulation (notatki do kursu MIT 6.4210)"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈16 h / 5 tematów, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m4.t4-3.q1": {
+      "prompt": "J = [[1, 0], [0, 2]] i M = diag(2, 1). Oblicz Λ = (J M⁻¹ Jᵀ)⁻¹ (jest diagonalna).",
+      "explanation": "J M⁻¹ Jᵀ = diag(1 · ½ · 1, 2 · 1 · 2) = diag(0.5, 4), więc Λ = diag(2, 0.25). Większy element jakobianu sprawia, że końcówka wydaje się w tym kierunku lżejsza."
+    },
+    "rd.m4.t4-3.q2": {
+      "prompt": "Ramię nieredundantne, którego jedyną masą jest masa punktowa 3 kg na końcówce (M = 3 JᵀJ). Ile wynosi Λ11?",
+      "explanation": "Λ = (J (3 JᵀJ)⁻¹ Jᵀ)⁻¹ = 3 I dla kwadratowego, odwracalnego J: końcówka „czuje” dokładnie masę punktową."
+    },
+    "rd.m4.t4-3.q3": {
+      "prompt": "Dlaczego do momentów w przestrzeni zerowej używa się dynamicznie spójnego projektora Nᵀ = I − Jᵀ J̄ᵀ, J̄ = M⁻¹ Jᵀ Λ?",
+      "explanation": "J M⁻¹ Nᵀ = 0 zachodzi dokładnie dla odwrotności dynamicznie spójnej; projektor zbudowany ze zwykłej pseudoodwrotności przenika do przyspieszenia zadania.",
+      "options": [
+        "Momenty Nᵀ τ0 nie wywołują wtedy przyspieszenia efektora końcowego, więc zadanie postury nie może zaburzyć zadania głównego",
+        "Minimalizuje momenty w przestrzeni zerowej",
+        "To jedyny projektor, jaki istnieje dla ramion redundantnych",
+        "Eliminuje potrzebę kompensacji grawitacji"
+      ]
+    },
+    "rd.m4.t4-3.q4": {
+      "prompt": "W pobliżu osobliwości kinematycznej Λ rośnie nieograniczenie w utraconym kierunku (końcówka wydaje się tam nieskończenie ciężka).",
+      "explanation": "J M⁻¹ Jᵀ traci rząd w osobliwości, więc jej odwrotność eksploduje wzdłuż utraconego kierunku. Praktyczne regulatory tłumią to lub stosują regularyzację."
+    },
+    "rd.m4.t4-3.q5": {
+      "prompt": "Ramię 7-DoF steruje pełną 6-wymiarową pozą narzędzia. Jaki jest wymiar przestrzeni zerowej dostępnej dla zadania postury?",
+      "explanation": "7 przegubów − 6 współrzędnych zadania = 1 nadmiarowy stopień swobody."
+    },
+    "rd.m4.t4-3.L1": {
+      "title": "Bezwładność w przestrzeni zadania Λ",
+      "statement": "Oblicz Λ dla danych J i M (numerycznie).",
+      "hints": [
+        "Minv_JT = np.linalg.solve(M, J.T) pozwala uniknąć jawnego odwracania M.",
+        "Λ = inv(J @ Minv_JT); J̄ = Minv_JT @ Λ.",
+        "Sprawdź się: J @ J̄ musi być macierzą jednostkową."
+      ]
+    },
+    "rd.m4.t4-3.L2": {
+      "title": "Sterowanie w przestrzeni operacyjnej tylko dla pozycji",
+      "statement": "Zaimplementuj sterowanie w przestrzeni operacyjnej tylko dla pozycji.",
+      "hints": [
+        "Prędkość końcówki to J @ dq; model daje fk(q) dla pozycji końcówki.",
+        "F = Λ (a* − Jdot_dq) + Λ (Minv_JT.T @ b): zauważ, że Minv_JT.T = J M⁻¹, bo M jest symetryczna.",
+        "Nᵀ = I − Jᵀ J̄ᵀ. Bez tłumienia w przestrzeni zerowej przegub nadmiarowy dryfuje, ale końcówka nadal śledzi trajektorię."
+      ]
+    },
+    "rd.m4.t4-3.L3": {
+      "title": "Orientacja i postura w przestrzeni zerowej",
+      "statement": "Dodaj orientację i zadanie postury w przestrzeni zerowej na ramieniu 7-DoF.",
+      "hints": [
+        "Sprowadź uchyb kąta do przedziału przez (e + π) % (2π) − π.",
+        "Oblicz Λ, J̄ i Nᵀ dokładnie jak w L2, ale J ma teraz wymiar 3×4.",
+        "Jeśli uchyb efektora końcowego zmienia się po włączeniu zadania postury, twój projektor nie jest dynamicznie spójny."
+      ]
+    },
+    "rd.m4.t4-3.L4": {
+      "title": "OSC a sterowanie kinematyczne",
+      "statement": "Porównaj z regulatorem kinematycznym z wewnętrzną pętlą PD w przegubach. Wyjaśnij, kiedy wygrywa każde z podejść.",
+      "hints": [
+        "kinematic_controller potrzebuje tylko J, fk i g: bez M, bez b, bez Λ.",
+        "Wywołaj np.linalg.pinv(J) raz i użyj wyniku zarówno dla dq_ref, jak i dq_err.",
+        "Na szybkim okręgu PD w przegubach się opóźnia, bo ignoruje bezwładność ramienia; to oczekiwany wynik."
+      ]
+    },
+    "rd.m4.t4-4": {
+      "title": "Sterowanie impedancyjne i siłowe",
+      "objectives": [
+        "zadane zachowanie masa–sprężyna–tłumik na efektorze końcowym, kontakt ze ścianą, sterowanie hybrydowe siłowo-pozycyjne i stabilność przy sztywnym otoczeniu."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz sprawić, by ramię naciskało na ścianę zadaną siłą 10 N ± 1 N, przesuwając się wzdłuż niej."
+        }
+      ],
+      "widget": {
+        "description": "Ramię i ściana. Suwaki sztywności ustawiają robota i otoczenie, a siła kontaktu jest pokazana na wykresie."
+      },
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L): strona kursu i notatki do wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (bezpłatna książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Robotic Manipulation (notatki do kursu MIT 6.4210)"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈16 h / 5 tematów, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m4.t4-4.q1": {
+      "prompt": "Sztywność robota 1000 N/m, sztywność ściany 1000 N/m, punkt zadany 20 mm za powierzchnią ściany. Jaka jest ustalona siła kontaktu?",
+      "explanation": "Sztywność zastępcza połączenia szeregowego 1000·1000/2000 = 500 N/m; F = 500 · 0.02 = 10 N (wnikanie 10 mm)."
+    },
+    "rd.m4.t4-4.q2": {
+      "prompt": "Przy sztywnej ścianie regulator impedancyjny o sztywności 400 N/m ma naciskać siłą 10 N. Jak daleko za powierzchnią musi leżeć punkt zadany?",
+      "explanation": "F = k d, więc d = 10 / 400 = 0.025 m = 25 mm."
+    },
+    "rd.m4.t4-4.q3": {
+      "prompt": "Robot wyciera poziomy stół. Który kierunek jest sterowany siłowo w sterowaniu hybrydowym siłowo-pozycyjnym?",
+      "explanation": "Stół ogranicza ruch wzdłuż swojej normalnej, więc tam sterujesz siłą; wzdłuż powierzchni sterujesz ruchem.",
+      "options": [
+        "Kierunek normalny do stołu",
+        "Oba kierunki wzdłuż stołu",
+        "Żaden: wszystko jest sterowane pozycyjnie",
+        "Kierunek ruchu wzdłuż stołu"
+      ]
+    },
+    "rd.m4.t4-4.q4": {
+      "prompt": "Regulator, który na efektorze końcowym zachowuje się jak pasywny układ sprężyna–tłumik, pozostaje stabilny w kontakcie z dowolnym pasywnym otoczeniem, niezależnie od jego sztywności.",
+      "explanation": "Połączenie dwóch układów pasywnych daje układ pasywny (a więc stabilny); to główny argument za sterowaniem impedancyjnym w kontakcie."
+    },
+    "rd.m4.t4-4.q5": {
+      "prompt": "Co się dzieje przy próbkowanym sprzężeniu zwrotnym od siły i opóźnieniu czujnika o jedną próbkę, gdy sztywność otoczenia stale rośnie?",
+      "explanation": "Sztywność otoczenia mnoży wzmocnienie pętli siłowej; z opóźnieniem pętla w końcu wprowadza energię szybciej, niż tłumienie ją odbiera.",
+      "options": [
+        "Wzmocnienie pętli rośnie, aż kontakt staje się niestabilny i zaczyna drgać",
+        "Uchyb siły kontaktu dąży do zera i układ pozostaje stabilny dla dowolnej sztywności",
+        "Nic się nie zmienia, bo sztywność wpływa tylko na wnikanie",
+        "Robot staje się bardziej pasywny"
+      ]
+    },
+    "rd.m4.t4-4.L1": {
+      "title": "Siła kontaktu w stanie ustalonym",
+      "statement": "Oblicz ustaloną siłę dla danej sztywności i wnikania.",
+      "hints": [
+        "Dwie sprężyny połączone szeregowo: k = k_r k_e / (k_r + k_e).",
+        "F = k · depth, a wnikanie w ścianę wynosi F / k_e."
+      ]
+    },
+    "rd.m4.t4-4.L2": {
+      "title": "Sterowanie impedancyjne w przestrzeni swobodnej",
+      "statement": "Zaimplementuj sterowanie impedancyjne w przestrzeni swobodnej i popchnij efektor końcowy myszą, aby je „poczuć”.",
+      "hints": [
+        "Prędkość końcówki to J dq; w zwykłym sterowaniu impedancyjnym Λ nie jest potrzebne.",
+        "Dodaj g(q), inaczej końcówka opadnie, zanim ktokolwiek ją popchnie.",
+        "W stanie ustalonym K (x0 − x) równoważy pchnięcie, więc ugięcie wynosi K⁻¹ F."
+      ]
+    },
+    "rd.m4.t4-4.L3": {
+      "title": "Wycieranie ze sterowaniem hybrydowym siłowo-pozycyjnym",
+      "statement": "Zaimplementuj sterowanie hybrydowe siłowo-pozycyjne do wycierania stołu.",
+      "hints": [
+        "Naciskanie w dół oznacza siłę wzdłuż −y: F_y = −(F_d + K_f (F_d − F_meas)) plus tłumienie względem ẏ.",
+        "Wzdłuż x użyj sterowania ruchem w przestrzeni operacyjnej (Λ, Jdot_dq, b), aby przesuwanie nie rozkołysało siły normalnej.",
+        "Małe K_f (około 1) i tłumienie w kierunku normalnym uspokajają sztywny kontakt; większość pracy wykonuje sprzężenie w przód F_d."
+      ]
+    },
+    "rd.m4.t4-4.L4": {
+      "title": "Granica stabilności i pasywność",
+      "statement": "Przeanalizuj granicę stabilności: zwiększaj sztywność otoczenia, aż układ stanie się niestabilny, a potem wyjaśnij dlaczego, korzystając z pasywności.",
+      "hints": [
+        "Zapisz v_{k+1} jako wiersz działający na (x_k, v_k, x_{k−1}); x_{k+1} = x_k + dt v_{k+1} wykorzystuje ten sam wiersz.",
+        "Trzeci wiersz po prostu kopiuje x_k do opóźnionej pozycji: (1, 0, 0).",
+        "Stosuj bisekcję po log10(k_env) między 0 a 9, sprawdzając max |eig(A)| < 1."
+      ]
+    },
+    "rd.m4.t4-5": {
+      "title": "Hierarchiczna dynamika odwrotna (wprowadzenie do sterowania całym ciałem)",
+      "objectives": [
+        "wiele zadań z priorytetami rozwiązywanych jako ciąg zadań QP, ograniczenia momentów i powiązanie z Modułem 5."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz rozwiązać problem dynamiki odwrotnej z 2 zadaniami o priorytetach i ograniczeniami momentów za pomocą solvera QP."
+        }
+      ],
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L): strona kursu i notatki do wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (bezpłatna książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Robotic Manipulation (notatki do kursu MIT 6.4210)"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈16 h / 5 tematów, zaokrąglone do 5 min",
+        "brak widżetu: C.4 Laboratorium sterowania nie ma funkcji wielu zadań / QP, więc żadne laboratorium nie pasuje jednoznacznie"
+      ]
+    },
+    "rd.m4.t4-5.q1": {
+      "prompt": "J1 = [0 1 0], b1 = 2; J2 = [1 1 1], b2 = 5. Oblicz rozwiązanie z rzutowaniem na przestrzeń zerową ddq = ddq1 + N1 (J2 N1)⁺ (b2 − J2 ddq1).",
+      "explanation": "ddq1 = (0, 2, 0); N1 = diag(1, 0, 1); J2 N1 = [1 0 1]; residuum 5 − 2 = 3; (J2 N1)⁺ · 3 = (1.5, 0, 1.5). Suma: (1.5, 2, 1.5)."
+    },
+    "rd.m4.t4-5.q2": {
+      "prompt": "Zadanie 1 ma jakobian 2×3 o pełnym rzędzie. Ile wymiarów pozostawia jego przestrzeń zerowa dla zadania 2?",
+      "explanation": "3 przeguby − rząd 2 = 1."
+    },
+    "rd.m4.t4-5.q3": {
+      "prompt": "Dlaczego samo rzutowanie na przestrzeń zerową nie może wymusić ograniczeń momentów?",
+      "explanation": "Rzutowanie daje rozwiązanie w postaci jawnej dla zadań równościowych. Ograniczenia to nierówności, które wymagają QP (lub hierarchii zadań QP).",
+      "options": [
+        "Obsługuje tylko równości; ograniczenia nierównościowe wymagają optymalizatora, np. QP",
+        "Pseudoodwrotności nie da się obliczyć, gdy istnieją ograniczenia",
+        "Ignoruje zadanie 1",
+        "Ograniczenia momentów mają znaczenie tylko dla robotów o swobodnej podstawie"
+      ]
+    },
+    "rd.m4.t4-5.q4": {
+      "prompt": "W QP poziomu 2 ograniczenie J1 ddq = J1 ddq1* zachowuje to, co osiągnął poziom 1, więc zadanie 2 nie może pogorszyć zadania 1.",
+      "explanation": "Zamraża ono osiągnięte przyspieszenie zadania 1 (łącznie z jego residuum, gdy ograniczenia uczyniły je niewykonalnym), i właśnie to oznacza ścisły priorytet."
+    },
+    "rd.m4.t4-5.q5": {
+      "prompt": "Po co dodawać mały człon ε‖ddq‖² do funkcji kosztu każdego poziomu?",
+      "explanation": "JᵀJ jest osobliwa dla zadań redundantnych; ε I czyni hesjan dodatnio określonym i wybiera najmniejsze przyspieszenie spośród równie dobrych.",
+      "options": [
+        "Czyni każde QP ściśle wypukłym, więc rozwiązanie jest jednoznaczne, a problem dla solvera dobrze postawiony",
+        "Sprawia, że robot porusza się szybciej",
+        "Wymusza ograniczenia momentów",
+        "Jest potrzebny w równaniu dynamiki"
+      ]
+    },
+    "rd.m4.t4-5.L1": {
+      "title": "Jedno zadanie jako najmniejsze kwadraty",
+      "statement": "Sformułuj jedno zadanie jako problem najmniejszych kwadratów.",
+      "hints": [
+        "A to po prostu J; b przenosi znaną część na prawą stronę: b = ẍ* − J̇q̇.",
+        "np.linalg.pinv(A) @ b daje rozwiązanie najmniejszych kwadratów o minimalnej normie we wszystkich przypadkach."
+      ]
+    },
+    "rd.m4.t4-5.L2": {
+      "title": "Dwa zadania z rzutowaniem na przestrzeń zerową",
+      "statement": "Rozwiąż 2 zadania z rzutowaniem na przestrzeń zerową.",
+      "hints": [
+        "N1 = I − pinv(J1) @ J1 to projektor na przestrzeń zerową J1.",
+        "Przekaż rcond: np.linalg.pinv(J2 @ N1, 1e-10). Wartość domyślna zostawia prawie zerową wartość osobliwą i wynik eksploduje.",
+        "Sprawdzenie: J1 @ ddq musi być dokładnie równe b1."
+      ]
+    },
+    "rd.m4.t4-5.L3": {
+      "title": "Hierarchiczne QP z ograniczeniami",
+      "statement": "Rozwiąż ten sam problem jako hierarchiczne QP z ograniczeniami nierównościowymi.",
+      "hints": [
+        "Ograniczenia: M ddq ≤ tau_max − h oraz −M ddq ≤ h − tau_min, więc A_in = vstack([M, −M]).",
+        "Poziom 1: qp_solve(J1.T @ J1 + EPS I, −J1.T @ b1, A_in=..., b_in=...).",
+        "Poziom 2: te same ograniczenia plus A_eq = J1, b_eq = J1 @ ddq1. Zwróć (ddq, M @ ddq + h)."
+      ]
+    },
+    "rd.m4.t4-5.L4": {
+      "title": "Porównanie czasu i jakości",
+      "statement": "Porównaj czas obliczeń i jakość rozwiązań obu metod.",
+      "hints": [
+        "Mierz czas każdej metody osobno za pomocą time.perf_counter() wokół wywołania i sumuj po problemach.",
+        "Naruszenie dla jednego wektora momentów: max(0, max(tau − tau_max), max(tau_min − tau)).",
+        "Nie przycinaj momentów z rzutowania: chodzi o to, by zobaczyć, jak bardzo przekraczają ograniczenia."
+      ]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# L1: Przekształcenie punktu
+
+Zaimplementuj:
+
+- `make_T(C, r)`: zbuduj przekształcenie jednorodne 4×4 `T_AB = [[C_AB, r_AB], [0, 0, 0, 1]]` z macierzy obrotu 3×3 `C_AB` i wektora 3-elementowego `r_AB` (początek układu B zapisany w A).
+- `transform_point(T, p)`: dla danego `T_AB` i punktu `p` zapisanego w układzie B zwróć ten sam punkt zapisany w układzie A jako wektor 3-elementowy (nie 4-elementowy): `p_A = C_AB · p_B + r_AB`.
+
+Sprawdzenie na liczbach: `C_AB = Rz(90°)`, `r_AB = (1, 2, 3)`, `p_B = (1, 0, 0)` daje `p_A = (0, 1, 0) + (1, 2, 3) = (1, 3, 3)`.
+
+**Co jest testowane:** powyższy przykład, dolny wiersz i układ bloków w `make_T`, czyste przesunięcie, obrót, którego macierz nie jest symetryczna (transponowane `C` nie przechodzi), oraz losowe przekształcenia względem `C·p + r`. Wynik `transform_point` musi mieć kształt `(3,)`.

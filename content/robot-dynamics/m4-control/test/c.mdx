@@ -1,0 +1,13 @@
+### (c) Task-space inertia and operational-space torque
+
+Write `osc_torque(J, M, dJdq, b, g, x, dx, x_d, dx_d, ddx_d, Kp, Kd)` returning `(Lambda, tau)` for a non-redundant arm (square $J$):
+
+$$
+\Lambda = (JM^{-1}J^\top)^{-1},\quad
+\ddot x^* = \ddot x_d + K_d(\dot x_d - \dot x) + K_p(x_d - x),
+$$
+$$
+F = \Lambda(\ddot x^* - \dot J\dot q) + \Lambda J M^{-1}(b + g),\qquad \tau = J^\top F .
+$$
+
+**Graded:** a state of the 2R arm ($l = (0.6, 0.4)$ m, tip masses (2, 1) kg, $q = (0.3, 1.1)$, $\dot q = (0.5, -0.4)$, target $(0.45, 0.55)$ m, $K_p = 100 I$, $K_d = 20 I$), where your torque must produce $\ddot x = \ddot x^*$ in the true dynamics, and four random states.

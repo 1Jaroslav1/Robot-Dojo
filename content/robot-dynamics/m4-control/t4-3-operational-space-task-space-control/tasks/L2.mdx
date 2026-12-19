@@ -1,0 +1,17 @@
+### Position-only operational-space control
+
+Make the tip of the 3R arm ($l = (0.5, 0.4, 0.3)$ m, tip masses (2, 1.5, 1) kg, gravity $-y$) draw a circle: centre (0.6, 0.3) m, radius 0.1 m, period 2 s. The task is the tip position only, so the arm has one redundant joint.
+
+Write `osc_controller(q, dq, x_d, dx_d, ddx_d, model, Kp, Kd, Kn)`:
+
+$$
+\ddot x^* = \ddot x_d + K_d(\dot x_d - J\dot q) + K_p(x_d - x),\quad
+F = \Lambda(\ddot x^* - \dot J\dot q) + \Lambda J M^{-1} b,
+$$
+$$
+\tau = J^\top F + g(q) - N^\top K_n\dot q,\qquad N^\top = I - J^\top\bar J^\top .
+$$
+
+Adding $g(q)$ in full compensates gravity in the task and in the null space; the $-K_n\dot q$ term damps the arm's self-motion. The model provides `M`, `b`, `g`, `J` (2×3), `Jdot_dq` (the 2-vector $\dot J\dot q$) and `fk`.
+
+**Hidden tests:** one torque must give decoupled task dynamics $\ddot x = \ddot x^*$; then 2 s of circle tracking with $K_p = 400$, $K_d = 40$, $K_n = 2$, starting at rest on the circle. The tip error must stay **below 5 mm** after 0.5 s.

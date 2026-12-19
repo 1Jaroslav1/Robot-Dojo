@@ -1,0 +1,267 @@
+{
+  "id": "rd.m0.t0-1",
+  "code": "T0.1",
+  "slug": "vectors-dot-and-cross-product-skew-symmetric-matrices",
+  "file_slug": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices",
+  "module_id": "rd.m0",
+  "order": 1,
+  "title": "Vectors, dot and cross product, skew-symmetric matrices",
+  "minutes": 90,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "vectors in ℝ³, norms and unit vectors, the dot product and projection, the cross product and the right-hand rule, and the skew-symmetric matrix [a]× with a × b = [a]×b.",
+    "Its properties: [a]×ᵀ = −[a]×, the scalar triple product and the vector triple product."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can compute dot and cross products by hand and explain them geometrically (projection, area, perpendicular direction).",
+      "verified_by": [
+        "task:rd.m0.t0-1.L1",
+        "quiz:rd.m0.t0-1.q1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can build [a]× from a, recover a from it, and verify a × b = [a]×b numerically.",
+      "verified_by": [
+        "task:rd.m0.t0-1.L2",
+        "quiz:rd.m0.t0-1.q2"
+      ]
+    },
+    {
+      "id": "ac3",
+      "text": "You can prove [a]×ᵀ = −[a]× and [a]×a = 0.",
+      "verified_by": [
+        "task:rd.m0.t0-1.L3"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m0.t0-1.q1",
+        "prompt": "Compute (1, 0, 0) × (0, 1, 0).",
+        "explanation": "x × y = z: this is the right-hand rule that defines a right-handed frame. The result is perpendicular to both inputs and its length is the area of the unit square they span, 1.",
+        "status": "ready",
+        "source_text": "Compute (1, 0, 0) × (0, 1, 0). Answer: (0, 0, 1).",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          0,
+          0,
+          1
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-1.q2",
+        "prompt": "Give the skew-symmetric matrix [a]× for a = (1, 2, 3), so that a × b = [a]×b. Enter the 9 entries row by row.",
+        "explanation": "[a]× = [[0, −a3, a2], [a3, 0, −a1], [−a2, a1, 0]] = [[0, −3, 2], [3, 0, −1], [−2, 1, 0]]. Check with b = e1: [a]× e1 is the first column (0, 3, −2), and a × e1 = (0, 3, −2). The transpose gives b × a instead, the most common sign error.",
+        "status": "ready",
+        "source_text": "Give [a]× for a = (1, 2, 3). Answer: [[0, −3, 2],[3, 0, −1],[−2, 1, 0]].",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          0,
+          -3,
+          2,
+          3,
+          0,
+          -1,
+          -2,
+          1,
+          0
+        ],
+        "tolerance": 0,
+        "answer_labels": [
+          "(1,1)",
+          "(1,2)",
+          "(1,3)",
+          "(2,1)",
+          "(2,2)",
+          "(2,3)",
+          "(3,1)",
+          "(3,2)",
+          "(3,3)"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-1.q3",
+        "prompt": "A revolute joint sits at p = (1, 0, 0) and turns about the axis n = (0, 0, 1) at q̇ = 2 rad/s. What linear velocity does this joint alone give the end-effector point r_E = (1, 3, 0.5)?",
+        "explanation": "v = q̇ · n × (r_E − p) = 2 · (0, 0, 1) × (0, 3, 0.5). With [n]× = [[0, −1, 0], [1, 0, 0], [0, 0, 0]] this is 2 · (−3, 0, 0) = (−6, 0, 0). The z offset 0.5 lies along the axis and contributes nothing. n × (r_E − p) is exactly the linear-velocity column of the geometric Jacobian for this joint (T2.1).",
+        "status": "ready",
+        "source_text": "True or false: a × b = b × a. Answer: false.",
+        "difficulty": "senior",
+        "type": "numeric",
+        "answer": [
+          -6,
+          0,
+          0
+        ],
+        "tolerance": 0.001,
+        "unit": "m/s",
+        "answer_labels": [
+          "vx",
+          "vy",
+          "vz"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-1.q4",
+        "prompt": "For a ≠ 0, which vectors x satisfy [a]× x = 0 (the null space of [a]×)?",
+        "explanation": "[a]× x = a × x, and a cross product is zero exactly when the vectors are parallel. So the null space is the line spanned by a, [a]× has rank 2 and is never invertible. This is why the angular velocity ω cannot be recovered from [ω]× r for a single point r: the component of r along ω is lost.",
+        "status": "ready",
+        "source_text": "For |a| = 2, |b| = 3 and an angle of 30° between them, compute |a × b|. Answer: 3.",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "Only the zero vector, because [a]× is invertible",
+          "All multiples of a",
+          "The plane perpendicular to a",
+          "All of ℝ³"
+        ],
+        "answer": [
+          1
+        ]
+      },
+      {
+        "id": "rd.m0.t0-1.q5",
+        "prompt": "For a = (0, 3, 4), give the eigenvalues of [a]×[a]×, smallest first.",
+        "explanation": "Use [a]×[a]× = a aᵀ − |a|² I with |a|² = 25. Along a: a aᵀ a − 25 a = 25 a − 25 a = 0, so λ = 0. For any x ⊥ a: a aᵀ x = 0, so [a]×² x = −25 x, a double eigenvalue −25. The matrix is symmetric and negative semi-definite; this term is the (1 − cos θ) part of Rodrigues' formula.",
+        "status": "ready",
+        "source_text": "Which vectors lie in the null space of [a]× (a ≠ 0)? Answer: a and its multiples.",
+        "difficulty": "senior",
+        "type": "numeric",
+        "answer": [
+          -25,
+          -25,
+          0
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "λ1",
+          "λ2",
+          "λ3"
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m0.t0-1.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Dot, cross product and angle",
+      "statement": "Compute a·b, a × b and the angle between a = (1, 2, 2) and b = (2, 0, 1).",
+      "hints": [
+        "Write each component as a 2×2 determinant: (a × b)_x = a_y b_z − a_z b_y, then cycle x → y → z → x for the other two.",
+        "arccos(a·b / (|a||b|)) is inaccurate near 0 and π, because cos is flat there. Use atan2(|a × b|, a·b): the sine and cosine parts together fix the angle to full precision.",
+        "The projection of a onto b is (a·b / b·b) b; dividing by b·b (not |b|) means b does not need to be a unit vector."
+      ],
+      "files": {
+        "statement_mdx": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L1.mdx",
+        "starter": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L1_starter.py",
+        "tests_visible": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L1_tests_visible.py",
+        "tests_hidden": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L1_tests_hidden.py",
+        "solution": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-1.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "skew and unskew helpers",
+      "statement": "Implement `skew(a)` and `unskew(S)`. Test a × b = skew(a) @ b on 1000 random pairs.",
+      "hints": [
+        "Read the rows off a × b: the first component is −a3 b2 + a2 b3, so row 0 is (0, −a3, a2).",
+        "For the batched version index with a[..., 0], a[..., 1], a[..., 2] and build the matrix with np.stack(..., axis=-1) for the rows and axis=-2 to stack them: the same code then works for shape (3,) and (N, 3).",
+        "unskew takes K = (S − Sᵀ)/2 first (np.swapaxes(S, -1, -2) is a batched transpose), then reads (K[2,1], K[0,2], K[1,0])."
+      ],
+      "files": {
+        "statement_mdx": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L2.mdx",
+        "starter": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L2_starter.py",
+        "tests_visible": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L2_tests_visible.py",
+        "tests_hidden": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L2_tests_hidden.py",
+        "solution": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-1.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Skew-matrix identities",
+      "statement": "Prove the identity [a]×[a]× = a·aᵀ − (aᵀa)·I and verify it numerically. Use it to show that [a]×³ = −|a|²·[a]×.",
+      "hints": [
+        "Prove the identity column by column: [a]×[a]× b = a × (a × b) = a (a·b) − b (a·a) by the vector triple product (BAC−CAB).",
+        "Multiply the identity by [a]× once more and use [a]× a = 0: [a]×³ = [a]× a aᵀ − |a|² [a]× = −|a|² [a]×. So powers repeat with period 2 up to a factor −|a|²: write n = 1 + 2k + r.",
+        "In the exponential series group odd and even powers: they sum to sin θ / θ · [φ]× and (1 − cos θ) / θ² · [φ]×². Compute 1 − cos θ as 2 sin²(θ/2), or use a Taylor series below θ ≈ 1e-4."
+      ],
+      "files": {
+        "statement_mdx": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L3.mdx",
+        "starter": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L3_starter.py",
+        "tests_visible": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L3_tests_visible.py",
+        "tests_hidden": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L3_tests_hidden.py",
+        "solution": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-1.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Point–line and line–line distances",
+      "statement": "Derive the distance from a point to a line in 3D and the shortest distance between two skew lines using cross products. Implement both robustly (parallel lines included) and test them against a brute-force minimiser.",
+      "hints": [
+        "|(p − a) × d| is the area of the parallelogram spanned by p − a and d; divide by the base |d| to get the height, which is the distance.",
+        "For two lines the common perpendicular is n = d1 × d2, and the distance is |(a2 − a1)·n| / |n|. For the closest points solve (a1 + s d1) − (a2 + t d2) ∥ n; Cramer's rule gives s = ((a2 − a1) × d2)·n / |n|² and t = ((a2 − a1) × d1)·n / |n|².",
+        "Test |n| against tol·|d1||d2| before dividing. Below it the lines are parallel and the distance is the point–line distance from a1 to line 2."
+      ],
+      "files": {
+        "statement_mdx": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L4.mdx",
+        "starter": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L4_starter.py",
+        "tests_visible": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L4_tests_visible.py",
+        "tests_hidden": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L4_tests_hidden.py",
+        "solution": "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "3Blue1Brown, Essence of linear algebra (video series)",
+      "url": "https://www.3blue1brown.com/topics/linear-algebra",
+      "note": "chapters on the dot and cross product give the geometric picture"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+      "note": "section 3.2: skew-symmetric matrices, angular velocity and the matrix exponential"
+    },
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "MIT 18.06SC Linear Algebra (OCW)",
+      "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 8 topics, rounded to 5 min"
+  ]
+}

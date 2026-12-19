@@ -1,0 +1,2680 @@
+{
+  "terms": [
+    {
+      "id": "vector",
+      "en": "vector",
+      "pl": "wektor",
+      "uk": "вектор",
+      "symbol": "v",
+      "definition": {
+        "en": "An ordered list of numbers that describes a quantity with a magnitude and a direction, such as a position or a velocity.",
+        "pl": "Uporządkowany ciąg liczb opisujący wielkość mającą wartość i kierunek, np. położenie lub prędkość."
+      },
+      "topics": [
+        "rd.m0.t0-1",
+        "rd.m1.t1-2"
+      ]
+    },
+    {
+      "id": "norm",
+      "en": "norm",
+      "pl": "norma (długość wektora)",
+      "uk": "норма (довжина вектора)",
+      "symbol": "‖v‖",
+      "definition": {
+        "en": "The length of a vector; for the Euclidean norm, the square root of the sum of squared components.",
+        "pl": "Długość wektora; dla normy euklidesowej pierwiastek z sumy kwadratów współrzędnych."
+      },
+      "topics": [
+        "rd.m0.t0-1",
+        "rd.m0.t0-8",
+        "rd.m1.t1-1",
+        "rd.m1.t1-3"
+      ]
+    },
+    {
+      "id": "unit-vector",
+      "en": "unit vector",
+      "pl": "wektor jednostkowy",
+      "uk": "одиничний вектор",
+      "symbol": "u, ‖u‖ = 1",
+      "definition": {
+        "en": "A vector of length one, used to describe a pure direction such as a rotation axis.",
+        "pl": "Wektor o długości jeden, opisujący sam kierunek, np. oś obrotu."
+      },
+      "topics": [
+        "rd.m0.t0-1",
+        "rd.m1.t1-1",
+        "rd.m2.t2-1"
+      ]
+    },
+    {
+      "id": "dot-product",
+      "en": "dot product",
+      "pl": "iloczyn skalarny",
+      "uk": "скалярний добуток",
+      "symbol": "a·b",
+      "definition": {
+        "en": "The sum of products of matching components, equal to |a||b|cos θ.",
+        "pl": "Suma iloczynów odpowiadających sobie współrzędnych, równa |a||b|cos θ."
+      },
+      "topics": [
+        "rd.m0.t0-1",
+        "rd.m1.t1-1"
+      ]
+    },
+    {
+      "id": "projection",
+      "en": "projection",
+      "pl": "rzut (rzutowanie)",
+      "uk": "проєкція",
+      "definition": {
+        "en": "The component of one vector along another vector or a subspace.",
+        "pl": "Składowa wektora wzdłuż innego wektora lub podprzestrzeni."
+      },
+      "topics": [
+        "rd.m0.t0-1",
+        "rd.m0.t0-3",
+        "rd.m2.t2-4"
+      ]
+    },
+    {
+      "id": "cross-product",
+      "en": "cross product",
+      "pl": "iloczyn wektorowy",
+      "uk": "векторний добуток",
+      "symbol": "a × b",
+      "definition": {
+        "en": "A vector perpendicular to a and b with length |a||b|sin θ and direction given by the right-hand rule.",
+        "pl": "Wektor prostopadły do a i b o długości |a||b|sin θ i zwrocie wyznaczonym regułą prawej dłoni."
+      },
+      "topics": [
+        "rd.m0.t0-1",
+        "rd.m0.t0-7",
+        "rd.m1.t1-3",
+        "rd.m2.t2-1",
+        "rd.m3.t3-1"
+      ]
+    },
+    {
+      "id": "right-hand-rule",
+      "en": "right-hand rule",
+      "pl": "reguła prawej dłoni (reguła śruby prawoskrętnej)",
+      "uk": "правило правої руки (правого гвинта)",
+      "definition": {
+        "en": "The convention that fixes the direction of a cross product and the positive sense of a rotation about an axis.",
+        "pl": "Konwencja ustalająca zwrot iloczynu wektorowego i dodatni kierunek obrotu wokół osi."
+      },
+      "topics": [
+        "rd.m0.t0-1",
+        "rd.m1.t1-1"
+      ]
+    },
+    {
+      "id": "skew-symmetric-matrix",
+      "en": "skew-symmetric matrix",
+      "pl": "macierz skośnie symetryczna (antysymetryczna)",
+      "uk": "кососиметрична матриця",
+      "symbol": "[a]×",
+      "definition": {
+        "en": "A matrix with Sᵀ = −S; the matrix [a]× turns the cross product into a matrix product, a × b = [a]×b.",
+        "pl": "Macierz spełniająca Sᵀ = −S; macierz [a]× zamienia iloczyn wektorowy na iloczyn macierzowy, a × b = [a]×b."
+      },
+      "topics": [
+        "rd.m0.t0-1",
+        "rd.m1.t1-3",
+        "rd.m3.t3-4"
+      ]
+    },
+    {
+      "id": "scalar-triple-product",
+      "en": "scalar triple product",
+      "pl": "iloczyn mieszany",
+      "uk": "мішаний добуток",
+      "symbol": "a·(b × c)",
+      "definition": {
+        "en": "The number a·(b × c), equal to the signed volume of the parallelepiped spanned by the three vectors.",
+        "pl": "Liczba a·(b × c), równa objętości ze znakiem równoległościanu rozpiętego na trzech wektorach."
+      },
+      "topics": [
+        "rd.m0.t0-1"
+      ]
+    },
+    {
+      "id": "matrix",
+      "en": "matrix",
+      "pl": "macierz",
+      "uk": "матриця",
+      "symbol": "A",
+      "definition": {
+        "en": "A rectangular array of numbers that represents a linear map between vector spaces.",
+        "pl": "Prostokątna tablica liczb reprezentująca odwzorowanie liniowe między przestrzeniami wektorowymi."
+      },
+      "topics": [
+        "rd.m0.t0-2"
+      ]
+    },
+    {
+      "id": "matrix-product",
+      "en": "matrix product",
+      "pl": "iloczyn macierzy",
+      "uk": "добуток матриць",
+      "symbol": "AB",
+      "definition": {
+        "en": "The composition of two linear maps, whose entry (i, j) is row i of A times column j of B.",
+        "pl": "Złożenie dwóch odwzorowań liniowych; element (i, j) to iloczyn i-tego wiersza A przez j-tą kolumnę B."
+      },
+      "topics": [
+        "rd.m0.t0-2",
+        "rd.m1.t1-2",
+        "rd.m1.t1-4"
+      ]
+    },
+    {
+      "id": "transpose",
+      "en": "transpose",
+      "pl": "transpozycja (macierz transponowana)",
+      "uk": "транспонування (транспонована матриця)",
+      "symbol": "Aᵀ",
+      "definition": {
+        "en": "The matrix obtained by swapping rows and columns, with (AB)ᵀ = BᵀAᵀ.",
+        "pl": "Macierz powstała przez zamianę wierszy z kolumnami; zachodzi (AB)ᵀ = BᵀAᵀ."
+      },
+      "topics": [
+        "rd.m0.t0-2",
+        "rd.m1.t1-1",
+        "rd.m1.t1-2",
+        "rd.m2.t2-1",
+        "rd.m4.t4-3"
+      ]
+    },
+    {
+      "id": "identity-matrix",
+      "en": "identity matrix",
+      "pl": "macierz jednostkowa",
+      "uk": "одинична матриця",
+      "symbol": "I",
+      "definition": {
+        "en": "The square matrix with ones on the diagonal and zeros elsewhere, which leaves every vector unchanged.",
+        "pl": "Macierz kwadratowa z jedynkami na przekątnej i zerami poza nią, która nie zmienia żadnego wektora."
+      },
+      "topics": [
+        "rd.m0.t0-2",
+        "rd.m1.t1-2"
+      ]
+    },
+    {
+      "id": "inverse-matrix",
+      "en": "inverse matrix",
+      "pl": "macierz odwrotna",
+      "uk": "обернена матриця",
+      "symbol": "A⁻¹",
+      "definition": {
+        "en": "The matrix with A⁻¹A = I, which exists only for square matrices with a non-zero determinant.",
+        "pl": "Macierz spełniająca A⁻¹A = I, istniejąca tylko dla macierzy kwadratowych o niezerowym wyznaczniku."
+      },
+      "topics": [
+        "rd.m0.t0-2",
+        "rd.m1.t1-2",
+        "rd.m3.t3-5"
+      ]
+    },
+    {
+      "id": "determinant",
+      "en": "determinant",
+      "pl": "wyznacznik",
+      "uk": "визначник",
+      "symbol": "det A",
+      "definition": {
+        "en": "A scalar of a square matrix that measures how the map scales volume; it is zero exactly when the matrix is singular.",
+        "pl": "Liczba przypisana macierzy kwadratowej, mówiąca, jak odwzorowanie skaluje objętość; jest zerowa dokładnie wtedy, gdy macierz jest osobliwa."
+      },
+      "topics": [
+        "rd.m0.t0-2",
+        "rd.m1.t1-1",
+        "rd.m1.t1-3",
+        "rd.m2.t2-2"
+      ]
+    },
+    {
+      "id": "orthogonal-matrix",
+      "en": "orthogonal matrix",
+      "pl": "macierz ortogonalna",
+      "uk": "ортогональна матриця",
+      "symbol": "QᵀQ = I",
+      "definition": {
+        "en": "A square matrix whose columns are orthonormal, so its inverse equals its transpose.",
+        "pl": "Macierz kwadratowa o ortonormalnych kolumnach, której odwrotność jest równa transpozycji."
+      },
+      "topics": [
+        "rd.m0.t0-2",
+        "rd.m1.t1-1"
+      ]
+    },
+    {
+      "id": "diagonal-matrix",
+      "en": "diagonal matrix",
+      "pl": "macierz diagonalna",
+      "uk": "діагональна матриця",
+      "symbol": "diag(d₁, …, dₙ)",
+      "definition": {
+        "en": "A square matrix whose only non-zero entries lie on the main diagonal.",
+        "pl": "Macierz kwadratowa, której jedyne niezerowe elementy leżą na głównej przekątnej."
+      },
+      "topics": [
+        "rd.m0.t0-2",
+        "rd.m0.t0-4"
+      ]
+    },
+    {
+      "id": "trace",
+      "en": "trace",
+      "pl": "ślad macierzy",
+      "uk": "слід матриці",
+      "symbol": "tr A",
+      "definition": {
+        "en": "The sum of the diagonal entries of a square matrix; for a rotation matrix tr C = 1 + 2cos θ.",
+        "pl": "Suma elementów na przekątnej macierzy kwadratowej; dla macierzy obrotu tr C = 1 + 2cos θ."
+      },
+      "topics": [
+        "rd.m0.t0-2",
+        "rd.m1.t1-1",
+        "rd.m1.t1-2"
+      ]
+    },
+    {
+      "id": "linear-system",
+      "en": "linear system",
+      "pl": "układ równań liniowych",
+      "uk": "система лінійних рівнянь",
+      "symbol": "Ax = b",
+      "definition": {
+        "en": "A set of linear equations that has one, none or infinitely many solutions.",
+        "pl": "Zbiór równań liniowych, który ma jedno rozwiązanie, nie ma żadnego albo ma ich nieskończenie wiele."
+      },
+      "topics": [
+        "rd.m0.t0-3",
+        "rd.m0.t0-8"
+      ]
+    },
+    {
+      "id": "rank",
+      "en": "rank",
+      "pl": "rząd macierzy",
+      "uk": "ранг матриці",
+      "symbol": "rank A",
+      "definition": {
+        "en": "The number of linearly independent rows (or columns) of a matrix.",
+        "pl": "Liczba liniowo niezależnych wierszy (lub kolumn) macierzy."
+      },
+      "topics": [
+        "rd.m0.t0-3",
+        "rd.m2.t2-2",
+        "rd.m2.t2-3"
+      ]
+    },
+    {
+      "id": "null-space",
+      "en": "null space",
+      "pl": "przestrzeń zerowa (jądro macierzy)",
+      "uk": "нуль-простір (ядро матриці)",
+      "symbol": "N(A)",
+      "definition": {
+        "en": "The set of all vectors x with Ax = 0; for a Jacobian it holds the joint motions that do not move the end-effector.",
+        "pl": "Zbiór wszystkich wektorów x, dla których Ax = 0; dla jakobianu są to ruchy przegubów, które nie poruszają efektora końcowego."
+      },
+      "topics": [
+        "rd.m0.t0-3",
+        "rd.m2.t2-4",
+        "rd.m4.t4-3",
+        "rd.m4.t4-5"
+      ]
+    },
+    {
+      "id": "column-space",
+      "en": "column space",
+      "pl": "przestrzeń kolumnowa (obraz macierzy)",
+      "uk": "простір стовпців (образ матриці)",
+      "symbol": "R(A)",
+      "definition": {
+        "en": "The set of all vectors Ax, spanned by the columns of A.",
+        "pl": "Zbiór wszystkich wektorów Ax, rozpięty na kolumnach macierzy A."
+      },
+      "topics": [
+        "rd.m0.t0-3",
+        "rd.m2.t2-2"
+      ]
+    },
+    {
+      "id": "least-squares",
+      "en": "least squares",
+      "pl": "metoda najmniejszych kwadratów",
+      "uk": "метод найменших квадратів",
+      "symbol": "min ‖Ax − b‖²",
+      "definition": {
+        "en": "Choosing x that minimises the sum of squared residuals of an over-determined system.",
+        "pl": "Wybór takiego x, który minimalizuje sumę kwadratów reszt nadokreślonego układu równań."
+      },
+      "topics": [
+        "rd.m0.t0-3",
+        "rd.m0.t0-8",
+        "rd.m1.t1-2",
+        "rd.m2.t2-3"
+      ]
+    },
+    {
+      "id": "normal-equations",
+      "en": "normal equations",
+      "pl": "układ równań normalnych",
+      "uk": "нормальні рівняння",
+      "symbol": "AᵀAx = Aᵀb",
+      "definition": {
+        "en": "The linear system whose solution is the least-squares solution of Ax = b.",
+        "pl": "Układ równań liniowych, którego rozwiązaniem jest rozwiązanie Ax = b w sensie najmniejszych kwadratów."
+      },
+      "topics": [
+        "rd.m0.t0-3"
+      ]
+    },
+    {
+      "id": "pseudo-inverse",
+      "en": "pseudo-inverse",
+      "pl": "pseudoodwrotność (macierz pseudoodwrotna Moore'a–Penrose'a)",
+      "uk": "псевдообернена матриця (Мура–Пенроуза)",
+      "symbol": "J⁺",
+      "definition": {
+        "en": "The generalised inverse that gives the least-squares, minimum-norm solution of a linear system that may be non-square or rank-deficient.",
+        "pl": "Uogólniona odwrotność dająca rozwiązanie o najmniejszej normie w sensie najmniejszych kwadratów dla układu, który może być niekwadratowy lub mieć niepełny rząd."
+      },
+      "topics": [
+        "rd.m0.t0-3",
+        "rd.m2.t2-3",
+        "rd.m2.t2-4",
+        "rd.m2.t2-5",
+        "rd.m4.t4-3"
+      ]
+    },
+    {
+      "id": "eigenvalue",
+      "en": "eigenvalue",
+      "pl": "wartość własna",
+      "uk": "власне значення",
+      "symbol": "λ",
+      "definition": {
+        "en": "A scalar λ with Av = λv for some non-zero vector v.",
+        "pl": "Liczba λ, dla której Av = λv przy pewnym niezerowym wektorze v."
+      },
+      "topics": [
+        "rd.m0.t0-4",
+        "rd.m0.t0-6",
+        "rd.m4.t4-2"
+      ]
+    },
+    {
+      "id": "eigenvector",
+      "en": "eigenvector",
+      "pl": "wektor własny",
+      "uk": "власний вектор",
+      "symbol": "v",
+      "definition": {
+        "en": "A non-zero vector whose direction is unchanged by the matrix, Av = λv.",
+        "pl": "Niezerowy wektor, którego kierunku macierz nie zmienia, Av = λv."
+      },
+      "topics": [
+        "rd.m0.t0-4"
+      ]
+    },
+    {
+      "id": "characteristic-polynomial",
+      "en": "characteristic polynomial",
+      "pl": "wielomian charakterystyczny",
+      "uk": "характеристичний многочлен",
+      "symbol": "det(A − λI)",
+      "definition": {
+        "en": "The polynomial det(A − λI), whose roots are the eigenvalues of A.",
+        "pl": "Wielomian det(A − λI), którego pierwiastkami są wartości własne A."
+      },
+      "topics": [
+        "rd.m0.t0-4",
+        "rd.m0.t0-6"
+      ]
+    },
+    {
+      "id": "symmetric-matrix",
+      "en": "symmetric matrix",
+      "pl": "macierz symetryczna",
+      "uk": "симетрична матриця",
+      "symbol": "A = Aᵀ",
+      "definition": {
+        "en": "A matrix equal to its transpose; it has real eigenvalues and orthogonal eigenvectors.",
+        "pl": "Macierz równa swojej transpozycji; ma rzeczywiste wartości własne i ortogonalne wektory własne."
+      },
+      "topics": [
+        "rd.m0.t0-4",
+        "rd.m3.t3-4"
+      ]
+    },
+    {
+      "id": "positive-definite",
+      "en": "positive definite matrix",
+      "pl": "macierz dodatnio określona",
+      "uk": "додатно визначена матриця",
+      "symbol": "A ≻ 0",
+      "definition": {
+        "en": "A symmetric matrix with xᵀAx > 0 for every non-zero x, equivalently with all eigenvalues positive.",
+        "pl": "Macierz symetryczna, dla której xᵀAx > 0 dla każdego niezerowego x, czyli o wszystkich wartościach własnych dodatnich."
+      },
+      "topics": [
+        "rd.m0.t0-4",
+        "rd.m3.t3-4",
+        "rd.m4.t4-1"
+      ]
+    },
+    {
+      "id": "svd",
+      "en": "singular value decomposition (SVD)",
+      "pl": "rozkład według wartości osobliwych (SVD)",
+      "uk": "сингулярний розклад (SVD)",
+      "symbol": "A = UΣVᵀ",
+      "definition": {
+        "en": "The factorisation of any matrix into a rotation, a non-negative scaling and another rotation.",
+        "pl": "Rozkład dowolnej macierzy na obrót, skalowanie nieujemnymi liczbami i kolejny obrót."
+      },
+      "topics": [
+        "rd.m0.t0-4",
+        "rd.m0.t0-8",
+        "rd.m2.t2-2",
+        "rd.m2.t2-3"
+      ]
+    },
+    {
+      "id": "singular-value",
+      "en": "singular value",
+      "pl": "wartość osobliwa (wartość szczególna)",
+      "uk": "сингулярне число",
+      "symbol": "σᵢ",
+      "definition": {
+        "en": "A non-negative diagonal entry of Σ in the SVD, giving how much the matrix stretches along one direction.",
+        "pl": "Nieujemny element przekątnej Σ w rozkładzie SVD, mówiący, jak bardzo macierz rozciąga przestrzeń w danym kierunku."
+      },
+      "topics": [
+        "rd.m0.t0-4",
+        "rd.m2.t2-2",
+        "rd.m2.t2-3"
+      ]
+    },
+    {
+      "id": "condition-number",
+      "en": "condition number",
+      "pl": "współczynnik uwarunkowania",
+      "uk": "число обумовленості",
+      "symbol": "κ = σ_max / σ_min",
+      "definition": {
+        "en": "The ratio of the largest to the smallest singular value, which measures how sensitive a linear system is to errors.",
+        "pl": "Stosunek największej do najmniejszej wartości osobliwej, mierzący wrażliwość układu równań na błędy."
+      },
+      "topics": [
+        "rd.m0.t0-4",
+        "rd.m2.t2-2"
+      ]
+    },
+    {
+      "id": "derivative",
+      "en": "derivative",
+      "pl": "pochodna",
+      "uk": "похідна",
+      "symbol": "f′(x), df/dx",
+      "definition": {
+        "en": "The instantaneous rate of change of a function with respect to its argument.",
+        "pl": "Chwilowa szybkość zmiany funkcji względem jej argumentu."
+      },
+      "topics": [
+        "rd.m0.t0-5"
+      ]
+    },
+    {
+      "id": "time-derivative",
+      "en": "x-dot (time derivative)",
+      "pl": "pochodna po czasie (x z kropką)",
+      "uk": "похідна за часом (x з крапкою)",
+      "symbol": "ẋ = dx/dt",
+      "definition": {
+        "en": "A dot over a symbol means its first derivative with respect to time, e.g. q̇ are joint velocities.",
+        "pl": "Kropka nad symbolem oznacza pierwszą pochodną po czasie, np. q̇ to prędkości przegubów."
+      },
+      "topics": [
+        "rd.m0.t0-5",
+        "rd.m0.t0-6",
+        "rd.m1.t1-3",
+        "rd.m2.t2-1"
+      ]
+    },
+    {
+      "id": "second-time-derivative",
+      "en": "q-double-dot (second time derivative)",
+      "pl": "druga pochodna po czasie (q z dwiema kropkami)",
+      "uk": "друга похідна за часом (q з двома крапками)",
+      "symbol": "q̈ = d²q/dt²",
+      "definition": {
+        "en": "Two dots over a symbol mean its second derivative with respect to time, e.g. q̈ are joint accelerations.",
+        "pl": "Dwie kropki nad symbolem oznaczają drugą pochodną po czasie, np. q̈ to przyspieszenia przegubów."
+      },
+      "topics": [
+        "rd.m0.t0-5",
+        "rd.m0.t0-6",
+        "rd.m3.t3-2",
+        "rd.m3.t3-5",
+        "rd.m4.t4-2"
+      ]
+    },
+    {
+      "id": "chain-rule",
+      "en": "chain rule",
+      "pl": "reguła łańcuchowa (pochodna funkcji złożonej)",
+      "uk": "правило ланцюжка (похідна складеної функції)",
+      "symbol": "d/dt f(q(t)) = f′(q)·q̇",
+      "definition": {
+        "en": "The rule for differentiating a composite function: multiply the outer derivative by the inner one.",
+        "pl": "Reguła różniczkowania funkcji złożonej: pochodną funkcji zewnętrznej mnoży się przez pochodną funkcji wewnętrznej."
+      },
+      "topics": [
+        "rd.m0.t0-5",
+        "rd.m2.t2-1",
+        "rd.m3.t3-2"
+      ]
+    },
+    {
+      "id": "partial-derivative",
+      "en": "partial derivative",
+      "pl": "pochodna cząstkowa",
+      "uk": "частинна похідна",
+      "symbol": "∂f/∂x",
+      "definition": {
+        "en": "The derivative of a multivariable function with respect to one variable while the others are held fixed.",
+        "pl": "Pochodna funkcji wielu zmiennych względem jednej zmiennej przy ustalonych pozostałych."
+      },
+      "topics": [
+        "rd.m0.t0-5",
+        "rd.m3.t3-2"
+      ]
+    },
+    {
+      "id": "gradient",
+      "en": "gradient",
+      "pl": "gradient",
+      "uk": "градієнт",
+      "symbol": "∇f",
+      "definition": {
+        "en": "The vector of partial derivatives of a scalar function, pointing in the direction of steepest increase.",
+        "pl": "Wektor pochodnych cząstkowych funkcji skalarnej, wskazujący kierunek najszybszego wzrostu."
+      },
+      "topics": [
+        "rd.m0.t0-5",
+        "rd.m2.t2-4"
+      ]
+    },
+    {
+      "id": "jacobian-of-function",
+      "en": "Jacobian matrix of a function",
+      "pl": "macierz Jacobiego funkcji",
+      "uk": "матриця Якобі функції",
+      "symbol": "∂f/∂x",
+      "definition": {
+        "en": "The matrix of all first partial derivatives of a vector function, its best linear approximation at a point.",
+        "pl": "Macierz wszystkich pierwszych pochodnych cząstkowych funkcji wektorowej, czyli jej najlepsze przybliżenie liniowe w punkcie."
+      },
+      "topics": [
+        "rd.m0.t0-5",
+        "rd.m2.t2-1"
+      ]
+    },
+    {
+      "id": "hessian",
+      "en": "Hessian",
+      "pl": "hesjan (macierz Hessego)",
+      "uk": "гессіан (матриця Гессе)",
+      "symbol": "∇²f",
+      "definition": {
+        "en": "The matrix of second partial derivatives of a scalar function.",
+        "pl": "Macierz drugich pochodnych cząstkowych funkcji skalarnej."
+      },
+      "topics": [
+        "rd.m0.t0-5"
+      ]
+    },
+    {
+      "id": "linearisation",
+      "en": "linearisation",
+      "pl": "linearyzacja",
+      "uk": "лінеаризація",
+      "definition": {
+        "en": "Replacing a nonlinear function near a point by its first-order Taylor approximation.",
+        "pl": "Zastąpienie funkcji nieliniowej w otoczeniu punktu jej przybliżeniem Taylora pierwszego rzędu."
+      },
+      "topics": [
+        "rd.m0.t0-5",
+        "rd.m6.t6-2"
+      ]
+    },
+    {
+      "id": "finite-differences",
+      "en": "finite differences",
+      "pl": "różnice skończone (ilorazy różnicowe)",
+      "uk": "скінченні різниці",
+      "symbol": "(f(x + h) − f(x − h)) / 2h",
+      "definition": {
+        "en": "Approximating a derivative from function values at nearby points, used to check analytic derivatives.",
+        "pl": "Przybliżanie pochodnej wartościami funkcji w pobliskich punktach, używane do sprawdzania pochodnych analitycznych."
+      },
+      "topics": [
+        "rd.m0.t0-5",
+        "rd.m2.t2-1"
+      ]
+    },
+    {
+      "id": "taylor-expansion",
+      "en": "Taylor expansion",
+      "pl": "rozwinięcie w szereg Taylora",
+      "uk": "розклад у ряд Тейлора",
+      "symbol": "f(x + h) ≈ f(x) + f′(x)h",
+      "definition": {
+        "en": "Approximating a function near a point by a polynomial built from its derivatives.",
+        "pl": "Przybliżanie funkcji w otoczeniu punktu wielomianem zbudowanym z jej pochodnych."
+      },
+      "topics": [
+        "rd.m0.t0-5",
+        "rd.m0.t0-6"
+      ]
+    },
+    {
+      "id": "ode",
+      "en": "ordinary differential equation (ODE)",
+      "pl": "równanie różniczkowe zwyczajne",
+      "uk": "звичайне диференціальне рівняння",
+      "symbol": "ẋ = f(x, t)",
+      "definition": {
+        "en": "An equation that relates a function of one variable, usually time, to its derivatives.",
+        "pl": "Równanie wiążące funkcję jednej zmiennej, zwykle czasu, z jej pochodnymi."
+      },
+      "topics": [
+        "rd.m0.t0-6",
+        "rd.m3.t3-5"
+      ]
+    },
+    {
+      "id": "initial-condition",
+      "en": "initial condition",
+      "pl": "warunek początkowy",
+      "uk": "початкова умова",
+      "symbol": "x(0) = x₀",
+      "definition": {
+        "en": "The value of the state at the start time, which makes the solution of an ODE unique.",
+        "pl": "Wartość stanu w chwili początkowej, która sprawia, że rozwiązanie równania różniczkowego jest jednoznaczne."
+      },
+      "topics": [
+        "rd.m0.t0-6"
+      ]
+    },
+    {
+      "id": "state-vector",
+      "en": "state vector",
+      "pl": "wektor stanu",
+      "uk": "вектор стану",
+      "symbol": "x = (q, q̇)",
+      "definition": {
+        "en": "The smallest set of variables that, with the inputs, determines the future motion of a system.",
+        "pl": "Najmniejszy zbiór zmiennych, który wraz z wejściami wyznacza przyszły ruch układu."
+      },
+      "topics": [
+        "rd.m0.t0-6",
+        "rd.m3.t3-5"
+      ]
+    },
+    {
+      "id": "first-order-system",
+      "en": "first-order system form",
+      "pl": "sprowadzenie do układu pierwszego rzędu",
+      "uk": "зведення до системи першого порядку",
+      "definition": {
+        "en": "Rewriting a second-order ODE as twice as many first-order ODEs by stacking position and velocity.",
+        "pl": "Zapisanie równania drugiego rzędu jako dwa razy większego układu równań pierwszego rzędu przez połączenie położenia i prędkości."
+      },
+      "topics": [
+        "rd.m0.t0-6",
+        "rd.m3.t3-5"
+      ]
+    },
+    {
+      "id": "stability",
+      "en": "stability",
+      "pl": "stabilność",
+      "uk": "стійкість",
+      "definition": {
+        "en": "A system is stable when small deviations from an equilibrium stay small or decay over time.",
+        "pl": "Układ jest stabilny, gdy małe odchylenia od położenia równowagi pozostają małe lub zanikają w czasie."
+      },
+      "topics": [
+        "rd.m0.t0-6",
+        "rd.m3.t3-5",
+        "rd.m4.t4-1"
+      ]
+    },
+    {
+      "id": "explicit-euler",
+      "en": "explicit Euler method",
+      "pl": "jawna metoda Eulera",
+      "uk": "явний метод Ейлера",
+      "symbol": "x_{k+1} = x_k + Δt·f(x_k)",
+      "definition": {
+        "en": "The simplest integrator, which steps along the current derivative and has first-order error.",
+        "pl": "Najprostsza metoda całkowania, która wykonuje krok wzdłuż bieżącej pochodnej i ma błąd pierwszego rzędu."
+      },
+      "topics": [
+        "rd.m0.t0-6",
+        "rd.m1.t1-3",
+        "rd.m3.t3-5"
+      ]
+    },
+    {
+      "id": "semi-implicit-euler",
+      "en": "semi-implicit (symplectic) Euler method",
+      "pl": "półjawna (symplektyczna) metoda Eulera",
+      "uk": "напівнеявний (симплектичний) метод Ейлера",
+      "definition": {
+        "en": "An Euler variant that updates velocity first and then position with the new velocity, which keeps energy bounded.",
+        "pl": "Wariant metody Eulera, który najpierw aktualizuje prędkość, a potem położenie nową prędkością, dzięki czemu energia pozostaje ograniczona."
+      },
+      "topics": [
+        "rd.m0.t0-6",
+        "rd.m3.t3-5"
+      ]
+    },
+    {
+      "id": "rk4",
+      "en": "Runge–Kutta 4 (RK4)",
+      "pl": "metoda Rungego–Kutty czwartego rzędu (RK4)",
+      "uk": "метод Рунге–Кутти четвертого порядку (RK4)",
+      "definition": {
+        "en": "A fourth-order integrator that combines four derivative evaluations per step.",
+        "pl": "Metoda całkowania czwartego rzędu, która w każdym kroku łączy cztery obliczenia pochodnej."
+      },
+      "topics": [
+        "rd.m0.t0-6",
+        "rd.m3.t3-5"
+      ]
+    },
+    {
+      "id": "step-size",
+      "en": "step size",
+      "pl": "krok całkowania",
+      "uk": "крок інтегрування",
+      "symbol": "Δt, dt",
+      "definition": {
+        "en": "The time increment of a numerical integrator, which trades accuracy and stability for speed.",
+        "pl": "Przyrost czasu w metodzie całkowania numerycznego, decydujący o kompromisie między dokładnością i stabilnością a szybkością."
+      },
+      "topics": [
+        "rd.m0.t0-6",
+        "rd.m1.t1-3",
+        "rd.m3.t3-5"
+      ]
+    },
+    {
+      "id": "numerical-integration",
+      "en": "numerical integration",
+      "pl": "całkowanie numeryczne",
+      "uk": "чисельне інтегрування",
+      "definition": {
+        "en": "Computing the solution of an ODE step by step from its derivative.",
+        "pl": "Wyznaczanie rozwiązania równania różniczkowego krok po kroku na podstawie jego pochodnej."
+      },
+      "topics": [
+        "rd.m0.t0-6",
+        "rd.m1.t1-3",
+        "rd.m3.t3-5"
+      ]
+    },
+    {
+      "id": "matrix-exponential",
+      "en": "matrix exponential",
+      "pl": "eksponenta macierzy (macierz wykładnicza)",
+      "uk": "матрична експонента",
+      "symbol": "exp(A) = I + A + A²/2! + …",
+      "definition": {
+        "en": "The power series I + A + A²/2! + …, which solves ẋ = Ax and maps [ω]× to a rotation.",
+        "pl": "Szereg potęgowy I + A + A²/2! + …, który rozwiązuje ẋ = Ax i przeprowadza [ω]× na obrót."
+      },
+      "topics": [
+        "rd.m0.t0-6",
+        "rd.m1.t1-3",
+        "rd.m1.t1-4"
+      ]
+    },
+    {
+      "id": "newtons-laws",
+      "en": "Newton's laws",
+      "pl": "zasady dynamiki Newtona",
+      "uk": "закони Ньютона",
+      "symbol": "F = m·a",
+      "definition": {
+        "en": "The three laws relating force, mass and the change of motion of a body.",
+        "pl": "Trzy prawa wiążące siłę, masę i zmianę ruchu ciała."
+      },
+      "topics": [
+        "rd.m0.t0-7",
+        "rd.m3.t3-1"
+      ]
+    },
+    {
+      "id": "mass",
+      "en": "mass",
+      "pl": "masa",
+      "uk": "маса",
+      "symbol": "m",
+      "definition": {
+        "en": "The measure of a body's resistance to linear acceleration.",
+        "pl": "Miara oporu ciała wobec przyspieszenia liniowego."
+      },
+      "topics": [
+        "rd.m0.t0-7",
+        "rd.m3.t3-1"
+      ]
+    },
+    {
+      "id": "kinetic-energy",
+      "en": "kinetic energy",
+      "pl": "energia kinetyczna",
+      "uk": "кінетична енергія",
+      "symbol": "T = ½·m·v²",
+      "definition": {
+        "en": "The energy of motion; for a robot T = ½·q̇ᵀM(q)q̇.",
+        "pl": "Energia ruchu; dla robota T = ½·q̇ᵀM(q)q̇."
+      },
+      "topics": [
+        "rd.m0.t0-7",
+        "rd.m3.t3-2",
+        "rd.m3.t3-4"
+      ]
+    },
+    {
+      "id": "potential-energy",
+      "en": "potential energy",
+      "pl": "energia potencjalna",
+      "uk": "потенціальна енергія",
+      "symbol": "U = m·g·h",
+      "definition": {
+        "en": "Energy stored by position in a conservative field such as gravity.",
+        "pl": "Energia zgromadzona dzięki położeniu w polu zachowawczym, np. grawitacyjnym."
+      },
+      "topics": [
+        "rd.m0.t0-7",
+        "rd.m3.t3-2"
+      ]
+    },
+    {
+      "id": "linear-momentum",
+      "en": "linear momentum",
+      "pl": "pęd",
+      "uk": "імпульс",
+      "symbol": "p = m·v",
+      "definition": {
+        "en": "Mass times velocity; its rate of change equals the net force.",
+        "pl": "Masa razy prędkość; jego zmiana w czasie jest równa sile wypadkowej."
+      },
+      "topics": [
+        "rd.m0.t0-7",
+        "rd.m3.t3-1"
+      ]
+    },
+    {
+      "id": "angular-momentum",
+      "en": "angular momentum",
+      "pl": "moment pędu (kręt)",
+      "uk": "момент імпульсу",
+      "symbol": "L = I·ω",
+      "definition": {
+        "en": "The rotational counterpart of momentum; its rate of change equals the net torque.",
+        "pl": "Obrotowy odpowiednik pędu; jego zmiana w czasie jest równa wypadkowemu momentowi siły."
+      },
+      "topics": [
+        "rd.m0.t0-7",
+        "rd.m3.t3-1"
+      ]
+    },
+    {
+      "id": "centre-of-mass",
+      "en": "centre of mass",
+      "pl": "środek masy",
+      "uk": "центр мас",
+      "symbol": "r_CoM",
+      "definition": {
+        "en": "The mass-weighted average position of a body or system of bodies.",
+        "pl": "Średnie położenie ciała lub układu ciał ważone masą."
+      },
+      "topics": [
+        "rd.m0.t0-7",
+        "rd.m3.t3-1",
+        "rd.m5.t5-3"
+      ]
+    },
+    {
+      "id": "moment-of-inertia",
+      "en": "moment of inertia",
+      "pl": "moment bezwładności",
+      "uk": "момент інерції",
+      "symbol": "I",
+      "definition": {
+        "en": "The measure of a body's resistance to angular acceleration about an axis, e.g. mL²/3 for a rod about its end.",
+        "pl": "Miara oporu ciała wobec przyspieszenia kątowego wokół osi, np. mL²/3 dla pręta względem jego końca."
+      },
+      "topics": [
+        "rd.m0.t0-7",
+        "rd.m3.t3-1"
+      ]
+    },
+    {
+      "id": "inertia-tensor",
+      "en": "inertia tensor",
+      "pl": "tensor bezwładności",
+      "uk": "тензор інерції",
+      "symbol": "Θ, I",
+      "definition": {
+        "en": "The symmetric 3×3 matrix that gives the moment of inertia of a rigid body about every axis.",
+        "pl": "Symetryczna macierz 3×3 wyznaczająca moment bezwładności ciała sztywnego względem każdej osi."
+      },
+      "topics": [
+        "rd.m3.t3-1",
+        "rd.m3.t3-3"
+      ]
+    },
+    {
+      "id": "parallel-axis-theorem",
+      "en": "parallel-axis theorem",
+      "pl": "twierdzenie Steinera",
+      "uk": "теорема Штейнера",
+      "symbol": "I = I_c + m·d²",
+      "definition": {
+        "en": "The moment of inertia about a shifted axis equals the one about the parallel axis through the centre of mass plus m·d².",
+        "pl": "Moment bezwładności względem przesuniętej osi jest równy momentowi względem równoległej osi przez środek masy powiększonemu o m·d²."
+      },
+      "topics": [
+        "rd.m0.t0-7",
+        "rd.m3.t3-1"
+      ]
+    },
+    {
+      "id": "torque",
+      "en": "torque",
+      "pl": "moment siły (moment obrotowy)",
+      "uk": "момент сили (крутний момент)",
+      "symbol": "τ = r × F",
+      "definition": {
+        "en": "The rotational effect of a force about a point or axis; in joints τ is the motor torque.",
+        "pl": "Obrotowe działanie siły względem punktu lub osi; w przegubach τ to moment napędu."
+      },
+      "topics": [
+        "rd.m0.t0-7",
+        "rd.m3.t3-2",
+        "rd.m4.t4-1"
+      ]
+    },
+    {
+      "id": "rigid-body",
+      "en": "rigid body",
+      "pl": "ciało sztywne (bryła sztywna)",
+      "uk": "абсолютно тверде тіло",
+      "definition": {
+        "en": "An idealised body whose points keep fixed distances from each other.",
+        "pl": "Wyidealizowane ciało, którego punkty zachowują stałe odległości między sobą."
+      },
+      "topics": [
+        "rd.m3.t3-1",
+        "rd.m6.t6-1"
+      ]
+    },
+    {
+      "id": "gyroscopic-term",
+      "en": "gyroscopic term",
+      "pl": "człon żyroskopowy",
+      "uk": "гіроскопічний член",
+      "symbol": "ω × Iω",
+      "definition": {
+        "en": "The term in Euler's rotation equation that appears when a body spins about an axis that is not a principal axis.",
+        "pl": "Człon w równaniu ruchu obrotowego Eulera, pojawiający się, gdy ciało wiruje wokół osi niebędącej osią główną."
+      },
+      "topics": [
+        "rd.m3.t3-1",
+        "rd.m6.t6-1"
+      ]
+    },
+    {
+      "id": "newton-euler-equations",
+      "en": "Newton–Euler equations",
+      "pl": "równania Newtona–Eulera",
+      "uk": "рівняння Ньютона–Ейлера",
+      "definition": {
+        "en": "The equations of translational and rotational motion of a single rigid body.",
+        "pl": "Równania ruchu postępowego i obrotowego pojedynczego ciała sztywnego."
+      },
+      "topics": [
+        "rd.m3.t3-1",
+        "rd.m3.t3-3",
+        "rd.m6.t6-1"
+      ]
+    },
+    {
+      "id": "lagrangian",
+      "en": "Lagrangian",
+      "pl": "lagranżjan (funkcja Lagrange'a)",
+      "uk": "лагранжіан (функція Лагранжа)",
+      "symbol": "L = T − U",
+      "definition": {
+        "en": "Kinetic minus potential energy, from which the equations of motion follow.",
+        "pl": "Energia kinetyczna minus potencjalna, z której wynikają równania ruchu."
+      },
+      "topics": [
+        "rd.m3.t3-2"
+      ]
+    },
+    {
+      "id": "euler-lagrange-equations",
+      "en": "Euler–Lagrange equations",
+      "pl": "równania Lagrange'a drugiego rodzaju",
+      "uk": "рівняння Лагранжа другого роду",
+      "symbol": "d/dt(∂L/∂q̇) − ∂L/∂q = τ",
+      "definition": {
+        "en": "The equations that give the dynamics of a system in generalised coordinates from its Lagrangian.",
+        "pl": "Równania wyznaczające dynamikę układu we współrzędnych uogólnionych na podstawie lagranżjanu."
+      },
+      "topics": [
+        "rd.m3.t3-2"
+      ]
+    },
+    {
+      "id": "generalised-coordinates",
+      "en": "generalised coordinates",
+      "pl": "współrzędne uogólnione",
+      "uk": "узагальнені координати",
+      "symbol": "q",
+      "definition": {
+        "en": "A minimal set of variables that fully describes the configuration of a mechanical system.",
+        "pl": "Minimalny zbiór zmiennych, który w pełni opisuje konfigurację układu mechanicznego."
+      },
+      "topics": [
+        "rd.m3.t3-2",
+        "rd.m5.t5-1"
+      ]
+    },
+    {
+      "id": "equations-of-motion",
+      "en": "equations of motion",
+      "pl": "równania ruchu",
+      "uk": "рівняння руху",
+      "symbol": "M(q)q̈ + b(q, q̇) + g(q) = τ",
+      "definition": {
+        "en": "The second-order differential equations that relate joint torques to joint accelerations.",
+        "pl": "Równania różniczkowe drugiego rzędu wiążące momenty w przegubach z przyspieszeniami przegubów."
+      },
+      "topics": [
+        "rd.m3.t3-2",
+        "rd.m3.t3-4",
+        "rd.m3.t3-5",
+        "rd.m5.t5-2"
+      ]
+    },
+    {
+      "id": "mass-matrix",
+      "en": "mass matrix",
+      "pl": "macierz mas (macierz bezwładności)",
+      "uk": "матриця мас (матриця інерції)",
+      "symbol": "M(q)",
+      "definition": {
+        "en": "The symmetric positive definite matrix that maps joint accelerations to inertial joint torques.",
+        "pl": "Symetryczna, dodatnio określona macierz przeprowadzająca przyspieszenia przegubów na bezwładnościowe momenty w przegubach."
+      },
+      "topics": [
+        "rd.m3.t3-2",
+        "rd.m3.t3-3",
+        "rd.m3.t3-4",
+        "rd.m3.t3-5",
+        "rd.m4.t4-2"
+      ]
+    },
+    {
+      "id": "coriolis-centrifugal",
+      "en": "Coriolis and centrifugal terms",
+      "pl": "człony Coriolisa i odśrodkowe",
+      "uk": "коріолісові та відцентрові члени",
+      "symbol": "b(q, q̇)",
+      "definition": {
+        "en": "The velocity-dependent terms of the equations of motion, quadratic in q̇.",
+        "pl": "Zależne od prędkości człony równań ruchu, kwadratowe względem q̇."
+      },
+      "topics": [
+        "rd.m3.t3-2",
+        "rd.m3.t3-4",
+        "rd.m4.t4-2"
+      ]
+    },
+    {
+      "id": "gravity-vector",
+      "en": "gravity term",
+      "pl": "wektor grawitacji (człon grawitacyjny)",
+      "uk": "гравітаційний член",
+      "symbol": "g(q)",
+      "definition": {
+        "en": "The joint torques needed to hold the robot still against gravity in configuration q.",
+        "pl": "Momenty w przegubach potrzebne, by utrzymać robota nieruchomo wbrew grawitacji w konfiguracji q."
+      },
+      "topics": [
+        "rd.m3.t3-2",
+        "rd.m4.t4-1"
+      ]
+    },
+    {
+      "id": "wrench",
+      "en": "wrench",
+      "pl": "wektor siły i momentu (wrench)",
+      "uk": "силовий гвинт (ренч)",
+      "symbol": "F = (f, m)",
+      "definition": {
+        "en": "A force and a moment acting on a body, stacked into one six-dimensional vector.",
+        "pl": "Siła i moment działające na ciało, zebrane w jeden sześciowymiarowy wektor."
+      },
+      "topics": [
+        "rd.m3.t3-4",
+        "rd.m4.t4-4",
+        "rd.m5.t5-2"
+      ]
+    },
+    {
+      "id": "inverse-dynamics",
+      "en": "inverse dynamics",
+      "pl": "dynamika odwrotna (zadanie odwrotne dynamiki)",
+      "uk": "обернена динаміка",
+      "symbol": "τ = M q̈ + b + g",
+      "definition": {
+        "en": "Computing the joint torques that produce given joint accelerations.",
+        "pl": "Obliczanie momentów w przegubach, które wywołują zadane przyspieszenia przegubów."
+      },
+      "topics": [
+        "rd.m3.t3-3",
+        "rd.m4.t4-2",
+        "rd.m4.t4-5"
+      ]
+    },
+    {
+      "id": "forward-dynamics",
+      "en": "forward dynamics",
+      "pl": "dynamika prosta (zadanie proste dynamiki)",
+      "uk": "пряма динаміка",
+      "symbol": "q̈ = M⁻¹(τ − b − g)",
+      "definition": {
+        "en": "Computing the joint accelerations that result from given joint torques, as used in simulation.",
+        "pl": "Obliczanie przyspieszeń przegubów wynikających z zadanych momentów, używane w symulacji."
+      },
+      "topics": [
+        "rd.m3.t3-5"
+      ]
+    },
+    {
+      "id": "rnea",
+      "en": "recursive Newton–Euler algorithm (RNEA)",
+      "pl": "rekurencyjny algorytm Newtona–Eulera (RNEA)",
+      "uk": "рекурсивний алгоритм Ньютона–Ейлера (RNEA)",
+      "definition": {
+        "en": "An O(n) algorithm for inverse dynamics with a forward pass for velocities and a backward pass for forces.",
+        "pl": "Algorytm dynamiki odwrotnej o złożoności O(n) z przejściem w przód dla prędkości i wstecz dla sił."
+      },
+      "topics": [
+        "rd.m3.t3-3"
+      ]
+    },
+    {
+      "id": "crba",
+      "en": "composite rigid-body algorithm (CRBA)",
+      "pl": "algorytm złożonych ciał sztywnych (CRBA)",
+      "uk": "алгоритм складених твердих тіл (CRBA)",
+      "definition": {
+        "en": "An algorithm that computes the mass matrix M(q) by combining the inertias of subtrees.",
+        "pl": "Algorytm obliczający macierz mas M(q) przez łączenie bezwładności poddrzew."
+      },
+      "topics": [
+        "rd.m3.t3-3"
+      ]
+    },
+    {
+      "id": "energy-drift",
+      "en": "energy drift",
+      "pl": "dryf energii",
+      "uk": "дрейф енергії",
+      "definition": {
+        "en": "The slow gain or loss of total energy in a simulation caused by integration error.",
+        "pl": "Powolny przyrost lub ubytek energii całkowitej w symulacji, wywołany błędem całkowania."
+      },
+      "topics": [
+        "rd.m3.t3-5"
+      ]
+    },
+    {
+      "id": "constraint",
+      "en": "constraint",
+      "pl": "więz",
+      "uk": "в'язь (обмеження)",
+      "definition": {
+        "en": "A condition that restricts the allowed positions or velocities of a system.",
+        "pl": "Warunek ograniczający dopuszczalne położenia lub prędkości układu."
+      },
+      "topics": [
+        "rd.m3.t3-4",
+        "rd.m5.t5-1",
+        "rd.m5.t5-2"
+      ]
+    },
+    {
+      "id": "coordinate-frame",
+      "en": "coordinate frame",
+      "pl": "układ współrzędnych",
+      "uk": "система координат",
+      "symbol": "{A}, {B}",
+      "definition": {
+        "en": "An origin and three orthonormal axes in which positions and directions are written.",
+        "pl": "Początek i trzy ortonormalne osie, w których zapisuje się położenia i kierunki."
+      },
+      "topics": [
+        "rd.m1.t1-1",
+        "rd.m1.t1-2",
+        "rd.m1.t1-4"
+      ]
+    },
+    {
+      "id": "rotation-matrix",
+      "en": "rotation matrix",
+      "pl": "macierz obrotu",
+      "uk": "матриця повороту",
+      "symbol": "C_AB",
+      "definition": {
+        "en": "An orthogonal 3×3 matrix with determinant +1 that maps coordinates from frame B to frame A.",
+        "pl": "Ortogonalna macierz 3×3 o wyznaczniku +1, przeliczająca współrzędne z układu B do układu A."
+      },
+      "topics": [
+        "rd.m1.t1-1",
+        "rd.m1.t1-2",
+        "rd.m1.t1-3",
+        "rd.m1.t1-4"
+      ]
+    },
+    {
+      "id": "elementary-rotation",
+      "en": "elementary rotation",
+      "pl": "obrót elementarny",
+      "uk": "елементарний поворот",
+      "symbol": "R_x(φ), R_y(θ), R_z(ψ)",
+      "definition": {
+        "en": "A rotation about one of the coordinate axes.",
+        "pl": "Obrót wokół jednej z osi układu współrzędnych."
+      },
+      "topics": [
+        "rd.m1.t1-1",
+        "rd.m1.t1-4"
+      ]
+    },
+    {
+      "id": "euler-angles",
+      "en": "Euler angles",
+      "pl": "kąty Eulera",
+      "uk": "кути Ейлера",
+      "symbol": "χ = (z, y, x)",
+      "definition": {
+        "en": "Three angles of successive rotations about coordinate axes that describe an orientation.",
+        "pl": "Trzy kąty kolejnych obrotów wokół osi układu, które opisują orientację."
+      },
+      "topics": [
+        "rd.m1.t1-1",
+        "rd.m1.t1-3"
+      ]
+    },
+    {
+      "id": "yaw-pitch-roll",
+      "en": "yaw, pitch, roll",
+      "pl": "odchylenie, pochylenie, przechylenie",
+      "uk": "рискання, тангаж, крен",
+      "symbol": "ψ, θ, φ",
+      "definition": {
+        "en": "The ZYX Euler angles: rotation about z (yaw), then y (pitch), then x (roll).",
+        "pl": "Kąty Eulera ZYX: obrót wokół z (odchylenie), potem y (pochylenie), potem x (przechylenie)."
+      },
+      "topics": [
+        "rd.m1.t1-1",
+        "rd.m1.t1-3",
+        "rd.m6.t6-2"
+      ]
+    },
+    {
+      "id": "gimbal-lock",
+      "en": "gimbal lock",
+      "pl": "blokada przegubu Cardana (gimbal lock)",
+      "uk": "блокування кардана (gimbal lock)",
+      "symbol": "θ = ±90°",
+      "definition": {
+        "en": "The singularity of Euler angles where two rotation axes line up and one degree of freedom is lost.",
+        "pl": "Osobliwość kątów Eulera, w której dwie osie obrotu się pokrywają i jeden stopień swobody znika."
+      },
+      "topics": [
+        "rd.m1.t1-1",
+        "rd.m1.t1-3"
+      ]
+    },
+    {
+      "id": "angle-axis",
+      "en": "angle–axis representation",
+      "pl": "reprezentacja oś–kąt",
+      "uk": "представлення вісь–кут",
+      "symbol": "(θ, u)",
+      "definition": {
+        "en": "Describing a rotation as a turn by an angle θ about a unit axis u.",
+        "pl": "Opis obrotu jako obrotu o kąt θ wokół osi jednostkowej u."
+      },
+      "topics": [
+        "rd.m1.t1-1"
+      ]
+    },
+    {
+      "id": "rotation-vector",
+      "en": "rotation vector",
+      "pl": "wektor obrotu",
+      "uk": "вектор повороту",
+      "symbol": "φ = θ·u",
+      "definition": {
+        "en": "The rotation axis scaled by the rotation angle, a three-number representation of orientation.",
+        "pl": "Oś obrotu przemnożona przez kąt obrotu, czyli trzyliczbowa reprezentacja orientacji."
+      },
+      "topics": [
+        "rd.m1.t1-1",
+        "rd.m1.t1-3",
+        "rd.m2.t2-5"
+      ]
+    },
+    {
+      "id": "rodrigues-formula",
+      "en": "Rodrigues' formula",
+      "pl": "wzór Rodriguesa",
+      "uk": "формула Родріга",
+      "symbol": "C = I + sin θ[u]× + (1 − cos θ)[u]×²",
+      "definition": {
+        "en": "The closed-form rotation matrix for a rotation by θ about a unit axis u.",
+        "pl": "Jawny wzór na macierz obrotu o kąt θ wokół osi jednostkowej u."
+      },
+      "topics": [
+        "rd.m1.t1-1",
+        "rd.m1.t1-3"
+      ]
+    },
+    {
+      "id": "unit-quaternion",
+      "en": "unit quaternion",
+      "pl": "kwaternion jednostkowy",
+      "uk": "одиничний кватерніон",
+      "symbol": "q = (w, x, y, z)",
+      "definition": {
+        "en": "Four numbers with norm one, (cos θ/2, u sin θ/2), that represent a rotation without singularities.",
+        "pl": "Cztery liczby o normie jeden, (cos θ/2, u sin θ/2), reprezentujące obrót bez osobliwości."
+      },
+      "topics": [
+        "rd.m1.t1-1",
+        "rd.m1.t1-3",
+        "rd.m2.t2-5"
+      ]
+    },
+    {
+      "id": "hamilton-product",
+      "en": "Hamilton product",
+      "pl": "iloczyn Hamiltona (iloczyn kwaternionów)",
+      "uk": "добуток Гамільтона",
+      "symbol": "p ⊗ q",
+      "definition": {
+        "en": "The quaternion product, with i ⊗ j = k, that composes two rotations.",
+        "pl": "Iloczyn kwaternionów, w którym i ⊗ j = k, służący do składania dwóch obrotów."
+      },
+      "topics": [
+        "rd.m1.t1-1",
+        "rd.m1.t1-3"
+      ]
+    },
+    {
+      "id": "double-cover",
+      "en": "double cover",
+      "pl": "podwójne pokrycie",
+      "uk": "подвійне накриття",
+      "symbol": "q ≡ −q",
+      "definition": {
+        "en": "The fact that q and −q describe the same rotation.",
+        "pl": "Fakt, że q oraz −q opisują ten sam obrót."
+      },
+      "topics": [
+        "rd.m1.t1-1"
+      ]
+    },
+    {
+      "id": "slerp",
+      "en": "spherical linear interpolation (SLERP)",
+      "pl": "sferyczna interpolacja liniowa (SLERP)",
+      "uk": "сферична лінійна інтерполяція (SLERP)",
+      "symbol": "slerp(q₀, q₁, t)",
+      "definition": {
+        "en": "Interpolation between two unit quaternions along the shortest arc at constant angular speed.",
+        "pl": "Interpolacja między dwoma kwaternionami jednostkowymi po najkrótszym łuku ze stałą prędkością kątową."
+      },
+      "topics": [
+        "rd.m1.t1-1"
+      ]
+    },
+    {
+      "id": "so3",
+      "en": "special orthogonal group SO(3)",
+      "pl": "specjalna grupa ortogonalna SO(3)",
+      "uk": "спеціальна ортогональна група SO(3)",
+      "symbol": "SO(3)",
+      "definition": {
+        "en": "The group of all 3×3 rotation matrices, CᵀC = I and det C = +1.",
+        "pl": "Grupa wszystkich macierzy obrotu 3×3, CᵀC = I oraz det C = +1."
+      },
+      "topics": [
+        "rd.m1.t1-1",
+        "rd.m6.t6-2"
+      ]
+    },
+    {
+      "id": "homogeneous-transformation",
+      "en": "homogeneous transformation",
+      "pl": "przekształcenie jednorodne (macierz przekształcenia jednorodnego)",
+      "uk": "однорідне перетворення",
+      "symbol": "T_AB = [[C_AB, r_AB], [0, 1]]",
+      "definition": {
+        "en": "A 4×4 matrix that combines a rotation and a translation, so frame changes compose by multiplication.",
+        "pl": "Macierz 4×4 łącząca obrót i translację, dzięki której zmiany układu składa się przez mnożenie."
+      },
+      "topics": [
+        "rd.m1.t1-2",
+        "rd.m1.t1-4"
+      ]
+    },
+    {
+      "id": "active-passive",
+      "en": "active vs passive interpretation",
+      "pl": "interpretacja czynna i bierna",
+      "uk": "активна та пасивна інтерпретація",
+      "definition": {
+        "en": "Reading a transform either as moving a point (active) or as re-expressing the same point in another frame (passive).",
+        "pl": "Odczytanie przekształcenia jako przesunięcia punktu (czynna) albo jako zapisu tego samego punktu w innym układzie (bierna)."
+      },
+      "topics": [
+        "rd.m1.t1-2"
+      ]
+    },
+    {
+      "id": "hand-eye-calibration",
+      "en": "hand–eye calibration",
+      "pl": "kalibracja ręka–oko",
+      "uk": "калібрування рука–око",
+      "symbol": "AX = XB",
+      "definition": {
+        "en": "Finding the fixed transform between a robot's flange and a camera mounted on it.",
+        "pl": "Wyznaczanie stałego przekształcenia między kołnierzem robota a zamontowaną na nim kamerą."
+      },
+      "topics": [
+        "rd.m1.t1-2"
+      ]
+    },
+    {
+      "id": "angular-velocity",
+      "en": "angular velocity",
+      "pl": "prędkość kątowa",
+      "uk": "кутова швидкість",
+      "symbol": "ω",
+      "definition": {
+        "en": "The vector whose direction is the instantaneous rotation axis and whose length is the rotation rate.",
+        "pl": "Wektor, którego kierunek jest chwilową osią obrotu, a długość szybkością obrotu."
+      },
+      "topics": [
+        "rd.m1.t1-3",
+        "rd.m2.t2-1",
+        "rd.m3.t3-1",
+        "rd.m6.t6-1"
+      ]
+    },
+    {
+      "id": "euler-rate-mapping",
+      "en": "Euler-angle rate mapping",
+      "pl": "macierz odwzorowania pochodnych kątów Eulera",
+      "uk": "матриця відображення похідних кутів Ейлера",
+      "symbol": "ω = E(χ)·χ̇",
+      "definition": {
+        "en": "The configuration-dependent matrix that turns Euler-angle rates into angular velocity.",
+        "pl": "Zależna od konfiguracji macierz przeliczająca pochodne kątów Eulera na prędkość kątową."
+      },
+      "topics": [
+        "rd.m1.t1-3",
+        "rd.m2.t2-1"
+      ]
+    },
+    {
+      "id": "exponential-map",
+      "en": "exponential map",
+      "pl": "odwzorowanie wykładnicze",
+      "uk": "експоненціальне відображення",
+      "symbol": "exp([ω]×·dt)",
+      "definition": {
+        "en": "The map from a rotation vector to a rotation matrix, used for exact integration of constant ω.",
+        "pl": "Odwzorowanie wektora obrotu na macierz obrotu, używane do dokładnego całkowania przy stałym ω."
+      },
+      "topics": [
+        "rd.m1.t1-3",
+        "rd.m1.t1-4"
+      ]
+    },
+    {
+      "id": "quaternion-kinematics",
+      "en": "quaternion kinematics",
+      "pl": "kinematyka kwaternionów",
+      "uk": "кінематика кватерніонів",
+      "symbol": "q̇ = ½·q ⊗ (0, ω)",
+      "definition": {
+        "en": "The differential equation that relates the quaternion derivative to angular velocity.",
+        "pl": "Równanie różniczkowe wiążące pochodną kwaternionu z prędkością kątową."
+      },
+      "topics": [
+        "rd.m1.t1-3"
+      ]
+    },
+    {
+      "id": "orthonormalisation",
+      "en": "re-orthonormalisation",
+      "pl": "ponowna ortonormalizacja",
+      "uk": "повторна ортонормалізація",
+      "definition": {
+        "en": "Projecting a drifted matrix back onto the nearest rotation matrix.",
+        "pl": "Rzutowanie macierzy, która uległa dryfowi, z powrotem na najbliższą macierz obrotu."
+      },
+      "topics": [
+        "rd.m1.t1-3"
+      ]
+    },
+    {
+      "id": "joint",
+      "en": "joint",
+      "pl": "przegub (para kinematyczna)",
+      "uk": "шарнір (кінематична пара)",
+      "definition": {
+        "en": "A connection between two links that allows relative motion.",
+        "pl": "Połączenie dwóch członów umożliwiające ich ruch względny."
+      },
+      "topics": [
+        "rd.m1.t1-4",
+        "rd.m2.t2-1"
+      ]
+    },
+    {
+      "id": "revolute-joint",
+      "en": "revolute joint",
+      "pl": "przegub obrotowy",
+      "uk": "обертальний шарнір",
+      "symbol": "R",
+      "definition": {
+        "en": "A joint that allows rotation about one axis.",
+        "pl": "Przegub umożliwiający obrót wokół jednej osi."
+      },
+      "topics": [
+        "rd.m1.t1-4",
+        "rd.m2.t2-1"
+      ]
+    },
+    {
+      "id": "prismatic-joint",
+      "en": "prismatic joint",
+      "pl": "przegub pryzmatyczny (przesuwny)",
+      "uk": "поступальний шарнір",
+      "symbol": "P",
+      "definition": {
+        "en": "A joint that allows translation along one axis.",
+        "pl": "Przegub umożliwiający przesuw wzdłuż jednej osi."
+      },
+      "topics": [
+        "rd.m1.t1-4",
+        "rd.m2.t2-1"
+      ]
+    },
+    {
+      "id": "link",
+      "en": "link",
+      "pl": "człon",
+      "uk": "ланка",
+      "definition": {
+        "en": "A rigid part of a robot between two joints.",
+        "pl": "Sztywna część robota między dwoma przegubami."
+      },
+      "topics": [
+        "rd.m1.t1-4",
+        "rd.m3.t3-3"
+      ]
+    },
+    {
+      "id": "joint-coordinates",
+      "en": "joint coordinates",
+      "pl": "współrzędne przegubowe",
+      "uk": "шарнірні координати",
+      "symbol": "q",
+      "definition": {
+        "en": "The vector of joint angles and displacements that defines a robot's configuration.",
+        "pl": "Wektor kątów i przesunięć w przegubach, który wyznacza konfigurację robota."
+      },
+      "topics": [
+        "rd.m1.t1-4",
+        "rd.m2.t2-1",
+        "rd.m3.t3-2"
+      ]
+    },
+    {
+      "id": "degrees-of-freedom",
+      "en": "degrees of freedom (DoF)",
+      "pl": "stopnie swobody",
+      "uk": "ступені свободи",
+      "symbol": "DoF",
+      "definition": {
+        "en": "The number of independent coordinates needed to describe the configuration of a system.",
+        "pl": "Liczba niezależnych współrzędnych potrzebnych do opisu konfiguracji układu."
+      },
+      "topics": [
+        "rd.m1.t1-1",
+        "rd.m1.t1-4",
+        "rd.m2.t2-4",
+        "rd.m6.t6-1"
+      ]
+    },
+    {
+      "id": "serial-manipulator",
+      "en": "serial manipulator",
+      "pl": "manipulator szeregowy (o łańcuchu otwartym)",
+      "uk": "послідовний маніпулятор",
+      "definition": {
+        "en": "A robot arm whose links form a single open chain from base to tool.",
+        "pl": "Ramię robota, którego człony tworzą jeden otwarty łańcuch od podstawy do narzędzia."
+      },
+      "topics": [
+        "rd.m1.t1-4"
+      ]
+    },
+    {
+      "id": "end-effector",
+      "en": "end-effector",
+      "pl": "efektor końcowy",
+      "uk": "кінцевий ефектор (робочий орган)",
+      "symbol": "E",
+      "definition": {
+        "en": "The tool or hand at the end of the kinematic chain.",
+        "pl": "Narzędzie lub chwytak na końcu łańcucha kinematycznego."
+      },
+      "topics": [
+        "rd.m1.t1-4",
+        "rd.m2.t2-1",
+        "rd.m2.t2-5",
+        "rd.m4.t4-3"
+      ]
+    },
+    {
+      "id": "pose",
+      "en": "pose",
+      "pl": "poza (położenie i orientacja)",
+      "uk": "поза (положення й орієнтація)",
+      "symbol": "T_0E",
+      "definition": {
+        "en": "The position and orientation of a frame together.",
+        "pl": "Położenie i orientacja układu współrzędnych łącznie."
+      },
+      "topics": [
+        "rd.m1.t1-4",
+        "rd.m2.t2-5"
+      ]
+    },
+    {
+      "id": "forward-kinematics",
+      "en": "forward kinematics (FK)",
+      "pl": "kinematyka prosta (zadanie proste kinematyki)",
+      "uk": "пряма кінематика",
+      "symbol": "T_0E(q)",
+      "definition": {
+        "en": "Computing the end-effector pose from the joint coordinates.",
+        "pl": "Obliczanie pozy efektora końcowego na podstawie współrzędnych przegubowych."
+      },
+      "topics": [
+        "rd.m1.t1-4"
+      ]
+    },
+    {
+      "id": "dh-parameters",
+      "en": "Denavit–Hartenberg (DH) parameters",
+      "pl": "parametry Denavita–Hartenberga (DH)",
+      "uk": "параметри Денавіта–Гартенберга (DH)",
+      "symbol": "(θᵢ, dᵢ, aᵢ, αᵢ)",
+      "definition": {
+        "en": "Four numbers per joint that define the transform between consecutive link frames.",
+        "pl": "Cztery liczby na przegub, które wyznaczają przekształcenie między kolejnymi układami członów."
+      },
+      "topics": [
+        "rd.m1.t1-4"
+      ]
+    },
+    {
+      "id": "product-of-exponentials",
+      "en": "product of exponentials",
+      "pl": "iloczyn eksponent (formuła iloczynu wykładniczego)",
+      "uk": "добуток експонент",
+      "symbol": "T = e^([S₁]q₁)···e^([Sₙ]qₙ)·M",
+      "definition": {
+        "en": "Writing forward kinematics as a product of joint screw motions applied to a home pose.",
+        "pl": "Zapis kinematyki prostej jako iloczynu ruchów śrubowych przegubów zastosowanych do pozy bazowej."
+      },
+      "topics": [
+        "rd.m1.t1-4"
+      ]
+    },
+    {
+      "id": "workspace",
+      "en": "workspace",
+      "pl": "przestrzeń robocza",
+      "uk": "робочий простір",
+      "definition": {
+        "en": "The set of all positions the end-effector can reach.",
+        "pl": "Zbiór wszystkich położeń, które może osiągnąć efektor końcowy."
+      },
+      "topics": [
+        "rd.m1.t1-4",
+        "rd.m2.t2-2"
+      ]
+    },
+    {
+      "id": "joint-space",
+      "en": "joint space",
+      "pl": "przestrzeń przegubów (przestrzeń konfiguracyjna)",
+      "uk": "простір шарнірних координат (конфігураційний простір)",
+      "symbol": "q ∈ ℝⁿ",
+      "definition": {
+        "en": "The space of joint coordinates, in which control laws act on each joint.",
+        "pl": "Przestrzeń współrzędnych przegubowych, w której prawa sterowania działają na każdy przegub."
+      },
+      "topics": [
+        "rd.m2.t2-3",
+        "rd.m4.t4-1",
+        "rd.m4.t4-2"
+      ]
+    },
+    {
+      "id": "task-space",
+      "en": "task space (operational space)",
+      "pl": "przestrzeń zadania (przestrzeń operacyjna)",
+      "uk": "простір задачі (операційний простір)",
+      "symbol": "x",
+      "definition": {
+        "en": "The space of end-effector positions and orientations in which a task is described.",
+        "pl": "Przestrzeń położeń i orientacji efektora końcowego, w której opisuje się zadanie."
+      },
+      "topics": [
+        "rd.m2.t2-5",
+        "rd.m4.t4-3"
+      ]
+    },
+    {
+      "id": "jacobian",
+      "en": "Jacobian (of a robot)",
+      "pl": "jakobian (manipulatora)",
+      "uk": "якобіан (маніпулятора)",
+      "symbol": "J(q)",
+      "definition": {
+        "en": "The matrix that maps joint velocities to end-effector velocities, ẋ = J(q)q̇.",
+        "pl": "Macierz przeliczająca prędkości przegubów na prędkość efektora końcowego, ẋ = J(q)q̇."
+      },
+      "topics": [
+        "rd.m2.t2-1",
+        "rd.m2.t2-2",
+        "rd.m2.t2-3",
+        "rd.m2.t2-4",
+        "rd.m2.t2-5",
+        "rd.m3.t3-3",
+        "rd.m4.t4-3"
+      ]
+    },
+    {
+      "id": "geometric-jacobian",
+      "en": "geometric Jacobian",
+      "pl": "jakobian geometryczny",
+      "uk": "геометричний якобіан",
+      "symbol": "J_P, J_R",
+      "definition": {
+        "en": "The Jacobian that maps q̇ to linear velocity v and angular velocity ω.",
+        "pl": "Jakobian przeliczający q̇ na prędkość liniową v i prędkość kątową ω."
+      },
+      "topics": [
+        "rd.m2.t2-1",
+        "rd.m3.t3-3"
+      ]
+    },
+    {
+      "id": "analytic-jacobian",
+      "en": "analytic Jacobian",
+      "pl": "jakobian analityczny",
+      "uk": "аналітичний якобіан",
+      "symbol": "J_A",
+      "definition": {
+        "en": "The derivative of a chosen pose parameterisation (e.g. Euler angles) with respect to q.",
+        "pl": "Pochodna wybranej parametryzacji pozy (np. kątów Eulera) względem q."
+      },
+      "topics": [
+        "rd.m2.t2-1"
+      ]
+    },
+    {
+      "id": "differential-kinematics",
+      "en": "differential kinematics",
+      "pl": "kinematyka różniczkowa",
+      "uk": "диференціальна кінематика",
+      "symbol": "ẋ = J q̇",
+      "definition": {
+        "en": "The relation between joint velocities and end-effector velocities.",
+        "pl": "Związek między prędkościami przegubów a prędkością efektora końcowego."
+      },
+      "topics": [
+        "rd.m2.t2-1",
+        "rd.m2.t2-3"
+      ]
+    },
+    {
+      "id": "twist",
+      "en": "twist",
+      "pl": "skręt (prędkość przestrzenna, twist)",
+      "uk": "твіст (гвинт швидкостей)",
+      "symbol": "(v, ω)",
+      "definition": {
+        "en": "The linear and angular velocity of a body stacked into one six-dimensional vector.",
+        "pl": "Prędkość liniowa i kątowa ciała zebrane w jeden sześciowymiarowy wektor."
+      },
+      "topics": [
+        "rd.m2.t2-1",
+        "rd.m5.t5-1"
+      ]
+    },
+    {
+      "id": "singularity",
+      "en": "singularity",
+      "pl": "osobliwość (konfiguracja osobliwa)",
+      "uk": "сингулярність (сингулярна конфігурація)",
+      "definition": {
+        "en": "A configuration where the Jacobian loses rank and the end-effector cannot move in some direction.",
+        "pl": "Konfiguracja, w której jakobian traci rząd, a efektor końcowy nie może się poruszać w pewnym kierunku."
+      },
+      "topics": [
+        "rd.m1.t1-1",
+        "rd.m2.t2-2",
+        "rd.m2.t2-3"
+      ]
+    },
+    {
+      "id": "manipulability",
+      "en": "manipulability",
+      "pl": "manipulowalność",
+      "uk": "маніпульованість",
+      "symbol": "w = √det(JJᵀ)",
+      "definition": {
+        "en": "A scalar measure of how far a configuration is from a singularity.",
+        "pl": "Liczbowa miara tego, jak daleko konfiguracja jest od osobliwości."
+      },
+      "topics": [
+        "rd.m2.t2-2"
+      ]
+    },
+    {
+      "id": "manipulability-ellipsoid",
+      "en": "manipulability ellipsoid",
+      "pl": "elipsoida manipulowalności",
+      "uk": "еліпсоїд маніпульованості",
+      "definition": {
+        "en": "The image of unit joint velocities, whose axes are the singular values and vectors of J.",
+        "pl": "Obraz jednostkowych prędkości przegubów, którego półosie wyznaczają wartości i wektory osobliwe J."
+      },
+      "topics": [
+        "rd.m2.t2-2"
+      ]
+    },
+    {
+      "id": "inverse-kinematics",
+      "en": "inverse kinematics (IK)",
+      "pl": "kinematyka odwrotna (zadanie odwrotne kinematyki)",
+      "uk": "обернена кінематика",
+      "symbol": "q = IK(x)",
+      "definition": {
+        "en": "Finding joint coordinates that place the end-effector at a desired pose.",
+        "pl": "Wyznaczanie współrzędnych przegubowych, które ustawiają efektor końcowy w zadanej pozie."
+      },
+      "topics": [
+        "rd.m2.t2-3",
+        "rd.m2.t2-4"
+      ]
+    },
+    {
+      "id": "inverse-differential-kinematics",
+      "en": "inverse differential kinematics",
+      "pl": "odwrotna kinematyka różniczkowa",
+      "uk": "обернена диференціальна кінематика",
+      "symbol": "q̇ = J⁺ẋ",
+      "definition": {
+        "en": "Finding joint velocities that produce a desired end-effector velocity.",
+        "pl": "Wyznaczanie prędkości przegubów, które dają zadaną prędkość efektora końcowego."
+      },
+      "topics": [
+        "rd.m2.t2-3",
+        "rd.m2.t2-5"
+      ]
+    },
+    {
+      "id": "damped-least-squares",
+      "en": "damped least squares (DLS)",
+      "pl": "metoda najmniejszych kwadratów z tłumieniem (DLS)",
+      "uk": "метод найменших квадратів із демпфуванням (DLS)",
+      "symbol": "q̇ = Jᵀ(JJᵀ + λ²I)⁻¹ẋ",
+      "definition": {
+        "en": "A regularised pseudo-inverse that keeps joint velocities bounded near singularities at the cost of some accuracy.",
+        "pl": "Regularyzowana pseudoodwrotność, która utrzymuje ograniczone prędkości przegubów w pobliżu osobliwości kosztem części dokładności."
+      },
+      "topics": [
+        "rd.m2.t2-3",
+        "rd.m2.t2-4",
+        "rd.m2.t2-5"
+      ]
+    },
+    {
+      "id": "damping-factor",
+      "en": "damping factor (DLS)",
+      "pl": "współczynnik tłumienia (w DLS)",
+      "uk": "коефіцієнт демпфування (у DLS)",
+      "symbol": "λ",
+      "definition": {
+        "en": "The regularisation weight in damped least squares, which trades accuracy for smaller joint velocities.",
+        "pl": "Waga regularyzacji w metodzie DLS, decydująca o kompromisie między dokładnością a mniejszymi prędkościami przegubów."
+      },
+      "topics": [
+        "rd.m2.t2-3"
+      ]
+    },
+    {
+      "id": "redundancy",
+      "en": "redundancy (kinematic)",
+      "pl": "redundancja (nadmiarowość kinematyczna)",
+      "uk": "кінематична надлишковість (редундантність)",
+      "symbol": "n > m",
+      "definition": {
+        "en": "Having more joints than task dimensions, which leaves extra motions in the null space.",
+        "pl": "Posiadanie większej liczby przegubów niż wymiarów zadania, co pozostawia dodatkowe ruchy w przestrzeni zerowej."
+      },
+      "topics": [
+        "rd.m2.t2-4",
+        "rd.m4.t4-3"
+      ]
+    },
+    {
+      "id": "null-space-projector",
+      "en": "null-space projector",
+      "pl": "projektor na przestrzeń zerową",
+      "uk": "проєктор на нуль-простір",
+      "symbol": "N = I − J⁺J",
+      "definition": {
+        "en": "The matrix that projects joint velocities onto motions that do not change the task.",
+        "pl": "Macierz rzutująca prędkości przegubów na ruchy, które nie zmieniają zadania."
+      },
+      "topics": [
+        "rd.m2.t2-4",
+        "rd.m4.t4-3",
+        "rd.m4.t4-5"
+      ]
+    },
+    {
+      "id": "task-priority",
+      "en": "task prioritisation",
+      "pl": "priorytetyzacja zadań (hierarchia zadań)",
+      "uk": "пріоритезація задач",
+      "definition": {
+        "en": "Solving several tasks so that lower-priority tasks act only in the null space of higher ones.",
+        "pl": "Rozwiązywanie kilku zadań tak, by zadania o niższym priorytecie działały tylko w przestrzeni zerowej zadań ważniejszych."
+      },
+      "topics": [
+        "rd.m2.t2-4",
+        "rd.m4.t4-5"
+      ]
+    },
+    {
+      "id": "elbow-up-down",
+      "en": "elbow-up / elbow-down solutions",
+      "pl": "rozwiązania „łokieć w górę” / „łokieć w dół”",
+      "uk": "розв'язки «лікоть угору» / «лікоть униз»",
+      "definition": {
+        "en": "The two inverse-kinematics solutions of a 2R arm that reach the same point.",
+        "pl": "Dwa rozwiązania kinematyki odwrotnej ramienia 2R, które osiągają ten sam punkt."
+      },
+      "topics": [
+        "rd.m2.t2-4"
+      ]
+    },
+    {
+      "id": "trajectory",
+      "en": "trajectory",
+      "pl": "trajektoria",
+      "uk": "траєкторія",
+      "symbol": "x_d(t)",
+      "definition": {
+        "en": "A path together with its timing, i.e. a desired position as a function of time.",
+        "pl": "Ścieżka wraz z przebiegiem w czasie, czyli zadane położenie jako funkcja czasu."
+      },
+      "topics": [
+        "rd.m2.t2-5",
+        "rd.m4.t4-2"
+      ]
+    },
+    {
+      "id": "orientation-error",
+      "en": "orientation error",
+      "pl": "błąd orientacji",
+      "uk": "похибка орієнтації",
+      "definition": {
+        "en": "The rotation between the desired and the current orientation, usually written as a rotation vector.",
+        "pl": "Obrót między zadaną a bieżącą orientacją, zwykle zapisywany jako wektor obrotu."
+      },
+      "topics": [
+        "rd.m2.t2-5"
+      ]
+    },
+    {
+      "id": "feed-forward",
+      "en": "feed-forward term",
+      "pl": "składnik wyprzedzający (feed-forward)",
+      "uk": "пряма складова (feed-forward)",
+      "symbol": "ẋ_d, q̈_d",
+      "definition": {
+        "en": "The part of a control signal computed from the desired trajectory instead of the measured error.",
+        "pl": "Część sygnału sterującego obliczana z zadanej trajektorii zamiast z mierzonego uchybu."
+      },
+      "topics": [
+        "rd.m2.t2-5",
+        "rd.m4.t4-2"
+      ]
+    },
+    {
+      "id": "feedback",
+      "en": "feedback",
+      "pl": "sprzężenie zwrotne",
+      "uk": "зворотний зв'язок",
+      "definition": {
+        "en": "Using the measured state to correct the control signal.",
+        "pl": "Wykorzystanie zmierzonego stanu do korygowania sygnału sterującego."
+      },
+      "topics": [
+        "rd.m2.t2-5",
+        "rd.m4.t4-1"
+      ]
+    },
+    {
+      "id": "gain",
+      "en": "gain",
+      "pl": "wzmocnienie",
+      "uk": "коефіцієнт підсилення",
+      "symbol": "K, Kp, Kd",
+      "definition": {
+        "en": "A factor that scales an error into a control action.",
+        "pl": "Współczynnik, który przelicza uchyb na działanie sterujące."
+      },
+      "topics": [
+        "rd.m2.t2-5",
+        "rd.m4.t4-1",
+        "rd.m4.t4-2",
+        "rd.m6.t6-2"
+      ]
+    },
+    {
+      "id": "tracking-error",
+      "en": "tracking error",
+      "pl": "uchyb śledzenia (błąd śledzenia)",
+      "uk": "похибка відстеження",
+      "symbol": "e = x_d − x",
+      "definition": {
+        "en": "The difference between the desired and the actual value of a controlled quantity.",
+        "pl": "Różnica między zadaną a rzeczywistą wartością wielkości regulowanej."
+      },
+      "topics": [
+        "rd.m2.t2-5",
+        "rd.m4.t4-2"
+      ]
+    },
+    {
+      "id": "pd-controller",
+      "en": "PD controller",
+      "pl": "regulator PD (proporcjonalno-różniczkujący)",
+      "uk": "ПД-регулятор",
+      "symbol": "τ = Kp·e − Kd·q̇",
+      "definition": {
+        "en": "A controller that acts on the error and its derivative.",
+        "pl": "Regulator działający na podstawie uchybu i jego pochodnej."
+      },
+      "topics": [
+        "rd.m4.t4-1"
+      ]
+    },
+    {
+      "id": "gravity-compensation",
+      "en": "gravity compensation",
+      "pl": "kompensacja grawitacji",
+      "uk": "компенсація гравітації",
+      "symbol": "+ g(q)",
+      "definition": {
+        "en": "Adding the gravity torque g(q) to the control law so the robot does not sag.",
+        "pl": "Dodanie momentu grawitacji g(q) do prawa sterowania, aby robot nie opadał."
+      },
+      "topics": [
+        "rd.m4.t4-1"
+      ]
+    },
+    {
+      "id": "steady-state-error",
+      "en": "steady-state error",
+      "pl": "uchyb ustalony",
+      "uk": "усталена похибка",
+      "definition": {
+        "en": "The error that remains after transients have died out.",
+        "pl": "Uchyb, który pozostaje po wygaśnięciu stanów przejściowych."
+      },
+      "topics": [
+        "rd.m4.t4-1"
+      ]
+    },
+    {
+      "id": "lyapunov-function",
+      "en": "Lyapunov function",
+      "pl": "funkcja Lapunowa",
+      "uk": "функція Ляпунова",
+      "symbol": "V(x)",
+      "definition": {
+        "en": "An energy-like function that decreases along trajectories and so proves stability.",
+        "pl": "Funkcja podobna do energii, która maleje wzdłuż trajektorii i w ten sposób dowodzi stabilności."
+      },
+      "topics": [
+        "rd.m4.t4-1"
+      ]
+    },
+    {
+      "id": "computed-torque",
+      "en": "computed-torque control",
+      "pl": "sterowanie metodą wyliczanego momentu (CTC)",
+      "uk": "керування з обчислюваним моментом (CTC)",
+      "symbol": "τ = M(q)(q̈_d + Kd·ė + Kp·e) + b + g",
+      "definition": {
+        "en": "Inverse-dynamics control that cancels the nonlinear dynamics so the error obeys a linear equation.",
+        "pl": "Sterowanie oparte na dynamice odwrotnej, które znosi nieliniową dynamikę, tak że uchyb spełnia równanie liniowe."
+      },
+      "topics": [
+        "rd.m4.t4-2"
+      ]
+    },
+    {
+      "id": "natural-frequency",
+      "en": "natural frequency",
+      "pl": "pulsacja drgań własnych",
+      "uk": "власна частота",
+      "symbol": "ωₙ",
+      "definition": {
+        "en": "The frequency at which an undamped second-order system oscillates, with ωₙ² = Kp.",
+        "pl": "Pulsacja, z jaką drga nietłumiony układ drugiego rzędu; ωₙ² = Kp."
+      },
+      "topics": [
+        "rd.m4.t4-2"
+      ]
+    },
+    {
+      "id": "damping-ratio",
+      "en": "damping ratio",
+      "pl": "względny współczynnik tłumienia",
+      "uk": "коефіцієнт загасання",
+      "symbol": "ζ",
+      "definition": {
+        "en": "The dimensionless measure of damping in a second-order system; ζ = 1 is critical damping.",
+        "pl": "Bezwymiarowa miara tłumienia układu drugiego rzędu; ζ = 1 oznacza tłumienie krytyczne."
+      },
+      "topics": [
+        "rd.m4.t4-2"
+      ]
+    },
+    {
+      "id": "operational-space-control",
+      "en": "operational-space control (OSC)",
+      "pl": "sterowanie w przestrzeni operacyjnej (OSC)",
+      "uk": "керування в операційному просторі (OSC)",
+      "symbol": "τ = Jᵀ(Λẍ* + μ + p)",
+      "definition": {
+        "en": "Control that specifies forces at the end-effector and maps them to joint torques with Jᵀ.",
+        "pl": "Sterowanie, które zadaje siły na efektorze końcowym i przelicza je na momenty w przegubach za pomocą Jᵀ."
+      },
+      "topics": [
+        "rd.m4.t4-3"
+      ]
+    },
+    {
+      "id": "task-space-inertia",
+      "en": "task-space inertia matrix",
+      "pl": "macierz bezwładności w przestrzeni zadania",
+      "uk": "матриця інерції в просторі задачі",
+      "symbol": "Λ = (J M⁻¹ Jᵀ)⁻¹",
+      "definition": {
+        "en": "The inertia the end-effector appears to have when pushed in task space.",
+        "pl": "Bezwładność, jaką efektor końcowy wydaje się mieć przy popychaniu w przestrzeni zadania."
+      },
+      "topics": [
+        "rd.m4.t4-3"
+      ]
+    },
+    {
+      "id": "impedance-control",
+      "en": "impedance control",
+      "pl": "sterowanie impedancyjne",
+      "uk": "імпедансне керування",
+      "definition": {
+        "en": "Control that makes the end-effector behave like a chosen mass–spring–damper system.",
+        "pl": "Sterowanie, które sprawia, że efektor końcowy zachowuje się jak wybrany układ masa–sprężyna–tłumik."
+      },
+      "topics": [
+        "rd.m4.t4-4"
+      ]
+    },
+    {
+      "id": "stiffness",
+      "en": "stiffness",
+      "pl": "sztywność",
+      "uk": "жорсткість",
+      "symbol": "K",
+      "definition": {
+        "en": "The force needed per unit displacement of a spring-like element.",
+        "pl": "Siła potrzebna na jednostkę przemieszczenia elementu sprężystego."
+      },
+      "topics": [
+        "rd.m4.t4-4"
+      ]
+    },
+    {
+      "id": "hybrid-force-position",
+      "en": "hybrid position/force control",
+      "pl": "hybrydowe sterowanie położeniem i siłą",
+      "uk": "гібридне керування положенням і силою",
+      "definition": {
+        "en": "Controlling force along some directions and position along the others.",
+        "pl": "Sterowanie siłą w niektórych kierunkach i położeniem w pozostałych."
+      },
+      "topics": [
+        "rd.m4.t4-4"
+      ]
+    },
+    {
+      "id": "quadratic-program",
+      "en": "quadratic program (QP)",
+      "pl": "zadanie programowania kwadratowego (QP)",
+      "uk": "задача квадратичного програмування (QP)",
+      "symbol": "min ½xᵀHx + fᵀx",
+      "definition": {
+        "en": "An optimisation problem with a quadratic cost and linear constraints.",
+        "pl": "Zadanie optymalizacji z kwadratową funkcją celu i liniowymi ograniczeniami."
+      },
+      "topics": [
+        "rd.m4.t4-5",
+        "rd.m5.t5-3"
+      ]
+    },
+    {
+      "id": "whole-body-control",
+      "en": "whole-body control",
+      "pl": "sterowanie całym ciałem (whole-body control)",
+      "uk": "керування всім тілом (whole-body control)",
+      "definition": {
+        "en": "Computing all joint torques and contact forces of a robot together from several prioritised tasks.",
+        "pl": "Wspólne wyznaczanie wszystkich momentów w przegubach i sił kontaktu robota na podstawie kilku zadań z priorytetami."
+      },
+      "topics": [
+        "rd.m4.t4-5",
+        "rd.m5.t5-4"
+      ]
+    },
+    {
+      "id": "floating-base",
+      "en": "floating base",
+      "pl": "baza pływająca (swobodna)",
+      "uk": "плаваюча основа",
+      "definition": {
+        "en": "A robot base that is not fixed to the world, whose six-dimensional pose is part of the generalised coordinates.",
+        "pl": "Podstawa robota niezamocowana do otoczenia, której sześciowymiarowa poza jest częścią współrzędnych uogólnionych."
+      },
+      "topics": [
+        "rd.m5.t5-1",
+        "rd.m5.t5-2"
+      ]
+    },
+    {
+      "id": "contact-constraint",
+      "en": "contact constraint",
+      "pl": "więz kontaktowy",
+      "uk": "контактна в'язь",
+      "symbol": "J_c·u = 0",
+      "definition": {
+        "en": "The condition that a contact point in stance does not move.",
+        "pl": "Warunek, że punkt kontaktu w fazie podporu się nie porusza."
+      },
+      "topics": [
+        "rd.m5.t5-1",
+        "rd.m5.t5-2"
+      ]
+    },
+    {
+      "id": "contact-jacobian",
+      "en": "contact (support) Jacobian",
+      "pl": "jakobian kontaktu (podparcia)",
+      "uk": "якобіан контакту (опори)",
+      "symbol": "J_c",
+      "definition": {
+        "en": "The Jacobian of the contact points with respect to the generalised velocities.",
+        "pl": "Jakobian punktów kontaktu względem prędkości uogólnionych."
+      },
+      "topics": [
+        "rd.m5.t5-1",
+        "rd.m5.t5-2"
+      ]
+    },
+    {
+      "id": "contact-force",
+      "en": "contact force",
+      "pl": "siła kontaktu (siła reakcji)",
+      "uk": "сила контакту (реакції)",
+      "symbol": "λ",
+      "definition": {
+        "en": "The force the ground exerts on a foot or other contact point.",
+        "pl": "Siła, z jaką podłoże działa na stopę lub inny punkt kontaktu."
+      },
+      "topics": [
+        "rd.m5.t5-2",
+        "rd.m5.t5-3"
+      ]
+    },
+    {
+      "id": "selection-matrix",
+      "en": "selection matrix",
+      "pl": "macierz selekcji",
+      "uk": "матриця вибору",
+      "symbol": "S",
+      "definition": {
+        "en": "The matrix that picks the actuated joints, so that only Sᵀτ enters the dynamics.",
+        "pl": "Macierz wybierająca przeguby napędzane, tak że do dynamiki wchodzi tylko Sᵀτ."
+      },
+      "topics": [
+        "rd.m5.t5-2"
+      ]
+    },
+    {
+      "id": "underactuation",
+      "en": "underactuation",
+      "pl": "niedosterowanie (układ niedosterowny)",
+      "uk": "недоактуованість",
+      "definition": {
+        "en": "Having fewer actuators than degrees of freedom, as for a floating base or a quadrotor.",
+        "pl": "Posiadanie mniejszej liczby napędów niż stopni swobody, jak w przypadku bazy pływającej lub kwadrokoptera."
+      },
+      "topics": [
+        "rd.m5.t5-2",
+        "rd.m6.t6-1"
+      ]
+    },
+    {
+      "id": "support-polygon",
+      "en": "support polygon",
+      "pl": "wielokąt podparcia",
+      "uk": "многокутник опори",
+      "definition": {
+        "en": "The convex hull of the contact points on the ground.",
+        "pl": "Otoczka wypukła punktów kontaktu z podłożem."
+      },
+      "topics": [
+        "rd.m5.t5-3"
+      ]
+    },
+    {
+      "id": "zmp",
+      "en": "zero moment point (ZMP)",
+      "pl": "punkt zerowego momentu (ZMP)",
+      "uk": "точка нульового моменту (ZMP)",
+      "definition": {
+        "en": "The point on the ground where the contact forces produce no horizontal moment.",
+        "pl": "Punkt na podłożu, w którym siły kontaktu nie wytwarzają momentu poziomego."
+      },
+      "topics": [
+        "rd.m5.t5-3"
+      ]
+    },
+    {
+      "id": "friction-cone",
+      "en": "friction cone",
+      "pl": "stożek tarcia",
+      "uk": "конус тертя",
+      "symbol": "‖f_t‖ ≤ μ·f_n",
+      "definition": {
+        "en": "The set of contact forces that do not make the foot slip.",
+        "pl": "Zbiór sił kontaktu, przy których stopa się nie ślizga."
+      },
+      "topics": [
+        "rd.m5.t5-3"
+      ]
+    },
+    {
+      "id": "gait",
+      "en": "gait",
+      "pl": "chód",
+      "uk": "хода",
+      "definition": {
+        "en": "The pattern in which legs alternate between swing and stance.",
+        "pl": "Wzorzec, według którego nogi przechodzą na przemian między fazą przenoszenia a fazą podporu."
+      },
+      "topics": [
+        "rd.m5.t5-4"
+      ]
+    },
+    {
+      "id": "trot",
+      "en": "trot",
+      "pl": "kłus",
+      "uk": "рись",
+      "definition": {
+        "en": "A gait in which diagonal leg pairs move together.",
+        "pl": "Chód, w którym pary nóg po przekątnej poruszają się razem."
+      },
+      "topics": [
+        "rd.m5.t5-4"
+      ]
+    },
+    {
+      "id": "swing-stance",
+      "en": "swing and stance phases",
+      "pl": "faza przenoszenia i faza podporu",
+      "uk": "фаза переносу та фаза опори",
+      "definition": {
+        "en": "A leg is in stance while it touches the ground and in swing while it moves through the air.",
+        "pl": "Noga jest w fazie podporu, gdy dotyka podłoża, a w fazie przenoszenia, gdy porusza się w powietrzu."
+      },
+      "topics": [
+        "rd.m5.t5-4"
+      ]
+    },
+    {
+      "id": "quadrotor",
+      "en": "quadrotor",
+      "pl": "kwadrokopter (wielowirnikowiec czterowirnikowy)",
+      "uk": "квадрокоптер",
+      "definition": {
+        "en": "An aerial vehicle with four rotors that controls its motion only through rotor speeds.",
+        "pl": "Statek powietrzny z czterema wirnikami, który steruje ruchem wyłącznie przez prędkości wirników."
+      },
+      "topics": [
+        "rd.m6.t6-1",
+        "rd.m6.t6-2"
+      ]
+    },
+    {
+      "id": "thrust",
+      "en": "thrust",
+      "pl": "ciąg",
+      "uk": "тяга",
+      "symbol": "f = k·ω²",
+      "definition": {
+        "en": "The force a rotor produces along its axis, proportional to the square of its speed.",
+        "pl": "Siła wytwarzana przez wirnik wzdłuż jego osi, proporcjonalna do kwadratu jego prędkości."
+      },
+      "topics": [
+        "rd.m6.t6-1"
+      ]
+    },
+    {
+      "id": "allocation-matrix",
+      "en": "mixer (allocation) matrix",
+      "pl": "macierz alokacji (mikser)",
+      "uk": "матриця розподілу (мікшер)",
+      "definition": {
+        "en": "The matrix that maps rotor thrusts to total thrust and body torques.",
+        "pl": "Macierz przeliczająca ciągi wirników na ciąg całkowity i momenty działające na korpus."
+      },
+      "topics": [
+        "rd.m6.t6-1"
+      ]
+    },
+    {
+      "id": "hover",
+      "en": "hover",
+      "pl": "zawis",
+      "uk": "зависання",
+      "symbol": "f = m·g/4",
+      "definition": {
+        "en": "The equilibrium in which thrust balances weight and the vehicle stays still.",
+        "pl": "Stan równowagi, w którym ciąg równoważy ciężar, a pojazd pozostaje nieruchomy."
+      },
+      "topics": [
+        "rd.m6.t6-1",
+        "rd.m6.t6-2"
+      ]
+    },
+    {
+      "id": "cascaded-control",
+      "en": "cascaded control",
+      "pl": "sterowanie kaskadowe",
+      "uk": "каскадне керування",
+      "definition": {
+        "en": "A fast inner loop (attitude) tracks set-points given by a slower outer loop (position).",
+        "pl": "Szybka pętla wewnętrzna (orientacja) śledzi wartości zadane przez wolniejszą pętlę zewnętrzną (położenie)."
+      },
+      "topics": [
+        "rd.m6.t6-2"
+      ]
+    },
+    {
+      "id": "attitude",
+      "en": "attitude",
+      "pl": "orientacja (położenie kątowe)",
+      "uk": "орієнтація (кутове положення)",
+      "definition": {
+        "en": "The orientation of a vehicle's body relative to the world frame.",
+        "pl": "Orientacja korpusu pojazdu względem układu świata."
+      },
+      "topics": [
+        "rd.m6.t6-1",
+        "rd.m6.t6-2"
+      ]
+    },
+    {
+      "id": "differential-flatness",
+      "en": "differential flatness",
+      "pl": "płaskość różniczkowa",
+      "uk": "диференціальна пласкість",
+      "definition": {
+        "en": "The property that all states and inputs follow from a few flat outputs and their derivatives.",
+        "pl": "Własność polegająca na tym, że wszystkie stany i wejścia wynikają z kilku wyjść płaskich i ich pochodnych."
+      },
+      "topics": [
+        "rd.m6.t6-2"
+      ]
+    },
+    {
+      "id": "ndarray-shape",
+      "en": "array shape",
+      "pl": "kształt tablicy (shape)",
+      "uk": "форма масиву (shape)",
+      "symbol": "A.shape",
+      "definition": {
+        "en": "The tuple of sizes of a numpy array along each axis.",
+        "pl": "Krotka rozmiarów tablicy numpy wzdłuż każdej osi."
+      },
+      "topics": [
+        "rd.m0.t0-8"
+      ]
+    },
+    {
+      "id": "broadcasting",
+      "en": "broadcasting",
+      "pl": "rozgłaszanie (broadcasting)",
+      "uk": "трансляція (broadcasting)",
+      "definition": {
+        "en": "Numpy's rule for combining arrays of different shapes by stretching size-1 axes without copying.",
+        "pl": "Reguła numpy łączenia tablic o różnych kształtach przez rozciąganie osi o rozmiarze 1 bez kopiowania."
+      },
+      "topics": [
+        "rd.m0.t0-8"
+      ]
+    },
+    {
+      "id": "vectorisation",
+      "en": "vectorisation",
+      "pl": "wektoryzacja",
+      "uk": "векторизація",
+      "definition": {
+        "en": "Replacing Python loops with whole-array numpy operations.",
+        "pl": "Zastąpienie pętli w Pythonie operacjami numpy na całych tablicach."
+      },
+      "topics": [
+        "rd.m0.t0-8"
+      ]
+    },
+    {
+      "id": "random-seed",
+      "en": "random seed",
+      "pl": "ziarno generatora liczb losowych (seed)",
+      "uk": "зерно генератора випадкових чисел (seed)",
+      "symbol": "np.random.default_rng(seed)",
+      "definition": {
+        "en": "The initial value of a random number generator that makes random runs reproducible.",
+        "pl": "Wartość początkowa generatora liczb losowych, dzięki której losowe przebiegi są powtarzalne."
+      },
+      "topics": [
+        "rd.m0.t0-8"
+      ]
+    },
+    {
+      "id": "floating-point-tolerance",
+      "en": "floating-point tolerance",
+      "pl": "tolerancja numeryczna (zmiennoprzecinkowa)",
+      "uk": "числовий допуск (для чисел з рухомою комою)",
+      "symbol": "np.allclose(a, b, atol)",
+      "definition": {
+        "en": "Comparing floating-point numbers up to a small tolerance instead of testing exact equality.",
+        "pl": "Porównywanie liczb zmiennoprzecinkowych z małą tolerancją zamiast sprawdzania dokładnej równości."
+      },
+      "topics": [
+        "rd.m0.t0-8",
+        "rd.m1.t1-1"
+      ]
+    }
+  ]
+}

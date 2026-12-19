@@ -1,0 +1,13 @@
+# L2: Odległości między parami przez rozgłaszanie
+
+Lidar daje chmurę punktów `P` o kształcie `(N, d)`. Sprawdzanie kolizji i szukanie najbliższego sąsiada zaczyna się od macierzy wszystkich odległości `D[i, j] = ‖p_i − q_j‖`.
+
+Zaimplementuj:
+
+- `pairwise_distances(P, Q=None)`: `P` ma kształt `(N, d)`, `Q` kształt `(M, d)`; zwróć macierz odległości `(N, M)`. Dla `Q=None` przyjmij `Q = P`. Użyj metody **różnic z rozgłaszaniem** (broadcasting): `P[:, None, :] - Q[None, :, :]` ma kształt `(N, M, d)`; podnieś do kwadratu, zsumuj po ostatniej osi, weź pierwiastek. Bez pętli Pythona.
+- `pairwise_loop(P)`: tę samą macierz dla `Q = P` z dwiema zagnieżdżonymi pętlami. To twoja referencja; sprawdź nią wersję z rozgłaszaniem na 50 punktach.
+- `nearest_neighbour(P)`: dla każdego punktu indeks najbliższego **innego** punktu, kształt `(N,)`, bez pętli. Wskazówka: przed `argmin` ustaw przekątną na `np.inf`.
+
+Zanim uruchomisz kod, zapisz w komentarzu kształt każdej tablicy pośredniej.
+
+**Co jest testowane:** 1000 losowych punktów 3D porównanych z `np.linalg.norm` na wybranych parach, wersja z pętlą na 50 punktach, dokładnie zerowa przekątna i dokładna symetria, `d = 2`, dwie różne chmury, pojedynczy punkt, powtórzone punkty (odległość 0, nadal są dla siebie najbliższymi sąsiadami) oraz brak pętli Pythona w `pairwise_distances` i `nearest_neighbour`.

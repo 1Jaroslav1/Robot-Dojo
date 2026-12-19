@@ -1,0 +1,14 @@
+# L4: Hand-eye calibration, AX = XB
+
+A camera sits on a robot's tool flange at an unknown pose `X = T_tool_cam`. You move the robot through several motions. For motion i you know the tool motion `A_i` (from forward kinematics, between two robot poses) and the camera motion `B_i` (from watching a fixed checkerboard). Because the camera is rigidly attached,
+
+`A_i · X = X · B_i`  for every i.
+
+Implement `hand_eye(As, Bs)`, which takes two lists of 4×4 transforms and returns the 4×4 estimate of `X`. Use a two-step least-squares method:
+
+1. **Rotation.** The rotation parts satisfy `C_Ai = C_X · C_Bi · C_Xᵀ`, so the rotation vectors (axis × angle) satisfy `α_i = C_X · β_i`. Get `α_i` and `β_i` with a matrix logarithm, then find the rotation that best maps all `β_i` onto `α_i` (the SVD/Kabsch solution of an orthogonal Procrustes problem; force `det = +1`).
+2. **Translation.** With `C_X` known, each motion gives `(C_Ai − I)·r_X = C_X·r_Bi − r_Ai`. Stack all of them and solve with `np.linalg.lstsq`.
+
+You need at least two motions with non-parallel rotation axes. All test motions have rotation angles between 0.3 and 2.5 rad, so your logarithm does not need to handle 180°.
+
+**What is tested:** exact recovery from noise-free data (rotation and translation to 1e-8), the result is a valid transform (`CᵀC = I`, `det = +1`), and with small measurement noise the error stays below 5 mrad and 5 mm.

@@ -1,0 +1,206 @@
+{
+  "id": "rd.m4.t4-3",
+  "code": "T4.3",
+  "slug": "operational-space-task-space-control",
+  "file_slug": "t4-3-operational-space-task-space-control",
+  "module_id": "rd.m4",
+  "order": 3,
+  "title": "Operational-space (task-space) control",
+  "minutes": 190,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Λ = (J·M⁻¹·Jᵀ)⁻¹, F = Λ·ẍ* + μ + p and τ = Jᵀ·F, plus null-space torques for redundant arms."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can track an end-effector circle dynamically with error < 5 mm on a 3-DoF arm.",
+      "verified_by": [
+        "task:rd.m4.t4-3.L2",
+        "quiz:rd.m4.t4-3.q3"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "control-lab",
+    "params": {
+      "mode": "operational-space",
+      "controller": "osc",
+      "nullSpacePostureToggle": true
+    },
+    "description": "an operational-space control playground. Set a target pose, adjust the task stiffness and damping, and toggle null-space posture control."
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m4.t4-3.q1",
+        "prompt": "J = [[1, 0], [0, 2]] and M = diag(2, 1). Compute Λ = (J M⁻¹ Jᵀ)⁻¹ (it is diagonal).",
+        "explanation": "J M⁻¹ Jᵀ = diag(1 · ½ · 1, 2 · 1 · 2) = diag(0.5, 4), so Λ = diag(2, 0.25). A larger Jacobian entry makes the tip feel lighter in that direction.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          2,
+          0.25
+        ],
+        "tolerance": 0.000001,
+        "answer_labels": [
+          "Λ11",
+          "Λ22"
+        ]
+      },
+      {
+        "id": "rd.m4.t4-3.q2",
+        "prompt": "A non-redundant arm whose only mass is a 3 kg point mass at the tip (M = 3 JᵀJ). What is Λ11?",
+        "explanation": "Λ = (J (3 JᵀJ)⁻¹ Jᵀ)⁻¹ = 3 I for a square, invertible J: the tip feels exactly the point mass.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 3,
+        "tolerance": 0.000001,
+        "unit": "kg"
+      },
+      {
+        "id": "rd.m4.t4-3.q3",
+        "prompt": "Why use the dynamically consistent projector Nᵀ = I − Jᵀ J̄ᵀ, J̄ = M⁻¹ Jᵀ Λ, for null-space torques?",
+        "explanation": "J M⁻¹ Nᵀ = 0 holds exactly for the dynamically consistent inverse; a projector built from the plain pseudo-inverse leaks into the task acceleration.",
+        "status": "ready",
+        "difficulty": "senior",
+        "type": "mcq",
+        "options": [
+          "Torques Nᵀ τ0 then produce no end-effector acceleration, so the posture task cannot disturb the main task",
+          "It makes the null-space torques as small as possible",
+          "It is the only projector that exists for redundant arms",
+          "It removes the need for gravity compensation"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m4.t4-3.q4",
+        "prompt": "Near a kinematic singularity, Λ grows without bound in the lost direction (the tip feels infinitely heavy there).",
+        "explanation": "J M⁻¹ Jᵀ loses rank at a singularity, so its inverse blows up along the lost direction. Practical controllers damp or regularise this.",
+        "status": "ready",
+        "difficulty": "senior",
+        "type": "truefalse",
+        "answer": true
+      },
+      {
+        "id": "rd.m4.t4-3.q5",
+        "prompt": "A 7-DoF arm controls the full 6-D pose of its tool. What is the dimension of the null space available for a posture task?",
+        "explanation": "7 joints − 6 task coordinates = 1 redundant degree of freedom.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 1,
+        "tolerance": 0
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m4.t4-3.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Task-space inertia Λ",
+      "statement": "Compute Λ for a given J and M (numeric).",
+      "hints": [
+        "Minv_JT = np.linalg.solve(M, J.T) avoids inverting M explicitly.",
+        "Λ = inv(J @ Minv_JT); J̄ = Minv_JT @ Λ.",
+        "Check yourself: J @ J̄ must be the identity."
+      ],
+      "files": {
+        "statement_mdx": "t4-3-operational-space-task-space-control/tasks/L1.mdx",
+        "starter": "t4-3-operational-space-task-space-control/tasks/L1_starter.py",
+        "tests_visible": "t4-3-operational-space-task-space-control/tasks/L1_tests_visible.py",
+        "tests_hidden": "t4-3-operational-space-task-space-control/tasks/L1_tests_hidden.py",
+        "solution": "t4-3-operational-space-task-space-control/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m4.t4-3.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Position-only operational-space control",
+      "statement": "Implement operational-space control for position only.",
+      "hints": [
+        "The tip velocity is J @ dq; the model gives fk(q) for the tip position.",
+        "F = Λ (a* − Jdot_dq) + Λ (Minv_JT.T @ b): note Minv_JT.T = J M⁻¹ because M is symmetric.",
+        "Nᵀ = I − Jᵀ J̄ᵀ. Without the null-space damping the redundant joint drifts but the tip still tracks."
+      ],
+      "files": {
+        "statement_mdx": "t4-3-operational-space-task-space-control/tasks/L2.mdx",
+        "starter": "t4-3-operational-space-task-space-control/tasks/L2_starter.py",
+        "tests_visible": "t4-3-operational-space-task-space-control/tasks/L2_tests_visible.py",
+        "tests_hidden": "t4-3-operational-space-task-space-control/tasks/L2_tests_hidden.py",
+        "solution": "t4-3-operational-space-task-space-control/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m4.t4-3.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Orientation and null-space posture",
+      "statement": "Add orientation and a null-space posture task on a 7-DoF arm.",
+      "hints": [
+        "Wrap the angle error with (e + π) % (2π) − π.",
+        "Compute Λ, J̄ and Nᵀ exactly as in L2, but J is now 3×4.",
+        "If the end-effector error changes when you switch the posture task on, your projector is not the dynamically consistent one."
+      ],
+      "files": {
+        "statement_mdx": "t4-3-operational-space-task-space-control/tasks/L3.mdx",
+        "starter": "t4-3-operational-space-task-space-control/tasks/L3_starter.py",
+        "tests_visible": "t4-3-operational-space-task-space-control/tasks/L3_tests_visible.py",
+        "tests_hidden": "t4-3-operational-space-task-space-control/tasks/L3_tests_hidden.py",
+        "solution": "t4-3-operational-space-task-space-control/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m4.t4-3.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "OSC vs kinematic control",
+      "statement": "Compare against a kinematic controller with a joint PD inner loop. Explain when each wins.",
+      "hints": [
+        "kinematic_controller needs only J, fk and g: no M, no b, no Λ.",
+        "Use np.linalg.pinv(J) once and reuse it for dq_ref and dq_err.",
+        "On the fast circle the joint PD lags because it ignores the arm's inertia; that is the expected result."
+      ],
+      "files": {
+        "statement_mdx": "t4-3-operational-space-task-space-control/tasks/L4.mdx",
+        "starter": "t4-3-operational-space-task-space-control/tasks/L4_starter.py",
+        "tests_visible": "t4-3-operational-space-task-space-control/tasks/L4_tests_visible.py",
+        "tests_hidden": "t4-3-operational-space-task-space-control/tasks/L4_tests_hidden.py",
+        "solution": "t4-3-operational-space-task-space-control/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Tedrake, Robotic Manipulation (MIT 6.4210 notes)",
+      "url": "https://manipulation.csail.mit.edu/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈16 h / 5 topics, rounded to 5 min"
+  ]
+}

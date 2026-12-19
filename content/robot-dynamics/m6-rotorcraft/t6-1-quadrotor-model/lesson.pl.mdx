@@ -1,0 +1,39 @@
+## Dlaczego to ważne
+
+Kwadrokopter nie ma tarczy sterującej (swashplate), powierzchni sterowych ani przekładni: cztery śmigła o stałym skoku to jedyne elementy wykonawcze, a każdy manewr — od drona DJI z kamerą, który nieruchomo zawisa na wietrze, po wyścigowego drona FPV nurkującego przez bramkę — powstaje przez zmianę czterech prędkości wirników. Na tym samym modelu opierają się autonomiczne drony inspekcyjne, takie jak drony Skydio. Zanim zaczniesz nim sterować, musisz dokładnie wiedzieć, jak cztery siły ciągu zamieniają się w jedną siłę i trzy momenty oraz jak potem porusza się korpus.
+
+## Koncepcja
+
+**Model wirnika.** Śmigło obracające się z prędkością $\omega_i$ pcha wzdłuż osi $z$ korpusu z ciągiem $f_i = k\,\omega_i^2$ i odczuwa moment oporu aerodynamicznego $b\,\omega_i^2$, który próbuje je spowolnić. Silnik musi dostarczyć ten moment, więc korpus otrzymuje moment reakcji względem osi $z$, przeciwny do kierunku obrotu. Oznaczając $c = b/k$, każdy wirnik wnosi moment odchylenia (yaw) $\pm c\,f_i$.
+
+**Konfiguracja X.** Przy osiach korpusu $x$ do przodu, $y$ w lewo, $z$ w górę i ramionach pod kątem 45° piasty leżą w $(\pm d, \pm d)$, gdzie $d = L/\sqrt2$. Sąsiednie wirniki obracają się w przeciwnych kierunkach, więc momenty oporu znoszą się w zawisie. Siła $f_i e_z$ przyłożona w $r_i = (x_i, y_i, 0)$ wytwarza moment $r_i \times f_i e_z = (y_i f_i, -x_i f_i, 0)$. Zestawienie wszystkich czterech daje macierz alokacji (mikser)
+
+$$
+\begin{bmatrix} T \\ \tau_x \\ \tau_y \\ \tau_z \end{bmatrix} =
+\begin{bmatrix} 1 & 1 & 1 & 1 \\ -d & d & d & -d \\ -d & -d & d & d \\ -c & c & -c & c \end{bmatrix}
+\begin{bmatrix} f_1 \\ f_2 \\ f_3 \\ f_4 \end{bmatrix}
+$$
+
+dla wirnika 1 przedniego prawego (przeciwnie do ruchu wskazówek zegara), 2 przedniego lewego (zgodnie z ruchem wskazówek zegara), 3 tylnego lewego (przeciwnie do ruchu wskazówek zegara) i 4 tylnego prawego (zgodnie z ruchem wskazówek zegara). Macierz jest kwadratowa i odwracalna, więc regulator może zażądać dowolnego wektora siła–moment (wrench) i otrzymać siły ciągu z $f = A^{-1} w$, o ile mieszczą się one między zerem a ograniczeniem silnika.
+
+**Równania bryły sztywnej.** Przy położeniu $p$ i prędkości $v$ w układzie świata, orientacji zapisanej jako kwaternion jednostkowy $q$ (konwencja Hamiltona, $w$ pierwsze) i prędkości kątowej korpusu $\omega$:
+
+$$
+\dot p = v,\qquad m\dot v = T\,C(q)\,e_z - mg\,e_z + F_\text{ext},\qquad
+\dot q = \tfrac12\,q\otimes(0,\omega),\qquad J\dot\omega = \tau - \omega\times J\omega .
+$$
+
+Tylko kierunek ciągu $C(q)e_z$ może przesunąć drona w bok: aby przyspieszyć poziomo, musi się najpierw przechylić. To niedoaktuowanie leży u podstaw sterowania kwadrokopterem (cztery wejścia, sześć stopni swobody).
+
+**Zawis.** W poziomie, w spoczynku i przy zerowym momencie cztery siły ciągu są równe i sumują się do $mg$, więc każdy wirnik przenosi $mg/4$.
+
+**Poza modelem idealnym.** Silniki nadążają za zadaną prędkością z opóźnieniem pierwszego rzędu rzędu kilkudziesięciu milisekund, prędkości ulegają nasyceniu, a płatowiec odczuwa opór rosnący z prędkością względem powietrza. Te efekty decydują o tym, jak agresywny może być regulator.
+
+## Przykład obliczeniowy
+
+Przyjmij $m = 1$ kg, $L = 0.2$ m, $k = 6\cdot10^{-6}$ N·s², $b = 1.2\cdot10^{-7}$ N·m·s², więc $d = 0.1414$ m i $c = 0.02$ m.
+
+1. Ciąg jednego wirnika w zawisie: $f = mg/4 = 9.81/4 = 2.4525$ N.
+2. Prędkość w zawisie: $\omega = \sqrt{2.4525 / 6\cdot10^{-6}} = 639.3$ rad/s, czyli około 6100 obr/min.
+3. Zażądaj dodatkowo, ponad zawis, momentu odchylenia 0.04 N·m: $A^{-1}$ dodaje $\Delta f = \tau_z/(4c) = 0.5$ N do wirników 2 i 4 (obracających się zgodnie z ruchem wskazówek zegara) i odejmuje 0.5 N od wirników 1 i 3. Siły ciągu wynoszą $(1.9525, 2.9525, 1.9525, 2.9525)$ N: ciąg całkowity oraz momenty przechylenia i pochylenia się nie zmieniają, a korpus obraca się wokół osi pionowej z przyspieszeniem $\tau_z/J_{zz} = 0.04/0.02 = 2$ rad/s².
+4. Zażądaj zamiast tego momentu przechylenia (roll) 0.1 N·m: $\Delta f = \tau_x/(4d) = 0.177$ N jest dodawane do lewych wirników 2 i 3 i odejmowane od wirników 1 i 4. Prawa strona opada, wektor ciągu przechyla się w stronę $-y$, a dron zaczyna zsuwać się w swoją prawą stronę.

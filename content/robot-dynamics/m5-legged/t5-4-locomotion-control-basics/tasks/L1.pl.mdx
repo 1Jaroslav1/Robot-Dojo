@@ -1,0 +1,29 @@
+Diagram chodu pokazuje dla każdej nogi, kiedy jest ona na ziemi. Tutaj jest to tabela: wiersze to próbki czasu w jednym cyklu chodu, kolumny to nogi LF, RF, LH, RH, a wartość 1 oznacza fazę podporu, 0 — fazę przenoszenia.
+
+### Model
+
+Każda noga podąża za tym samym zegarem z własnym przesunięciem fazowym $o_i$. W próbce $k$ z $n$ faza cyklu wynosi $\varphi = k/n$, a noga $i$ jest w fazie podporu, gdy
+$$(\varphi + o_i) \bmod 1 < \text{duty}.$$
+
+| chód | współczynnik wypełnienia (duty) | przesunięcia (LF, RF, LH, RH) |
+|---|---|---|
+| trot (kłus) | 0.5 | 0, 0.5, 0.5, 0 |
+| pace (inochód) | 0.5 | 0, 0.5, 0, 0.5 |
+| bound (galop skokowy) | 0.5 | 0, 0, 0.5, 0.5 |
+| walk (stęp) | 0.75 | 0.5, 0, 0.75, 0.25 |
+
+### Twoja funkcja
+
+```python
+def gait_params(gait):
+    """(offsets (4,), duty) for "trot", "pace", "bound" or "walk"; ValueError otherwise."""
+
+def gait_table(gait, n):
+    """(n, 4) integer array of 0/1 contact flags, legs LF, RF, LH, RH."""
+```
+
+### Co sprawdzają testy
+
+- Kłus łączy w pary nogi po przekątnej: LF i RH są zawsze równe, RF i LH są zawsze równe, a obie pary nigdy nie są na ziemi jednocześnie.
+- Współczynnik wypełnienia każdej nogi; inochód łączy w pary nogi z tej samej strony, galop skokowy — nogi przednie i tylne.
+- W stępie zawsze co najmniej trzy stopy są na ziemi, a nogi są unoszone w kolejności LH, LF, RH, RF.

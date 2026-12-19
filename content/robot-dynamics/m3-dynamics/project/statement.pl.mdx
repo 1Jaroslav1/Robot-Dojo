@@ -1,0 +1,23 @@
+# Projekt 3: Symulator dynamiki ramienia o 3 stopniach swobody
+
+Zbuduj mały silnik fizyczny dla płaskiego ramienia o 3 stopniach swobody (3-DoF) w płaszczyźnie pionowej (x–y, grawitacja wzdłuż $-y$, $g = 9.81$), korzystając z własnych implementacji RNEA, CRBA i półniejawnej metody całkowania. Na końcu ostatniego członu znajduje się ładunek w postaci masy punktowej.
+
+**Model** (`starter_model.py`). `links` to lista trzech słowników z kluczami `"l"` (długość), `"m"` (masa), `"c"` (odległość środka masy od przegubu członu) i `"I"` (moment bezwładności względem środka masy). Kąty przegubów są względne: człon $i$ jest skierowany pod kątem $\theta_i = q_1 + \dots + q_i$ względem osi x.
+
+- `rnea(links, q, qd, qdd, g=9.81, payload=0.0)`: dynamika odwrotna $\tau = M\ddot q + b + g$.
+- `crba(links, q, payload=0.0)`: macierz mas z algorytmu złożonych ciał sztywnych.
+- `energy(links, q, qd, payload=0.0, g=9.81)`: energia kinetyczna plus potencjalna, przy czym energia potencjalna jest zerowa, gdy wszystkie człony zwisają pionowo w dół (dzięki temu jest to uczciwa podstawa do obliczania procentów).
+
+**Symulator** (`starter_sim.py`).
+
+- `forward_dynamics(...)`: $\ddot q = M^{-1}(\tau - b - g)$ na podstawie Twoich CRBA i RNEA.
+- `semi_implicit_step(links, q, qd, tau, dt, payload)`: $\dot q^+ = \dot q + h\ddot q(q,\dot q)$, a następnie $q^+ = q + h\dot q^+$.
+- `simulate(links, q0, qd0, dt, T, payload)`: bez napędu i bez tarcia; zwraca `(t, Q, QD)`.
+
+**Kryteria zaliczenia i sposób ich sprawdzania**
+
+1. *Dryf energii < 0.5 % w ciągu 20 s przy dt = 1 ms, bez napędu i bez tarcia.* Test ukryty uruchamia Twoją funkcję `simulate` na pełne 20 s (20 000 kroków) z puszczonej pozy z ładunkiem 0.5 kg i przelicza energię własnym modelem. Rysuje wykres energii w czasie. Aby zmieścić się w limicie czasu programu oceniającego w przeglądarce, dbaj o szybkość pętli wewnętrznych: zwykłe liczby zmiennoprzecinkowe z `math.sin` i `math.cos` są kilkakrotnie szybsze niż małe tablice numpy.
+2. *Dynamika odwrotna zgadza się z modelem referencyjnym w testach ukrytych.* `rnea` jest porównywana z niezależnym modelem rzutowanych równań Newtona–Eulera dla losowych stanów z ustalonym ziarnem (z ładunkiem i bez, a także dla drugiego ramienia) z dokładnością 1e-9. Macierz z `crba` musi być symetryczna, dodatnio określona i zgodna z tym samym modelem.
+3. *Działa w czasie rzeczywistym w przeglądarce.* Test podaje Twój współczynnik czasu rzeczywistego (sekundy symulacji na sekundę czasu rzeczywistego) w danych wykresu. Nie jest on sprawdzany asercją w Pythonie, ponieważ zależy od komputera; Laboratorium dynamiki sprawdza go na bieżąco w interfejsie graficznym.
+
+Interfejsem graficznym jest Laboratorium dynamiki w trybie ramienia (arm). Twój kod w Pythonie to silnik, który za nim stoi.

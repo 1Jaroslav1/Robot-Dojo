@@ -1,0 +1,233 @@
+{
+  "id": "rd.m0.t0-8",
+  "code": "T0.8",
+  "slug": "numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds",
+  "file_slug": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds",
+  "module_id": "rd.m0",
+  "order": 8,
+  "title": "NumPy for robotics (arrays, broadcasting, linalg, vectorisation, random seeds)",
+  "minutes": 90,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "ndarray shapes and dtypes, views vs copies, indexing and slicing, the broadcasting rules, vectorisation instead of Python loops, `np.linalg` (solve, lstsq, svd, eigh, norm), batches of 3×3 matrices with `@` and `einsum`, reproducible random numbers with `np.random.default_rng(seed)`, and floating-point tolerances (`np.allclose`)."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can predict the shape of a broadcast expression before running it.",
+      "verified_by": [
+        "task:rd.m0.t0-8.L1",
+        "quiz:rd.m0.t0-8.q1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can replace a double Python loop with a vectorised expression that is at least 50× faster.",
+      "verified_by": [
+        "task:rd.m0.t0-8.L2",
+        "task:rd.m0.t0-8.L3"
+      ]
+    },
+    {
+      "id": "ac3",
+      "text": "You can make an experiment reproducible with a seeded generator and compare floats with tolerances.",
+      "verified_by": [
+        "quiz:rd.m0.t0-8.q4"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m0.t0-8.q1",
+        "prompt": "What is the shape of np.zeros((5, 1, 3)) + np.zeros((4, 1))? Enter the sizes axis by axis.",
+        "explanation": "Align from the right and pad the shorter shape with 1s: (5, 1, 3) and (1, 4, 1). Position by position 5 vs 1 → 5, 1 vs 4 → 4, 3 vs 1 → 3, so the result is (5, 4, 3).",
+        "status": "ready",
+        "source_text": "What is the shape of np.zeros((3, 1)) + np.zeros((4,))? Answer: (3, 4).",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          5,
+          4,
+          3
+        ],
+        "tolerance": 0,
+        "answer_labels": [
+          "axis 0",
+          "axis 1",
+          "axis 2"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-8.q2",
+        "prompt": "True or false: after a = np.arange(12).reshape(3, 4); b = a[[0, 2]]; b[0, 0] = 99, the entry a[0, 0] is 99.",
+        "explanation": "a[[0, 2]] is fancy indexing with a list, which always makes a copy, so a[0, 0] stays 0. A basic slice such as a[0:3:2] would be a view and the write would reach a.",
+        "status": "ready",
+        "source_text": "True or false: b = a[:, 0] copies the data of a. Answer: false.",
+        "difficulty": "mid",
+        "type": "truefalse",
+        "answer": false
+      },
+      {
+        "id": "rd.m0.t0-8.q3",
+        "prompt": "A has shape (1000, 3, 3) and b has shape (1000, 3). Which call returns all 1000 solutions of A[k] x[k] = b[k] as an array of shape (1000, 3) (NumPy 2.x)?",
+        "explanation": "In NumPy 2.x solve reads a 2-D b as one matrix, so solve(A, b) fails with a core-dimension mismatch (1000 vs 3). Adding a trailing axis makes b a stack of (3, 1) columns, and [..., 0] removes it again. The einsum computes A·b, not the solution, and inv(A) @ b forms 1000 inverses (slower, less accurate) and has the same shape problem.",
+        "status": "ready",
+        "source_text": "Which call solves A x = b without forming the inverse? Answer: np.linalg.solve(A, b).",
+        "difficulty": "senior",
+        "type": "mcq",
+        "options": [
+          "np.linalg.inv(A) @ b",
+          "np.linalg.solve(A, b[..., None])[..., 0]",
+          "np.linalg.solve(A, b)",
+          "np.einsum('nij,nj->ni', A, b)"
+        ],
+        "answer": [
+          1
+        ]
+      },
+      {
+        "id": "rd.m0.t0-8.q4",
+        "prompt": "True or false: after rng = np.random.default_rng(42); a = rng.normal(size=3); b = rng.normal(size=3), the arrays a and b are equal.",
+        "explanation": "Every call advances the generator, so b continues the sequence after a. Two separate generators created with the same seed (default_rng(42) twice) would give equal arrays.",
+        "status": "ready",
+        "source_text": "Two runs call np.random.default_rng(0).normal(size=3). Are the results equal? Answer: yes, a fixed seed gives the same numbers (with the same NumPy version).",
+        "difficulty": "junior",
+        "type": "truefalse",
+        "answer": false
+      },
+      {
+        "id": "rd.m0.t0-8.q5",
+        "prompt": "Which check correctly decides that a computed 3×3 matrix C is a rotation matrix?",
+        "explanation": "Rounding makes exact == fail on real rotations, so compare with a tolerance; atol matters because most entries of CᵀC − I are near 0. Orthogonality alone also allows reflections (det = −1), hence the determinant sign. det = 1 alone accepts shears, and `is` compares object identity, not values.",
+        "status": "ready",
+        "source_text": "Why is 0.1 + 0.2 == 0.3 False, and what should you use instead? Answer: binary floating-point rounding; use np.isclose or np.allclose.",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "np.all(C.T @ C == np.eye(3))",
+          "np.allclose(C.T @ C, np.eye(3), atol=1e-9) and np.linalg.det(C) > 0",
+          "np.isclose(np.linalg.det(C), 1)",
+          "C.T @ C is np.eye(3)"
+        ],
+        "answer": [
+          1
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m0.t0-8.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Views, copies and slicing",
+      "statement": "Create a 4×3 array of the numbers 0–11, take its second column and transpose the array, and say which of these operations make a copy.",
+      "hints": [
+        "np.arange(12).reshape(4, 3) builds the grid; a[:, 1] is the second column.",
+        "Basic slicing and .T return views; a list or boolean array as an index returns a copy. Check each one with np.shares_memory(a, result).",
+        "flatten() always copies; ravel() copies only when the array is not contiguous in memory."
+      ],
+      "files": {
+        "statement_mdx": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L1.mdx",
+        "starter": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L1_starter.py",
+        "tests_visible": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L1_tests_visible.py",
+        "tests_hidden": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L1_tests_hidden.py",
+        "solution": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-8.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Pairwise distances by broadcasting",
+      "statement": "Compute all pairwise distances between 1000 points in 3D with broadcasting (no loops), and check the result against a loop version on 50 points.",
+      "hints": [
+        "P[:, None, :] has shape (N, 1, d) and Q[None, :, :] has shape (1, M, d); their difference has shape (N, M, d).",
+        "Sum the squares over axis=-1 and take np.sqrt. Do not use the |p|² + |q|² − 2p·q trick here: it does not give an exact zero diagonal.",
+        "For nearest_neighbour, copy the distance matrix, np.fill_diagonal(D, np.inf), then np.argmin(D, axis=1)."
+      ],
+      "files": {
+        "statement_mdx": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L2.mdx",
+        "starter": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L2_starter.py",
+        "tests_visible": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L2_tests_visible.py",
+        "tests_hidden": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L2_tests_hidden.py",
+        "solution": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-8.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Batched rotations",
+      "statement": "Apply 10 000 rotation matrices (shape (10000, 3, 3)) to 10 000 vectors in one call with `@` or `einsum`, check the orthogonality of all matrices at once, and time it against a Python loop.",
+      "hints": [
+        "np.linalg.qr works on a (n, 3, 3) stack. s = np.sign of the diagonal of R (np.diagonal(R, axis1=-2, axis2=-1)); Q * s[:, None, :] scales the columns.",
+        "einsum('nij,nj->ni', C, v) rotates every vector; einsum('nki,nkj->nij', C, C) is CᵀC for every matrix. Reduce with np.max(np.abs(...), axis=(-2, -1)).",
+        "solve_batch: np.linalg.solve(A, b[..., None])[..., 0]. Combine the two conditions of are_rotations with &."
+      ],
+      "files": {
+        "statement_mdx": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L3.mdx",
+        "starter": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L3_starter.py",
+        "tests_visible": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L3_tests_visible.py",
+        "tests_hidden": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L3_tests_hidden.py",
+        "solution": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-8.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Vectorised batch FK",
+      "statement": "Vectorise batch forward kinematics of a planar 3R arm over N configurations. Profile it, remove the temporary allocations you can (in-place operations, `out=`), and report the speed-up.",
+      "hints": [
+        "th = np.cumsum(Q, axis=1) gives the absolute angles; np.cos(th) @ L is the x coordinate of every tip at once.",
+        "The link vectors L * cos(th) and L * sin(th) have shape (N, 3); np.cumsum over axis 1 gives elbow, wrist and tip. The Jacobian needs sums over i ≥ j: reverse, cumsum, reverse ([:, ::-1]).",
+        "In fd_jacobian_batch build E = h·e_j with shape (3,) and use Q + E and Q − E: broadcasting shifts every row at once."
+      ],
+      "files": {
+        "statement_mdx": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L4.mdx",
+        "starter": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L4_starter.py",
+        "tests_visible": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L4_tests_visible.py",
+        "tests_hidden": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L4_tests_hidden.py",
+        "solution": "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "NumPy user guide: Broadcasting",
+      "url": "https://numpy.org/doc/stable/user/basics.broadcasting.html",
+      "note": "the alignment rule with pictures"
+    },
+    {
+      "title": "NumPy user guide: Copies and views",
+      "url": "https://numpy.org/doc/stable/user/basics.copies.html",
+      "note": "which indexing returns a view and which a copy"
+    },
+    {
+      "title": "NumPy reference: Random Generator",
+      "url": "https://numpy.org/doc/stable/reference/random/generator.html",
+      "note": "default_rng and seeding"
+    },
+    {
+      "title": "NumPy reference: numpy.einsum",
+      "url": "https://numpy.org/doc/stable/reference/generated/numpy.einsum.html",
+      "note": "batched products with named axes"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 8 topics, rounded to 5 min"
+  ]
+}

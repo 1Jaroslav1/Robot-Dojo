@@ -1,0 +1,9 @@
+# L4: Śledzenie bezpieczne w czasie rzeczywistym
+
+Prawdziwe ramię nie może przeskoczyć ze spoczynku do pełnej prędkości. Spraw, aby tracker 2R z L2 można było bezpiecznie uruchomić na sprzęcie:
+
+- **Płynny start i zatrzymanie.** Przesuń chwytak z $p_a$ do $p_b$ po odcinku prostej ze skalowaniem czasu wielomianem piątego stopnia $s(u) = 10u^3 - 15u^4 + 6u^5$, $u = t/T$, które ma zerową prędkość i przyspieszenie na obu końcach. Zaimplementuj `quintic_scaling(t, T)` zwracającą $(s, \dot s)$, z $s = 0$ dla $t \le 0$ i $s = 1$ dla $t \ge T$ (oraz $\dot s = 0$ poza $(0, T)$).
+- **Ograniczone przyspieszenie przegubów.** `limit_acceleration(qdot_cmd, qdot_prev, a_max, dt)`: niech $\Delta = \dot q_{cmd} - \dot q_{prev}$; jeśli którekolwiek $|\Delta_i| \gt a_{\max}\,\Delta t$, przeskaluj całe $\Delta$ jednorodnie w dół tak, aby największa składowa była dokładnie na granicy (zachowuje to kierunek zmiany); zwróć $\dot q_{prev} + \Delta$.
+- `safe_track_step(q, qdot_prev, t, p_a, p_b, T, K, a_max, dt)`: oblicz $p_d, v_d$ ze skalowania, polecenie $J^{-1}(v_d + K(p_d - x))$ i zwróć je po nałożeniu ograniczenia przyspieszenia.
+
+Testy uruchamiają pętlę ze spoczynku ($\dot q_{prev} = 0$) przy $\Delta t = 2$ ms i sprawdzają, że żaden krok nie przekracza $a_{\max}$, że ramię startuje i kończy w spoczynku oraz że dociera do celu z dokładnością do 1 mm, zarówno dla łagodnego ruchu, jak i dla agresywnego, w którym ogranicznik jest aktywny. Prędkości i przyspieszenia przegubów są rysowane na wykresie.

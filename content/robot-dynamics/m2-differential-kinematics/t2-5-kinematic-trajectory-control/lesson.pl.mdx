@@ -1,0 +1,37 @@
+## Dlaczego to ważne
+
+UR5 nakładający klej wzdłuż spoiny albo Franka rysująca na tablicy muszą podążać po ścieżce w czasie, a nie tylko dotrzeć do jej końca. Podawanie zadanej prędkości w torze wyprzedzającym (feed-forward) i korygowanie pozostałego uchybu sprzężeniem zwrotnym to sposób, w jaki ramiona przemysłowe śledzą takie ścieżki z dokładnością znacznie lepszą niż milimetr. Zrobienie tego samego dla orientacji wymaga miary błędu, która działa na obrotach, i tu przydają się kwaterniony.
+
+## Koncepcja
+
+Dla zadanej trajektorii $x_d(t)$ o prędkości $\dot x_d(t)$ kinematyczne prawo śledzenia ma postać
+
+$$
+\dot q = J^{+}(q)\left(\dot x_d + K\,(x_d - x)\right), \qquad K \gt 0 .
+$$
+
+Jeśli ramię dokładnie realizuje $\dot q$, uchyb $e = x_d - x$ spełnia $\dot e = -K e$ i maleje wykładniczo. Główną pracę wykonuje składnik wyprzedzający $\dot x_d$; sprzężenie zwrotne jedynie usuwa dryf i błąd całkowania.
+
+Dla orientacji $x_d - x$ nie ma sensu. Użyj zamiast tego błędu obrotu. Dla kwaternionów jednostkowych $\xi_d$ i $\xi$ (Hamiltona, $(w, x, y, z)$) obrót błędu to
+
+$$
+\xi_e = \xi_d \otimes \xi^{-1}, \qquad \xi^{-1} = (w, -x, -y, -z),
+$$
+
+a jego wektor obrotu $\varphi = \theta\, n$ (gdzie $\xi_e = (\cos\tfrac\theta2,\ n\sin\tfrac\theta2)$) jest błędem w układzie świata, który wstawiasz do prawa sterowania razem z kątową częścią $J$:
+
+$$
+\dot q = J^{+}\begin{bmatrix} v_d + K_p (p_d - p) \\ \omega_d + K_o\, \varphi \end{bmatrix}.
+$$
+
+Ponieważ $\xi$ i $-\xi$ to ten sam obrót, najpierw odwróć $\xi_e$ tak, by $w \ge 0$, aby błąd szedł krótszą drogą.
+
+## Przykład obliczeniowy
+
+Bieżąca orientacja: tożsamość, $\xi = (1, 0, 0, 0)$. Zadana: $90°$ wokół $z$, $\xi_d = (\cos 45°, 0, 0, \sin 45°) \approx (0.7071, 0, 0, 0.7071)$.
+
+$\xi_e = \xi_d \otimes (1, 0, 0, 0) = \xi_d$. Jego kąt to $\theta = 2\operatorname{atan2}(0.7071, 0.7071) = 90° = 1.5708$ rad wokół $n = (0, 0, 1)$, więc $\varphi = (0, 0, 1.5708)$.
+
+Przy $K_o = 5$ i $\omega_d = 0$ zadana prędkość kątowa wynosi $(0, 0, 7.85)$ rad/s. Maleje ona w miarę zmniejszania się błędu, ze stałą czasową $1/K_o = 0.2$ s.
+
+Położenie: przy śledzeniu okręgu o promieniu $0.1$ m z częstotliwością $0.5$ Hz prędkość wyprzedzająca wynosi $2\pi \cdot 0.5 \cdot 0.1 \approx 0.314$ m/s. Przy $K_p = 20$ dryf o 1 mm dodaje tylko $0.02$ m/s korekty.

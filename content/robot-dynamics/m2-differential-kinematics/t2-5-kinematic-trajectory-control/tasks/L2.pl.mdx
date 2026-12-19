@@ -1,0 +1,10 @@
+# L2: Śledzenie okręgu (położenie)
+
+Płaskie ramię 2R ($l_1 = 0.6$ m, $l_2 = 0.5$ m; `fk_2r` i `jac_2r` są w szablonie kodu) ma narysować okrąg.
+
+Zaimplementuj:
+
+- `circle_reference(t, center, radius, period)`: zwraca `(p_d, v_d)` dla $p_d(t) = c + r\,(\cos\omega t, \sin\omega t)$, $\omega = 2\pi/\text{period}$.
+- `track_step(q, p_d, v_d, K)`: prędkości przegubów $\dot q = J^{-1}(q)\big(v_d + K(p_d - \text{FK}(q))\big)$.
+
+Test startuje z ramieniem na okręgu, całkuje $q \leftarrow q + \Delta t\,\dot q$ z $\Delta t = 2$ ms i $K = 20$ przez dwa okresy po 2 s i wymaga maksymalnego błędu poniżej 1 mm. Błąd w czasie jest rysowany na wykresie.

@@ -1,0 +1,90 @@
+## Why it matters
+
+A robot never asks "what is the position of the hand?" only once. It asks "how fast does the hand move when the joints move?", "in which direction should I change the joints to reduce the error?" and "is the controller I linearised still valid here?". All three questions are answered by derivatives. The joint velocities $\dot q$ become a hand velocity through the Jacobian $J(q)$, inverse kinematics walks downhill along a gradient, and every equation of motion $M(q)\ddot q + \dots$ is written with time derivatives. When you implement any of these, you also need a way to check your derivative numerically, because a sign error in a Jacobian does not crash the program: the robot simply drives the wrong way.
+
+## Concept
+
+### Intuition
+
+A derivative is the **local exchange rate** between two quantities. If the derivative (pochodna) of $f$ at $x$ is 3, then a small change $\Delta x$ produces a change of about $3\,\Delta x$ in $f$. Everything in this lesson is that idea in more dimensions:
+
+- one input, one output: a number $f'(x)$;
+- many inputs, one output: a vector of exchange rates, the gradient;
+- many inputs, many outputs: a table of exchange rates, the Jacobian.
+
+### Notation: dots, primes and partial derivatives
+
+If you learned calculus as $\frac{dx}{dt}$ or $x'(t)$, the notation used in robotics will look unusual at first. It is the same thing:
+
+| Symbol | Read as | Means |
+|---|---|---|
+| $\dot x$ | "x dot" | $\frac{dx}{dt}$, derivative with respect to **time** |
+| $\ddot x$ | "x double dot" | $\frac{d^2x}{dt^2}$, second time derivative |
+| $q,\ \dot q,\ \ddot q$ | | joint angles, joint velocities, joint accelerations |
+| $f'(q)$ | "f prime" | derivative with respect to the argument $q$ (not time) |
+| $\frac{\partial f}{\partial x}$ | "partial f by x" | derivative in $x$ while all other inputs are frozen |
+| $\nabla f$ | "nabla f", "grad f" | column of all partial derivatives of a scalar $f$ |
+
+A dot **always** means time. A prime means "with respect to whatever the argument is".
+
+**Chain rule** (reguła łańcuchowa). When $q$ depends on time, $f(q(t))$ depends on time through $q$:
+
+$$\frac{d}{dt} f(q(t)) = f'(q)\,\dot q .$$
+
+For several joints $q = (q_1, \dots, q_n)$ the contributions add up:
+
+$$\frac{d}{dt} f(q(t)) = \sum_i \frac{\partial f}{\partial q_i}\,\dot q_i = \nabla f(q)^\top \dot q .$$
+
+**Partial derivative** (pochodna cząstkowa). For $f(x, y) = x^2 y + \sin y$, freeze $y$ and differentiate in $x$: $\frac{\partial f}{\partial x} = 2xy$. Freeze $x$: $\frac{\partial f}{\partial y} = x^2 + \cos y$.
+
+**Gradient** (gradient). For a scalar function $f:\mathbb{R}^n \to \mathbb{R}$, $\nabla f = \left(\frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_n}\right)$. It points in the direction of steepest increase, and its length is the rate of increase in that direction.
+
+**Jacobian of a function** (jakobian funkcji). For a vector function $f:\mathbb{R}^n \to \mathbb{R}^m$ the Jacobian is the $m \times n$ matrix
+
+$$J(x) = \frac{\partial f}{\partial x} = \begin{bmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{bmatrix}.$$
+
+**Row $i$** is the gradient of output $f_i$; **column $j$** says how all outputs move when only input $x_j$ moves. Rows = outputs, columns = inputs: a map $\mathbb{R}^3 \to \mathbb{R}^2$ has a $2 \times 3$ Jacobian.
+
+**Linearisation** (linearyzacja). Near a point $x_0$,
+
+$$f(x_0 + \Delta x) \approx f(x_0) + J(x_0)\,\Delta x ,$$
+
+and the error is of order $\lVert \Delta x\rVert^2$, controlled by the second derivatives. The matrix of second derivatives of a scalar function is the **Hessian** (hesjan) $H_{ij} = \frac{\partial^2 f}{\partial x_i \partial x_j}$; in one dimension the error is about $\tfrac12 f''(x_0)\,\Delta x^2$.
+
+**Finite differences** (różnice skończone). Numerically,
+
+$$\text{forward: } \frac{f(x+h) - f(x)}{h} = f'(x) + O(h), \qquad \text{central: } \frac{f(x+h) - f(x-h)}{2h} = f'(x) + O(h^2).$$
+
+Making $h$ smaller reduces this **truncation error** (błąd obcięcia), but below some $h$ the subtraction of two nearly equal floating-point numbers loses digits and the **round-off error** (błąd zaokrągleń) $\approx \varepsilon/h$ takes over ($\varepsilon \approx 2.2\cdot 10^{-16}$). The best step is about $\sqrt{\varepsilon} \approx 10^{-8}$ for forward and $\sqrt[3]{\varepsilon} \approx 10^{-5}$ for central differences.
+
+### In robotics
+
+- **Joint to hand velocity.** Forward kinematics $x = f(q)$ gives, by the chain rule, $\dot x = J(q)\,\dot q$. This is the Jacobian of Module 2.
+- **Equations of motion.** $M(q)\ddot q + b(q, \dot q) + g(q) = \tau$ uses $\dot q$ and $\ddot q$; the Lagrange method differentiates energies with respect to $q$ and $\dot q$.
+- **Inverse kinematics and optimisation.** Gradient steps $q \leftarrow q - \alpha \nabla e(q)$ reduce an error $e$.
+- **Linear control.** A controller for a balancing robot is designed on $\dot x \approx A\,\Delta x + B\,\Delta u$, where $A$ and $B$ are Jacobians of the dynamics at the upright position.
+- **Testing.** Every analytic Jacobian in this course is checked against central differences to about $10^{-6}$.
+
+## Worked example
+
+A 2R planar arm with $l_1 = l_2 = 1$ m has its hand at
+
+$$x = \cos q_1 + \cos(q_1 + q_2), \qquad y = \sin q_1 + \sin(q_1 + q_2).$$
+
+The joints move along a trajectory; at the moment of interest $q = (0, \pi/2)$ and $\dot q = (1, 2)$ rad/s.
+
+1. **Partial derivatives of x.** Freeze $q_2$: $\frac{\partial x}{\partial q_1} = -\sin q_1 - \sin(q_1 + q_2)$. Freeze $q_1$: $\frac{\partial x}{\partial q_2} = -\sin(q_1 + q_2)$.
+2. **Partial derivatives of y.** $\frac{\partial y}{\partial q_1} = \cos q_1 + \cos(q_1 + q_2)$, $\frac{\partial y}{\partial q_2} = \cos(q_1 + q_2)$.
+3. **Evaluate.** With $\sin 0 = 0$, $\cos 0 = 1$, $\sin\frac{\pi}{2} = 1$, $\cos\frac{\pi}{2} = 0$:
+$$J = \begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}.$$
+4. **Hand velocity by the chain rule.** $\dot x = J\dot q = (-1\cdot 1 - 1\cdot 2,\ 1\cdot 1 + 0\cdot 2) = (-3, 1)$ m/s.
+5. **Check one entry numerically.** Central difference of $x$ in $q_1$ with $h = 10^{-5}$: $\big(x(10^{-5}, \tfrac{\pi}{2}) - x(-10^{-5}, \tfrac{\pi}{2})\big)/(2\cdot 10^{-5}) = -1.0000000000$, matching $-1$ to about $10^{-10}$.
+6. **Linearise and estimate the error.** Move the joints by $\Delta q = (0.1, 0)$. The linear prediction is $x \approx 1 + (-1)(0.1) = 0.9$, the true value is $\cos 0.1 + \cos(0.1 + \tfrac{\pi}{2}) = 0.99500 - 0.09983 = 0.89517$. The error $0.0048$ is about $\tfrac12 \cdot 0.1^2 \cdot \lvert \partial^2 x/\partial q_1^2\rvert = 0.005$ (here $\partial^2 x/\partial q_1^2 = -\cos q_1 - \cos(q_1+q_2) = -1$): second order in the step, as promised.
+
+### Common mistakes
+
+- **Forgetting the inner derivative.** $\frac{d}{dt}\sin(q(t)) = \cos(q)\,\dot q$, not $\cos q$. The factor $\dot q$ is what makes it a time derivative.
+- **Swapping rows and columns.** The Jacobian of $\mathbb{R}^n \to \mathbb{R}^m$ is $m \times n$: one row per output.
+- **Treating a dot as "with respect to q".** $\dot q$ is a velocity in rad/s; $f'(q)$ has no time in it.
+- **Too small a finite-difference step.** $h = 10^{-12}$ does not make the derivative more accurate; it makes it worse (round-off).
+- **Degrees in derivatives.** $\frac{d}{dq}\sin q = \cos q$ only holds with $q$ in radians.

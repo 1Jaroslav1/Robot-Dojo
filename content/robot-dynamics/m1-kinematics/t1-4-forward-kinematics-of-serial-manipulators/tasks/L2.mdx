@@ -1,0 +1,9 @@
+# L2: 3R planar arm with orientation
+
+Extend the 2R arm by a third revolute joint. Implement `fk_3r(q, lengths)` for a planar arm in the x–y plane with joint angles `q = (q1, q2, q3)` (radians, each relative to the previous link) and link lengths `lengths = (l1, l2, l3)`.
+
+Return a numpy array `[x, y, phi]`: the end-effector position and its orientation angle `phi` measured from the world x axis. Any angle equal to `q1 + q2 + q3` modulo 2π is accepted.
+
+Example: `lengths = (1, 1, 1)` and `q = (0, 90°, 90°)` give `(x, y) = (0, 1)` and `phi = π` (the last link points back along −x).
+
+**What is tested:** the example, the stretched pose, `phi` compared modulo 2π, random configurations against a reference built from 3×3 planar homogeneous transforms, and that a 3R arm with `l3 = 0` reduces to the 2R result.

@@ -1,0 +1,128 @@
+{
+  "id": "rd.m1",
+  "slug": "m1-kinematics",
+  "number": 1,
+  "kind": "standard",
+  "title": "Rotations, frames and forward kinematics",
+  "estimated_hours": 14,
+  "topics": [
+    "t1-1-rotation-representations",
+    "t1-2-homogeneous-transformations-and-frames",
+    "t1-3-angular-velocity-and-rotation-derivatives",
+    "t1-4-forward-kinematics-of-serial-manipulators"
+  ],
+  "project": {
+    "id": "rd.m1.project",
+    "title": "Project 1: Kinematic model of a 6-DoF arm",
+    "statement": "Build an FK library (`rd.kinematics`) for a 6-DoF arm from a link table. Visualise all frames.",
+    "pass_criteria": [
+      {
+        "id": "pc1",
+        "text": "FK matches reference poses on 20 test configurations (position error < 1e-6 m, rotation error < 1e-6 rad)",
+        "metrics": [
+          {
+            "name": "position_error",
+            "comparator": "<",
+            "value": 0.000001,
+            "unit": "m"
+          },
+          {
+            "name": "rotation_error",
+            "comparator": "<",
+            "value": 0.000001,
+            "unit": "rad"
+          }
+        ]
+      },
+      {
+        "id": "pc2",
+        "text": "the frames render correctly",
+        "metrics": []
+      }
+    ],
+    "widget": {
+      "id": "arm-lab",
+      "params": {
+        "mode": "forward-kinematics",
+        "robots": [
+          "6dof"
+        ],
+        "showAllFrames": true
+      },
+      "description": "Inferred from C.4 Arm Lab: Pick a robot (2R, 3R, UR5-like, 7-DoF), drag joints or target, see FK/IK/Jacobian/ellipsoids/workspace"
+    },
+    "files": {
+      "statement_mdx": "project/statement.mdx",
+      "starters": [
+        "project/starter_1_dh.py",
+        "project/starter_2_kinematics.py"
+      ],
+      "tests_hidden": "project/tests_hidden.py",
+      "solution": "project/solution.py"
+    },
+    "status": "ready"
+  },
+  "test": {
+    "id": "rd.m1.test",
+    "duration_minutes": 45,
+    "pass_threshold": 0.8,
+    "quick_questions": {
+      "count": 10,
+      "from_pools": [
+        "rd.m1.t1-1",
+        "rd.m1.t1-2",
+        "rd.m1.t1-3",
+        "rd.m1.t1-4"
+      ],
+      "randomised": true
+    },
+    "graded_tasks": [
+      {
+        "id": "rd.m1.test.a",
+        "label": "a",
+        "statement": "Convert ZYX Euler angles to a quaternion for a given set of angles.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": "test/a.mdx",
+          "starter": "test/a_starter.py",
+          "tests_visible": "test/a_tests_visible.py",
+          "tests_hidden": "test/a_tests_hidden.py",
+          "solution": "test/a_solution.py"
+        },
+        "status": "ready"
+      },
+      {
+        "id": "rd.m1.test.b",
+        "label": "b",
+        "statement": "Compute T⁻¹ for a given transform and transform a point.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": "test/b.mdx",
+          "starter": "test/b_starter.py",
+          "tests_visible": "test/b_tests_visible.py",
+          "tests_hidden": "test/b_tests_hidden.py",
+          "solution": "test/b_solution.py"
+        },
+        "status": "ready"
+      },
+      {
+        "id": "rd.m1.test.c",
+        "label": "c",
+        "statement": "Write the FK function for a new 3R arm (spatial, non-planar). It is graded by hidden test cases.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": "test/c.mdx",
+          "starter": "test/c_starter.py",
+          "tests_visible": "test/c_tests_visible.py",
+          "tests_hidden": "test/c_tests_hidden.py",
+          "solution": "test/c_solution.py"
+        },
+        "status": "ready"
+      }
+    ]
+  },
+  "diagnostic": null,
+  "notes": [
+    "plan heading: \"Rotations, frames and forward kinematics (≈14 h)\""
+  ]
+}

@@ -1,0 +1,59 @@
+## Dlaczego to ważne
+
+Niemal każde ramię przemysłowe, od UR5 po Franka Panda, ma w swoim rdzeniu pętlę PD w przestrzeni przegubowej, często pracującą z częstotliwością 1 kHz. Jeśli źle uwzględnisz grawitację, ramię opadnie poniżej celu; jeśli źle dobierzesz tłumienie, będzie oscylować albo pełznąć. Ten temat to punkt odniesienia, z którym porównujemy każdy bardziej zaawansowany regulator w tym module.
+
+## Koncepcja
+
+Ramię spełnia równania ruchu $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$. Prawo sterowania PD w przestrzeni przegubowej z kompensacją grawitacji ma postać
+
+$$
+\tau = K_p\,(q_d - q) - K_d\,\dot q + g(q),
+$$
+
+z diagonalnymi, dodatnimi wzmocnieniami $K_p$ i $K_d$.
+
+**Sam regulator PD zostawia uchyb.** Usuń człon $g(q)$ i poszukaj stanu spoczynku ($\dot q = \ddot q = 0$). Równania sprowadzają się do $K_p e = g(q)$, gdzie $e = q_d - q$, więc ramię zatrzymuje się tam, gdzie „sprężyna” $K_p e$ równoważy ciężar:
+
+$$
+e_{ss} \approx K_p^{-1}\, g(q_d).
+$$
+
+Większe wzmocnienia zmniejszają uchyb ustalony, ale nigdy go nie usuwają. Dodanie $g(q)$ dokładnie kompensuje ciężar (o ile model jest poprawny) i uchyb znika.
+
+**Dlaczego PD + g jest stabilny (Lapunow).** Dla stałego celu przyjmij funkcję Lapunowa
+
+$$
+V = \tfrac12\,\dot q^\top M(q)\,\dot q + \tfrac12\, e^\top K_p\, e .
+$$
+
+$V$ to energia kinetyczna plus energia zgromadzona w wirtualnej sprężynie, więc $V \ge 0$, a $V = 0$ tylko w celu i w spoczynku. Wzdłuż trajektorii układu zamkniętego, korzystając ze skośnej symetrii macierzy $\dot M - 2C$, otrzymujesz
+
+$$
+\dot V = -\,\dot q^\top K_d\, \dot q \;\le 0 .
+$$
+
+Tłumik zawsze tylko odbiera energię. Zasada niezmienniczości LaSalle’a daje wtedy zbieżność: jedynym ruchem, dla którego $\dot V = 0$, jest spoczynek w $e = 0$.
+
+**Strojenie pojedynczego przegubu.** Dla wahadła o momencie bezwładności $I = m l^2$ z kompensacją grawitacji pętla ma postać $I\ddot e + K_d \dot e + K_p e = 0$. Porównanie z $\ddot e + 2\zeta\omega_n \dot e + \omega_n^2 e = 0$ daje
+
+$$
+K_p = I\,\omega_n^2, \qquad K_d = 2\,\zeta\, I\,\omega_n .
+$$
+
+$\zeta = 1$ (tłumienie krytyczne) to najszybsza odpowiedź bez przeregulowania. W ramieniu wieloprzegubowym macierz mas $M(q)$ zmienia się z konfiguracją, więc to strojenie obowiązuje tylko w przybliżeniu; sterowanie metodą momentu obliczanego (T4.2) to naprawia.
+
+**Działanie całkujące i nasycenie całki (windup).** Człon całkujący usuwa uchyb wywołany nieznanym obciążeniem, ale gdy silnik jest w nasyceniu, całka dalej rośnie („nawija się”) i powoduje duże przeregulowanie. Mechanizm anti-windup wstrzymuje całkowanie w nasyceniu albo stopniowo zmniejsza całkę (metoda back-calculation).
+
+## Przykład obliczeniowy
+
+Ramię 2R z masami punktowymi $m_1 = 2$ kg i $m_2 = 1$ kg na końcach członów, $l_1 = 0.6$ m i $l_2 = 0.4$ m, grawitacja wzdłuż $-y$. Ramię wyprostowane poziomo ($q = 0$):
+
+$$
+g(0) = \begin{bmatrix} (m_1+m_2)\,9.81\,l_1 + m_2\,9.81\,l_2 \\ m_2\,9.81\,l_2 \end{bmatrix}
+= \begin{bmatrix} 17.66 + 3.92 \\ 3.92 \end{bmatrix}
+= \begin{bmatrix} 21.58 \\ 3.92 \end{bmatrix}\ \text{N m}.
+$$
+
+1. Sam PD z $K_p = \mathrm{diag}(80, 40)$: uchyb w pierwszym przybliżeniu to $e_{ss} \approx K_p^{-1} g = (21.58/80,\ 3.92/40) = (0.27,\ 0.098)$ rad, czyli około 15° w barku. Prawdziwa wartość jest nieco mniejsza, bo ramię opada do położenia, w którym $\cos q_1$ jest mniejszy; kilka kroków iteracji punktu stałego $e \leftarrow K_p^{-1} g(q_d - e)$ daje dokładny punkt spoczynku.
+2. Z członem $+\,g(q)$ uchyb wynosi zero.
+3. Strojenie wahadła: $m = 1$ kg, $l = 0.5$ m, więc $I = 0.25$ kg m². Dla $\omega_n = 8$ rad/s i $\zeta = 1$: $K_p = 0.25 \cdot 64 = 16$ N m/rad oraz $K_d = 2 \cdot 0.25 \cdot 8 = 4$ N m s/rad. Uchyb po skoku zanika wtedy jak $e(t) = e_0(1 + 8t)e^{-8t}$; po 1 s zostaje około 0.3 %.

@@ -1,0 +1,15 @@
+### Free-space impedance control
+
+Turn the 2R arm of T4.1 ($l = (0.6, 0.4)$ m, tip masses (2, 1) kg) into a spring–damper at its tip.
+
+Write `impedance_controller(q, dq, x0, model, K, D)` returning
+
+$$
+\tau = J^\top\big(K(x_0 - x) - D\,J\dot q\big) + g(q),
+$$
+
+with `model["J"](q)` (2×2), `model["fk"](q)` and `model["g"](q)`. `K` and `D` are 2×2.
+
+In the Control Lab you can drag the tip with the mouse and feel the spring. The grader pushes instead.
+
+**Hidden tests:** with $K = \mathrm{diag}(300, 500)$ N/m and $D = \mathrm{diag}(40, 50)$ N s/m the tip must hold still with no push (gravity compensated, within 0.1 mm). Under a push $F = (6, -5)$ N for 1.5 s the deflection must reach $K^{-1}F$ within 1 mm, and after release the tip must return to $x_0$ within 1 mm.

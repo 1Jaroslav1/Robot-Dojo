@@ -1,0 +1,9 @@
+# L2: Manipulability map over joint space
+
+Implement:
+
+- `manipulability(J)`: $w = \sqrt{\det(J J^\top)}$ for any $m \times n$ Jacobian with $m \le n$.
+- `manipulability_grid(l1, l2, n)`: evaluate $w$ of the 2R arm on an $n \times n$ grid. Return `(q1s, q2s, W)` with `q1s = q2s = np.linspace(-np.pi, np.pi, n)` and `W[i, j]` $= w$ at $(q_1, q_2) =$ `(q1s[i], q2s[j])`.
+- `singular_mask(W, rel_tol=1e-3)`: a boolean array marking cells with $w \lt$ `rel_tol * W.max()`.
+
+The grader plots $w$ against $q_2$ and your marked singular cells.

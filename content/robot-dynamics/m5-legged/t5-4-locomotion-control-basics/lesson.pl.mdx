@@ -1,0 +1,23 @@
+## Dlaczego to ważne
+
+Chodzenie to równowaga w ruchu: stopy odrywają się od podłoża, więc wielokąt podparcia cały czas się kurczy i przemieszcza. Regulatory chodu kłusem w MIT Cheetah, ANYmal i Spot mają wspólną strukturę: zegar chodu, nogi w fazie podporu, które wytwarzają siły żądane przez regulator korpusu, oraz nogi w fazie przenoszenia, które przelatują do nowych punktów podparcia. Dziś wiele z tych robotów zastępuje część tego stosu sterowaniem predykcyjnym (MPC) lub politykami wytrenowanymi uczeniem ze wzmocnieniem (RL), ale elementy i słownictwo pozostają te same.
+
+## Koncepcja
+
+**Chody.** Każda noga pracuje według wspólnego zegara z przesunięciem fazowym $o_i$ i jest w fazie podporu, gdy $(\varphi + o_i) \bmod 1 < \text{duty}$ (duty to współczynnik wypełnienia, czyli udział fazy podporu w cyklu). Kłus (trot) przestawia jednocześnie pary przekątne (przesunięcia 0, ½, ½, 0 dla LF, RF, LH, RH, współczynnik wypełnienia ½); stęp (walk) unosi po jednej nodze naraz (współczynnik wypełnienia ¾), więc trzy stopy zawsze są na ziemi. Diagram chodu przedstawia te przedziały podporu w czasie.
+
+**Sterowanie w fazie podporu.** Prawo PD dla korpusu daje żądany wektor sił i momentów (wrench); dla robota płaskiego
+$$W = \begin{pmatrix} m\,k_v(v_{des} - \dot x) \\ m\,(g + k_z(z_0 - z) - d_z\dot z) \\ I\,(-k_\theta\theta - d_\theta\dot\theta)\end{pmatrix} = \sum_{i \in \text{stance}} \begin{pmatrix} f_{i,x} \\ f_{i,z} \\ (p_i - c)\times f_i \end{pmatrix},$$
+który rozdzielamy na stopy podporowe za pomocą QP ze stożkami tarcia (albo metodą najmniejszych kwadratów z obcinaniem). Momenty przegubowe wynikają z $\tau = -J_i^T f_i$ dla nogi o pomijalnej masie.
+
+**Sterowanie w fazie przenoszenia.** Przenoszona stopa porusza się po funkcji sklejanej (spline) od oderwania do postawienia, na przykład $x(s) = x_0 + (x_1 - x_0)(3s^2 - 2s^3)$ z „garbem” $64 h s^3(1 - s)^3$ w wysokości, a śledzi ją regulator PD w przestrzeni przegubów.
+
+**Rozmieszczenie kroków (heurystyka Raiberta).** Postaw stopę pół długości podporu przed biodrem, tak aby korpus przeszedł nad nią symetrycznie, i skoryguj błąd prędkości:
+$$x_{td} = x_{hip}(t_{td}) + \tfrac12 v\,T_{stance} + k\,(v - v_{des}).$$
+Robot, który jest za szybki, stawia stopę dalej do przodu i zostaje wyhamowany w następnej fazie podporu.
+
+## Przykład obliczeniowy
+
+Kłus z prędkością $v = 0.3$ m/s przy $T_{stance} = T_{swing} = 0.18$ s, więc jeden cykl kroku trwa 0.36 s i pokonuje 0.108 m. Faza przenoszenia, która zaczyna się, gdy biodro jest w $x = 1.00$ m, kończy się postawieniem stopy, gdy biodro jest w $1.00 + 0.3\cdot 0.18 = 1.054$ m. Neutralny punkt podparcia leży $0.5 \cdot 0.3 \cdot 0.18 = 0.027$ m przed nim, więc $x_{td} = 1.081$ m. W następnej fazie podporu biodro przesuwa się o 0.054 m, z położenia 0.027 m za stopą do 0.027 m przed nią, a pchnięcia do przodu i do tyłu się znoszą.
+
+Jeśli pchnięcie zwiększy prędkość do 0.8 m/s przy $k = 0.05$ s, przesunięcie wynosi $0.5\cdot 0.8\cdot 0.18 + 0.05\cdot 0.5 = 0.097$ m: stopa ląduje dalej z przodu, a faza podporu hamuje robota.

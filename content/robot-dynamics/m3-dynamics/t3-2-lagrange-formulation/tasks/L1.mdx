@@ -1,0 +1,9 @@
+# L1: Single pendulum equation of motion
+
+A point mass `m` hangs on a massless rod of length `l`. The angle `q` is measured from the **downward vertical** (hanging at rest is `q = 0`), and a motor at the pivot applies torque `tau`.
+
+1. On paper, write $T$, $U$ and $L = T - U$, then apply $\frac{d}{dt}\frac{\partial L}{\partial \dot q} - \frac{\partial L}{\partial q} = \tau$. You should get $m l^2 \ddot q + m g l \sin q = \tau$.
+2. Implement it in code:
+   - `pendulum_qdd(q, qd, tau, m, l, g=9.81)`: forward dynamics, returns $\ddot q$.
+   - `pendulum_tau(q, qdd, m, l, g=9.81)`: inverse dynamics, returns $\tau$.
+   - `pendulum_energy(q, qd, m, l, g=9.81)`: $T + U$ with $U = 0$ at the pivot height, so $U = -m g l \cos q$.

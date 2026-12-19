@@ -1,0 +1,436 @@
+{
+  "locale": "pl",
+  "entries": {
+    "rd.m5": {
+      "title": "Roboty o swobodnej bazie i roboty kroczące",
+      "notes": [
+        "nagłówek w planie: „Roboty o swobodnej bazie i roboty kroczące (≈12 h)”",
+        "Wszystkie symulacje Modułu 5 są płaskie (płaszczyzna x–z, z w górę, grawitacja −z), chyba że zadanie mówi o 3D; plik .mdx każdego zadania opisuje jego uproszczony model."
+      ]
+    },
+    "rd.m5.project": {
+      "title": "Projekt 5: Stojący i kłusujący czworonóg (płaski)",
+      "statement": "Napisz funkcje sił w fazie podporu i rozmieszczania kroków dla płaskiego czworonoga o masie 40 kg (pojedyncza bryła sztywna, nogi o pomijalnej masie). Musi stać na zboczu o nachyleniu 15° przy μ = 0.6, przejść kłusem 5 m po płaskim podłożu bez upadku i przetrwać poziome pchnięcia 50 N·s podczas kłusa.",
+      "pass_criteria": [
+        {
+          "id": "pc1",
+          "text": "Stoi na zboczu o nachyleniu 15° przy μ = 0.6"
+        },
+        {
+          "id": "pc2",
+          "text": "Przechodzi kłusem 5 m bez upadku"
+        },
+        {
+          "id": "pc3",
+          "text": "Przetrwa pchnięcie 50 N·s"
+        }
+      ],
+      "widget": {
+        "description": "Na podstawie C.4 Laboratorium robotów kroczących: płaski czworonóg/dwunóg, przeciąganie środka masy, wielokąt podparcia, stożki tarcia, QP sił, kłus"
+      }
+    },
+    "rd.m5.test.a": {
+      "statement": "Jakobian kontaktu dla zadanej pozy."
+    },
+    "rd.m5.test.b": {
+      "statement": "Rozkład sił jako zadanie QP, oceniany ukrytymi testami."
+    },
+    "rd.m5.t5-1": {
+      "title": "Kinematyka robota o swobodnej bazie i kontakty",
+      "objectives": [
+        "współrzędne uogólnione q = (poza bazy, przeguby) oraz u = (twist bazy, prędkości przegubowe).",
+        "Więzy kontaktowe J_c·u = 0 i jakobian podparcia."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz zbudować jakobian kontaktu płaskiego czworonoga i obliczyć ruch bazy zgodny z nieruchomymi stopami."
+        }
+      ],
+      "widget": {
+        "description": "Na podstawie C.4 Laboratorium robotów kroczących: płaski czworonóg/dwunóg, przeciąganie środka masy, wielokąt podparcia, stożki tarcia, QP sił, kłus"
+      },
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L) — strona kursu i notatki z wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Underactuated Robotics (notatki MIT 6.8210)"
+        }
+      ],
+      "notes": [
+        "wyznaczone minuty: ≈12 h / 4 tematy, zaokrąglone do 5 min",
+        "widżet wywnioskowany z C.4 (legged-lab, używany w Module 5)",
+        "L1: odpowiedź przeniesiona z treści zadania do reference_answer"
+      ]
+    },
+    "rd.m5.t5-1.q1": {
+      "prompt": "Humanoid ma 30 przegubów i swobodną bazę, której orientacja jest zapisana jako kwaternion jednostkowy. Ile ma współrzędnych położenia n_q i współrzędnych prędkości n_u?",
+      "explanation": "Położenie bazy 3 + kwaternion 4 + 30 przegubów = 37 współrzędnych położenia; twist bazy 6 + 30 prędkości przegubowych = 36 współrzędnych prędkości."
+    },
+    "rd.m5.t5-1.q2": {
+      "prompt": "Dlaczego robot o swobodnej bazie opisanej kwaternionem ma o jedną współrzędną położenia więcej niż współrzędnych prędkości?",
+      "explanation": "Orientacja ma 3 stopnie swobody, ale kwaternion zapisuje ją za pomocą 4 liczb z więzem normy jednostkowej; prędkość kątowa ma 3 składowe. Dlatego q̇ ≠ u oraz q̇ = E(q)u.",
+      "options": [
+        "Kwaternion używa 4 liczb dla 3 obrotowych stopni swobody, a prędkość kątowa ma 3 składowe",
+        "Położenie bazy wymaga dodatkowej współrzędnej jednorodnej",
+        "Każda noga ma jeden przegub bierny, który nie ma prędkości",
+        "Więz kontaktowy usuwa jedną prędkość"
+      ]
+    },
+    "rd.m5.t5-1.q3": {
+      "prompt": "Czworonóg z 12 przegubami (u ∈ ℝ¹⁸) stoi wszystkimi czterema punktowymi stopami na ziemi, a J_c ma pełny rząd wierszowy. Ile niezależnych ruchów u utrzymuje wszystkie cztery stopy w miejscu?",
+      "explanation": "Cztery punktowe kontakty 3D dają 12 więzów J_c u = 0, więc jądro (przestrzeń zerowa) J_c ma wymiar 18 − 12 = 6: korpus nadal może się przesuwać i obracać nad nieruchomymi stopami."
+    },
+    "rd.m5.t5-1.q4": {
+      "prompt": "W złożonym jakobianie kontaktu robota kroczącego wiersze stopy i są niezerowe tylko w kolumnach bazy i w kolumnach przegubów nogi i.",
+      "explanation": "Stopa porusza się, gdy porusza się baza lub gdy poruszają się jej własne przeguby; przeguby pozostałych nóg na nią nie wpływają. Dzięki temu część przegubowa J_c jest blokowo-diagonalna i każdą nogę można rozwiązać osobno."
+    },
+    "rd.m5.t5-1.q5": {
+      "prompt": "Gdy twist bazy (v, ω) jest wyrażony w układzie świata, a stopa jest w punkcie p układu świata, jaki jest blok bazy jakobianu kontaktu tej stopy o wymiarach 3×6?",
+      "explanation": "ṗ = v + ω × (p − r) = v − [p − r]× ω, więc blok bazy to [I₃, −[p − r]×].",
+      "options": [
+        "[I₃, [p − r]×]",
+        "[I₃, −[p − r]×]",
+        "[C_IB, 0]",
+        "[0, I₃]"
+      ]
+    },
+    "rd.m5.t5-1.L1": {
+      "title": "Policz współrzędne czworonoga",
+      "statement": "Policz współrzędne uogólnione czworonoga.",
+      "reference_answer": "6 (baza) + 12 (przeguby) = 18 współrzędnych prędkości (19 współrzędnych położenia przy kwaternionie)",
+      "hints": [
+        "Najpierw policz bazę: 3 liczby na położenie plus 4 (kwaternion), 3 (kąty Eulera) albo — dla bazy płaskiej — tylko (x, z, θ).",
+        "Baza 3D ma zawsze 6 współrzędnych prędkości (prędkość liniowa i kątowa), niezależnie od parametryzacji orientacji.",
+        "Dla każdego innego napisu base zgłoś ValueError."
+      ]
+    },
+    "rd.m5.t5-1.L2": {
+      "title": "Złożone jakobiany stóp",
+      "statement": "Oblicz złożone (zestawione) jakobiany stóp.",
+      "hints": [
+        "Napisz funkcję pomocniczą, która zwraca bazę, biodro, kolano i stopę jednej nogi; foot_positions tylko zestawia stopy.",
+        "Każdy przegub obrotowy (łącznie z θ) przesuwa stopę o wektor od przegubu do stopy obrócony o +90°: ∂p/∂φ = ⊥(p − p_joint), gdzie ⊥(a, b) = (−b, a).",
+        "Kolumny: x, z → jednostkowe; θ → ⊥(p − base); α_i → ⊥(p − hip_i); β_i → ⊥(p − knee_i); wszystkie pozostałe przeguby → 0."
+      ]
+    },
+    "rd.m5.t5-1.L3": {
+      "title": "Ruch bazy przy nieruchomych stopach",
+      "statement": "Wyznacz prędkości przegubowe, które poruszają bazą, podczas gdy stopy pozostają nieruchome (jądro J_c).",
+      "hints": [
+        "Użyj SVD: wiersze Vᵀ powyżej rzędu rozpinają jądro.",
+        "Podziel J_c na trzy pierwsze kolumny (baza) i resztę (przeguby) i rozwiąż J_j q̇_j = −J_b v_b za pomocą np.linalg.lstsq.",
+        "Sprawdź odpowiedź: J_c @ u powinno być numerycznie zerowe."
+      ]
+    },
+    "rd.m5.t5-1.L4": {
+      "title": "Kinematyka kontaktu czworonoga w 3D",
+      "statement": "Zrób to samo dla czworonoga w 3D.",
+      "hints": [
+        "Najpierw zamień kwaternion na C_IB; stopa leży w r + C · ₍B₎p.",
+        "Przy ω we współrzędnych świata blok kolumn obrotu to −[C ₍B₎p]×; blok przegubów to C pomnożone przez jakobian nogi w układzie korpusu.",
+        "W jakobianie nogi każda kolumna przegubu to oś × (stopa − punkt przegubu), przy czym osie zgięcia i kolana są obrócone przez odwodzenie R_x(a)."
+      ]
+    },
+    "rd.m5.t5-2": {
+      "title": "Dynamika robota o swobodnej bazie",
+      "objectives": [
+        "M·u̇ + b + g = Sᵀτ + J_cᵀ·λ, niedoaktuowanie wyrażone przez macierz selekcji S oraz dynamika zgodna z więzami (rzutowana)."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz wyjaśnić, dlaczego baza nie jest bezpośrednio napędzana, i zasymulować spadającego robota o swobodnej bazie, który ląduje na stopach z kontaktami."
+        }
+      ],
+      "widget": {
+        "description": "Na podstawie C.4 Laboratorium robotów kroczących: płaski czworonóg/dwunóg, przeciąganie środka masy, wielokąt podparcia, stożki tarcia, QP sił, kłus"
+      },
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L) — strona kursu i notatki z wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Underactuated Robotics (notatki MIT 6.8210)"
+        }
+      ],
+      "notes": [
+        "wyznaczone minuty: ≈12 h / 4 tematy, zaokrąglone do 5 min",
+        "widżet wywnioskowany z C.4 (legged-lab, używany w Module 5)"
+      ]
+    },
+    "rd.m5.t5-2.q1": {
+      "prompt": "Dlaczego bazy robota kroczącego nie można poruszyć bezpośrednio jego silnikami?",
+      "explanation": "S = [0 I] wprowadza momenty tylko do wierszy przegubów. Sześć wierszy bazy w równaniach ruchu zawiera wyłącznie bezwładność, grawitację i siły kontaktu, więc baza porusza się tylko dzięki siłom, którymi podłoże działa na stopy.",
+      "options": [
+        "Ponieważ baza jest znacznie cięższa od nóg",
+        "Ponieważ macierz mas jest osobliwa w wierszach bazy",
+        "Ponieważ Sᵀτ ma zera w sześciu wierszach bazy, więc tylko siły kontaktu mogą zmienić całkowity pęd robota",
+        "Ponieważ jakobian bazy nie jest odwracalny"
+      ]
+    },
+    "rd.m5.t5-2.q2": {
+      "prompt": "Czworonóg ma 12 napędzanych przegubów i swobodną bazę 3D. Jaki wymiar (wiersze, kolumny) ma macierz selekcji S w równaniu M u̇ + b + g = Sᵀτ + J_cᵀλ?",
+      "explanation": "τ ∈ ℝ¹² i u ∈ ℝ¹⁸, więc S ma wymiar 12 × 18, a Sᵀτ jest 18-wymiarowym wektorem z zerami w wierszach bazy.",
+      "answer_labels": [
+        "wiersze",
+        "kolumny"
+      ]
+    },
+    "rd.m5.t5-2.q3": {
+      "prompt": "W fazie lotu (bez kontaktów) środek masy robota kroczącego przyspiesza z przyspieszeniem −g, niezależnie od momentów przegubowych.",
+      "explanation": "Momenty przegubowe są siłami wewnętrznymi. Bez sił kontaktu wiersze bazy w równaniach ruchu mówią, że całkowity pęd liniowy zmienia się tylko pod wpływem grawitacji."
+    },
+    "rd.m5.t5-2.q4": {
+      "prompt": "Czworonóg o masie 30 kg stoi nieruchomo na płaskim podłożu. Ile wynosi suma pionowych sił kontaktu λ_z jego czterech stóp (g = 9.81 m/s²)?",
+      "explanation": "Przy u = u̇ = 0 pionowy wiersz bazy w równaniach ruchu ma postać Σλ_z = m g = 30 · 9.81 = 294.3 N."
+    },
+    "rd.m5.t5-2.q5": {
+      "prompt": "Która własność sprawia, że P = I − J_c⁺J_c jest przydatny w dynamice robota o swobodnej bazie?",
+      "explanation": "P J_cᵀ = J_cᵀ − J_c⁺J_c J_cᵀ = 0 (J_c⁺ = J_cᵀ(J_cJ_cᵀ)⁻¹), więc pomnożenie równań ruchu przez P usuwa nieznane siły kontaktu λ.",
+      "options": [
+        "P J_cᵀ = 0, więc P(M u̇ + b + g) = P Sᵀτ nie zawiera już λ",
+        "P M = M P, więc P diagonalizuje macierz mas",
+        "P S = 0, więc momenty przegubowe znikają z równania",
+        "P jest odwrotnością macierzy mas ograniczonej do kontaktów"
+      ]
+    },
+    "rd.m5.t5-2.L1": {
+      "title": "Wymiary składników dla czworonoga",
+      "statement": "Zapisz wymiar każdego składnika równania dla czworonoga.",
+      "hints": [
+        "Zacznij od n_j = liczba nóg × liczba przegubów na nogę; n_u = 6 + n_j oraz n_q = 7 + n_j.",
+        "λ zawiera po contact_dim liczb na kontakt, więc J_c ma wymiar (n_contacts·contact_dim) × n_u.",
+        "Bez kontaktów wymiary to (0, n_u) i (0,): używaj krotek, nie None."
+      ]
+    },
+    "rd.m5.t5-2.L2": {
+      "title": "Swobodnie spadający płaski dwunóg",
+      "statement": "Zasymuluj swobodnie spadającego płaskiego dwunoga.",
+      "hints": [
+        "Rozwiąż M u̇ = Sᵀτ − b − g za pomocą np.linalg.solve; nie odwracaj M.",
+        "Półniejawna metoda Eulera: najpierw zaktualizuj u, potem q z nowym u.",
+        "Zapisz stan początkowy jako wiersz 0, aby tablice miały N + 1 wierszy."
+      ]
+    },
+    "rd.m5.t5-2.L3": {
+      "title": "Stanie w bezruchu z kontaktami",
+      "statement": "Dodaj kontakty i spraw, aby robot stał nieruchomo pod działaniem grawitacji.",
+      "hints": [
+        "W spoczynku regulator musi sprawić, że Sᵀτ + J_cᵀλ = g(q) jest rozwiązywalne: rozwiąż [Sᵀ J_cᵀ][τ; λ] = g za pomocą np.linalg.lstsq i zachowaj τ.",
+        "Dodaj na to regulator PD przegubów: τ = τ_ff + K_p(q_ref − q)_joints − K_d u_joints. Umiarkowane wzmocnienia (kilkaset N·m/rad) utrzymują siły kontaktu wewnątrz stożka.",
+        "Jeśli w teście stopa ciągnie podłoże, twoje wzmocnienia są zbyt agresywne albo sprzężenie w przód (feed-forward) ignoruje kontakty."
+      ]
+    },
+    "rd.m5.t5-2.L4": {
+      "title": "Dynamika zgodna z więzami",
+      "statement": "Zaimplementuj dynamikę zgodną z więzami za pomocą projektora na jądro P = I − J_c⁺·J_c.",
+      "hints": [
+        "np.linalg.pinv(Jc) daje J_c⁺; P = I − J_c⁺J_c.",
+        "Zestaw wiersze [P M; J_c] i prawą stronę [P(Sᵀτ − h); −J̇_c u] i użyj np.linalg.lstsq: zestawiona macierz ma pełny rząd kolumnowy.",
+        "Aby wyznaczyć λ, rozwiąż J_cᵀλ = M u̇ + h − Sᵀτ metodą najmniejszych kwadratów."
+      ]
+    },
+    "rd.m5.t5-3": {
+      "title": "Równowaga statyczna",
+      "objectives": [
+        "środek masy, wielokąt podparcia, punkt ZMP i rozkład sił kontaktu (stożki tarcia)."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz obliczyć środek masy i sprawdzić stabilność statyczną."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz rozwiązać rozkład sił kontaktu jako zadanie QP ze stożkami tarcia."
+        }
+      ],
+      "widget": {
+        "description": "Czworonóg stojący na zboczu. Przeciągaj środek masy i obserwuj wielokąt podparcia oraz siły w stopach; suwak współczynnika tarcia."
+      },
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L) — strona kursu i notatki z wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Underactuated Robotics (notatki MIT 6.8210)"
+        }
+      ],
+      "notes": [
+        "wyznaczone minuty: ≈12 h / 4 tematy, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m5.t5-3.q1": {
+      "prompt": "Robot stoi na zboczu przy współczynniku tarcia μ = 0.6. Pomijając przewracanie się, jakie jest najbardziej strome zbocze (w stopniach), na którym może stać nieruchomo?",
+      "explanation": "Tarcie statyczne utrzymuje styczną składową grawitacji, dopóki tan α ≤ μ, więc α_max = tan⁻¹(0.6) = 30.96°."
+    },
+    "rd.m5.t5-3.q2": {
+      "prompt": "Cięższy robot może stać na bardziej stromym zboczu, ponieważ większa siła normalna daje większe tarcie.",
+      "explanation": "Zarówno obciążenie styczne (m g sin α), jak i dostępne tarcie (μ m g cos α) skalują się z masą, więc granica tan α = μ od niej nie zależy."
+    },
+    "rd.m5.t5-3.q3": {
+      "prompt": "Robot o masie 20 kg stoi na stopach w x = ±0.3 m (po dwie stopy dla każdego x), a jego środek masy jest w x = −0.03 m. Przy samych siłach pionowych i rozkładzie o minimalnej normie: jaką siłę przenosi każda przednia stopa?",
+      "explanation": "f_front = mg/4 + mg·c_x/(4·0.3) = 49.05 − 4.905 = 44.145 N. Sprawdzenie momentów: 2·44.145·0.33 = 2·53.955·0.27."
+    },
+    "rd.m5.t5-3.q4": {
+      "prompt": "Stożek tarcia ‖f_t‖ ≤ μ f_n często zastępuje się ostrosłupem |f_x| ≤ μ f_z, |f_y| ≤ μ f_z. Jak ten ostrosłup ma się do stożka?",
+      "explanation": "Jego narożniki dopuszczają ‖f_t‖ = √2·μ f_z wzdłuż przekątnych, więc zawiera on stożek (aproksymacja zewnętrzna). Użycie μ/√2 daje ostrosłup wewnętrzny, który jest zawsze bezpieczny.",
+      "options": [
+        "Leży wewnątrz stożka, więc zawsze jest zachowawczy",
+        "Zawiera stożek: wzdłuż przekątnych dopuszcza √2·μ·f_z, więc może przeszacować dostępne tarcie",
+        "Jest identyczny ze stożkiem dla każdego kierunku siły",
+        "Ignoruje siłę normalną"
+      ]
+    },
+    "rd.m5.t5-3.q5": {
+      "prompt": "Środek masy robota jest na wysokości 0.5 m i w x = 0.10 m, a robot przyspiesza do przodu z przyspieszeniem 1 m/s². Gdzie jest punkt ZMP (współrzędna x, w m)? Użyj x_zmp = x_c − z_c·ẍ_c/g przy g = 9.81.",
+      "explanation": "x_zmp = 0.10 − 0.5·1/9.81 = 0.10 − 0.051 = 0.049 m: przyspieszanie do przodu przesuwa ZMP do tyłu."
+    },
+    "rd.m5.t5-3.L1": {
+      "title": "Środek masy w trójkącie podparcia",
+      "statement": "Sprawdź, czy zadany środek masy leży wewnątrz trójkąta podparcia.",
+      "hints": [
+        "Dla każdej krawędzi weź jej normalną i zorientuj ją tak, aby przeciwległy wierzchołek leżał po stronie dodatniej.",
+        "Odległość ze znakiem środka masy od prostej krawędzi to n·(c − a) z normalną jednostkową n; zapas to minimum po trzech krawędziach.",
+        "Znaczenie mają tylko x i y: wytnij dane wejściowe za pomocą [:2]."
+      ]
+    },
+    "rd.m5.t5-3.L2": {
+      "title": "Rozkład ciężaru metodą najmniejszych kwadratów",
+      "statement": "Rozłóż ciężar na 4 stopy (metoda najmniejszych kwadratów).",
+      "hints": [
+        "Zbuduj A z wierszami [1 1 1 1], [y_i − c_y], [x_i − c_x] oraz b = (m g, 0, 0).",
+        "np.linalg.pinv(A) @ b daje rozwiązanie o minimalnej normie.",
+        "Najpierw sprawdź symetryczne podparcie: każda stopa musi przenosić dokładnie m g / 4."
+      ]
+    },
+    "rd.m5.t5-3.L3": {
+      "title": "QP sił ze stożkami tarcia",
+      "statement": "Dodaj stożki tarcia i rozwiąż zadanie QP.",
+      "hints": [
+        "Niewiadome x = (f₁, f₂, f₃, f₄) ∈ ℝ¹². Wiersze sił w A_eq to cztery macierze jednostkowe 3×3 obok siebie; wiersze momentów to [p_i − c]×.",
+        "Każda stopa daje pięć nierówności: ±f_x − μf_z ≤ 0, ±f_y − μf_z ≤ 0 oraz −f_z ≤ 0.",
+        "Wywołaj solve_qp(np.eye(12), np.zeros(12), A_eq, b_eq, A_in, np.zeros(20)) i zmień kształt wyniku na (4, 3)."
+      ]
+    },
+    "rd.m5.t5-3.L4": {
+      "title": "Maksymalne nachylenie w funkcji μ",
+      "statement": "Znajdź maksymalny kąt nachylenia zbocza w funkcji μ i sprawdź go względem tan⁻¹μ.",
+      "reference_answer": "maksymalny kąt nachylenia = tan⁻¹μ",
+      "hints": [
+        "Rozszerz niewiadome o zmienną swobodną s ∈ ℝ⁶: A_eq f + s = b, funkcja celu ‖s‖² + 10⁻⁸‖f‖² (diagonalna macierz H).",
+        "Na zboczu o kącie α podłoże musi dostarczyć m g (sin α, 0, cos α) w układzie zbocza.",
+        "Stosuj bisekcję na [0, π/2): utrzymuj dolny koniec przedziału jako dopuszczalny i zakończ, gdy przedział jest krótszy niż 1e-4 rad."
+      ]
+    },
+    "rd.m5.t5-4": {
+      "title": "Podstawy sterowania lokomocją",
+      "objectives": [
+        "chody (kłus, stęp), faza przenoszenia i faza podporu, sterowanie całym ciałem (whole-body control) w lokomocji oraz krótki przegląd współczesnej lokomocji opartej na MPC i RL (ANYmal, Spot)."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz sprawić, że płaski czworonóg porusza się kłusem w symulacji, używając prostego harmonogramu chodu z QP sił w fazie podporu i regulatorem PD nogi w fazie przenoszenia."
+        }
+      ],
+      "widget": {
+        "description": "Na podstawie C.4 Laboratorium robotów kroczących: płaski czworonóg/dwunóg, przeciąganie środka masy, wielokąt podparcia, stożki tarcia, QP sił, kłus"
+      },
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L) — strona kursu i notatki z wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Underactuated Robotics (notatki MIT 6.8210)"
+        }
+      ],
+      "notes": [
+        "wyznaczone minuty: ≈12 h / 4 tematy, zaokrąglone do 5 min",
+        "widżet wywnioskowany z C.4 (legged-lab, używany w Module 5)"
+      ]
+    },
+    "rd.m5.t5-4.q1": {
+      "prompt": "Które nogi są jednocześnie na ziemi w kłusie?",
+      "explanation": "Kłus przestawia razem pary przekątne: LF z RH oraz RF z LH.",
+      "options": [
+        "LF i RF",
+        "LF i LH",
+        "LF i RH",
+        "Wszystkie cztery, na przemian z fazą lotu"
+      ]
+    },
+    "rd.m5.t5-4.q2": {
+      "prompt": "Ile stóp jest średnio na ziemi w stępie o współczynniku wypełnienia 0.75?",
+      "explanation": "Każda noga jest w fazie podporu przez 75% czasu, więc średnio na ziemi są 4 · 0.75 = 3 stopy (a przy równomiernie rozłożonych przesunięciach fazowych dokładnie 3 przez cały czas)."
+    },
+    "rd.m5.t5-4.q3": {
+      "prompt": "Neutralny punkt podparcia według Raiberta leży w chwili postawienia stopy pół długości podporu przed biodrem. Dla v = 0.5 m/s i czasu podporu 0.2 s: jak daleko z przodu się znajduje (w m)?",
+      "explanation": "Przesunięcie = v·T_stance/2 = 0.5 · 0.2 / 2 = 0.05 m. Biodro przechodzi wtedy nad stopą symetrycznie w fazie podporu."
+    },
+    "rd.m5.t5-4.q4": {
+      "prompt": "Robot kłusujący szybciej, niż mu zadano, powinien według heurystyki Raiberta stawiać kolejne stopy dalej z przodu niż punkt neutralny.",
+      "explanation": "Człon sprzężenia zwrotnego k(v − v_des) jest dodatni, więc stopa ląduje przed punktem neutralnym, a następna faza podporu hamuje korpus."
+    },
+    "rd.m5.t5-4.q5": {
+      "prompt": "Co w regulatorze sił fazy podporu kłusującego czworonoga decyduje o siłach w stopach w każdym kroku sterowania?",
+      "explanation": "Prawo PD dla korpusu (lub MPC) daje żądany wektor sił i momentów (wrench); jest on rozdzielany na stopy podporowe przez QP ze stożkami tarcia i ograniczeniami sił, a momenty przegubowe wynikają z τ = −Jᵀf.",
+      "options": [
+        "QP, które rozdziela żądany wektor sił i momentów korpusu na stopy podporowe z ograniczeniami stożków tarcia",
+        "Kinematyka odwrotna stóp w fazie przenoszenia",
+        "Sama tabela chodu",
+        "Pętla PD na każdym kącie przegubu bez modelu korpusu"
+      ]
+    },
+    "rd.m5.t5-4.L1": {
+      "title": "Diagram chodu dla kłusa",
+      "statement": "Narysuj diagram chodu dla kłusa.",
+      "hints": [
+        "Przechowuj przesunięcia fazowe i współczynniki wypełnienia w słowniku, którego kluczem jest nazwa chodu.",
+        "Przy phi = np.arange(n)[:, None] / n tabela to ((phi + offsets) % 1 < duty).astype(int).",
+        "Dla nieznanej nazwy chodu zgłoś ValueError."
+      ]
+    },
+    "rd.m5.t5-4.L2": {
+      "title": "Funkcja sklejana stopy w fazie przenoszenia",
+      "statement": "Zaimplementuj trajektorię stopy w fazie przenoszenia (funkcję sklejaną).",
+      "hints": [
+        "Użyj s = t/T i gładkiego skoku 3s² − 2s³ dla obu współrzędnych; jego pochodna znika na obu końcach.",
+        "Dodaj do z „garb” 64·h·s³(1 − s)³: wynosi on h dla s = ½ i ma zerowe nachylenie na końcach.",
+        "Różniczkuj, stosując regułę łańcuchową: d/dt = (1/T)·d/ds."
+      ]
+    },
+    "rd.m5.t5-4.L3": {
+      "title": "Płaski kłus z prędkością 0.3 m/s",
+      "statement": "Spraw, aby płaski czworonóg poruszał się kłusem z prędkością 0.3 m/s.",
+      "hints": [
+        "Żądany wektor sił i momentów: (m k_v(v_des − v_x), m(g + k_z(z₀ − z) − d_z v_z), I(−k_θθ − d_θω)); działają wzmocnienia rzędu k_v = 4, k_z = k_θ = 150, d = 25.",
+        "Zbuduj A (3 × 2k) z wierszami Σf_x, Σf_z oraz Σ(r_x f_z − r_z f_x), r = stopa − środek masy; rozwiąż za pomocą lstsq; obetnij f_z do [0, f_max], a f_x do ±0.98 μ f_z.",
+        "Rozmieszczenie kroków: hip_x + v_x·t_left + v_x·T_stance/2 już daje ustalony kłus."
+      ]
+    },
+    "rd.m5.t5-4.L4": {
+      "title": "Odzyskiwanie równowagi po pchnięciu (Raibert)",
+      "statement": "Dodaj odzyskiwanie równowagi po pchnięciu za pomocą heurystyki rozmieszczania kroków (Raiberta).",
+      "hints": [
+        "Zaimplementuj wzór dosłownie; np.clip(offset, −r, r) z r = 0.9·√(L_max² − z₀²).",
+        "Twój regulator fazy podporu z L3 może pozostać bez zmian; testy pchnięć sprawdzają, czy robot przetrwa i zwolni z powrotem do 0.3 m/s.",
+        "Jeśli po pchnięciu noga nadmiernie się wyprostowuje, sprawdź znak k(v_x − v_des): zbyt szybki robot musi stawiać stopę dalej z przodu."
+      ]
+    }
+  }
+}

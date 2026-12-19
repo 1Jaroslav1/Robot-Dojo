@@ -1,0 +1,12 @@
+# L3: Elipsoida sił
+
+Jednostkowe prędkości w przegubach $\lVert\dot q\rVert \le 1$ przechodzą na **elipsoidę prędkości** $\{\,v = J\dot q\,\}$. Jednostkowe momenty w przegubach $\lVert\tau\rVert \le 1$ przechodzą, przez $\tau = J^\top F$, na **elipsoidę sił** $\{\,F : F^\top J J^\top F \le 1\,\}$.
+
+Przy rozkładzie według wartości osobliwych (SVD) $J = U\Sigma V^\top$ obie elipsoidy mają te same osie główne $u_i$. Półosie elipsoidy prędkości to $\sigma_i$, a półosie elipsoidy sił to $1/\sigma_i$: tam, gdzie ramię porusza się szybko, naciska słabo, i odwrotnie.
+
+Dla $J$ o pełnym rzędzie wierszowym (2×2 lub 2×n) zaimplementuj:
+
+- `velocity_ellipsoid(J)`: zwraca `(radii, axes)`.
+- `force_ellipsoid(J)`: zwraca `(radii, axes)`.
+
+W obu funkcjach `radii` to jednowymiarowa tablica posortowana **malejąco**, a `axes` to macierz, której kolumna `k` jest jednostkową osią odpowiadającą `radii[k]`. Znaki osi są dowolne.

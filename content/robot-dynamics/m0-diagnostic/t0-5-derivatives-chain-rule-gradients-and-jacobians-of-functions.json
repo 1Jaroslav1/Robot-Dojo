@@ -1,0 +1,240 @@
+{
+  "id": "rd.m0.t0-5",
+  "code": "T0.5",
+  "slug": "derivatives-chain-rule-gradients-and-jacobians-of-functions",
+  "file_slug": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions",
+  "module_id": "rd.m0",
+  "order": 5,
+  "title": "Derivatives, chain rule, gradients and Jacobians of functions",
+  "minutes": 90,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "derivatives and the chain rule for time-dependent quantities (d/dt f(q(t)) = f′(q)·q̇), partial derivatives, the gradient, the Jacobian of a vector function and its use for linearisation, the Hessian, and checking derivatives with finite differences."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can differentiate expressions such as sin(q₁(t) + q₂(t)) along a trajectory with the chain rule.",
+      "verified_by": [
+        "task:rd.m0.t0-5.L1",
+        "quiz:rd.m0.t0-5.q1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can write the Jacobian of a vector function f: ℝⁿ → ℝᵐ by hand and check it with central differences to 1e-6.",
+      "verified_by": [
+        "task:rd.m0.t0-5.L2",
+        "task:rd.m0.t0-5.L3"
+      ]
+    },
+    {
+      "id": "ac3",
+      "text": "You can linearise a nonlinear function around a point and estimate the error.",
+      "verified_by": [
+        "quiz:rd.m0.t0-5.q5"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m0.t0-5.q1",
+        "prompt": "Along a trajectory, q₁ = q₂ = π/6 rad with q̇₁ = 1 rad/s and q̇₂ = 2 rad/s at the same instant. What is d/dt sin(q₁(t) + q₂(t)) at that instant?",
+        "explanation": "Chain rule: d/dt sin(q₁ + q₂) = cos(q₁ + q₂)·(q̇₁ + q̇₂) = cos(π/3)·3 = 0.5·3 = 1.5. Forgetting the inner derivative gives cos(π/3) = 0.5.",
+        "status": "ready",
+        "source_text": "Compute d/dt sin(q(t)) at q = 0 with q̇ = 2. Answer: 2.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 1.5,
+        "tolerance": 0.001,
+        "unit": "1/s"
+      },
+      {
+        "id": "rd.m0.t0-5.q2",
+        "prompt": "Give the gradient ∇f = (∂f/∂x, ∂f/∂y) of f(x, y) = x²y + sin y at the point (1, 0).",
+        "explanation": "Freeze y: ∂f/∂x = 2xy = 0 at (1, 0). Freeze x: ∂f/∂y = x² + cos y = 1 + 1 = 2.",
+        "status": "ready",
+        "source_text": "Give the gradient of f(x, y) = x²y at (1, 2). Answer: (4, 1).",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          0,
+          2
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "∂f/∂x",
+          "∂f/∂y"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-5.q3",
+        "prompt": "A planar 2R arm with l₁ = l₂ = 1 m has x = cos q₁ + cos(q₁+q₂), y = sin q₁ + sin(q₁+q₂). Give its 2×2 Jacobian ∂(x, y)/∂(q₁, q₂) at q = (0, π/2), row by row.",
+        "explanation": "Row 1 (x): (−sin q₁ − sin(q₁+q₂), −sin(q₁+q₂)) = (−1, −1). Row 2 (y): (cos q₁ + cos(q₁+q₂), cos(q₁+q₂)) = (1, 0). Rows are outputs, columns are joints.",
+        "status": "ready",
+        "source_text": "What is the size of the Jacobian of f: ℝ³ → ℝ²? Answer: 2×3.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          -1,
+          -1,
+          1,
+          0
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "J11",
+          "J12",
+          "J21",
+          "J22"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-5.q4",
+        "prompt": "You compute a derivative with the central difference (f(x+h) − f(x−h))/(2h) and halve h. The step is still far above the round-off regime. What happens to the error?",
+        "explanation": "The central difference has a truncation error ≈ (h²/6)·f‴(x), which is O(h²): halving h divides it by 4. The forward difference is O(h) and would only halve. Below h ≈ 1e-5 round-off grows as ε/h and the rule breaks.",
+        "status": "ready",
+        "source_text": "True or false: the central difference has an O(h²) truncation error. Answer: true.",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "It is roughly halved",
+          "It drops to roughly a quarter",
+          "It drops to roughly an eighth",
+          "It stays the same"
+        ],
+        "answer": [
+          1
+        ]
+      },
+      {
+        "id": "rd.m0.t0-5.q5",
+        "prompt": "Linearise f(x) = √x around x = 4 and use it to estimate √4.1. Then give the linearisation error √4.1 − estimate.",
+        "explanation": "f(4) = 2 and f′(4) = 1/(2√4) = 0.25, so √4.1 ≈ 2 + 0.25·0.1 = 2.025. The true value is 2.0248457, so the error is −0.000154. It matches ½f″(4)·0.1² = ½·(−1/32)·0.01 ≈ −0.000156: the error is second order in the step and negative because √x curves down.",
+        "status": "ready",
+        "source_text": "Linearise f(x) = √x around x = 4 and use it to estimate f(4.1). Answer: 2.025.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          2.025,
+          -0.000154
+        ],
+        "tolerance": 0.00001,
+        "answer_labels": [
+          "estimate",
+          "error"
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m0.t0-5.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Chain rule and partial derivatives",
+      "statement": "Compute d/dt [cos²(q(t))] and ∂f/∂x for f(x, y) = x²y + sin y.",
+      "hints": [
+        "cos²(q) = (cos q)²: outer derivative 2·cos q, then −sin q, then q̇. The result simplifies to −sin(2q)·q̇.",
+        "d/dt [cos(q)·q̇] needs the product rule: (d/dt cos q)·q̇ + cos q·q̈ = −sin q·q̇² + cos q·q̈.",
+        "For ∂f/∂x treat y as a constant number; for ∂f/∂y treat x as a constant."
+      ],
+      "files": {
+        "statement_mdx": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L1.mdx",
+        "starter": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L1_starter.py",
+        "tests_visible": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L1_tests_visible.py",
+        "tests_hidden": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L1_tests_hidden.py",
+        "solution": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-5.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Polar-to-Cartesian Jacobian",
+      "statement": "Write the Jacobian of f(r, φ) = (r·cos φ, r·sin φ) by hand and verify it with central differences.",
+      "hints": [
+        "Column 1 is ∂(x, y)/∂r = (cos φ, sin φ); column 2 is ∂(x, y)/∂φ = (−r sin φ, r cos φ).",
+        "Build column j from f(x + h·e_j) and f(x − h·e_j), where e_j = np.eye(n)[j]; stack the columns with np.column_stack.",
+        "Convert x to a float array first, otherwise x + h·e_j fails or rounds for integer input."
+      ],
+      "files": {
+        "statement_mdx": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L2.mdx",
+        "starter": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L2_starter.py",
+        "tests_visible": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L2_tests_visible.py",
+        "tests_hidden": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L2_tests_hidden.py",
+        "solution": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-5.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Finite-difference step study",
+      "statement": "Implement a generic finite-difference Jacobian (forward and central). Plot the error against the step h on a log–log scale and explain the V-shape (truncation error against round-off error).",
+      "hints": [
+        "Forward differences reuse f(x): evaluate it once before the loop over the n columns, which gives n + 1 calls.",
+        "np.polyfit(np.log10(hs), np.log10(errors), 1)[0] is the fitted slope; best_step is hs[np.argmin(errors)].",
+        "directional_check: num = (f(x + h·v) − f(x − h·v))/(2h), ana = grad(x) @ v; never build the full Jacobian or Hessian."
+      ],
+      "files": {
+        "statement_mdx": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L3.mdx",
+        "starter": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L3_starter.py",
+        "tests_visible": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L3_tests_visible.py",
+        "tests_hidden": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L3_tests_hidden.py",
+        "solution": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-5.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Dual-number autodiff",
+      "statement": "Implement forward-mode automatic differentiation with dual numbers (operator overloading for +, −, ×, /, sin, cos and exp). Compare it with your finite differences on the 2R forward kinematics.",
+      "hints": [
+        "Write a helper that turns a plain number into Dual(number, 0); then every operator works on two Duals. __radd__ and __rmul__ can reuse __add__ and __mul__, but __rsub__ and __rtruediv__ cannot (order matters).",
+        "Chain rule in each function: sin(Dual(a, b)) = Dual(sin a, cos a · b), exp(Dual(a, b)) = Dual(eᵃ, eᵃ · b).",
+        "jacobian_ad: for column j build xs = [Dual(x_i, 1.0 if i == j else 0.0)], call f(xs) and read .der of each output (0.0 for a plain number)."
+      ],
+      "files": {
+        "statement_mdx": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L4.mdx",
+        "starter": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L4_starter.py",
+        "tests_visible": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L4_tests_visible.py",
+        "tests_hidden": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L4_tests_hidden.py",
+        "solution": "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "3Blue1Brown, Essence of calculus (videos)",
+      "url": "https://www.3blue1brown.com/topics/calculus",
+      "note": "derivatives and the chain rule as pictures"
+    },
+    {
+      "title": "Baydin et al., Automatic differentiation in machine learning: a survey",
+      "url": "https://arxiv.org/abs/1502.05767",
+      "note": "forward mode with dual numbers, reverse mode"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+      "note": "Ch. 5: velocity kinematics, the Jacobian of forward kinematics"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 8 topics, rounded to 5 min"
+  ]
+}

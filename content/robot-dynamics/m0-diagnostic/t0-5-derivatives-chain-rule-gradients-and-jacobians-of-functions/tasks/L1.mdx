@@ -1,0 +1,14 @@
+# L1: Chain rule and partial derivatives
+
+The plan asks you to compute $\frac{d}{dt}\cos^2(q(t))$ and $\frac{\partial f}{\partial x}$ for $f(x, y) = x^2 y + \sin y$. Do them on paper first, then turn each result into a function. Remember: a dot means "time derivative", so `qd` is $\dot q$ and `qdd` is $\ddot q$.
+
+Implement:
+
+- `d_cos2_dt(q, qd)`: $\frac{d}{dt}\cos^2(q(t))$. Use the chain rule twice: outer square, then cosine, then $q(t)$.
+- `d_sin_sum_dt(q1, q2, qd1, qd2)`: $\frac{d}{dt}\sin(q_1(t) + q_2(t))$, the kind of term that appears in 2R kinematics.
+- `dd_sin_dt2(q, qd, qdd)`: the **second** time derivative $\frac{d^2}{dt^2}\sin(q(t))$. You need the product rule on top of the chain rule.
+- `grad_f(x, y)`: the gradient $\nabla f = (\partial f/\partial x,\ \partial f/\partial y)$ as a numpy array of 2 numbers.
+
+All functions should also work when `q`, `qd`, `qdd` are numpy arrays.
+
+**What is tested:** known values (e.g. $\frac{d}{dt}\cos^2 q = -2$ at $q = \pi/4$, $\dot q = 2$), comparison with central differences along random trajectories $q(t) = a\sin(\omega t) + b$, the second derivative at constant velocity (it is **not** zero), the gradient at 20 random points, and array inputs.

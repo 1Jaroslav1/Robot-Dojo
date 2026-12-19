@@ -1,0 +1,14 @@
+# (c) Wybierz i uzasadnij metodę całkowania dla układu sztywnego
+
+Stopa robota jest modelowana jako masa $m = 1$ kg na bardzo sztywnej sprężynie kontaktowej, $k = 10^4$ N/m, ze słabym tłumieniem $c = 2$ N·s/m:
+
+$$m\ddot x + c\dot x + kx = 0.$$
+
+Silnik fizyczny musi działać ze stałym krokiem $h = 0.05$ s, aby dzielić zegar z powolnym planerem.
+
+1. **Wybierz** metodę całkowania dla tego kroku i **uzasadnij** wybór w 4–6 zdaniach. Uwzględnij: częstość własną i wartość $\omega h$; co przy tym $\omega h$ dzieje się z jawną metodą Eulera, półniejawną (symplektyczną) metodą Eulera i RK4 (każda z nich ma granicę stabilności); ile kosztuje na krok metoda niejawna dla tego układu liniowego; oraz z jakiej dokładności rezygnujesz.
+2. **Poprzyj wybór kodem:**
+   - `implicit_euler_step(x, v, dt, m, k, c)`: jeden krok niejawnej (wstecznej) metody Eulera. Ponieważ układ jest liniowy, rozwiąż aktualizację w postaci zamkniętej: $v^+ = v + h(-kx^+ - cv^+)/m$, $x^+ = x + hv^+$.
+   - `choose_integrator()`: zwróć nazwę wybranej metody jako krótki napis, np. `"implicit-euler"`.
+
+Testy ukryte sprawdzają tylko, czy kod działa, zgadza się z krokiem wstecznej metody Eulera i pozostaje ograniczony przy tym kroku. Twoje pisemne uzasadnienie jest oceniane według kryteriów oceny.

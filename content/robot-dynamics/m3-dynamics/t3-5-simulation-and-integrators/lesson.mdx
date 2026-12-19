@@ -1,0 +1,27 @@
+## Why it matters
+
+Every robot simulator, from MuJoCo and Isaac Sim to Drake, runs the same loop: forward dynamics, then an integrator step. A policy trained in a simulator that quietly gains energy learns to exploit that fake energy. On the real ANYmal or Franka it then fails, so the integrator choice is part of closing the sim-to-real gap.
+
+## Concept
+
+Forward dynamics gives the acceleration:
+
+$$\ddot q = M(q)^{-1}\left(\tau - b(q,\dot q) - g(q)\right).$$
+
+Three common ways to step from $(q_k,\dot q_k)$ with step $h$:
+
+- **Explicit Euler:** $q_{k+1} = q_k + h\dot q_k$, $\dot q_{k+1} = \dot q_k + h\ddot q_k$. It is first order, and on an oscillator it **gains** energy every step.
+- **Semi-implicit (symplectic) Euler:** $\dot q_{k+1} = \dot q_k + h\ddot q_k$, then $q_{k+1} = q_k + h\dot q_{k+1}$. It is still first order, but the energy error stays **bounded**: it oscillates and does not drift. This is the default in most physics engines.
+- **RK4:** four evaluations per step, fourth order, with very small error. It is not symplectic, so over long runs it slowly loses energy.
+
+For a linear oscillator with frequency $\omega$, explicit Euler multiplies the energy by $1 + \omega^2h^2$ every step. Symplectic Euler is stable only for $\omega h$ below 2. Stiff contacts (large $\omega$) push you toward small $h$ or implicit methods.
+
+## Worked example
+
+Pendulum with $l = 1$ m, released from rest at $q_0 = 1$ rad, step $h = 0.01$ s. Energy per unit mass above the lowest point: $E_0 = 9.81(1 - \cos 1) = 4.51$ J/kg.
+
+- After 10 s of explicit Euler, $E \approx 9.6$ J/kg: the pendulum swings higher and higher.
+- Symplectic Euler stays within about 1.5% of 4.51 J/kg and shows no trend.
+- RK4 ends within about $2\times10^{-8}$ relative, slightly below $E_0$.
+
+One explicit step from rest: $\ddot q = -9.81\sin 1 = -8.25$ rad/s², so $\dot q_1 = -0.0825$ rad/s and $q_1 = 1$ (position uses the old velocity). Symplectic Euler instead gives $q_1 = 1 - 0.000825$.

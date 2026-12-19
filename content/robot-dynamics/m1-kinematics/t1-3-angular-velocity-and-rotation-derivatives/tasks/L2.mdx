@@ -1,0 +1,19 @@
+# L2: Drift of naive orientation integration
+
+A body spins with a constant angular velocity `ω_B` given in its **body** frame. The exact kinematics are
+
+- rotation matrix: `Ċ = C · [ω_B]×`
+- quaternion: `q̇ = ½ · q ⊗ (0, ω_B)`
+
+Forward-Euler steps (`x ← x + dt·ẋ`) do not keep `C` orthonormal or `q` unit-length. Implement:
+
+- `step_rotmat(C, omega_B, dt)`: one Euler step, `C + dt · C · [ω_B]×`.
+- `step_quat(q, omega_B, dt)`: one Euler step, `q + dt · ½ · q ⊗ (0, ω_B)`, with Hamilton `⊗` and `q = (w, x, y, z)`. Do **not** normalise.
+- `reorthonormalize(C)`: the closest rotation matrix to `C`, from the SVD `C = U·S·Vᵀ` → `U·Vᵀ` (flip the sign of the last column of `U` if the determinant would be −1).
+- `drift_histories(omega_B, dt, T)`: start from the identity (`C = I`, `q = (1, 0, 0, 0)`), take `n = round(T / dt)` steps of each integrator and return two numpy arrays of length `n + 1`:
+  - `orth_err[k] = ‖C_kᵀ·C_k − I‖_F` (Frobenius norm),
+  - `norm_err[k] = |‖q_k‖ − 1|`.
+
+The tests run `ω_B = (0.3, −0.5, 1.0)` rad/s, `dt = 0.01` s for 10 s and plot both curves.
+
+**What is tested:** single steps from a random non-identity start (left- instead of right-multiplication fails here), the two histories against a reference to a relative 1e-9, the closed form `‖q_n‖ = (1 + dt²·|ω|²/4)^(n/2)`, and that `reorthonormalize` returns a proper rotation that equals the input when the input is already a rotation.

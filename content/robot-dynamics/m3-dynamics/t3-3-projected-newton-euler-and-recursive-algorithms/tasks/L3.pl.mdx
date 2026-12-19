@@ -1,0 +1,10 @@
+# L3: Przestrzenne algorytmy RNEA i CRBA
+
+Uogólnij rozwiązanie na trójwymiarowe łańcuchy szeregowe z przegubami obrotowymi. Użyj formatu tabeli członów z T3.2 L4: każdy wpis zawiera `"p"` (położenie przegubu w układzie członu poprzedzającego), `"axis"` (jednostkowy wektor osi przegubu w tych samych współrzędnych), `"m"`, `"c"` (środek masy w układzie członu) i `"I"` (tensor bezwładności 3×3 względem środka masy w układzie członu). Układ `i` = układ `i-1` przesunięty o `p`, a następnie obrócony o `Rot(axis, q_i)`.
+
+Zaimplementuj:
+
+- `rnea(table, q, qd, qdd, gvec)`: dynamika odwrotna $\tau = M\ddot q + b + g$. Propaguj $\omega$, $\dot\omega$ i przyspieszenie początku układu przegubu na zewnątrz (zacznij od $-g_{vec}$), oblicz przyspieszenia środków mas, a następnie sumuj siły i momenty w kierunku podstawy. $\tau_i = z_i \cdot n_i$.
+- `crba(table, q)`: macierz mas w przestrzeni przegubowej obliczona algorytmem złożonego ciała sztywnego (CRBA). Dla każdego przegubu $i$ połącz człony $i..n$ w jedno ciało złożone (masa, środek masy, tensor bezwładności względem tego środka masy we współrzędnych świata). Jednostkowe $\ddot q_i$ obraca je wokół $z_i$, a powstałe siła i moment zrzutowane na każdą oś $z_j$, $j \le i$, dają $M_{ji}$.
+
+W planie kursu to zadanie jest weryfikowane względem biblioteki Pinocchio. Pinocchio nie działa w przeglądarce, więc testy ukryte używają zamiast niej niezależnego modelu rzutowanych równań Newtona–Eulera z dokładnymi członami $\dot J$: RNEA musi się z nim zgadzać z dokładnością 1e-9, a macierz z CRBA musi być symetryczna i dodatnio określona.

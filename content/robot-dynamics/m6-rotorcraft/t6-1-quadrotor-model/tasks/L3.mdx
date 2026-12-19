@@ -1,0 +1,27 @@
+Write the 6-DoF simulator that every later quadrotor task builds on: one integration step of the rigid-body equations, with attitude stored as a unit quaternion.
+
+### Model
+
+State (13 numbers): position $p$ (world), velocity $v$ (world), quaternion $q = (w, x, y, z)$ (Hamilton, body to world), angular velocity $\omega$ (body frame).
+
+$$
+\dot p = v,\qquad \dot v = \frac{T}{m}\,C(q)\,e_z - g\,e_z,\qquad \dot q = \tfrac12\, q \otimes (0, \omega),\qquad J\dot\omega = \tau - \omega \times J\omega
+$$
+
+$[T, \tau_x, \tau_y, \tau_z] = A f$ with the X-configuration allocation matrix of L2 (rotor 1 front-right CCW, 2 front-left CW, 3 rear-left CCW, 4 rear-right CW, hubs at $d = L/\sqrt2$, yaw coefficient $c$). `params` is a dict with keys `m`, `g`, `J` (3×3), `L`, `c`.
+
+Use one classical Runge–Kutta 4 step and renormalise the quaternion at the end. Forward Euler is too inaccurate for the tolerances below.
+
+### Your function
+
+```python
+def step(state, f, params, dt):
+    """One RK4 step. state: 13-vector [p, v, q(w,x,y,z), omega_body]; f: 4 rotor thrusts (N).
+    Returns the next 13-vector with a unit quaternion."""
+```
+
+### What the tests check
+
+- Equal thrusts of $mg/4$ hold the drone still; zero thrust gives free fall $z = -\tfrac12 g t^2$.
+- A yaw-only wrench spins the body up at $\tau_z/J_{zz}$, and a constant body rate gives the exact quaternion $q(t) = (\cos\tfrac{\omega t}{2}, \dots)$.
+- A tilted drone accelerates sideways in the right direction, the quaternion stays unit length, and a random tumbling flight matches a reference integration to $10^{-4}$.

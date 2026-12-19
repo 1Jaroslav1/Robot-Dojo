@@ -1,0 +1,17 @@
+### Funkcja Lapunowa dla PD z kompensacją grawitacji
+
+Dla stałego celu układ zamknięty $\tau = K_p e - K_d\dot q + g(q)$, $e = q_d - q$, ma funkcję Lapunowa
+
+$$
+V = \tfrac12\dot q^\top M(q)\dot q + \tfrac12 e^\top K_p e, \qquad \dot V = -\dot q^\top K_d\dot q .
+$$
+
+Napisz:
+
+- `lyapunov(dq, e, M, Kp)` → $V$ (liczba zmiennoprzecinkowa).
+- `lyapunov_rate(dq, Kd)` → $\dot V$.
+- `simulate_V(q0, dq0, q_d, Kp, Kd, T, dt, model)` → `(t, V)`. Zasymuluj PD + g dla ramienia opisanego przez `model["M"](q)`, `model["b"](q, dq)`, `model["g"](q)` półniejawną (symplektyczną) metodą Eulera, dokładnie tak:
+  `tau = Kp (q_d - q) - Kd dq + g`, `ddq = M⁻¹(tau - b - g)`, `dq += dt ddq`, `q += dt dq`.
+  Zwróć $N + 1$ próbek ($N = $ `round(T / dt)`), przy czym `V[0]` odpowiada stanowi początkowemu.
+
+**Testy ukryte:** wzory na losowych danych; przebieg 2.5 s na ramieniu 2R z L2, startujący z niezerową prędkością, musi zgadzać się z referencyjną krzywą $V$, w żadnym kroku nie wzrosnąć o więcej niż 0.1 % $V_0$ i zakończyć się poniżej $10^{-3}V_0$. Wykres pokazuje $V(t)$. Ponadto $\dot V$ musi zgadzać się z pochodną obliczoną metodą różnic skończonych.

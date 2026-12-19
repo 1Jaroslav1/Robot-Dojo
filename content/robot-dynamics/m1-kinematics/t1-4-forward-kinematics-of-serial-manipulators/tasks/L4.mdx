@@ -1,0 +1,13 @@
+# L4: Forward kinematics from a URDF
+
+Robots are usually described in URDF, an XML format. Implement `fk_from_urdf(urdf_xml, q)`, which parses a URDF string with Python's built-in `xml.etree.ElementTree` and returns the 4×4 pose of the **last link** of the chain in the frame of the **root link**.
+
+The subset you must support:
+
+- `<link name="..."/>` elements (their contents can be ignored).
+- `<joint name="..." type="revolute|continuous|fixed">` with `<parent link="..."/>`, `<child link="..."/>`, an optional `<origin xyz="x y z" rpy="r p y"/>` (default zeros) and an optional `<axis xyz="..."/>` (default `1 0 0`; normalise it).
+- The links form a single chain. The root is the link that is never a child; the last link is the one that is never a parent. **Joints may appear in the file in any order**, so walk the chain from the root.
+
+Each joint contributes `T_parent_child(q) = Trans(xyz) · Rot(rpy) · Rot(axis, q_j)`, where `Rot(rpy) = Rz(yaw) · Ry(pitch) · Rx(roll)` (URDF's fixed-axis roll–pitch–yaw) and `Rot(axis, q_j)` is the rotation about the joint axis (Rodrigues). Fixed joints have no `q`. The entries of `q` belong to the movable joints in chain order from the root.
+
+**What is tested:** a planar 2R URDF against the 2R formula, a file with joints listed in reverse order, a fixed tool joint at the end, non-trivial `rpy` origins and non-unit axes, and a 6-joint arm on random configurations against an independent implementation.

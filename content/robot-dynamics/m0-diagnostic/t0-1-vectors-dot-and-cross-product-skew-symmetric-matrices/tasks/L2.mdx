@@ -1,0 +1,11 @@
+# L2: `skew` and `unskew`, batched
+
+Implement the hat and vee maps of the cross product so that they work on one vector **and** on a whole batch at once (NumPy broadcasting, no Python loop over the batch):
+
+- `skew(a)`: shape `(3,)` → the $3\times3$ matrix $[a]_\times$; shape `(N, 3)` → a stack of shape `(N, 3, 3)`.
+- `unskew(S)`: the inverse, `(3, 3)` → `(3,)` and `(N, 3, 3)` → `(N, 3)`. Use only the skew-symmetric part $\tfrac12(S - S^\top)$, so a matrix with a little symmetric noise (for example a numerically differentiated rotation) still gives the right vector.
+- `cross_batch(A, B)`: row-wise cross products of two `(N, 3)` arrays computed as `skew(A) @ B[..., None]`.
+
+Then check $a \times b = [a]_\times b$ on 1000 random pairs.
+
+**What is tested:** $[a]_\times$ for $a = (1, 2, 3)$ (exact, integer input too) and for extreme magnitudes; $a \times b = $ `skew(a) @ b` on 1000 random pairs to $10^{-12}$; $[a]_\times^\top = -[a]_\times$, $[a]_\times a = 0$, zero diagonal; batched shapes `(500, 3, 3)` and `(500, 3)` with exact round trips; `cross_batch` on 1000 rows; `unskew` ignoring symmetric noise; a Jacobian column $n \times (r_E - p)$.

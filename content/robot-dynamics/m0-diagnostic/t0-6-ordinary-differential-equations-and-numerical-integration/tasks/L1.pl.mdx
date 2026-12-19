@@ -1,0 +1,13 @@
+# L1: Rozwiąż ẋ = −2x
+
+Pytanie z planu: rozwiąż $\dot x = -2x$ z $x(0) = 3$ i oblicz $x(1)$. Czytaj $\dot x$ jako $dx/dt$: „tempo zmiany $x$ to $-2$ razy $x$”. Rozdziel zmienne, $\frac{dx}{x} = -2\,dt$, scałkuj i użyj warunku początkowego.
+
+Zaimplementuj:
+
+- `solve_linear(a, x0, t)`: rozwiązanie dokładne $\dot x = ax$, $x(0) = x_0$. `t` może być tablicą numpy.
+- `time_to_fraction(a, frac)`: chwilę, w której $x$ zmalało do części `frac` wartości początkowej (`frac = 0.5` daje czas połowicznego zaniku).
+- `euler_linear(a, x0, t_end, n)`: jawną metodę Eulera z `n` równymi krokami $\Delta t = t_\text{end}/n$, zwracającą ostatnią wartość.
+
+Następnie porównaj: przy $\Delta t = 0{,}5$ metoda Eulera daje w $t = 1$ dokładnie 0. Dlaczego? Co się dzieje dla $\dot x = -50x$ przy $\Delta t = 0{,}05$?
+
+**Co jest testowane:** $x(1) = 3e^{-2} \approx 0{,}406$, wejścia tablicowe, wzrost i $a = 0$, to, że twoje rozwiązanie spełnia równanie (pochodna numeryczna), czas połowicznego zaniku i inne ułamki, wartości Eulera dla 2, 4 i 8 kroków, niestabilny przypadek $\dot x = -50x$ (czynnik $-1{,}5$ na krok) oraz zbieżność pierwszego rzędu (stosunek błędów 2 przy podwojeniu $n$).

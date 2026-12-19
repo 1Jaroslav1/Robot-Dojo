@@ -1,0 +1,10 @@
+# L1: Products that do not commute
+
+For $A = \begin{bmatrix}0&-1\\1&0\end{bmatrix}$ (rotation by 90°) and $B = \begin{bmatrix}1&0\\0&2\end{bmatrix}$ (stretch y by 2) compute $AB$ and $BA$ by hand, then explain the difference by following the unit square through both maps. In code:
+
+- `matmul(A, B)`: the product of an $(m, n)$ and an $(n, p)$ matrix with the row-times-column rule, written with loops. `np.dot`, `np.matmul`, `np.einsum`, `np.tensordot`, `np.inner`, `np.vdot` and `np.linalg.multi_dot` are blocked while it is tested; do not use `@` either. Raise `ValueError` if the inner sizes differ.
+- `commutator(A, B)`: $AB - BA$.
+- `square_image(M)`: the images of the corners $(0,0), (1,0), (1,1), (0,1)$ under a $2\times2$ map, as a $(4, 2)$ array in that order.
+- `signed_area(M)`: the signed area of that image (shoelace formula). It must come out equal to $\det M$, negative for a reflection.
+
+**What is tested:** $AB = \begin{bmatrix}0&-2\\1&0\end{bmatrix}$, $BA = \begin{bmatrix}0&-1\\2&0\end{bmatrix}$ and their commutator; random rectangular products from $1\times1$ to $6\times6$ against numpy with the product routines blocked; `ValueError` on mismatched shapes; $(XY)p = X(Yp)$ and $(XY)^\top = Y^\top X^\top$; antisymmetry and zero trace of the commutator; rotations about one axis commute, about two axes they do not; the square images of $AB$ and $BA$; signed areas $1$, $2$, $-1$ and $\det M$ on 50 random maps.

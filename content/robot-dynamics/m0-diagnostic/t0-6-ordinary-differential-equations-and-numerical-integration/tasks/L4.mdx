@@ -1,0 +1,19 @@
+# L4: Adaptive RK45 on a stiff ODE
+
+A fixed step is wasteful: it must be small enough for the hardest part of the trajectory and is then far too small everywhere else. An **adaptive** integrator estimates its own error at every step and changes $\Delta t$. The standard choice (MATLAB `ode45`, SciPy `RK45`) is the **Dormand–Prince** pair: 7 stages give a 5th-order solution $x_5$ and an embedded 4th-order solution $x_4$, and their difference estimates the local error.
+
+The coefficients `_C`, `_A`, `_B5`, `_B4` are in the starter. Implement:
+
+- `dopri_step(f, t, x, h)`: stages $k_i = f\big(t + c_i h,\ x + h\sum_{j < i} a_{ij}k_j\big)$ for $i = 1..7$; return $x_5 = x + h\sum b^{(5)}_i k_i$ and the error estimate $e = x_5 - x_4 = h\sum (b^{(5)}_i - b^{(4)}_i)k_i$.
+- `rk45(f, t0, x0, t1, rtol=1e-6, atol=1e-9, h0=None)`:
+  1. Clip the step so you never pass `t1`; the last accepted time must be exactly `t1`.
+  2. Error norm $E = \sqrt{\operatorname{mean}\big((e_i / s_i)^2\big)}$ with $s_i = \text{atol} + \text{rtol}\cdot\max(\lvert x_i\rvert, \lvert x_{5,i}\rvert)$.
+  3. Accept the step if $E \le 1$ (continue from $x_5$), otherwise reject it and retry from the same point.
+  4. New step in both cases: $h \leftarrow h\cdot\min\big(5, \max(0.2,\ 0.9\,E^{-1/5})\big)$.
+  5. Return a dict with the accepted times `t`, states `x` (shape `(k, dim)`, starting with `x0`), `n_accepted`, `n_rejected` and `n_feval`.
+
+Then look at **stiffness**. For $\dot x = -\lambda(x - \cos t)$ the solution follows $\cos t$ smoothly, yet with $\lambda = 1000$ your integrator needs more than twenty times as many steps as with $\lambda = 10$. The van der Pol oscillator $\ddot x - \mu(1 - x^2)\dot x + x = 0$ with $\mu = 100$ behaves the same: the error control keeps rejecting larger steps because an explicit method is **unstable** for $\lvert\lambda\rvert\Delta t$ beyond about 3.3, not because the solution is hard to follow. Write in a comment why an implicit method (backward Euler, BDF, Radau) fixes this: its stability region contains the whole left half-plane.
+
+Do not call `scipy`; the step-size control is the point of the task.
+
+**What is tested:** `dopri_step` is exact for $\dot x = t^4$ (proves the 5th-order weights) with a nonzero error estimate, and exact with zero estimate for $t^3$; a vector state; accuracy that follows `rtol` and more steps for a tighter tolerance; a full rotation period; varying step sizes and the function-evaluation count; van der Pol with $\mu = 1$ against a fine RK4 reference; and the stiff cases: more than 20 times the steps for $\lambda = 1000$ vs $\lambda = 10$, and more than 5 times for van der Pol with $\mu = 100$ vs $\mu = 1$, with steps capped below 0.05.

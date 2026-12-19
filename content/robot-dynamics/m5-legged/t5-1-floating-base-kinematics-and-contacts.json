@@ -1,0 +1,220 @@
+{
+  "id": "rd.m5.t5-1",
+  "code": "T5.1",
+  "slug": "floating-base-kinematics-and-contacts",
+  "file_slug": "t5-1-floating-base-kinematics-and-contacts",
+  "module_id": "rd.m5",
+  "order": 1,
+  "title": "Floating-base kinematics and contacts",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "generalised coordinates q = (base pose, joints), and u = (base twist, joint rates).",
+    "Contact constraints J_c·u = 0, and the support Jacobian."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can build the contact Jacobian of a planar quadruped and compute the base motion that is compatible with fixed feet.",
+      "verified_by": [
+        "task:rd.m5.t5-1.L2",
+        "task:rd.m5.t5-1.L3",
+        "test:rd.m5.test.a"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "legged-lab",
+    "params": {
+      "mode": "contacts",
+      "robot": "planar-quadruped"
+    },
+    "description": "Inferred from C.4 Legged Lab: Planar quadruped/biped, CoM drag, support polygon, friction cones, force QP, trot"
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m5.t5-1.q1",
+        "prompt": "A humanoid has 30 joints and a free-floating base whose orientation is stored as a unit quaternion. How many position coordinates n_q and velocity coordinates n_u does it have?",
+        "explanation": "Base position 3 + quaternion 4 + 30 joints = 37 position coordinates; base twist 6 + 30 joint rates = 36 velocity coordinates.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          37,
+          36
+        ],
+        "tolerance": 0,
+        "answer_labels": [
+          "n_q",
+          "n_u"
+        ]
+      },
+      {
+        "id": "rd.m5.t5-1.q2",
+        "prompt": "Why does a floating-base robot with a quaternion base have one more position coordinate than velocity coordinates?",
+        "explanation": "Orientation has 3 degrees of freedom but the quaternion stores it in 4 numbers with a unit-norm constraint; the angular velocity has 3 components. So q̇ ≠ u and q̇ = E(q)u.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "The quaternion uses 4 numbers for 3 rotational degrees of freedom, while the angular velocity has 3 components",
+          "The base position needs an extra homogeneous coordinate",
+          "Every leg has one passive joint that has no velocity",
+          "The contact constraint removes one velocity"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m5.t5-1.q3",
+        "prompt": "A 12-joint quadruped (u ∈ ℝ¹⁸) stands with all four point feet on the ground and J_c has full row rank. How many independent motions u keep all four feet still?",
+        "explanation": "Four 3D point contacts give 12 constraints J_c u = 0, so the null space of J_c has dimension 18 − 12 = 6: the body can still translate and rotate over its fixed feet.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 6,
+        "tolerance": 0
+      },
+      {
+        "id": "rd.m5.t5-1.q4",
+        "prompt": "In the stacked contact Jacobian of a legged robot, the rows of foot i are non-zero only in the base columns and in the columns of leg i's joints.",
+        "explanation": "A foot moves when the base moves or when its own joints move; the other legs' joints do not affect it. This makes the joint part of J_c block diagonal, so each leg can be solved on its own.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "truefalse",
+        "answer": true
+      },
+      {
+        "id": "rd.m5.t5-1.q5",
+        "prompt": "With the base twist (v, ω) expressed in the world frame and the foot at world position p, what is the base block of that foot's 3×6 contact Jacobian?",
+        "explanation": "ṗ = v + ω × (p − r) = v − [p − r]× ω, so the base block is [I₃, −[p − r]×].",
+        "status": "ready",
+        "difficulty": "senior",
+        "type": "mcq",
+        "options": [
+          "[I₃, [p − r]×]",
+          "[I₃, −[p − r]×]",
+          "[C_IB, 0]",
+          "[0, I₃]"
+        ],
+        "answer": [
+          1
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m5.t5-1.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Count quadruped coordinates",
+      "statement": "Count the generalised coordinates of a quadruped.",
+      "reference_answer": "6 base + 12 joints = 18 velocity coordinates (19 position coordinates with a quaternion)",
+      "reference_value": [
+        18,
+        19
+      ],
+      "hints": [
+        "Count the base first: 3 numbers for position plus 4 (quaternion), 3 (Euler) or, for the planar base, (x, z, θ) only.",
+        "The velocity coordinates of a 3D base are always 6 (linear and angular velocity), whatever the orientation parametrisation.",
+        "Raise ValueError for any other base string."
+      ],
+      "files": {
+        "statement_mdx": "t5-1-floating-base-kinematics-and-contacts/tasks/L1.mdx",
+        "starter": "t5-1-floating-base-kinematics-and-contacts/tasks/L1_starter.py",
+        "tests_visible": "t5-1-floating-base-kinematics-and-contacts/tasks/L1_tests_visible.py",
+        "tests_hidden": "t5-1-floating-base-kinematics-and-contacts/tasks/L1_tests_hidden.py",
+        "solution": "t5-1-floating-base-kinematics-and-contacts/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m5.t5-1.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Stacked foot Jacobians",
+      "statement": "Compute the stacked foot Jacobians.",
+      "hints": [
+        "Write a helper that returns base, hip, knee and foot of one leg; foot_positions just stacks the feet.",
+        "Every revolute joint (including θ) moves the foot by the joint-to-foot vector rotated by +90°: ∂p/∂φ = ⊥(p − p_joint) with ⊥(a, b) = (−b, a).",
+        "Columns: x, z → identity; θ → ⊥(p − base); α_i → ⊥(p − hip_i); β_i → ⊥(p − knee_i); all other joints → 0."
+      ],
+      "files": {
+        "statement_mdx": "t5-1-floating-base-kinematics-and-contacts/tasks/L2.mdx",
+        "starter": "t5-1-floating-base-kinematics-and-contacts/tasks/L2_starter.py",
+        "tests_visible": "t5-1-floating-base-kinematics-and-contacts/tasks/L2_tests_visible.py",
+        "tests_hidden": "t5-1-floating-base-kinematics-and-contacts/tasks/L2_tests_hidden.py",
+        "solution": "t5-1-floating-base-kinematics-and-contacts/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m5.t5-1.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Base motion with fixed feet",
+      "statement": "Solve for joint rates that move the base while the feet stay fixed (null-space of J_c).",
+      "hints": [
+        "Use the SVD: the rows of Vᵀ beyond the rank span the null space.",
+        "Split J_c into its first three columns (base) and the rest (joints) and solve J_j q̇_j = −J_b v_b with np.linalg.lstsq.",
+        "Check your answer: J_c @ u should be numerically zero."
+      ],
+      "files": {
+        "statement_mdx": "t5-1-floating-base-kinematics-and-contacts/tasks/L3.mdx",
+        "starter": "t5-1-floating-base-kinematics-and-contacts/tasks/L3_starter.py",
+        "tests_visible": "t5-1-floating-base-kinematics-and-contacts/tasks/L3_tests_visible.py",
+        "tests_hidden": "t5-1-floating-base-kinematics-and-contacts/tasks/L3_tests_hidden.py",
+        "solution": "t5-1-floating-base-kinematics-and-contacts/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m5.t5-1.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "3D quadruped contact kinematics",
+      "statement": "Do the same for a 3D quadruped.",
+      "hints": [
+        "Convert the quaternion to C_IB first; the foot is r + C · ₍B₎p.",
+        "With ω in world coordinates, the rotation column block is −[C ₍B₎p]×; the joint block is C times the leg Jacobian in the body frame.",
+        "For the leg Jacobian, each joint column is axis × (foot − joint point), with the flexion and knee axes rotated by the abduction R_x(a)."
+      ],
+      "files": {
+        "statement_mdx": "t5-1-floating-base-kinematics-and-contacts/tasks/L4.mdx",
+        "starter": "t5-1-floating-base-kinematics-and-contacts/tasks/L4_starter.py",
+        "tests_visible": "t5-1-floating-base-kinematics-and-contacts/tasks/L4_tests_visible.py",
+        "tests_hidden": "t5-1-floating-base-kinematics-and-contacts/tasks/L4_tests_hidden.py",
+        "solution": "t5-1-floating-base-kinematics-and-contacts/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Tedrake, Underactuated Robotics (MIT 6.8210 notes)",
+      "url": "https://underactuated.csail.mit.edu/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 4 topics, rounded to 5 min",
+    "widget inferred from C.4 (legged-lab, used in Module 5)",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

@@ -1,0 +1,12 @@
+# L4: Klasyczna i zmodyfikowana ortogonalizacja Grama–Schmidta
+
+Zaimplementuj dwukrotnie cienki rozkład QR (thin QR) $A = QR$ macierzy $(m, n)$ ($m \ge n$). Podczas działania twoich rozkładów zablokowane są `np.linalg.qr` (oraz `svd`, `lstsq`, `pinv`, `eig`, `eigh`, `cholesky`). $Q$ ma wymiary $(m, n)$ i ortonormalne kolumny, $R$ jest macierzą $(n, n)$ górnotrójkątną z $R_{jj} > 0$; zgłoś `ValueError`, gdy kolumna jest (numerycznie) zależna od wcześniejszych.
+
+- `cgs_qr(A)` — **klasyczna**: $r_{ij} = q_i^\top a_j$ dla wszystkich $i < j$ z *oryginalną* kolumną $a_j$, potem $v = a_j - \sum_i r_{ij} q_i$.
+- `mgs_qr(A)` — **zmodyfikowana**: gdy tylko znasz $q_j$, odejmij jego składową od każdej *pozostałej* kolumny, aby późniejsze rzuty korzystały z już zaktualizowanych kolumn.
+- `orthogonality_loss(Q)` $= \lVert Q^\top Q - I\rVert_F$.
+- `loss_study(kappas, m=40, n=10, seed=0)` → `(kappa, loss_cgs, loss_mgs)` dla każdego $\kappa$ na macierzy $A = U\operatorname{diag}(\texttt{logspace}(0, -\log_{10}\kappa, n))V^\top$, gdzie dla każdego $\kappa$ losujesz najpierw $U$, potem $V$ z `np.random.default_rng(seed)` jako `np.linalg.qr(rng.normal(size=...))[0]`.
+
+**Wyjaśnij** wynik: w arytmetyce dokładnej obie metody są identyczne. W arytmetyce zmiennoprzecinkowej CGS odejmuje każde $q_i$ od tej samej oryginalnej kolumny, więc błędy zaokrągleń wcześniejszych $q_i$ zostają w $q_j$, a utrata ortogonalności rośnie jak $\kappa^2\varepsilon$. MGS usuwa je krok po kroku (to ciąg rzutów), a jej utrata rośnie tylko jak $\kappa\varepsilon$. Rozkład QR Householdera (T0.3 L3) osiąga $\varepsilon$ niezależnie od $\kappa$.
+
+**Co jest testowane:** pięć dobrze uwarunkowanych kształtów od $6\times1$ do $20\times7$: wymiary, $QR = A$, górnotrójkątna $R$ z dodatnią przekątną, ortonormalne $Q$, przy zablokowanych rozkładach z numpy; zgodność z (znormalizowanym co do znaku, więc jednoznacznym) cienkim QR z numpy; `ValueError` dla zależnej kolumny; `orthogonality_loss` dla dwóch znanych macierzy; dla $\kappa = 10^8$ i $10^{10}$: utrata MGS $\le 10^3\kappa\varepsilon$, utrata CGS $\ge 100\times$ utrata MGS, obie nadal odtwarzają $A$; `loss_study` odtwarzalne z ziarna (seed), a utrata CGS rośnie ponad 1000-krotnie od $\kappa = 10^2$ do $10^{10}$.

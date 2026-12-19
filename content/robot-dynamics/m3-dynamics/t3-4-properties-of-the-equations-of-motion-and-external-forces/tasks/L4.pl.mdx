@@ -1,0 +1,16 @@
+# L4: Dynamika z więzami przy kontakcie
+
+Kontakt, który unieruchamia punkt, dodaje więz $J_c\,\dot q = 0$, a na poziomie przyspieszeń $J_c\ddot q + \dot J_c\dot q = 0$. Kontakt oddziałuje zwrotnie siłą $\lambda$ (wywieraną przez otoczenie na robota):
+
+$$M\ddot q + h = \tau + J_c^\top\lambda,\qquad h = b + g.$$
+
+Złóż oba równania w jeden układ liniowy i rozwiąż go względem $\ddot q$ i $\lambda$:
+
+$$\begin{pmatrix} M & -J_c^\top \\ J_c & 0\end{pmatrix}\begin{pmatrix}\ddot q\\ \lambda\end{pmatrix} = \begin{pmatrix}\tau - h\\ -\dot J_c\dot q\end{pmatrix}.$$
+
+Zaimplementuj:
+
+- `constrained_dynamics(M, h, tau, Jc, Jcdot_qd)`: zwraca `(qdd, lam)`.
+- `pinned_2r_contact_force(q, m1, m2, l1, l2, tau)`: ramię 2R z masami punktowymi (T3.2) w spoczynku, z końcówką przypiętą do punktu na ścianie. Zwróć siłę kontaktu $\lambda$ (wektor 2-elementowy). Użyj powyższej funkcji z $\dot q = 0$.
+
+Sprawdzenie: gdy końcówka jest przypięta, a $\tau = 0$, ściana przejmuje cały ciężar ramienia, więc $\tau = g(q) - J^\top\lambda$ daje 0; to ta sama zależność co w L1.

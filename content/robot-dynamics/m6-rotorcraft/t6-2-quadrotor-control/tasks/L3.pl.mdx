@@ -1,0 +1,31 @@
+Regulatory oparte na kątach Eulera zawodzą dokładnie wtedy, gdy dron wyścigowy lub akrobacyjny najbardziej ich potrzebuje: przy dużych przechyleniach i podczas przewrotów. Regulator geometryczny Lee, Leoka i McClamrocha działa bezpośrednio na macierzach obrotu w SO(3) i wraca do zadanej orientacji z niemal dowolnej orientacji. Zaimplementuj jego część odpowiedzialną za orientację oraz odwzorowanie zadanego przyspieszenia na zadaną orientację.
+
+### Model
+
+Obrót $R$ odwzorowuje układ korpusu na układ świata (z w górę), $\omega$ to prędkość kątowa korpusu, $J$ — tensor bezwładności. Przy zadanej orientacji $R_d$ i zadanej prędkości kątowej $\omega_d = 0$:
+
+$$
+e_R = \tfrac12\,(R_d^\top R - R^\top R_d)^\vee,\qquad
+\tau = -k_R\,e_R - k_\Omega\,\omega + \omega \times J\omega
+$$
+
+gdzie $\hat{\cdot}$ tworzy macierz skośnie symetryczną taką, że $\hat a\,b = a \times b$, a $(\cdot)^\vee$ jest operacją odwrotną.
+
+Zadana orientacja na podstawie zadanego przyspieszenia w układzie świata $a$ i kąta odchylenia $\psi$: ciąg na jednostkę masy $T = \lVert a + g e_z\rVert$, $b_3 = (a + g e_z)/T$, $b_{1c} = (\cos\psi, \sin\psi, 0)$, $b_2 = \dfrac{b_3 \times b_{1c}}{\lVert b_3 \times b_{1c}\rVert}$, $b_1 = b_2 \times b_3$, $R_d = [b_1\ b_2\ b_3]$.
+
+### Twoja funkcja
+
+```python
+def hat(w): ...
+def vee(S): ...
+def attitude_error(R, R_d): ...
+def so3_control(R, omega, R_d, J, kR, kW): ...
+def desired_rotation(a_des, yaw, g=9.81):
+    """Returns (R_d, T) with T the thrust per unit mass."""
+```
+
+### Co sprawdzają testy
+
+- Przejście w obie strony `hat`/`vee` i iloczyn wektorowy; $e_R = (\sin 0.3, 0, 0)$ dla przechylenia (roll) o 0.3 rad; obecność członu żyroskopowego.
+- `desired_rotation` daje macierz jednostkową w zawisie, pochylenie o 45° dla $a = (g, 0, 0)$ oraz ortonormalny układ, którego $b_3$ jest skierowany wzdłuż $a + g e_z$, a $b_1$ respektuje kąt odchylenia.
+- Duże przewroty: startując z przechylenia o 170°, z obrotu o 175° wokół ukośnej osi i z pochylenia o 120°, w spoczynku, przy $k_R = 1$ i $k_\Omega = 0.2$ błąd orientacji spada poniżej 2° w ciągu 2 s. Przebiegi kątów są przedstawiane na wykresie.

@@ -1,0 +1,235 @@
+{
+  "id": "rd.m0.t0-2",
+  "code": "T0.2",
+  "slug": "matrices-products-inverse-determinant",
+  "file_slug": "t0-2-matrices-products-inverse-determinant",
+  "module_id": "rd.m0",
+  "order": 2,
+  "title": "Matrices, products, inverse, determinant",
+  "minutes": 90,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "matrix–vector and matrix–matrix products as linear maps and their composition, the transpose and (AB)ᵀ = BᵀAᵀ, the inverse and when it exists, the determinant as a volume scale, and orthogonal matrices (QᵀQ = I)."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can multiply matrices by hand and explain why AB ≠ BA with a rotation example.",
+      "verified_by": [
+        "task:rd.m0.t0-2.L1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can compute 2×2 and 3×3 inverses and determinants, and state when a matrix is invertible.",
+      "verified_by": [
+        "task:rd.m0.t0-2.L2",
+        "quiz:rd.m0.t0-2.q1"
+      ]
+    },
+    {
+      "id": "ac3",
+      "text": "You can explain why det(AB) = det A · det B and why an orthogonal matrix has det = ±1.",
+      "verified_by": [
+        "task:rd.m0.t0-2.L3",
+        "quiz:rd.m0.t0-2.q4"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m0.t0-2.q1",
+        "prompt": "Compute det [[2, 1, 0], [0, 3, 0], [1, 0, 1]].",
+        "explanation": "Expand along the second row, which has one non-zero entry: 3 · (−1)^(2+2) · det [[2, 0], [1, 1]] = 3 · 2 = 6. Choosing the row or column with the most zeros saves work.",
+        "status": "ready",
+        "source_text": "Compute det [[2, 1, 0],[0, 3, 0],[1, 0, 1]]. Answer: 6.",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 6,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rd.m0.t0-2.q2",
+        "prompt": "A is 3×3 with det A = 3. Compute det(2 A⁻¹ Aᵀ).",
+        "explanation": "det(cM) = cⁿ det M for an n×n matrix, so the factor 2 gives 2³ = 8. det A⁻¹ = 1/3 and det Aᵀ = det A = 3. Together: 8 · (1/3) · 3 = 8.",
+        "status": "ready",
+        "source_text": "Give the inverse of [[2, 0],[0, 4]]. Answer: [[0.5, 0],[0, 0.25]].",
+        "difficulty": "senior",
+        "type": "numeric",
+        "answer": 8,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rd.m0.t0-2.q3",
+        "prompt": "Give the inverse of [[2, 1], [1, 1]]. Enter the 4 entries row by row.",
+        "explanation": "For [[a, b], [c, d]] the inverse is [[d, −b], [−c, a]] / (ad − bc). Here ad − bc = 2 − 1 = 1, so the inverse is [[1, −1], [−1, 2]]. Check: [[2, 1], [1, 1]] · [[1, −1], [−1, 2]] = I.",
+        "status": "ready",
+        "source_text": "True or false: (AB)ᵀ = AᵀBᵀ for all square A and B. Answer: false.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          1,
+          -1,
+          -1,
+          2
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "(1,1)",
+          "(1,2)",
+          "(2,1)",
+          "(2,2)"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-2.q4",
+        "prompt": "C is a 3×3 rotation matrix and A = C · diag(1, 2, 3) · Cᵀ (an inertia tensor written in a rotated frame). Give det A and det(A − 2I).",
+        "explanation": "det A = det C · 6 · det Cᵀ = 6, because det C = det Cᵀ = 1. Since CCᵀ = I, A − 2I = C (diag(1, 2, 3) − 2I) Cᵀ = C diag(−1, 0, 1) Cᵀ, which has determinant 0: 2 is an eigenvalue of A. Rotating a matrix this way (a similarity transform) never changes its determinant or eigenvalues.",
+        "status": "ready",
+        "source_text": "If det A = 3 for a 3×3 matrix A, what is det(2A)? Answer: 24.",
+        "difficulty": "senior",
+        "type": "numeric",
+        "answer": [
+          6,
+          0
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "det A",
+          "det(A − 2I)"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-2.q5",
+        "prompt": "Which of these matrices is orthogonal (QᵀQ = I)?",
+        "explanation": "[[0, 1], [1, 0]] has orthonormal columns; it is a reflection (det = −1), not a rotation. [[2, 0], [0, 0.5]] has det = 1 but stretches lengths, so det = ±1 is necessary, not sufficient. In [[0.6, 0.8], [0.8, 0.6]] each column has length 1 but the columns are not perpendicular (0.6·0.8 + 0.8·0.6 = 0.96).",
+        "status": "ready",
+        "source_text": "Which of these is orthogonal: [[0, 1],[1, 0]], [[1, 1],[0, 1]] or [[2, 0],[0, 0.5]]? Answer: [[0, 1],[1, 0]].",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "[[0, 1], [1, 0]]",
+          "[[1, 1], [0, 1]]",
+          "[[2, 0], [0, 0.5]]",
+          "[[0.6, 0.8], [0.8, 0.6]]"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m0.t0-2.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Products that do not commute",
+      "statement": "Compute A·B and B·A for A = [[0, −1],[1, 0]] and B = [[1, 0],[0, 2]], and explain the difference geometrically.",
+      "hints": [
+        "Entry (i, j) of AB is row i of A dotted with column j of B: three nested loops over i, j and the inner index k.",
+        "(AB)p = A(Bp): the matrix on the right acts first. AB means first stretch y by 2, then rotate by 90°; BA means rotate first, then stretch the new y.",
+        "The image of the unit square under M has corners M·(0,0), M·(1,0), M·(1,1), M·(0,1). With corners as rows that is corners @ Mᵀ, and the shoelace formula gives its signed area, which equals det M."
+      ],
+      "files": {
+        "statement_mdx": "t0-2-matrices-products-inverse-determinant/tasks/L1.mdx",
+        "starter": "t0-2-matrices-products-inverse-determinant/tasks/L1_starter.py",
+        "tests_visible": "t0-2-matrices-products-inverse-determinant/tasks/L1_tests_visible.py",
+        "tests_hidden": "t0-2-matrices-products-inverse-determinant/tasks/L1_tests_hidden.py",
+        "solution": "t0-2-matrices-products-inverse-determinant/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-2.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Cofactor determinant and adjugate inverse",
+      "statement": "Implement a 3×3 determinant by cofactor expansion and a 3×3 inverse by the adjugate formula. Compare both with numpy on random matrices.",
+      "hints": [
+        "Minor M_ij is the 2×2 determinant left after deleting row i and column j; the cofactor is (−1)^(i+j) M_ij. det A = Σ_j A_0j C_0j.",
+        "The adjugate is the TRANSPOSE of the cofactor matrix. A·adj(A) = det(A)·I holds even for singular A, which makes a good self-check.",
+        "Make the singularity test relative: |det A| scales like ‖A‖³ for a 3×3 matrix, so compare against rtol·max|A|³ rather than a fixed 1e-12."
+      ],
+      "files": {
+        "statement_mdx": "t0-2-matrices-products-inverse-determinant/tasks/L2.mdx",
+        "starter": "t0-2-matrices-products-inverse-determinant/tasks/L2_starter.py",
+        "tests_visible": "t0-2-matrices-products-inverse-determinant/tasks/L2_tests_visible.py",
+        "tests_hidden": "t0-2-matrices-products-inverse-determinant/tasks/L2_tests_hidden.py",
+        "solution": "t0-2-matrices-products-inverse-determinant/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-2.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Gaussian elimination with pivoting",
+      "statement": "Implement Gaussian elimination with partial pivoting that returns the determinant and the inverse. Show on a Hilbert matrix how the condition number makes the result inaccurate.",
+      "hints": [
+        "Work on the augmented matrix [A | I]. In column k pick the row with the largest |entry| at or below the diagonal, swap it up, divide the row by the pivot, and subtract multiples from ALL other rows (Gauss–Jordan).",
+        "The determinant is the product of the pivots before you divide, times −1 for each row swap.",
+        "For the study use np.linalg.cond(H) for κ and the exact integer inverse for the error. The rule of thumb is that you lose about log10 κ digits: at n = 12, κ ≈ 1.7e16 leaves essentially no correct digits."
+      ],
+      "files": {
+        "statement_mdx": "t0-2-matrices-products-inverse-determinant/tasks/L3.mdx",
+        "starter": "t0-2-matrices-products-inverse-determinant/tasks/L3_starter.py",
+        "tests_visible": "t0-2-matrices-products-inverse-determinant/tasks/L3_tests_visible.py",
+        "tests_hidden": "t0-2-matrices-products-inverse-determinant/tasks/L3_tests_hidden.py",
+        "solution": "t0-2-matrices-products-inverse-determinant/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-2.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Classical vs modified Gram–Schmidt",
+      "statement": "Implement classical and modified Gram–Schmidt QR. Measure the loss of orthogonality ‖QᵀQ − I‖ on ill-conditioned matrices and explain why the modified version is better.",
+      "hints": [
+        "Classical: r_ij = q_i · a_j uses the ORIGINAL column a_j for all i < j, then subtracts all projections at once.",
+        "Modified: as soon as q_j is known, remove its component from every remaining column. Later projections then see the updated columns, so rounding errors made earlier are projected out again.",
+        "For the study draw U and V with np.linalg.qr(rng.normal(size=...))[0] in the order the docstring gives, so the test can rebuild the same matrices. CGS loss grows like κ²·eps, MGS loss like κ·eps."
+      ],
+      "files": {
+        "statement_mdx": "t0-2-matrices-products-inverse-determinant/tasks/L4.mdx",
+        "starter": "t0-2-matrices-products-inverse-determinant/tasks/L4_starter.py",
+        "tests_visible": "t0-2-matrices-products-inverse-determinant/tasks/L4_tests_visible.py",
+        "tests_hidden": "t0-2-matrices-products-inverse-determinant/tasks/L4_tests_hidden.py",
+        "solution": "t0-2-matrices-products-inverse-determinant/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "3Blue1Brown, Essence of linear algebra (video series)",
+      "url": "https://www.3blue1brown.com/topics/linear-algebra",
+      "note": "matrix multiplication as composition, the determinant as an area scale"
+    },
+    {
+      "title": "MIT 18.06SC Linear Algebra (OCW)",
+      "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/",
+      "note": "elimination, inverses, determinants, Gram–Schmidt"
+    },
+    {
+      "title": "NumPy linear algebra reference (numpy.linalg)",
+      "url": "https://numpy.org/doc/stable/reference/routines.linalg.html"
+    },
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 8 topics, rounded to 5 min"
+  ]
+}

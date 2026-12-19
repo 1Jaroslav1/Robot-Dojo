@@ -1,0 +1,11 @@
+# L3: Osobliwości UR5 przez SVD
+
+Szablon kodu daje ci `ur5_jacobian(q)` (klasyczne DH, układ świata). Znajdź numerycznie osobliwości UR5.
+
+Zaimplementuj:
+
+- `sigma_min(J)`: najmniejszą wartość osobliwą.
+- `lost_direction(J)`: jednostkowy kierunek ruchu efektora końcowego (wektor 6-elementowy), który jest utracony lub prawie utracony, czyli lewy wektor osobliwy odpowiadający najmniejszej wartości osobliwej.
+- `find_singular_angles(q, joint, n=720, tol=1e-6)`: trzymaj wszystkie przeguby `q` w miejscu z wyjątkiem przegubu o indeksie `joint`, przeskanuj ten przegub po `np.linspace(-np.pi, np.pi, n, endpoint=False)` i zwróć posortowaną listę kątów w $[-\pi, \pi)$, dla których $\sigma_{\min} = 0$. Doprecyzuj każde minimum lokalne skanu (metodą złotego podziału lub podobną) i zachowaj je tylko wtedy, gdy $\sigma_{\min} \lt$ `tol` w tym punkcie; zwróć każdy kąt osobliwy raz (z dokładnością do $10^{-4}$ rad; $-\pi$ i $\pi$ liczą się jako ten sam kąt).
+
+Następnie użyj tej funkcji. Skan zwraca każdy kąt osobliwy wzdłuż wybranego przegubu: wzdłuż indeksu 2 są wśród nich osobliwości **łokcia** ($q_3 = 0$ lub $\pi$), wzdłuż indeksu 4 osobliwości **nadgarstka** ($q_5 = 0$ lub $\pi$), a wzdłuż indeksu 1, gdy łokieć i nadgarstek są z dala od swoich osobliwości, tylko osobliwości **barku**. Przegub o indeksie 0 nigdy nie zmienia rzędu. Testy porównują twoje kąty z pierwiastkami $\det J$ dla UR5.

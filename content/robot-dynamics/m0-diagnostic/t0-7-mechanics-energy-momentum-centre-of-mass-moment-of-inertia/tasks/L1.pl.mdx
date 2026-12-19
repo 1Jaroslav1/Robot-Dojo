@@ -1,0 +1,17 @@
+# L1: Środek masy i pęd mas punktowych
+
+Człon robota, ładunek albo cały robot kroczący można najpierw zamodelować jako zbiór mas punktowych $m_i$ w położeniach $r_i$. Ich **środek masy** (centre of mass) to
+
+$$r_C = \frac{\sum_i m_i r_i}{\sum_i m_i},$$
+
+całkowity **pęd** (linear momentum) to $p = \sum_i m_i \dot r_i$, a środek masy porusza się z prędkością $\dot r_C = p / m$.
+
+Najpierw sprawdź ręcznie: 2 kg w (1, 0) m i 1 kg w (0, 3) m dają $r_C = (2/3,\ 1)$ m.
+
+Zaimplementuj (numpy, pętle Pythona nie są potrzebne):
+
+- `center_of_mass(masses, positions)`: `masses` ma kształt `(N,)`, `positions` kształt `(N, d)` dla dowolnego wymiaru `d`; zwróć kształt `(d,)`. Zgłoś `ValueError`, gdy całkowita masa jest zerowa lub ujemna.
+- `total_momentum(masses, velocities)`: kształt `(d,)`.
+- `com_velocity(masses, velocities)`: prędkość środka masy.
+
+**Co jest testowane:** przypadek z planu, losowe zbiory w 1, 2, 3 i 5 wymiarach (ważone masą przesunięcia względem twojego środka masy muszą sumować się do zera), niezmienniczość względem przesunięcia, `ValueError` oraz to, że `com_velocity` równa się pochodnej `center_of_mass` wzdłuż ruchu, policzonej różnicami skończonymi.

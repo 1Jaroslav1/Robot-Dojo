@@ -1,0 +1,22 @@
+{
+  "name": "@robot-dojo/rd-grader",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "sync-runner": "node scripts/sync-runner.mjs",
+    "test": "node scripts/sync-runner.mjs && vitest run",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "react": "19.3.1",
+    "typescript": "^5.6.0",
+    "vitest": "^5.1.2"
+  }
+}

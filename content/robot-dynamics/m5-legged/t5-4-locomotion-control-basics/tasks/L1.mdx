@@ -1,0 +1,29 @@
+A gait diagram shows, for every leg, when it is on the ground. Here it is a table: rows are time samples over one gait cycle, columns are the legs LF, RF, LH, RH, and an entry is 1 for stance and 0 for swing.
+
+### Model
+
+Every leg follows the same clock with its own phase offset $o_i$. At sample $k$ of $n$ the cycle phase is $\varphi = k/n$, and leg $i$ is in stance when
+$$(\varphi + o_i) \bmod 1 < \text{duty}.$$
+
+| gait | duty | offsets (LF, RF, LH, RH) |
+|---|---|---|
+| trot | 0.5 | 0, 0.5, 0.5, 0 |
+| pace | 0.5 | 0, 0.5, 0, 0.5 |
+| bound | 0.5 | 0, 0, 0.5, 0.5 |
+| walk | 0.75 | 0.5, 0, 0.75, 0.25 |
+
+### Your function
+
+```python
+def gait_params(gait):
+    """(offsets (4,), duty) for "trot", "pace", "bound" or "walk"; ValueError otherwise."""
+
+def gait_table(gait, n):
+    """(n, 4) integer array of 0/1 contact flags, legs LF, RF, LH, RH."""
+```
+
+### What the tests check
+
+- The trot pairs the diagonals: LF and RH are always equal, RF and LH are always equal, and the two pairs are never on the ground at the same time.
+- Each leg's duty factor; pace pairs the lateral legs, bound pairs front and hind.
+- The walk always has at least three feet down and lifts the legs in the order LH, LF, RH, RF.

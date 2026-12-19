@@ -1,0 +1,15 @@
+# L3: Odwzorowanie pochodnych kątów Eulera E(χ) dla ZYX
+
+Dla kątów Eulera ZYX `χ = (z, y, x)` i `C_IB = Rz(z)·Ry(y)·Rx(x)` prędkość kątowa w układzie inercjalnym jest liniowa względem pochodnych kątów:
+
+`ω_I = E(χ) · χ̇`,  gdzie `χ̇ = (ż, ẏ, ẋ)`.
+
+Wyprowadź `E` samodzielnie: każda pochodna obraca ciało wokół jednej osi, a tę oś trzeba zapisać w układzie inercjalnym. `ż` obraca wokół osi z świata, `ẏ` wokół osi y po wykonaniu odchylenia, a `ẋ` wokół osi x po odchyleniu i pochyleniu. Te trzy osie to trzy kolumny `E`, w kolejności zgodnej z `χ`.
+
+Zaimplementuj:
+
+- `E_zyx(chi)`: powyższą macierz 3×3.
+- `euler_rates(chi, omega_I)`: pochodne `χ̇`, które dają zadane `ω_I` (rozwiąż `E·χ̇ = ω_I`).
+- `is_singular_zyx(chi, tol=1e-6)`: `True`, gdy `E` traci rząd, z dokładnością do `tol`.
+
+**Co jest testowane:** `E` w `χ = 0`, sprawdzenie różnicami skończonymi na losowych `χ` i `χ̇` (testy odtwarzają numerycznie `[ω_I]× = Ċ·Cᵀ`, więc `E` w układzie ciała nie przechodzi), `euler_rates` jako odwrotność `E`, `det E = 0` i rząd 2 przy pochyleniu ±90° oraz flaga osobliwości.

@@ -1,0 +1,12 @@
+### Sterowanie w przestrzeni operacyjnej a sterowanie kinematyczne (opcjonalne)
+
+Porównaj dwa sposoby śledzenia okręgu z L2 na tym samym ramieniu 3R.
+
+1. `osc_controller(...)`: twój regulator z L2.
+2. `kinematic_controller(q, dq, x_d, dx_d, model, Kp, Kd)`: sterowanie prędkościowe (resolved-rate) z wewnętrzną pętlą PD w przegubach i bez modelu dynamiki poza grawitacją:
+   $J^+ = $ `np.linalg.pinv(J)`, $\dot q_{ref} = J^+\dot x_d$, $\Delta q = J^+(x_d - x)$,
+   $\tau = K_p\,\Delta q + K_d(\dot q_{ref} - \dot q) + g(q)$ ze skalarnymi wzmocnieniami przegubowymi.
+
+**Testy ukryte:** na wolnym okręgu (okres 4 s) regulator kinematyczny z $K_p = 200$, $K_d = 20$ musi po 1 s utrzymać uchyb poniżej 10 mm. Na szybkim okręgu (okres 1 s) twój OSC ($K_p = 400$, $K_d = 40$) musi utrzymać RMS poniżej 5 mm i być co najmniej 3 razy lepszy od pętli kinematycznej. Wykres pokazuje oba uchyby.
+
+Zastanów się, kiedy wygrywa każde z podejść: OSC wykorzystuje model, aby skompensować bezwładność ramienia, więc sprawdza się przy szybkim, dynamicznym ruchu i w kontakcie; pętla kinematyczna nie potrzebuje modelu, łatwo ją nastroić i jest odporna, gdy model jest słaby albo ruch jest powolny.

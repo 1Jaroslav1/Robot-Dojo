@@ -1,0 +1,12 @@
+# L3: Analytic Jacobian for ZYX Euler angles
+
+Parametrise the orientation with ZYX Euler angles $\chi = (z, y, x)$, $C = R_z(z) R_y(y) R_x(x)$ (yaw, pitch, roll). The world-frame angular velocity is $\omega = E(\chi)\,\dot\chi$.
+
+Implement:
+
+- `E_zyx(chi)`: the 3×3 matrix $E(\chi)$. Hint: $\omega$ is the sum of $\dot z$ about $e_z$, $\dot y$ about $R_z(z) e_y$, and $\dot x$ about $R_z(z) R_y(y) e_x$.
+- `zyx_is_singular(chi, tol=1e-6)`: `True` when $E$ cannot be inverted (use $|\det E| \lt$ `tol`).
+- `analytic_jacobian_zyx(J, chi)`: given the 6×n geometric Jacobian $[J_P; J_R]$ and the current $\chi$, return $J_A = [J_P;\ E^{-1} J_R]$. Raise `ValueError` when the parametrisation is singular.
+- `SINGULAR_PITCHES`: a list of the pitch values in $(-\pi, \pi]$ where the parametrisation fails.
+
+The tests compare $J_A$ with finite differences of $[p(q);\ \chi(q)]$ on a UR5.

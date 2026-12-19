@@ -1,0 +1,12 @@
+### Bezwładność w przestrzeni zadania
+
+Napisz
+
+- `task_inertia(J, M)` → $\Lambda = (J M^{-1} J^\top)^{-1}$ oraz
+- `dyn_consistent_inverse(J, M)` → $\bar J = M^{-1}J^\top\Lambda$.
+
+`J` ma wymiar $k\times n$, gdzie $k \le n$ (pełny rząd wierszowy), `M` to symetryczna, dodatnio określona macierz $n\times n$. Zamiast tworzyć $M^{-1}$, użyj raczej `np.linalg.solve(M, J.T)`.
+
+Sprawdź na przykładzie z lekcji: $J = \begin{bmatrix}-0.4 & -0.4\\ 0.6 & 0\end{bmatrix}$, $M = \begin{bmatrix}2 & 0.5\\ 0.5 & 1\end{bmatrix}$ daje $\Lambda \approx \begin{bmatrix}6.25 & 2.08\\ 2.08 & 5.56\end{bmatrix}$.
+
+**Testy ukryte:** przykład; losowe przypadki redundantne ($n = 3, 4, 7$), w których $\Lambda$ musi być symetryczna, $J\bar J = I$ oraz $J M^{-1}N^\top = 0$ dla $N = I - \bar J J$; pojedyncza masa punktowa na końcówce, dla której $\Lambda = m I$.

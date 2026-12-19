@@ -1,0 +1,12 @@
+# L4: Low-rank image compression and randomized SVD
+
+Compress a grayscale image (a $64\times48$ test image: shading, a bright disc, a bar and some noise) with a rank-$k$ SVD. `np.linalg.svd` is allowed except in the last function.
+
+- `low_rank(A, k)`: $A_k = U_{:,:k}\operatorname{diag}(s_{:k})V^\top_{:k}$; $k = 0$ gives zeros.
+- `error_curve(A)` → `(ks, rel2, relF)` for $k = 0 \dots \min(m, n)$, **measured on the actual residual** $A - A_k$: `rel2[k]` $= \lVert A - A_k\rVert_2/\lVert A\rVert_2$, `relF[k]` the same in the Frobenius norm. Check them against Eckart–Young: $\sigma_{k+1}/\sigma_1$ and $\sqrt{\sum_{i>k}\sigma_i^2}/\lVert A\rVert_F$. The test plots `rel2` and `relF` against $k$.
+- `smallest_rank(A, max_rel_err)`: the smallest $k$ with $\lVert A - A_k\rVert_2/\lVert A\rVert_2 \le$ `max_rel_err`, from the singular values only.
+- `storage_ratio(m, n, k)` $= k(m + n + 1)/(mn)$.
+- `condition_number(A)` $= \sigma_{\max}/\sigma_{\min}$, `np.inf` when $\sigma_{\min} = 0$.
+- `randomized_low_rank(A, k, p=5, q=2, seed=0)`: the Halko–Martinsson–Tropp algorithm, which avoids the full SVD of a large matrix. Draw $\Omega$ $(n, k+p)$, $Y = A\Omega$, do $q$ power steps with re-orthonormalisation (`np.linalg.qr`), $Q = \operatorname{qr}(Y)$, $B = Q^\top A$, take the SVD of the small $B$ and keep $k$ terms. Calling `np.linalg.svd` on any matrix with both dimensions above 20 fails the test.
+
+**What is tested:** $A_0 = 0$, $A_{48} = A$, rank of $A_5$; the full error curve against Eckart–Young in both norms (monotone, 0 at full rank); that the SVD truncation beats random rank-$k$ projections and column subsets for $k = 1, 3, 8$; `smallest_rank` is minimal for five targets plus two diagonal examples; storage ratios; $\kappa(\operatorname{diag}(10, 0.1)) = 100$, $\kappa(\operatorname{diag}(-3, 1)) = 3$, a huge $\kappa$ for the rank-1 diagnostic matrix and `inf` for zeros; the randomized approximation for $k = 2, 5, 10$: reproducible from the seed, rank $\le k$, error between $\sigma_{k+1}$ and $1.5\,\sigma_{k+1}$, with no SVD of a large matrix.

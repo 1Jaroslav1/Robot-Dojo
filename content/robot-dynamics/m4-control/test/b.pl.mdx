@@ -1,0 +1,8 @@
+### (b) PD z kompensacją grawitacji i ukrytymi testami odpowiedzi skokowej
+
+Pionowe ramię 2R: $l_1 = l_2 = 0.5$ m, masy punktowe $m_1 = 1.5$ kg i $m_2 = 1$ kg na końcach członów, kąty mierzone od $+x$, grawitacja wzdłuż $-y$. Silniki nasycają się przy ±40 N m.
+
+1. `gravity(q)` zwraca $g(q)$.
+2. `controller(q, dq, q_d)` zwraca $\tau = K_p(q_d - q) - K_d\dot q + g(q)$ z wybranymi przez ciebie wzmocnieniami.
+
+**Oceniane (testy ukryte):** `gravity` w losowych konfiguracjach; utrzymanie ramienia nieruchomo w punkcie zadanym; trzy skoki po 2 s każdy. Każdy skok musi zakończyć się w odległości do 1 mrad od celu, przeregulowanie w każdym przegubie musi być mniejsze niż 5 %, a po 1.5 s odpowiedź musi pozostawać w paśmie 2 % wartości skoku.

@@ -1,0 +1,35 @@
+## Dlaczego to ważne
+
+Jednostka IMU drona mierzy prędkość kątową setki razy na sekundę, a kontroler lotu musi zamienić te odczyty na orientację tak, żeby powoli się ona nie rozjeżdżała. Estymator stanu robota ANYmal robi to samo z IMU umieszczonym w korpusie. Sposób całkowania ω decyduje o tym, czy orientacja pozostaje poprawnym obrotem, a pochodne kątów Eulera eksplodują dokładnie wtedy, gdy dron pochyla się pionowo w górę.
+
+## Koncepcja
+
+**Macierz skośnie symetryczna.** Iloczyn wektorowy z $\omega$ jest odwzorowaniem liniowym, które zapisujesz jako macierz:
+
+$$[\omega]_\times = \begin{bmatrix} 0 & -\omega_3 & \omega_2 \\ \omega_3 & 0 & -\omega_1 \\ -\omega_2 & \omega_1 & 0 \end{bmatrix}, \qquad [\omega]_\times v = \omega \times v.$$
+
+Jest ona skośnie symetryczna ($[\omega]_\times^\top = -[\omega]_\times$) oraz $[\omega]_\times \omega = 0$.
+
+**Pochodna macierzy obrotu.** Dla układu ciała B poruszającego się w układzie inercjalnym I
+
+$$\dot C_{IB} = [{}_I\omega]_\times\, C_{IB} = C_{IB}\,[{}_B\omega]_\times ,$$
+
+przy czym ${}_I\omega = C_{IB}\,{}_B\omega$. Żyroskopy mierzą ${}_B\omega$ w układzie ciała.
+
+**Pochodne kątów Eulera to nie ω.** Dla kątów ZYX $\chi = (z, y, x)$ związek jest liniowy, ale zależy od konfiguracji:
+
+$${}_I\omega = E(\chi)\,\dot\chi, \qquad E(\chi) = \begin{bmatrix} 0 & -\sin z & \cos y \cos z \\ 0 & \cos z & \cos y \sin z \\ 1 & 0 & -\sin y \end{bmatrix}.$$
+
+Kolumny to osie odchylenia, pochylenia i przechylenia zapisane w I. $\det E = -\cos y$, więc $E$ jest osobliwa przy pochyleniu $\pm 90^\circ$; to blokada przegubu Cardana z poprzedniego tematu, widziana przez pochodne.
+
+**Kinematyka kwaternionów.** $\dot q = \tfrac12\, q \otimes (0, {}_B\omega)$. Zwykły krok metody Eulera $q \leftarrow q + \Delta t\,\dot q$ zawsze zwiększa $\lVert q \rVert$, a krok wykonany na $C$ łamie warunek $C^\top C = I$. Sposoby naprawy: normalizuj ponownie $q$, przywracaj ortonormalność $C$ za pomocą SVD albo wykonuj krok dokładną eksponentą $C_{k+1} = C_k \exp([{}_B\omega]_\times \Delta t)$, która zawsze daje obrót.
+
+## Przykład obliczeniowy
+
+Ciało obraca się z prędkością ${}_B\omega = (0, 0, 1)$ rad/s. Wykonaj jeden krok metody Eulera $\Delta t = 0.1$ s, zaczynając od $C = I$ i $q = (1, 0, 0, 0)$.
+
+1. **Krok dla macierzy.** $C_1 = I + 0.1\,[\omega]_\times = \begin{bmatrix} 1 & -0.1 & 0 \\ 0.1 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}$.
+2. **Błąd ortogonalności.** Każda z dwóch pierwszych kolumn ma długość $\sqrt{1 + 0.01} \approx 1.005$, więc $C_1^\top C_1 = \mathrm{diag}(1.01, 1.01, 1)$ oraz $\lVert C_1^\top C_1 - I \rVert_F = \sqrt{2}\cdot 0.01 \approx 0.0141$.
+3. **Krok dla kwaternionu.** $\tfrac12\, q \otimes (0, 0, 0, 1) = (0, 0, 0, 0.5)$, więc $q_1 = (1, 0, 0, 0.05)$ o normie $\sqrt{1.0025} \approx 1.00125$.
+4. **Dokładna odpowiedź.** Prawdziwy obrót po 0.1 s to $R_z(0.1)$, czyli $q = (\cos 0.05, 0, 0, \sin 0.05) \approx (0.99875, 0, 0, 0.04998)$. Normalizacja $q_1$ daje $(0.99875, 0, 0, 0.04994)$: blisko, ale błąd rośnie z każdym krokiem.
+5. **Pochodne kątów Eulera.** Przy $\chi = (0, 0.5, 0)$ pochodną odchylenia potrzebną do uzyskania ${}_I\omega = (0, 0, 1)$ wyznaczasz z $E\dot\chi = \omega$. Przy $y = \pi/2$ trzecia kolumna staje się równa $(0, 0, -1)$, czyli równoległa do pierwszej, i nie ma jednoznacznego rozwiązania.

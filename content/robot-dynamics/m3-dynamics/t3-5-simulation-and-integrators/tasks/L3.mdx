@@ -1,0 +1,9 @@
+# L3: Joint friction and limits
+
+Real joints have friction and hard stops. Add both to the pendulum ($m l^2\ddot q = -m g l\sin q + \tau_f + \tau_{lim}$, $q$ from the downward vertical) as penalty torques:
+
+- `friction_torque(qd, viscous, coulomb, eps=0.01)`: viscous plus smoothed Coulomb friction, exactly $\tau_f = -d\,\dot q - \mu\tanh(\dot q/\varepsilon)$. The `tanh` avoids the chattering a hard `sign` causes near $\dot q = 0$.
+- `limit_torque(q, qd, q_min, q_max, k, c)`: a spring-damper that acts only while the joint is past a limit: $-k(q - q_{max}) - c\,\dot q$ if $q > q_{max}$, $-k(q - q_{min}) - c\,\dot q$ if $q < q_{min}$, otherwise 0.
+- `simulate(q0, qd0, dt, n_steps, p)`: semi-implicit Euler, `p` is a dict with keys `m, l, viscous, coulomb, q_min, q_max, k, c` (gravity 9.81). Returns `(Q, QD)` of length `n_steps + 1`.
+
+The hidden tests check that friction only removes energy and that a stiff limit stops the joint close to `q_max`.

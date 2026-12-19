@@ -1,0 +1,19 @@
+# L2: Moment of inertia of a rod, two ways
+
+A uniform rod of mass `m` and length `L` lies on the interval $[0, L]$ of the x axis. Its moment of inertia about a perpendicular axis through the point $x = p$ is
+
+$$I(p) = \int_0^L (x - p)^2\, \frac{m}{L}\, dx .$$
+
+You will compute it two ways and check that they agree.
+
+1. **Numerically.** Cut the rod into `n` equal slices. Each slice has mass `m/n` and is treated as a point at its centre $x_i = (i + \tfrac12)L/n$. Sum $\sum_i \frac{m}{n}(x_i - p)^2$ (the midpoint rule). Do **not** return a closed form here: the tests use `n = 1` and `n = 2`, where the slice sum differs from the exact integral.
+2. **Analytically** with the closed forms and the parallel-axis theorem $I = I_C + m d^2$.
+
+Implement:
+
+- `rod_inertia_midpoint(m, L, pivot, n)`: the slice sum above.
+- `rod_inertia_center(m, L)`: $\tfrac1{12}mL^2$.
+- `rod_inertia_end(m, L)`: $\tfrac13 mL^2$.
+- `parallel_axis(I_cm, m, d)`.
+
+**What is tested:** the closed forms, exact slice sums for `n = 1, 2`, second-order convergence of the slice sum (the error drops by a factor 4 when `n` doubles, and equals $mL^2/(12n^2)$), agreement for random pivots with `n = 100 000`, and Steiner from the centre to the end.

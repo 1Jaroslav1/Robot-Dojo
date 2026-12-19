@@ -1,0 +1,7 @@
+### Wzmocnienia dla zadanej częstości własnej i stopnia tłumienia
+
+Przy idealnym modelu sterowanie metodą momentu obliczanego pozostawia w każdym przegubie dynamikę uchybu $\ddot e + K_d\dot e + K_p e = 0$.
+
+Napisz `ctc_gains(omega_n, zeta)`, która zwraca `(Kp, Kd)` dla zadanej częstości własnej (rad/s) i stopnia tłumienia.
+
+**Testy ukryte:** $\omega_n = 10$ rad/s, $\zeta = 1$ musi dać $K_p = 100$, $K_d = 20$; inne specyfikacje; wynikowa dynamika uchybu musi zanikać jak $e_0(1 + \omega_n t)e^{-\omega_n t}$ bez przechodzenia przez zero.

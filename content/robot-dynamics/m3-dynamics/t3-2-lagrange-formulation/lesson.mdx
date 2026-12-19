@@ -1,0 +1,31 @@
+## Why it matters
+
+A Franka Panda arm compensates gravity at 1 kHz: every millisecond it computes the torques that hold its own links still. Those torques, and the inertia and Coriolis terms a fast trajectory needs, come straight out of the Lagrange equations. The same recipe gives the equations of motion of a cart-pole, a double pendulum or a legged robot's swing leg.
+
+## Concept
+
+Write the kinetic energy $T(q,\dot q)$ and the potential energy $U(q)$ in generalised coordinates $q$, form $L = T - U$, and apply
+
+$$\frac{d}{dt}\frac{\partial L}{\partial \dot q} - \frac{\partial L}{\partial q} = \tau.$$
+
+For any robot, $T = \tfrac12\dot q^\top M(q)\dot q$, so the result always has the same structure:
+
+$$M(q)\,\ddot q + b(q,\dot q) + g(q) = \tau + J^\top F_{ext}.$$
+
+Here $M$ is the symmetric positive-definite mass matrix, $b$ holds the Coriolis and centrifugal terms (quadratic in $\dot q$), and $g = \partial U/\partial q$. External forces enter through the Jacobian transpose of the point where they act.
+
+For the vertical 2R arm with point masses $m_1$ (elbow) and $m_2$ (tip) and gravity along $-y$:
+
+$$M = \begin{pmatrix}(m_1+m_2)l_1^2 + m_2l_2^2 + 2m_2l_1l_2\cos q_2 & m_2l_2^2 + m_2l_1l_2\cos q_2\\ m_2l_2^2 + m_2l_1l_2\cos q_2 & m_2l_2^2\end{pmatrix}.$$
+
+## Worked example
+
+Single pendulum: mass $m$ on a rod of length $l$, angle $q$ from the downward vertical. The mass is at $(l\sin q,\ -l\cos q)$, so
+
+$$T = \tfrac12 m l^2\dot q^2,\qquad U = -m g l\cos q,\qquad L = \tfrac12 ml^2\dot q^2 + mgl\cos q.$$
+
+Then $\partial L/\partial\dot q = ml^2\dot q$, its time derivative is $ml^2\ddot q$, and $\partial L/\partial q = -mgl\sin q$. The equation of motion is
+
+$$ml^2\ddot q + mgl\sin q = \tau.$$
+
+With $m = 2$ kg, $l = 0.5$ m and the rod horizontal ($q = \pi/2$), holding still needs $\tau = 2\cdot 9.81\cdot 0.5 = 9.81$ N·m. For the 2R arm with $m_1 = m_2 = 1$ kg, $l_1 = l_2 = 1$ m and $q_2 = 0$: $M = \begin{pmatrix}5 & 2\\ 2 & 1\end{pmatrix}$ kg·m².

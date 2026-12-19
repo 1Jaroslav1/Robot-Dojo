@@ -1,0 +1,270 @@
+{
+  "title": "Robotics curriculum and Robot Dynamics learning plan",
+  "priorities": [
+    {
+      "id": "P0",
+      "meaning": "Foundation. Everything else depends on it. Do these first."
+    },
+    {
+      "id": "P1",
+      "meaning": "Core robotics competence, as expected from an applied-AI / FDE robotics engineer."
+    },
+    {
+      "id": "P2",
+      "meaning": "Depth and specialisation. Pick these by interest or job need."
+    }
+  ],
+  "global_success_criterion": "you can take a robot (an arm, a mobile base, a legged robot or a drone) and do four things on your own. Model it, estimate its state, plan and control it, and make it perceive its environment, both in simulation and on real hardware with ROS 2.",
+  "subjects": [
+    {
+      "number": 1,
+      "id": "robot-dynamics",
+      "title": "Robot Dynamics",
+      "priority": "P0",
+      "eth": {
+        "code": "151-0851-00L",
+        "title": "Robot Dynamics"
+      },
+      "mit": [
+        "2.12 Intro to Robotics",
+        "6.4210 Robotic Manipulation"
+      ],
+      "success_criteria": "You can derive and implement FK, Jacobians, IK and the equations of motion for any serial or floating-base robot, and control it in joint space and task space in simulation.",
+      "status": "active"
+    },
+    {
+      "number": 2,
+      "id": "linear-system-theory",
+      "title": "Linear System Theory",
+      "priority": "P0",
+      "eth": {
+        "code": "227-0225-00L"
+      },
+      "mit": [
+        "2.14",
+        "16.30"
+      ],
+      "success_criteria": "You can analyse stability, controllability and observability, and design state feedback and observers for an LTI system.",
+      "status": "coming-soon"
+    },
+    {
+      "number": 3,
+      "id": "recursive-estimation",
+      "title": "Recursive Estimation",
+      "priority": "P0",
+      "eth": {
+        "code": "151-0566-00L"
+      },
+      "mit": [
+        "6.4200 (estimation part)",
+        "16.322"
+      ],
+      "success_criteria": "You can implement KF, EKF, UKF and a particle filter, tune noise models, and fuse IMU + odometry.",
+      "status": "coming-soon"
+    },
+    {
+      "number": 4,
+      "id": "autonomous-mobile-robots",
+      "title": "Autonomous Mobile Robots",
+      "priority": "P0",
+      "eth": {
+        "code": "151-0854-00L"
+      },
+      "mit": [
+        "6.4200 Robotics: Science and Systems"
+      ],
+      "success_criteria": "You can build a localisation + mapping + planning stack for a wheeled robot in ROS 2.",
+      "status": "coming-soon"
+    },
+    {
+      "number": 5,
+      "id": "model-predictive-control",
+      "title": "Model Predictive Control",
+      "priority": "P1",
+      "eth": {
+        "code": "151-0660-00L"
+      },
+      "mit": [
+        "6.8210 (parts)",
+        "2.152"
+      ],
+      "success_criteria": "You can formulate and solve a constrained MPC and prove or verify recursive feasibility in examples.",
+      "status": "coming-soon"
+    },
+    {
+      "number": 6,
+      "id": "planning-and-decision-making-for-autonomous-robots",
+      "title": "Planning and Decision Making for Autonomous Robots",
+      "priority": "P1",
+      "eth": {
+        "code": "151-0325-00L"
+      },
+      "mit": [
+        "16.410"
+      ],
+      "success_criteria": "You can implement graph search, sampling-based planners (RRT*) and trajectory optimisation, and pick the right one for a task.",
+      "status": "coming-soon"
+    },
+    {
+      "number": 7,
+      "id": "3d-vision",
+      "title": "3D Vision",
+      "priority": "P1",
+      "eth": {
+        "code": "252-0579-00L"
+      },
+      "mit": [
+        "6.8300/6.8301"
+      ],
+      "success_criteria": "You can calibrate a camera, run visual odometry and SLAM, and explain epipolar geometry.",
+      "status": "coming-soon"
+    },
+    {
+      "number": 8,
+      "id": "probabilistic-artificial-intelligence",
+      "title": "Probabilistic Artificial Intelligence",
+      "priority": "P1",
+      "eth": {
+        "code": "263-5210-00L"
+      },
+      "mit": [
+        "6.3900",
+        "6.7950"
+      ],
+      "success_criteria": "You can apply Bayesian learning, Gaussian processes and RL to robot decision problems.",
+      "status": "coming-soon"
+    },
+    {
+      "number": 9,
+      "id": "perception-and-learning-for-robotics",
+      "title": "Perception and Learning for Robotics",
+      "priority": "P1",
+      "eth": {
+        "code": "151-0634-00L"
+      },
+      "mit": [
+        "6.4210 (perception part)"
+      ],
+      "success_criteria": "You can deploy a learned perception pipeline on a robot.",
+      "status": "coming-soon"
+    },
+    {
+      "number": 10,
+      "id": "nonlinear-systems-and-control",
+      "title": "Nonlinear Systems and Control",
+      "priority": "P2",
+      "eth": {
+        "code": "227-0207-00L"
+      },
+      "mit": [
+        "2.152 Nonlinear Control"
+      ],
+      "success_criteria": "You can use Lyapunov analysis, feedback linearisation and sliding mode control.",
+      "status": "coming-soon"
+    },
+    {
+      "number": 11,
+      "id": "dynamic-programming-and-optimal-control",
+      "title": "Dynamic Programming and Optimal Control",
+      "priority": "P2",
+      "eth": {
+        "code": "151-0563-01L"
+      },
+      "mit": [
+        "6.7950",
+        "6.8210"
+      ],
+      "success_criteria": "You can solve LQR, iLQR/DDP and value iteration problems.",
+      "status": "coming-soon"
+    },
+    {
+      "number": 12,
+      "id": "embedded-control-systems",
+      "title": "Embedded Control Systems",
+      "priority": "P2",
+      "eth": {
+        "code": "151-0593-00L"
+      },
+      "mit": [
+        "2.737 Mechatronics",
+        "6.2060"
+      ],
+      "success_criteria": "You can implement real-time control on a microcontroller (sampling, quantisation, PWM, encoders).",
+      "status": "coming-soon"
+    },
+    {
+      "number": 13,
+      "id": "real-world-robotics",
+      "title": "Real-World Robotics (project)",
+      "priority": "P2",
+      "eth": {
+        "code": "151-0615-00L"
+      },
+      "mit": [
+        "2.12/6.4200 projects",
+        "NEET 16.634"
+      ],
+      "success_criteria": "You have built and demoed a hardware robot that solves a manipulation task.",
+      "status": "coming-soon"
+    },
+    {
+      "number": 14,
+      "id": "computational-models-of-motion",
+      "title": "Computational Models of Motion",
+      "priority": "P2",
+      "eth": {
+        "code": "263-5807-00L"
+      },
+      "mit": [
+        "6.8210 Underactuated Robotics"
+      ],
+      "success_criteria": "You can do physics-based motion optimisation for articulated characters and robots.",
+      "status": "coming-soon"
+    }
+  ],
+  "recommended_order": [
+    "robot-dynamics",
+    "linear-system-theory",
+    "recursive-estimation",
+    "autonomous-mobile-robots",
+    "model-predictive-control",
+    "planning-and-decision-making-for-autonomous-robots",
+    "3d-vision",
+    "probabilistic-artificial-intelligence",
+    "perception-and-learning-for-robotics"
+  ],
+  "order_notes": [
+    "Then P2 subjects by interest.",
+    "Subjects 1 and 2 can run in parallel."
+  ],
+  "pass_rules": {
+    "topic_done": {
+      "quick_check_all_correct": true,
+      "retries_allowed": true,
+      "tasks_required": [
+        "L1",
+        "L2"
+      ]
+    },
+    "topic_mastered": {
+      "tasks_required": [
+        "L1",
+        "L2",
+        "L3"
+      ]
+    },
+    "module_done": {
+      "project_passed": true,
+      "module_test_min_score": 0.8
+    },
+    "subject_done": {
+      "all_modules_done": true,
+      "final_exam_min_score": 0.75
+    },
+    "black_belt_badge": {
+      "tasks_required": [
+        "L4"
+      ]
+    }
+  }
+}

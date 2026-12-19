@@ -1,0 +1,10 @@
+# L1: Rank and null space by elimination
+
+By hand: find the rank and a null-space basis of $A = \begin{bmatrix}1&2&3\\2&4&6\\1&0&1\end{bmatrix}$ (the lesson's worked example). Then implement the method for any matrix, without `np.linalg.matrix_rank`, `svd`, `qr`, `lstsq`, `pinv`, `eig` or `eigh` (blocked while your code runs):
+
+- `rref(A, tol=None)` → `(R, pivots)`: reduced row echelon form by Gauss–Jordan elimination with partial pivoting; a candidate pivot with $|p| \le$ `tol` counts as zero. Default `tol` $= \max(m, n)\,\varepsilon\,\max|A_{ij}|$, so the result does not depend on the scale of $A$.
+- `rank(A, tol=None)`: the number of pivots.
+- `null_space_basis(A, tol=None)`: the **special solutions**, one column per free variable (1 in that free variable, 0 in the other free variables, pivot variables from $R$), shape $(n, n - r)$.
+- `column_space_basis(A, tol=None)`: the pivot columns of the **original** $A$, shape $(m, r)$.
+
+**What is tested:** the plan matrix ($R$, pivots `[0, 1]`, null space $(-1,-1,1)$, column basis) and the diagnostic matrix $[[1,2,3],[2,4,6]]$ (rank 1, special solutions exactly $[[-2,-3],[1,0],[0,1]]$); six random integer low-rank matrices from $3\times5$ to $7\times4$ with `np.linalg` blocked: rank, rank–nullity shape, $AN = 0$, independent basis columns, $A$'s columns inside the column basis; the identity block on the free variables and unit pivot columns in $R$; zero matrices, the identity, a pivot that is not in the first column; numerical rank: noise of $10^{-11}$ gives full rank by default but rank 3 with `tol=1e-8`; scale invariance from $10^{-12}A$ to $10^{12}A$.

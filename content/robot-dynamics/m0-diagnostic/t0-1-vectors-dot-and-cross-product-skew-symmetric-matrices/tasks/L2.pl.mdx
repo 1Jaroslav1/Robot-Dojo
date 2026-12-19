@@ -1,0 +1,11 @@
+# L2: `skew` i `unskew` dla całych paczek wektorów
+
+Zaimplementuj odwzorowania „hat” i „vee” iloczynu wektorowego tak, aby działały na jednym wektorze **i** na całej paczce naraz (broadcasting w NumPy, bez pętli Pythona po paczce):
+
+- `skew(a)`: kształt `(3,)` → macierz $3\times3$ $[a]_\times$; kształt `(N, 3)` → stos o kształcie `(N, 3, 3)`.
+- `unskew(S)`: odwrotność, `(3, 3)` → `(3,)` oraz `(N, 3, 3)` → `(N, 3)`. Używaj tylko części antysymetrycznej $\tfrac12(S - S^\top)$, aby macierz z niewielkim symetrycznym szumem (np. numerycznie różniczkowany obrót) nadal dawała właściwy wektor.
+- `cross_batch(A, B)`: iloczyny wektorowe wiersz po wierszu dwóch tablic `(N, 3)`, obliczone jako `skew(A) @ B[..., None]`.
+
+Następnie sprawdź $a \times b = [a]_\times b$ na 1000 losowych parach.
+
+**Co jest testowane:** $[a]_\times$ dla $a = (1, 2, 3)$ (dokładnie, także dla danych całkowitych) i dla skrajnych wartości; $a \times b = $ `skew(a) @ b` na 1000 losowych parach z dokładnością $10^{-12}$; $[a]_\times^\top = -[a]_\times$, $[a]_\times a = 0$, zerowa przekątna; kształty dla paczek `(500, 3, 3)` i `(500, 3)` z dokładnym powrotem; `cross_batch` na 1000 wierszach; `unskew` ignorujące symetryczny szum; kolumna jakobianu $n \times (r_E - p)$.

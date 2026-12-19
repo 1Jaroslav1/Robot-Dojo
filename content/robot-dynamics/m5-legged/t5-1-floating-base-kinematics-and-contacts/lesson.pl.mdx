@@ -1,0 +1,28 @@
+## Dlaczego to ważne
+
+Ramię robota jest przykręcone do stołu; ANYmal, Spot i każdy humanoid już nie. Ich baza „pływa”, a jedyne, co ją podtrzymuje, to stopy naciskające na podłoże. Zanim zaczniesz sterować takim robotem, potrzebujesz współrzędnych, które obejmują bazę, oraz ścisłego zapisu tego, co znaczy „stopa pozostaje na ziemi”. Ten zapis, $J_c u = 0$, występuje w każdym regulatorze robota kroczącego — od statycznego stania po bieg.
+
+## Koncepcja
+
+**Współrzędne uogólnione.** Łączymy w jeden wektor pozę bazy i kąty przegubów:
+$$q = \begin{pmatrix} r_{IB} \\ \mathbf q_{IB} \\ q_j \end{pmatrix} \in \mathbb{R}^{3 + 4 + n_j},\qquad u = \begin{pmatrix} v_B \\ \omega_B \\ \dot q_j \end{pmatrix} \in \mathbb{R}^{6 + n_j}.$$
+Przy kwaternionie wektor położeń ma o jedną składową więcej niż wektor prędkości, więc w ogólności $\dot q \ne u$; oba wektory wiąże zależność $\dot q = E(q)\,u$. Czworonóg z 12 przegubami ma 19 współrzędnych położenia i 18 współrzędnych prędkości.
+
+**Więz kontaktowy.** Prędkość stopy $i$ jest liniowa względem $u$: $\dot p_i = J_i(q)\,u$. Dla punktowej stopy w 3D
+$$J_i = \begin{bmatrix} I_3 & -[p_i - r_{IB}]_\times & C_{IB}\, J_{leg,i} \end{bmatrix}$$
+gdy $v_B$ i $\omega_B$ są wyrażone w układzie świata. Stopa w trwałym kontakcie się nie porusza, więc zestawienie stóp podporowych daje **jakobian podparcia (jakobian kontaktu)** i więz
+$$J_c(q)\,u = 0, \qquad J_c = \begin{bmatrix} J_1 \\ \vdots \\ J_k \end{bmatrix} \in \mathbb{R}^{3k \times n_u}.$$
+
+**Ruchy, przy których stopy stoją w miejscu**, to dokładnie jądro (przestrzeń zerowa) macierzy $J_c$: $u = N_c\,\xi$, gdzie $J_c N_c = 0$. Przy czterech stopach (12 więzów, 18 prędkości) zostaje sześć ruchów bazy: robot może przesuwać i przechylać korpus, nie odrywając żadnej stopy. Dzieląc $J_c = [J_b \;\; J_j]$ na kolumny bazy i kolumny przegubów, zadany ruch bazy $u_b$ wymaga prędkości przegubowych
+$$J_j\,\dot q_j = -J_b\,u_b .$$
+Każda stopa zależy tylko od bazy i od własnej nogi, więc $J_j$ jest blokowo-diagonalna i każdą nogę można rozwiązać osobno.
+
+## Przykład obliczeniowy
+
+Płaska noga (udo i podudzie po 0.25 m) zwisa z biodra umieszczonego w początku układu bazy. Baza jest w $(0, 0.4)$, $\theta = 0$, kąt biodra $\alpha = 0.4$, kąt kolana $\beta = -0.8$:
+
+- Kąt uda $\varphi_1 = 0.4$, kąt podudzia $\varphi_2 = -0.4$, przy czym $d(\varphi) = (\sin\varphi, -\cos\varphi)$.
+- Kolano $= (0.25\sin 0.4,\; 0.4 - 0.25\cos 0.4) = (0.0974,\; 0.1697)$; stopa $=$ kolano $+ (0.25\sin(-0.4),\; -0.25\cos 0.4) = (0,\; -0.0606)$.
+- Obrót wektora o $+90°$, $(a, b) \mapsto (-b, a)$, daje każdą kolumnę jakobianu: $x$ bazy → $(1, 0)$, $z$ bazy → $(0, 1)$, $\theta$ → $\perp(p - r_B) = (0.4606, 0)$, biodro → $\perp(p - p_{hip}) = (0.4606, 0)$, kolano → $\perp(p - p_{knee}) = (0.2303, -0.0974)$.
+
+Aby podnosić bazę z prędkością $0.1$ m/s przy nieruchomej stopie: $J_j \dot q_j = -(0, 0.1)$ z $J_j = \begin{bmatrix}0.4606 & 0.2303\\ 0 & -0.0974\end{bmatrix}$, więc $\dot\beta = 1.03$ rad/s i $\dot\alpha = -0.51$ rad/s: kolano się prostuje, a biodro obraca się do tyłu.

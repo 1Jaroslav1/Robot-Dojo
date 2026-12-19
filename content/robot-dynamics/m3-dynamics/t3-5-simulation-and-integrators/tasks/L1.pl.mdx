@@ -1,0 +1,12 @@
+# L1: Wahadło w jawnej metodzie Eulera
+
+Zasymuluj wahadło proste bez tarcia z T3.2 L1, bez momentu silnika. Na jednostkę masy, z $q$ mierzonym od pionu skierowanego w dół:
+
+$$\ddot q = -\frac{g}{l}\sin q, \qquad E = \tfrac12 l^2\dot q^2 - g\,l\cos q.$$
+
+Zaimplementuj:
+
+- `pendulum_energy(q, qd, l=1.0, g=9.81)`: energia na jednostkę masy jak wyżej (działa dla skalarów i tablic numpy).
+- `explicit_euler_pendulum(q0, qd0, dt, n_steps, l=1.0, g=9.81)`: zwraca `(Q, QD)`, tablice o długości `n_steps + 1`. Jawna metoda Eulera używa **starego** stanu w obu aktualizacjach: $q_{k+1} = q_k + h\dot q_k$, $\dot q_{k+1} = \dot q_k + h\ddot q(q_k)$.
+
+Uruchom symulację na 10 s przy `dt = 0.01` z $q_0 = 1$ rad i narysuj wykres energii. Energia powinna powoli rosnąć: jawna metoda Eulera „pompuje” energię do wahadła.

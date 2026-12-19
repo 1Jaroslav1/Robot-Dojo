@@ -1,0 +1,12 @@
+# L2: Płaski algorytm RNEA
+
+Zaimplementuj rekurencyjny algorytm Newtona–Eulera (RNEA) dla płaskiego łańcucha `n` członów połączonych przegubami obrotowymi, w pionowej płaszczyźnie x–y, z grawitacją wzdłuż $-y$.
+
+`links` to lista słowników, po jednym dla każdego członu: `"l"` długość, `"m"` masa, `"c"` odległość środka masy od przegubu członu, mierzona wzdłuż członu, `"I"` skalarny moment bezwładności względem środka masy (wokół osi z). Kąty przegubów są względne: człon $i$ jest skierowany pod kątem bezwzględnym $\theta_i = q_1 + \dots + q_i$ względem osi x.
+
+`rnea_planar(links, q, qd, qdd, g=9.81)` zwraca $\tau = M(q)\ddot q + b(q,\dot q) + g(q)$.
+
+- **Przebieg w przód** (od podstawy do końcówki): bezwzględna prędkość i przyspieszenie kątowe każdego członu, a następnie przyspieszenie każdego środka masy i następnego przegubu. Nadaj podstawie przyspieszenie $g$ skierowane w górę, aby uwzględnić grawitację „za darmo”.
+- **Przebieg wstecz** (od końcówki do podstawy): siła $f_i = m_i a_{c,i} + f_{i+1}$ i moment względem przegubu $i$: $n_i = I_i\alpha_i + r_{c,i}\times m_i a_{c,i} + r_{l,i}\times f_{i+1} + n_{i+1}$, zatem $\tau_i = n_i$.
+
+Testy ukryte porównują wynik z modelem Lagrange'a ramienia 2R z masami punktowymi oraz z niezależnym modelem rzutowanych równań Newtona–Eulera dla ramion 3- i 4-członowych, z dokładnością 1e-9, dla losowych stanów z ustalonym ziarnem.

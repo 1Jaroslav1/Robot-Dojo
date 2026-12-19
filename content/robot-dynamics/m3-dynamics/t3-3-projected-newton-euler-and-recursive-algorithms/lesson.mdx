@@ -1,0 +1,28 @@
+## Why it matters
+
+ANYmal's whole-body controller needs $M(q)$ and $b + g$ for 18 degrees of freedom hundreds of times per second. Deriving them symbolically does not scale. Recursive algorithms (RNEA, CRBA, ABA, as in Pinocchio or RBDL) compute them numerically in microseconds from a link table, and the same code works for any robot.
+
+## Concept
+
+**Projected Newton–Euler.** Each link $i$ contributes through its COM Jacobian $J_{S_i}$ and rotational Jacobian $J_{R_i}$:
+
+$$M = \sum_i J_{S_i}^\top m_i J_{S_i} + J_{R_i}^\top I_i J_{R_i},\qquad g = -\sum_i J_{S_i}^\top m_i\, g_{vec}.$$
+
+**RNEA** (recursive Newton–Euler, inverse dynamics, $O(n)$):
+
+1. Outward pass: propagate $\omega_i$, $\dot\omega_i$ and accelerations from the base to the tip. Start the base with acceleration $-g_{vec}$ and gravity comes for free.
+2. Inward pass: each link needs force $m_i a_{C_i}$ and moment $I_i\dot\omega_i + \omega_i\times I_i\omega_i$. Sum them from the tip back, and $\tau_i$ is the moment about joint axis $i$.
+
+**CRBA** (composite rigid body, $M$ in $O(n^2)$): treat links $i..n$ as one rigid composite. A unit $\ddot q_i$ spins it about axis $i$, and projecting the resulting wrench on axes $j \le i$ gives column $i$ of $M$.
+
+**ABA** (articulated body, forward dynamics, $O(n)$) avoids building $M$ at all. It pays off for long chains.
+
+## Worked example
+
+2R arm, point masses $m_1 = m_2 = 1$ kg, $l_1 = l_2 = 1$ m, at $q = (0, \pi/2)$:
+
+- Elbow mass: $J_{S_1} = \begin{pmatrix}0 & 0\\ 1 & 0\end{pmatrix}$, so $J_{S_1}^\top J_{S_1} = \begin{pmatrix}1 & 0\\ 0 & 0\end{pmatrix}$.
+- Tip mass: $J_{S_2} = \begin{pmatrix}-1 & -1\\ 1 & 0\end{pmatrix}$, so $J_{S_2}^\top J_{S_2} = \begin{pmatrix}2 & 1\\ 1 & 1\end{pmatrix}$.
+- Sum: $M = \begin{pmatrix}3 & 1\\ 1 & 1\end{pmatrix}$.
+
+The Lagrange formula with $\cos q_2 = 0$ gives $M_{11} = 2 + 1 + 0 = 3$, $M_{12} = 1$, $M_{22} = 1$: the same matrix. RNEA with $\dot q = 0$, $\ddot q = e_1$ and no gravity returns the first column $(3, 1)$.

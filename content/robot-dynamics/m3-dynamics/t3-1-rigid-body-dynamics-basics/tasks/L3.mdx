@@ -1,0 +1,12 @@
+# L3: T-handle flip simulation
+
+A torque-free rigid body obeys Euler's equations in its principal body frame:
+
+$$I\,\dot\omega + \omega \times I\omega = 0 \quad\Rightarrow\quad \dot\omega = I^{-1}\left(-\,\omega \times I\omega\right).$$
+
+Implement:
+
+- `euler_rhs(I_diag, w)`: returns $\dot\omega$ (length-3 array) for principal moments `I_diag = (I1, I2, I3)` and body angular velocity `w`.
+- `simulate_torque_free(I_diag, w0, dt, n_steps)`: integrate with classic RK4 and return an array of shape `(n_steps + 1, 3)` holding $\omega$ at every step, first row `w0`.
+
+Then reproduce the Dzhanibekov flip: spin a T-handle mostly about its intermediate axis with a tiny perturbation and watch $\omega_2$ reverse sign, while spins about the largest and smallest axes stay put. The hidden tests also check that kinetic energy and $\lVert I\omega \rVert$ stay constant.

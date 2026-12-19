@@ -1,0 +1,22 @@
+## Dlaczego to ważne
+
+Zanim czworonóg zacznie chodzić, musi umieć stać — na gruzie, schodach i zboczach. Spot stojący na rampie o nachyleniu 20° i ANYmal klęczący na pokładzie statku rozwiązują ten sam mały problem setki razy na sekundę: skoro wiadomo, gdzie są stopy i gdzie jest środek masy, jakie siły w stopach utrzymają robota w bezruchu bez poślizgu?
+
+## Koncepcja
+
+**Środek masy i wielokąt podparcia.** $c = \frac{1}{m}\sum_k m_k\,p_k$. Na płaskim podłożu i bez przyspieszeń robot jest statycznie stabilny, gdy rzut $c$ na podłoże leży wewnątrz **wielokąta podparcia**, czyli otoczki wypukłej stóp podporowych. Odległość od najbliższej krawędzi to zapas stabilności. Gdy robot przyspiesza, rzut środka masy (CoM) zastępuje **punkt ZMP** (punkt zerowego momentu): $x_{zmp} = x_c - \frac{z_c\,\ddot x_c}{g}$ (przy stałej wysokości środka masy).
+
+**Rozkład sił kontaktu.** Równowaga statyczna wymaga, aby
+$$\sum_i f_i = m g\,\hat z,\qquad \sum_i (p_i - c)\times f_i = 0,$$
+co daje sześć równań i $3k$ niewiadomych. Rozwiązanie o minimalnej normie otrzymujemy z pseudoodwrotności. Prawdziwe stopy wymagają ponadto $f_{i,n} \ge 0$ oraz spełnienia warunku stożka tarcia $\|f_{i,t}\| \le \mu f_{i,n}$, zwykle linearyzowanego do ostrosłupa (piramidy) $|f_{i,x}|, |f_{i,y}| \le \mu f_{i,z}$. W rezultacie dostajemy **zadanie programowania kwadratowego (QP)**:
+$$\min_f \sum_i \|f_i\|^2 \;\text{ s.t. }\; A f = b,\;\; G f \le 0 .$$
+
+**Zbocza.** W układzie związanym ze zboczem grawitacja ma składową styczną $m g\sin\alpha$ i składową normalną $m g\cos\alpha$. Tarcie utrzyma składową styczną tylko wtedy, gdy $\tan\alpha \le \mu$, więc najbardziej strome zbocze to $\alpha_{max} = \tan^{-1}\mu$, niezależnie od masy. Wysoki robot może przewrócić się wcześniej — gdy rzut środka masy wzdłuż kierunku grawitacji wyjdzie poza wielokąt podparcia.
+
+## Przykład obliczeniowy
+
+Robot o masie 12 kg stoi na stopach w punktach $(\pm 0.3, \pm 0.15)$ m, a jego środek masy jest w $(0.06, 0)$. Przy samych siłach pionowych i rozwiązaniu o minimalnej normie każda przednia stopa przenosi
+$$f_{front} = \frac{m g}{4} + \frac{m g\, c_x}{4 \cdot 0.3} = 29.43 + 5.89 = 35.32\text{ N},\qquad f_{hind} = \frac{m g}{4} - \frac{m g\, c_x}{4 \cdot 0.3} = 23.54\text{ N}.$$
+Sprawdzenie: $2(35.32 + 23.54) = 117.7$ N $= 12 \cdot 9.81$, a moment względem środka masy wynosi $2\cdot 35.32\cdot 0.24 - 2\cdot 23.54\cdot 0.36 = 0$.
+
+Na rampie przy $\mu = 0.6$ granicą jest $\tan^{-1} 0.6 = 30.96°$. Przy 15° robot potrzebuje średnio $\tan 15° = 0.27$ tarcia, a więc z dużym zapasem mieści się w stożku.

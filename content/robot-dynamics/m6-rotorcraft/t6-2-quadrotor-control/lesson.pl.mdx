@@ -1,0 +1,41 @@
+## Dlaczego to ważne
+
+Kontroler lotu w każdym konsumenckim dronie, od DJI Mini po wyścigowego quada z PX4 lub Betaflight, to kaskada prostych pętli działających setki razy na sekundę. Gdy dron ma utrzymać pozycję nad wietrznym dachem albo wyścigowy quad musi z dużą prędkością przelecieć przez sekwencję bramek, cały ciężar dźwigają te same trzy idee: przechyl się, aby przyspieszyć; utrzymuj pętlę orientacji znacznie szybszą od pętli położenia; planuj trajektorie, które silniki faktycznie są w stanie wykonać. Platformy badawcze, takie jak drony wyścigowe z ETH i UZH, rozwijają te idee aż do sterowania geometrycznego i planowania trajektorii minimalnego udaru (minimum snap).
+
+## Koncepcja
+
+**Linearyzacja wokół zawisu.** W płaszczyźnie $x$–$z$ przy kącie pochylenia (pitch) $\theta$ i ciągu $T$:
+
+$$
+\ddot x = \frac{T}{m}\sin\theta,\qquad \ddot z = \frac{T}{m}\cos\theta - g,\qquad \ddot\theta = \frac{\tau}{J}.
+$$
+
+W zawisie $T = mg$, $\theta = 0$. W pierwszym przybliżeniu $\ddot x = g\,\theta$, $\ddot z = \delta T/m$ oraz $\ddot\theta = \tau/J$. Położenie poziome jest końcem łańcucha czterech integratorów, zaczynającego się od momentu: moment → prędkość pochylenia → pochylenie → przyspieszenie poziome. Z powodu tego łańcucha nie można bezpośrednio zadać ruchu poziomego.
+
+**Sterowanie kaskadowe.** Podziel łańcuch:
+
+1. Zewnętrzna pętla położenia (wolna, około 1–3 Hz): $a_\text{des} = k_p e_p + k_i\!\int e_p + k_d(\dot p_\text{ref} - \dot p)$.
+2. Przeliczenie: kierunek ciągu $b_3 = (a_\text{des} + g e_z)/\lVert a_\text{des} + g e_z\rVert$, wartość $T = m\,(a_\text{des} + g e_z)\cdot R e_z$. W pobliżu zawisu sprowadza się to do $\theta_d = a_x/g$.
+3. Wewnętrzna pętla orientacji (szybka, o paśmie 5–10 razy szerszym niż pętla zewnętrzna): moment wyznaczany z błędu orientacji i prędkości kątowej korpusu.
+
+To człon całkujący kompensuje stały wiatr: stała siła oporu wymaga stałego przechylenia, a czysty regulator PD wytwarza je tylko przy stałym błędzie położenia.
+
+**Sterowanie geometryczne na SO(3).** Kąty Eulera są osobliwe przy pochyleniu 90°, a pętle oparte na przybliżeniu małych kątów źle się zachowują daleko od zawisu. Regulator Lee, Leoka i McClamrocha korzysta bezpośrednio z macierzy obrotu:
+
+$$
+e_R = \tfrac12\,(R_d^\top R - R^\top R_d)^\vee,\qquad
+\tau = -k_R e_R - k_\Omega(\omega - \omega_d) + \omega\times J\omega .
+$$
+
+Jest on prawie globalnie stabilny: wraca do zadanej orientacji z każdej orientacji poza dokładnie odwróconą „do góry nogami”, więc radzi sobie z przewrotami (flipami) i wyprowadzeniami z nich, które załamałyby kaskadę opartą na kątach Eulera.
+
+**Płaskość różniczkowa.** Położenie $p(t)$ i kąt odchylenia (yaw) $\psi(t)$ wyznaczają wszystko inne: ciąg wynosi $m\lVert\ddot p + g e_z\rVert$, orientacja wynika z kierunku ciągu i odchylenia, prędkości kątowe korpusu ze zrywu (jerk, 3. pochodna) $p^{(3)}$, a momenty z udaru (snap, 4. pochodna) $p^{(4)}$. Trajektoria o małym udarze wymaga więc małych, gładkich momentów. Planowanie trajektorii minimalnego udaru znajduje przez punkty pośrednie (waypoints) wielomian 7. stopnia określony przedziałami, który minimalizuje $\int \lVert p^{(4)}\rVert^2 dt$ — przy ustalonych czasach segmentów jest to zadanie liniowe.
+
+## Przykład obliczeniowy
+
+Dron o masie 1 kg zawisa w $x = 0$ i ma przelecieć do $x = 1$ m. Wzmocnienia pętli zewnętrznej $k_p = 4$ s⁻², $k_d = 4$ s⁻¹ (tłumienie krytyczne, pulsacja własna 2 rad/s).
+
+1. Pierwsza chwila: $a_x = 4\cdot 1 = 4$ m/s². Zadane pochylenie $\theta_d = \operatorname{atan2}(4, 9.81) = 0.387$ rad (22°). Wzór dla małych kątów $a_x/g$ daje 0.408 rad, czyli już przy tej wielkości błąd wynosi około 5%.
+2. Ciąg: $T = m\sqrt{4^2 + 9.81^2} = 10.59$ N, więc każdy wirnik przenosi 2.65 N zamiast 2.45 N. Ciąg musi wzrosnąć, inaczej dron opada podczas przechylania.
+3. Pętla wewnętrzna: przy $J = 0.01$ kg·m² i wzmocnieniach orientacji $k_{p,\theta} = 400$ s⁻², $k_{d,\theta} = 40$ s⁻¹ (20 rad/s, dziesięć razy szybciej niż pętla zewnętrzna) moment początkowy wynosi $\tau = J\,k_{p,\theta}\,\theta_d = 0.01\cdot400\cdot0.387 = 1.55$ N·m. To za dużo dla silników. Rzeczywisty regulator go nasyca — to kolejny powód, by utrzymywać umiarkowane wzmocnienia położenia lub używać gładkiej trajektorii zadanej.
+4. Wiatr: stały wiatr czołowy 3 m/s przy współczynniku oporu 0.3 N·s/m pcha z siłą 0.9 N. Bez członu całkującego dron ustala się $0.9/(m k_p) = 0.225$ m z wiatrem. Przy $k_i > 0$ ten uchyb zostaje wycałkowany, a dron utrzymuje stałe przechylenie $\operatorname{atan}(0.9/9.81) = 5.2°$ pod wiatr.

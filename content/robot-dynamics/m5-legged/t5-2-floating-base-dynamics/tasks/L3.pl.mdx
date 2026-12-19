@@ -1,0 +1,28 @@
+Postaw dwunoga na ziemi z obiema stopami opartymi o podłoże i spraw, aby stał nieruchomo. Baza nie jest napędzana: każdy niuton, który podtrzymuje tułów, musi pochodzić z przegubów i być przekazany przez siły kontaktu. Napisz regulator momentów przegubowych, który utrzymuje pozę referencyjną.
+
+### Model (dostarczony w pliku startowym)
+
+Płaski dwunóg w płaszczyźnie x–z: tułów (baza, 10 kg) i dwie nogi, każda z udem i podudziem o długości 0.3 m. $q = (x, z, \theta, \alpha_L, \beta_L, \alpha_R, \beta_R)$, $u = \dot q$, a kąty przegubów stosują konwencję z T5.1 (kąt 0 wskazuje w dół, dodatni przeciwnie do ruchu wskazówek zegara). Plik startowy daje ci:
+
+- `biped_dynamics(q, u)` → `M, b, g` takie, że $M\dot u + b + g = S^T\tau + J_c^T\lambda$,
+- `foot_kinematics(q, u)` → położenia stóp (2, 2), $J_c$ (4×7) oraz $\dot J_c u$ (4,),
+- `S` (4×7), `com_position(q)`, `total_mass()`.
+
+### Model kontaktu używany w testach
+
+Stopy są przypięte do podłoża (dwustronne kontakty punktowe). Testy co 2 ms rozwiązują układ
+$$\begin{bmatrix} M & -J_c^T \\ J_c & 0\end{bmatrix}\begin{bmatrix}\dot u\\ \lambda\end{bmatrix} = \begin{bmatrix} S^T\tau - b - g \\ -\dot J_c u - 2\zeta\omega J_c u - \omega^2 (p - p_0)\end{bmatrix}$$
+(stabilizacja Baumgarte'a). Prawdziwa stopa może tylko pchać i może się ślizgać, dlatego testy wymagają też, aby przez cały czas $\lambda_z > 0$ oraz $|\lambda_x| \le 0.6\,\lambda_z$ dla obu stóp.
+
+### Twoja funkcja
+
+```python
+def standing_controller(q, u, q_ref):
+    """Joint torques tau (4,) that keep the biped standing at q_ref (both feet on the ground)."""
+```
+
+Dobra struktura: kompensacja grawitacji zgodna z kontaktami (rozwiąż $S^T\tau + J_c^T\lambda = g(q)$ jednocześnie względem $\tau$ i $\lambda$) plus regulator PD na kątach przegubów.
+
+### Co sprawdzają testy
+
+Startując z $q_{ref}$ z zaburzeniem prędkości zgodnym z kontaktami, po 1.5 s baza jest w odległości do 5 mm i 0.01 rad od referencji, prędkość bazy jest mniejsza niż 1 cm/s, a siły kontaktu przez cały czas pozostawały wewnątrz stożka tarcia.

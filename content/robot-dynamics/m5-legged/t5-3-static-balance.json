@@ -1,0 +1,212 @@
+{
+  "id": "rd.m5.t5-3",
+  "code": "T5.3",
+  "slug": "static-balance",
+  "file_slug": "t5-3-static-balance",
+  "module_id": "rd.m5",
+  "order": 3,
+  "title": "Static balance",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "centre of mass, support polygon, ZMP and contact-force distribution (friction cones)."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can compute the CoM and check static stability.",
+      "verified_by": [
+        "task:rd.m5.t5-3.L1",
+        "quiz:rd.m5.t5-3.q3"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can solve contact-force distribution as a QP with friction cones.",
+      "verified_by": [
+        "task:rd.m5.t5-3.L3",
+        "test:rd.m5.test.b"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "legged-lab",
+    "params": {
+      "mode": "static-balance",
+      "robot": "planar-quadruped",
+      "slope": true,
+      "comDrag": true,
+      "frictionSlider": true
+    },
+    "description": "a quadruped standing on a slope. Drag the CoM and see the support polygon and foot forces, with a friction-coefficient slider."
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m5.t5-3.q1",
+        "prompt": "A robot stands on a slope with friction coefficient μ = 0.6. Ignoring tipping, what is the steepest slope (in degrees) on which it can stand still?",
+        "explanation": "Static friction holds the tangential part of gravity while tan α ≤ μ, so α_max = tan⁻¹(0.6) = 30.96°.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 30.96,
+        "tolerance": 0.05,
+        "unit": "deg"
+      },
+      {
+        "id": "rd.m5.t5-3.q2",
+        "prompt": "A heavier robot can stand on a steeper slope, because a larger normal force gives more friction.",
+        "explanation": "Both the tangential load (m g sin α) and the available friction (μ m g cos α) scale with the mass, so the limit tan α = μ does not depend on it.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "truefalse",
+        "answer": false
+      },
+      {
+        "id": "rd.m5.t5-3.q3",
+        "prompt": "A 20 kg robot stands on feet at x = ±0.3 m (two feet at each x) with its CoM at x = −0.03 m. Using vertical forces only and the minimum-norm distribution, what force does each front foot carry?",
+        "explanation": "f_front = mg/4 + mg·c_x/(4·0.3) = 49.05 − 4.905 = 44.145 N. Check the moment: 2·44.145·0.33 = 2·53.955·0.27.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 44.145,
+        "tolerance": 0.05,
+        "unit": "N"
+      },
+      {
+        "id": "rd.m5.t5-3.q4",
+        "prompt": "The friction cone ‖f_t‖ ≤ μ f_n is often replaced by the pyramid |f_x| ≤ μ f_z, |f_y| ≤ μ f_z. How does this pyramid relate to the cone?",
+        "explanation": "Its corners allow ‖f_t‖ = √2·μ f_z along the diagonals, so it contains the cone (an outer approximation). Using μ/√2 instead gives an inner pyramid that is always safe.",
+        "status": "ready",
+        "difficulty": "senior",
+        "type": "mcq",
+        "options": [
+          "It lies inside the cone, so it is always conservative",
+          "It contains the cone: along the diagonals it allows √2·μ·f_z, so it can over-estimate the friction available",
+          "It is identical to the cone for every force direction",
+          "It ignores the normal force"
+        ],
+        "answer": [
+          1
+        ]
+      },
+      {
+        "id": "rd.m5.t5-3.q5",
+        "prompt": "A robot's CoM is at height 0.5 m and x = 0.10 m and accelerates forward at 1 m/s². Where is the ZMP (x coordinate, in m)? Use x_zmp = x_c − z_c·ẍ_c/g with g = 9.81.",
+        "explanation": "x_zmp = 0.10 − 0.5·1/9.81 = 0.10 − 0.051 = 0.049 m: accelerating forward moves the ZMP backwards.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 0.049,
+        "tolerance": 0.001,
+        "unit": "m"
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m5.t5-3.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "CoM in support triangle",
+      "statement": "Check whether a given CoM lies inside a support triangle.",
+      "hints": [
+        "For each edge, take the edge normal and orient it so that the opposite vertex is on the positive side.",
+        "The signed distance of the CoM to an edge line is n·(c − a) with a unit normal n; the margin is the minimum over the three edges.",
+        "Only x and y matter: slice the inputs with [:2]."
+      ],
+      "files": {
+        "statement_mdx": "t5-3-static-balance/tasks/L1.mdx",
+        "starter": "t5-3-static-balance/tasks/L1_starter.py",
+        "tests_visible": "t5-3-static-balance/tasks/L1_tests_visible.py",
+        "tests_hidden": "t5-3-static-balance/tasks/L1_tests_hidden.py",
+        "solution": "t5-3-static-balance/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m5.t5-3.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Least-squares weight distribution",
+      "statement": "Distribute the weight across 4 feet (least squares).",
+      "hints": [
+        "Build A with rows [1 1 1 1], [y_i − c_y], [x_i − c_x] and b = (m g, 0, 0).",
+        "np.linalg.pinv(A) @ b is the minimum-norm solution.",
+        "Check a symmetric stance first: every foot must carry exactly m g / 4."
+      ],
+      "files": {
+        "statement_mdx": "t5-3-static-balance/tasks/L2.mdx",
+        "starter": "t5-3-static-balance/tasks/L2_starter.py",
+        "tests_visible": "t5-3-static-balance/tasks/L2_tests_visible.py",
+        "tests_hidden": "t5-3-static-balance/tasks/L2_tests_hidden.py",
+        "solution": "t5-3-static-balance/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m5.t5-3.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Friction-cone force QP",
+      "statement": "Add friction cones and solve the QP.",
+      "hints": [
+        "Unknowns x = (f₁, f₂, f₃, f₄) ∈ ℝ¹². The force rows of A_eq are four 3×3 identities side by side; the moment rows are [p_i − c]×.",
+        "Each foot gives five inequalities: ±f_x − μf_z ≤ 0, ±f_y − μf_z ≤ 0 and −f_z ≤ 0.",
+        "Call solve_qp(np.eye(12), np.zeros(12), A_eq, b_eq, A_in, np.zeros(20)) and reshape to (4, 3)."
+      ],
+      "files": {
+        "statement_mdx": "t5-3-static-balance/tasks/L3.mdx",
+        "starter": "t5-3-static-balance/tasks/L3_starter.py",
+        "tests_visible": "t5-3-static-balance/tasks/L3_tests_visible.py",
+        "tests_hidden": "t5-3-static-balance/tasks/L3_tests_hidden.py",
+        "solution": "t5-3-static-balance/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m5.t5-3.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Maximum slope vs μ",
+      "statement": "Find the maximum slope angle as a function of μ, and verify it against tan⁻¹μ.",
+      "reference_answer": "maximum slope angle = tan⁻¹μ",
+      "hints": [
+        "Extend the unknowns with a slack s ∈ ℝ⁶: A_eq f + s = b, objective ‖s‖² + 10⁻⁸‖f‖² (a diagonal H).",
+        "On a slope of angle α the ground must supply m g (sin α, 0, cos α) in the slope frame.",
+        "Bisect on [0, π/2): keep the lower end feasible and stop when the interval is below 1e-4 rad."
+      ],
+      "files": {
+        "statement_mdx": "t5-3-static-balance/tasks/L4.mdx",
+        "starter": "t5-3-static-balance/tasks/L4_starter.py",
+        "tests_visible": "t5-3-static-balance/tasks/L4_tests_visible.py",
+        "tests_hidden": "t5-3-static-balance/tasks/L4_tests_hidden.py",
+        "solution": "t5-3-static-balance/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Tedrake, Underactuated Robotics (MIT 6.8210 notes)",
+      "url": "https://underactuated.csail.mit.edu/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 4 topics, rounded to 5 min"
+  ]
+}

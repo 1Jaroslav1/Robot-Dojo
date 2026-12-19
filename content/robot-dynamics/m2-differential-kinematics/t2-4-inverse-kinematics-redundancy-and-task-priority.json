@@ -1,0 +1,226 @@
+{
+  "id": "rd.m2.t2-4",
+  "code": "T2.4",
+  "slug": "inverse-kinematics-redundancy-and-task-priority",
+  "file_slug": "t2-4-inverse-kinematics-redundancy-and-task-priority",
+  "module_id": "rd.m2",
+  "order": 4,
+  "title": "Inverse kinematics, redundancy and task priority",
+  "minutes": 190,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "iterative IK (Newton / Gauss–Newton with DLS), analytic IK for a 2R arm (elbow-up and elbow-down solutions), null-space projection q̇ = J⁺ẋ + (I − J⁺J)q̇₀, and multi-task prioritisation (Siciliano–Slotine)."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "Your iterative IK converges on 95% of random reachable targets for a 6-DoF arm in fewer than 100 iterations.",
+      "verified_by": [
+        "task:rd.m2.t2-4.L2",
+        "quiz:rd.m2.t2-4.q3",
+        "test:rd.m2.test.c"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can use the null space to avoid joint limits without disturbing the end-effector.",
+      "verified_by": [
+        "task:rd.m2.t2-4.L3",
+        "quiz:rd.m2.t2-4.q4",
+        "widget:rd.m2.t2-4",
+        "project:rd.m2.project"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "arm-lab",
+    "params": {
+      "mode": "redundancy",
+      "robot": "7dof",
+      "nullSpaceSlider": true,
+      "taskStackEditor": true
+    },
+    "description": "a 7-DoF (redundant) arm. Drag the target and watch the elbow \"self-motion\" from a null-space slider. A task-priority stack editor lets you change the order of tasks."
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m2.t2-4.q1",
+        "prompt": "A 2R arm with l1 = l2 = 1 m must reach (1, 1). Give the solution with q2 > 0 as (q1, q2) in radians.",
+        "explanation": "cos q2 = (2 − 2)/2 = 0, so q2 = π/2; q1 = atan2(1, 1) − atan2(1, 1 + 0) = 0. The other solution is (π/2, −π/2).",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          0,
+          1.570796
+        ],
+        "tolerance": 0.001,
+        "unit": "rad",
+        "answer_labels": [
+          "q1",
+          "q2"
+        ]
+      },
+      {
+        "id": "rd.m2.t2-4.q2",
+        "prompt": "A 7-DoF arm tracks a full 6D end-effector pose with a full-rank Jacobian. How many dimensions does the null space of J have?",
+        "explanation": "dim null(J) = n − rank J = 7 − 6 = 1: the elbow self-motion.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 1,
+        "tolerance": 0
+      },
+      {
+        "id": "rd.m2.t2-4.q3",
+        "prompt": "Iterative IK uses the world-frame geometric Jacobian. Which orientation error goes with it?",
+        "explanation": "J_R maps q̇ to ω in the world frame, so the error fed to it must be world-frame too. rotvec(Cᵀ C_d) is the same rotation expressed in the end-effector frame; mixing frames makes the solver diverge.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "rotvec(C_d Cᵀ), the error rotation expressed in the world frame",
+          "rotvec(Cᵀ C_d), the error rotation expressed in the end-effector frame",
+          "The difference of the ZYX Euler angles",
+          "Either one: they are always equal"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m2.t2-4.q4",
+        "prompt": "True or false: adding a null-space term (I − J⁺J) q̇0 to q̇ = J⁺ẋ changes the end-effector velocity.",
+        "explanation": "J (I − J⁺J) = J − J J⁺ J = 0, so the extra term moves the joints without moving the end-effector.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "truefalse",
+        "answer": false
+      },
+      {
+        "id": "rd.m2.t2-4.q5",
+        "prompt": "In the recursive (Siciliano–Slotine) task-priority scheme, how does a lower-priority task act?",
+        "explanation": "Each task k is solved with (J_k N_{k−1})⁺, where N_{k−1} projects onto the common null space of tasks 1..k−1, so it cannot disturb them.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "Only inside the null space of all higher-priority tasks",
+          "It is averaged with the higher tasks by weights",
+          "It overrides a higher task when its error is larger",
+          "It is solved first and the higher tasks are projected into its null space"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m2.t2-4.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Analytic 2R IK, both solutions",
+      "statement": "Find both analytic IK solutions for a 2R arm and a given target.",
+      "reference_answer": "cos q2 = (x²+y²−l1²−l2²)/(2 l1 l2), q2 = ±acos(·), q1 = atan2(y, x) − atan2(l2 sin q2, l1 + l2 cos q2)",
+      "hints": [
+        "cos q2 = (x² + y² − l1² − l2²)/(2 l1 l2); unreachable if it is outside [−1, 1].",
+        "q1 = atan2(y, x) − atan2(l2 sin q2, l1 + l2 cos q2) for each sign of q2.",
+        "Wrap angles with (a + π) % (2π) − π and map −π to π."
+      ],
+      "files": {
+        "statement_mdx": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L1.mdx",
+        "starter": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L1_starter.py",
+        "tests_visible": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L1_tests_visible.py",
+        "tests_hidden": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L1_tests_hidden.py",
+        "solution": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m2.t2-4.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Iterative IK: position, then orientation",
+      "statement": "Implement iterative IK (position only), then add orientation.",
+      "hints": [
+        "Position IK uses only the first three rows of J.",
+        "Damp the step (λ ≈ 1e-3) and cap the largest joint change at about 0.5 rad; a larger λ slows convergence near singular poses.",
+        "The orientation error must be world-frame: rotvec(C_d Cᵀ), not rotvec(Cᵀ C_d)."
+      ],
+      "files": {
+        "statement_mdx": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L2.mdx",
+        "starter": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L2_starter.py",
+        "tests_visible": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L2_tests_visible.py",
+        "tests_hidden": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L2_tests_hidden.py",
+        "solution": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m2.t2-4.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Null-space joint-limit avoidance",
+      "statement": "Implement null-space joint-limit avoidance on a 7-DoF arm.",
+      "hints": [
+        "∇H_i = (q_i − q̄_i)/(q_max,i − q_min,i)².",
+        "N = I − J⁺J; check J N ≈ 0 and N N ≈ N.",
+        "The secondary velocity is q̇0 = −k0 ∇H; the projector keeps it from moving the hand."
+      ],
+      "files": {
+        "statement_mdx": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L3.mdx",
+        "starter": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L3_starter.py",
+        "tests_visible": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L3_tests_visible.py",
+        "tests_hidden": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L3_tests_hidden.py",
+        "solution": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m2.t2-4.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Three-level task hierarchy",
+      "statement": "Implement a 3-level task hierarchy: end-effector pose > elbow position > posture. Show the strict priority numerically.",
+      "hints": [
+        "Carry two things through the loop: the joint rate so far and the projector N onto the remaining null space.",
+        "Pseudo-invert J_k N with your own SVD cut-off: drop singular values below rcond · σ_max(J_k).",
+        "Update N ← N − (J_k N)⁺ (J_k N) after each task."
+      ],
+      "files": {
+        "statement_mdx": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L4.mdx",
+        "starter": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L4_starter.py",
+        "tests_visible": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L4_tests_visible.py",
+        "tests_hidden": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L4_tests_hidden.py",
+        "solution": "t2-4-inverse-kinematics-redundancy-and-task-priority/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Tedrake, Robotic Manipulation (MIT 6.4210 notes)",
+      "url": "https://manipulation.csail.mit.edu/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈16 h / 5 topics, rounded to 5 min"
+  ]
+}

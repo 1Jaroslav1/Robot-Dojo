@@ -1,0 +1,72 @@
+## Why it matters
+
+A robot is a chain of coordinate frames, and every link in the chain is a matrix: $T_{0E} = T_{01}\,T_{12}\cdots T_{n-1,n}$. Reading such a product correctly (which factor acts first, which frame the result is in) is the core skill of forward kinematics. The **inverse** (macierz odwrotna) undoes a map: changing frames back, solving for joint velocities from a square Jacobian. The **determinant** (wyznacznik) tells you whether that inverse exists. $\det J = 0$ is the textbook definition of a singular configuration, and $\det C = +1$ is what separates a rotation from a reflection. Finally, how *accurately* a computer can invert a matrix depends on its condition number, which decides whether an IK solver converges or explodes.
+
+## Concept
+
+### Intuition
+
+A matrix is a **linear map** (odwzorowanie liniowe): it moves every vector, keeps the origin fixed and keeps straight lines straight. Its columns are where the basis vectors land: $A e_1$ is column 1, $A e_2$ is column 2. Everything else follows by linearity.
+
+- A **product** (iloczyn macierzy) $AB$ is the composition "first $B$, then $A$", because $(AB)x = A(Bx)$. Doing two things in a different order usually gives a different result, so $AB \ne BA$ in general: turn 90° and then stretch y, or stretch y and then turn.
+- The **determinant** is the factor by which the map scales areas (2D) or volumes (3D), with a sign that says whether orientation is flipped. If it is 0, the map squashes space onto a plane, line or point, and information is lost: no inverse can bring it back.
+- The inverse $A^{-1}$ is the map that undoes $A$: $A^{-1}A = I$.
+
+### Definition
+
+For an $m\times n$ matrix $A$ and an $n\times p$ matrix $B$:
+
+$$(AB)_{ij} = \sum_{k=1}^{n} A_{ik} B_{kj} \qquad \text{(row } i \text{ of } A \text{ times column } j \text{ of } B\text{)}.$$
+
+The **transpose** (transpozycja) swaps rows and columns, and reverses products: $(AB)^\top = B^\top A^\top$, $(AB)^{-1} = B^{-1}A^{-1}$.
+
+**Determinant.** For $2\times2$: $\det\begin{bmatrix}a&b\\c&d\end{bmatrix} = ad - bc$. For larger matrices use **cofactor expansion** (rozwinięcie Laplace'a) along any row $i$:
+
+$$\det A = \sum_j (-1)^{i+j} A_{ij}\, M_{ij},$$
+
+where the **minor** (minor) $M_{ij}$ is the determinant left after deleting row $i$ and column $j$, and $C_{ij} = (-1)^{i+j}M_{ij}$ is the **cofactor** (dopełnienie algebraiczne). Rules: $\det(AB) = \det A\,\det B$, $\det A^\top = \det A$, $\det(cA) = c^n \det A$ for $n\times n$, and a row swap flips the sign.
+
+**Inverse.** $A$ is invertible exactly when $\det A \neq 0$ (equivalently: full rank, columns independent, $Ax = 0$ only for $x = 0$). Then
+
+$$A^{-1} = \frac{1}{\det A}\operatorname{adj} A, \qquad \operatorname{adj}A = C^\top,$$
+
+so for $2\times2$: $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$. The **adjugate** (macierz dołączona) formula is good for theory and for $2\times2$, $3\times3$. In practice matrices are inverted (or, better, systems are solved) by **Gaussian elimination** (eliminacja Gaussa) with **partial pivoting** (częściowy wybór elementu głównego).
+
+**Orthogonal matrices** (macierze ortogonalne) satisfy $Q^\top Q = I$: their columns are orthonormal, they keep lengths and angles, and $Q^{-1} = Q^\top$. From $\det(Q^\top Q) = (\det Q)^2 = 1$ we get $\det Q = \pm 1$: $+1$ is a rotation, $-1$ includes a reflection.
+
+**Condition number** (współczynnik uwarunkowania) $\kappa(A) = \lVert A\rVert\,\lVert A^{-1}\rVert$ measures how much relative errors in the data can be amplified in the solution. Rule of thumb: in double precision (about 16 digits) you lose about $\log_{10}\kappa$ digits.
+
+### In robotics
+
+- **Frame chains:** ${}_A r = C_{AB}\,{}_B r$ and $C_{AC} = C_{AB}C_{BC}$; the inner frame names cancel. A product in the wrong order is the most common kinematics bug.
+- **Rotations:** $C^\top C = I$ and $\det C = +1$. Inverting a rotation never needs a numeric inverse: $C^{-1} = C^\top$. Homogeneous transforms are inverted in closed form too (DECISIONS P4).
+- **Singularities:** a square Jacobian with $\det J = 0$ has lost a direction of motion; near it $J^{-1}$ has huge entries and the joint speeds explode (T2.2). For the 2R arm $\det J = l_1 l_2 \sin q_2$.
+- **Inertia:** the mass matrix $M(q)$ is symmetric and positive definite, so $\det M > 0$ always; rotating an inertia tensor, $C I C^\top$, keeps its determinant and eigenvalues.
+- **Numerics:** QR factorisation (Gram–Schmidt or Householder) is how least-squares IK and calibration are solved stably.
+
+### Common mistakes
+
+1. **Assuming $AB = BA$.** Rotations about different axes do not commute; $R_z R_x \ne R_x R_z$.
+2. **$(AB)^\top = A^\top B^\top$.** Wrong: the order reverses, $(AB)^\top = B^\top A^\top$.
+3. **Forgetting the sign pattern** $(-1)^{i+j}$ in cofactors, or forgetting to **transpose** the cofactor matrix to get the adjugate.
+4. **$\det(2A) = 2\det A$.** Wrong for $n > 1$: $\det(2A) = 2^n \det A$.
+5. **"$\det = \pm1$ means orthogonal."** $\operatorname{diag}(2, 0.5)$ has $\det = 1$ and is not orthogonal.
+6. **Testing singularity with a fixed threshold** like `abs(det) < 1e-12`. The determinant scales like $\lVert A\rVert^n$; a well-conditioned matrix $10^{-6}I_3$ has $\det = 10^{-18}$. Use a relative test or, better, the condition number.
+7. **Computing `inv(A) @ b`** to solve $Ax = b$. `np.linalg.solve(A, b)` is faster and more accurate.
+
+## Worked example
+
+$A = \begin{bmatrix}0&-1\\1&0\end{bmatrix}$ (rotation by 90°) and $B = \begin{bmatrix}1&0\\0&2\end{bmatrix}$ (stretch y by 2), as in task L1.
+
+1. **$AB$, entry by entry:**
+   - $(1,1)$: row $(0, -1)$ · column $(1, 0)$ $= 0$
+   - $(1,2)$: $(0, -1)\cdot(0, 2) = -2$
+   - $(2,1)$: $(1, 0)\cdot(1, 0) = 1$
+   - $(2,2)$: $(1, 0)\cdot(0, 2) = 0$
+
+   so $AB = \begin{bmatrix}0&-2\\1&0\end{bmatrix}$. In the same way $BA = \begin{bmatrix}0&-1\\2&0\end{bmatrix}$.
+2. **Geometry.** Follow the unit square. $AB$ stretches it to $[0,1]\times[0,2]$ first, then turns it: the corner $(1,1)$ goes to $(1,2)$ and then to $(-2, 1)$. $BA$ turns first: $(1, 1)$ goes to $(-1, 1)$, then the stretch gives $(-1, 2)$. Different corners, so $AB \neq BA$. The commutator is $AB - BA = \begin{bmatrix}0&-1\\-1&0\end{bmatrix}$.
+3. **Determinants.** $\det A = 0\cdot0 - (-1)\cdot 1 = 1$ (a rotation keeps areas), $\det B = 2$, and $\det(AB) = 0\cdot 0 - (-2)\cdot 1 = 2 = \det A\,\det B$. Both products double the area, even though they are different maps.
+4. **Inverse by the $2\times2$ formula.** $(AB)^{-1} = \dfrac12\begin{bmatrix}0&2\\-1&0\end{bmatrix} = \begin{bmatrix}0&1\\-0.5&0\end{bmatrix}$. Check: $\begin{bmatrix}0&-2\\1&0\end{bmatrix}\begin{bmatrix}0&1\\-0.5&0\end{bmatrix} = \begin{bmatrix}1&0\\0&1\end{bmatrix}$. It also equals $B^{-1}A^{-1} = \operatorname{diag}(1, 0.5)\,A^\top$ (the order reverses).
+5. **A $3\times3$ determinant by cofactors.** For $M = \begin{bmatrix}2&1&0\\0&3&0\\1&0&1\end{bmatrix}$ expand along row 2, which has a single non-zero entry: $\det M = (+1)\cdot 3\cdot\det\begin{bmatrix}2&0\\1&1\end{bmatrix} = 3\cdot 2 = 6$.
+6. **Conditioning.** For $\begin{bmatrix}1&1\\1&1+10^{-10}\end{bmatrix}$ the determinant is $10^{-10}$ and $\kappa \approx 4\cdot 10^{10}$. Changing $b$ in the 11th digit can change $x$ in the first digit: expect about 6 correct digits, not 16.

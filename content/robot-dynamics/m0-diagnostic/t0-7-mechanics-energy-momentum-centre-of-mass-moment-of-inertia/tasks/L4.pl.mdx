@@ -1,0 +1,26 @@
+# L4: Tensor bezwładności ciała złożonego
+
+Człon robota rzadko jest jedną prostą bryłą. Tutaj to prostopadłościan (obudowa) i dwa walce (silnik i rura). W pliku URDF trzeba podać jedną masę, jeden środek masy i jeden tensor bezwładności $3\times3$ względem tego środka masy. Zbuduj je z części.
+
+**Części.** Każda część to słownik `{"m": masa, "I": tensor względem własnego środka masy we własnym układzie, "C": obrót 3×3, "p": położenie środka masy}`. `C` przelicza współrzędne części na współrzędne ciała, a `p` jest podane we współrzędnych ciała.
+
+**Przepis.**
+
+1. Masa całkowita $m = \sum m_k$ i środek masy $c = \sum m_k p_k / m$.
+2. Obróć każdy tensor do układu ciała: $\Theta_k = C_k\, I_k\, C_k^\top$.
+3. Przesuń każdy do $c$ twierdzeniem Steinera w 3D, $d_k = p_k - c$:
+   $$\Theta_c = \sum_k \Theta_k + m_k\,(d_k^\top d_k\, E - d_k d_k^\top).$$
+
+**Bryły podstawowe** (względem środka masy, własne osie): prostopadłościan o bokach $a, b, c$ wzdłuż x, y, z: $\tfrac{m}{12}\mathrm{diag}(b^2 + c^2,\ a^2 + c^2,\ a^2 + b^2)$; pełny walec o promieniu $r$ i wysokości $h$ wzdłuż z: $\mathrm{diag}\big(\tfrac{m}{12}(3r^2 + h^2),\ \tfrac{m}{12}(3r^2 + h^2),\ \tfrac12 m r^2\big)$.
+
+**Sprawdzenie metodą Monte Carlo.** Wylosuj `n` punktów jednostajnie w prostopadłościanie, nadaj każdemu masę $m/n$ i zsumuj $\frac{m}{n}\sum_i (x_i^\top x_i\, E - x_i x_i^\top)$. Użyj podanego `rng` (`rng.random` lub `rng.uniform`), aby eksperyment był powtarzalny.
+
+Zaimplementuj:
+
+- `box_inertia(m, a, b, c)`, `cylinder_inertia(m, r, h)`.
+- `rotate_inertia(I, C)`: $C I C^\top$.
+- `parallel_axis_3d(I_c, m, d)`: $I_c + m(d^\top d\, E - d d^\top)$.
+- `composite_inertia(parts)`: zwraca `(m_total, com, I_about_com)`.
+- `mc_inertia_box(m, dims, C, p, n, rng)`: tensor metodą Monte Carlo względem **początku układu ciała** dla prostopadłościanu o bokach `dims`, orientacji `C` i środku `p`.
+
+**Co jest testowane:** bryły podstawowe, prostopadłościan obrócony o 90° i 45° (pojawiają się momenty dewiacyjne, wartości własne się nie zmieniają), twierdzenie Steinera w 3D dla masy punktowej, dziesięć losowych ciał „prostopadłościan + dwa walce” porównanych z niezależnym obliczeniem do 1e-10, symetria, dodatnia określoność i nierówność trójkąta dla głównych momentów bezwładności, to, że obrót każdej części o R daje $R\,\Theta\,R^\top$, oraz estymata Monte Carlo w granicach 2 % z identycznym wynikiem dla tego samego ziarna.

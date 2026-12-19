@@ -1,0 +1,224 @@
+{
+  "id": "rd.m0.t0-7",
+  "code": "T0.7",
+  "slug": "mechanics-energy-momentum-centre-of-mass-moment-of-inertia",
+  "file_slug": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia",
+  "module_id": "rd.m0",
+  "order": 7,
+  "title": "Mechanics: energy, momentum, centre of mass, moment of inertia",
+  "minutes": 90,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "Newton's laws, kinetic and potential energy, work and power, linear and angular momentum, the centre of mass of point masses and simple bodies, the moment of inertia of rods, discs and boxes, the parallel-axis theorem, and torque τ = r × F."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can compute the centre of mass and the moment of inertia of simple shapes, using the parallel-axis theorem.",
+      "verified_by": [
+        "task:rd.m0.t0-7.L1",
+        "task:rd.m0.t0-7.L2"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can use energy conservation to find speeds, e.g. of a pendulum at the bottom of its swing.",
+      "verified_by": [
+        "task:rd.m0.t0-7.L3"
+      ]
+    },
+    {
+      "id": "ac3",
+      "text": "You can compute the torque of a force about a point and the static torque at a joint that holds a load.",
+      "verified_by": [
+        "quiz:rd.m0.t0-7.q3"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m0.t0-7.q1",
+        "prompt": "A uniform rod of mass 2 kg and length 1 m rotates about one of its ends at 3 rad/s. What is its kinetic energy, in J?",
+        "explanation": "About its end the rod has I = mL²/3 = 2/3 kg·m² (not mL²/12, which is about the centre). T = ½·I·ω² = ½·(2/3)·9 = 3 J.",
+        "status": "ready",
+        "source_text": "What is the kinetic energy, in J, of 2 kg moving at 3 m/s? Answer: 9.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 3,
+        "tolerance": 0.01,
+        "unit": "J"
+      },
+      {
+        "id": "rd.m0.t0-7.q2",
+        "prompt": "A solid disc (m = 2 kg, r = 0.5 m) rotates about an axis perpendicular to the disc that passes through a point on its rim. What is its moment of inertia, in kg·m²?",
+        "explanation": "About its centre I_C = ½mr² = 0.25 kg·m². The rim is d = r = 0.5 m away, so by the parallel-axis (Steiner) theorem I = I_C + md² = 0.25 + 2·0.25 = 0.75 kg·m².",
+        "status": "ready",
+        "source_text": "Give the moment of inertia of a thin ring (mass m, radius r) about its axis. Answer: mr².",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 0.75,
+        "tolerance": 0.001,
+        "unit": "kg·m²"
+      },
+      {
+        "id": "rd.m0.t0-7.q3",
+        "prompt": "A force F = (0, 0, −20) N acts at the point r = (0.3, 0.4, 0) m. What is its torque τ = r × F about the origin?",
+        "explanation": "τ = (r_y F_z − r_z F_y, r_z F_x − r_x F_z, r_x F_y − r_y F_x) = (0.4·(−20) − 0, 0 − 0.3·(−20), 0 − 0) = (−8, 6, 0) N·m. A weight hanging off a horizontal arm loads both horizontal joint axes.",
+        "status": "ready",
+        "source_text": "Give the torque about the origin of F = (0, 10, 0) N applied at r = (0.5, 0, 0) m. Answer: (0, 0, 5) N·m.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          -8,
+          6,
+          0
+        ],
+        "tolerance": 0.001,
+        "unit": "N·m",
+        "answer_labels": [
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      {
+        "id": "rd.m0.t0-7.q4",
+        "prompt": "A point-mass pendulum of length 1 m is released from rest at 60° from the vertical (g = 9.81 m/s²). What is its speed at the bottom of the swing?",
+        "explanation": "The mass drops h = l(1 − cos 60°) = 0.5 m. Energy conservation ½mv² = mgh gives v = √(2·9.81·0.5) = √9.81 ≈ 3.132 m/s; the mass m cancels.",
+        "status": "ready",
+        "source_text": "A 1 kg ball falls 5 m from rest (g = 9.81). What is its speed just before impact? Answer: √(2·9.81·5) ≈ 9.90 m/s.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 3.13209195,
+        "tolerance": 0.01,
+        "unit": "m/s"
+      },
+      {
+        "id": "rd.m0.t0-7.q5",
+        "prompt": "True or false: when a spinning skater pulls in her arms, both her angular momentum and her rotational kinetic energy stay constant.",
+        "explanation": "Without external torque L = Iω stays constant, so a smaller I means a larger ω. The kinetic energy ½Iω² = L²/(2I) then grows: her muscles do work pulling the arms in.",
+        "status": "ready",
+        "source_text": "True or false: without external torques, angular momentum is conserved even when the body changes shape. Answer: true.",
+        "difficulty": "mid",
+        "type": "truefalse",
+        "answer": false
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m0.t0-7.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Centre of mass of two masses",
+      "statement": "Compute the centre of mass of a 2 kg mass at (1, 0) m and a 1 kg mass at (0, 3) m.",
+      "reference_answer": "(2/3, 1)",
+      "reference_value": [
+        0.66666667,
+        1
+      ],
+      "hints": [
+        "With masses m of shape (N,) and positions r of shape (N, d), m @ r is the mass-weighted sum of positions, shape (d,).",
+        "Check the total mass before dividing, and raise ValueError when it is not positive.",
+        "The CoM velocity is the total momentum divided by the total mass."
+      ],
+      "files": {
+        "statement_mdx": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L1.mdx",
+        "starter": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L1_starter.py",
+        "tests_visible": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L1_tests_visible.py",
+        "tests_hidden": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L1_tests_hidden.py",
+        "solution": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-7.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Rod inertia two ways",
+      "statement": "Compute the moment of inertia of a uniform rod about its centre and about its end, both by integration and with the parallel-axis theorem.",
+      "hints": [
+        "Slice centres: x = (np.arange(n) + 0.5) * L / n; each slice has mass m / n.",
+        "With n = 1 the whole rod is one point at L/2, so about the end you get mL²/4, not mL²/3. That is what the test expects.",
+        "Steiner from the centre to the end: d = L/2, so mL²/12 + m(L/2)² = mL²/3."
+      ],
+      "files": {
+        "statement_mdx": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L2.mdx",
+        "starter": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L2_starter.py",
+        "tests_visible": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L2_tests_visible.py",
+        "tests_hidden": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L2_tests_hidden.py",
+        "solution": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-7.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Pendulum speed and tension",
+      "statement": "A pendulum (point mass m, length l) is released from 60°. Find the speed and the rod tension at the bottom, then check both with a simulation.",
+      "hints": [
+        "Write the state as s = (θ, ω) with ṡ = (ω, −(g/l) sin θ) and take RK4 steps on s.",
+        "Inside the step where θ changes sign, a = θ_k / (θ_k − θ_k+1) is the fraction of the step to θ = 0; interpolate ω with the same a.",
+        "Double pendulum: p2 = p1 + l2(sin θ2, −cos θ2), so v2 = v1 + l2 ω2 (cos θ2, sin θ2); expanding |v2|² gives the cos(θ1 − θ2) coupling term."
+      ],
+      "files": {
+        "statement_mdx": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L3.mdx",
+        "starter": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L3_starter.py",
+        "tests_visible": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L3_tests_visible.py",
+        "tests_hidden": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L3_tests_hidden.py",
+        "solution": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m0.t0-7.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Composite inertia tensor",
+      "statement": "Compute the full 3×3 inertia tensor of a composite body (a box plus two cylinders) about its centre of mass by combining the parts with the parallel-axis theorem, and verify it with Monte-Carlo integration.",
+      "hints": [
+        "Rotate first (C I Cᵀ), then shift with d = p − com, where com is the CoM of the whole body, not the origin.",
+        "parallel_axis_3d: m * ((d @ d) * np.eye(3) − np.outer(d, d)).",
+        "Monte Carlo: u = (rng.random((n, 3)) − 0.5) * dims, x = p + u @ C.T, then (m/n) * (sum of |x|² · E − x.T @ x)."
+      ],
+      "files": {
+        "statement_mdx": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L4.mdx",
+        "starter": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L4_starter.py",
+        "tests_visible": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L4_tests_visible.py",
+        "tests_hidden": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L4_tests_hidden.py",
+        "solution": "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "MIT 8.01SC Classical Mechanics (OCW)",
+      "url": "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/",
+      "note": "energy, momentum, rotation and moment of inertia with worked problems"
+    },
+    {
+      "title": "Wikipedia: List of moments of inertia",
+      "url": "https://en.wikipedia.org/wiki/List_of_moments_of_inertia",
+      "note": "rods, discs, rings, boxes and cylinders, including 3D tensors"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+      "note": "Ch. 8.2: rigid-body dynamics, inertia matrix"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 8 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

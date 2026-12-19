@@ -1,0 +1,13 @@
+# L4: Minimum-norm solution and a null-space objective
+
+A $3\times7$ system $Ax = b$ (3 task equations, 7 joints) has infinitely many solutions. Build the tools that a redundant-arm controller uses (T2.4), with the pseudo-inverse made from the SVD yourself: `np.linalg.pinv` and `lstsq` are blocked; `np.linalg.svd` is allowed.
+
+- `pinv_svd(A, rtol=1e-10)`: $A^+ = V\Sigma^+U^\top$ inverting only $\sigma_i > $ `rtol`$\cdot\sigma_1$. The cut-off matters: near a singularity $1/\sigma_{\min}$ is huge.
+- `min_norm_solution(A, b, rtol)`: $x = A^+b$.
+- `null_projector(A, rtol)`: $P = I - A^+A$.
+- `closest_solution(A, b, x_pref, rtol)`: $x = A^+b + (I - A^+A)\,x_{\text{pref}}$, the solution of $Ax = b$ closest to a preferred posture.
+- `weighted_secondary(A, b, c, w, rtol)`: minimise $\sum_i w_i (x_i - c_i)^2$ subject to $Ax = b$ (for example: stay near joint centres $c$, with larger $w_i$ for joints close to their limits). Use an orthonormal null-space basis $Z$ from the SVD, write $x = A^+b + Zy$ and solve $(Z^\top W Z)\,y = Z^\top W (c - A^+b)$.
+
+Verify that $Ax = b$ still holds and that the secondary objective improves.
+
+**What is tested:** 20 random $3\times7$ systems: $Ax = b$, agreement with `np.linalg.pinv`, $Px = 0$; projector properties (symmetric, idempotent, $AP = 0$, trace $= n - r$) including a rank-deficient $4\times4$; a consistent rank-2 system (where $A^\top(AA^\top)^{-1}$ breaks down); a numerically dependent row with an inconsistent right-hand side: with `rtol=1e-8` $\lVert x\rVert < 10$ and the residual $\le 10^{-3}$, with `rtol=1e-20` $\lVert x\rVert > 10^6$ (so `rtol` must really be used); `closest_solution` keeps $Ax = b$, improves $\lVert x - x_{\text{pref}}\rVert$ and equals the KKT optimum; `weighted_secondary` against the KKT system on 20 cases and the square full-rank case; the zero matrix.

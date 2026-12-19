@@ -1,0 +1,11 @@
+# L2: Cofactor determinant and adjugate inverse
+
+Implement, for $3\times3$ matrices and without `np.linalg` (`det`, `inv`, `solve`, `pinv`, `slogdet` and `lstsq` are blocked while your code runs):
+
+- `det3(A)`: cofactor expansion along the first row, $\det A = \sum_j (-1)^{j} A_{0j} M_{0j}$ (0-based).
+- `adjugate3(A)`: the transpose of the cofactor matrix. It is defined for singular matrices too, and $A\,\operatorname{adj}A = \det A\cdot I$ always holds.
+- `inv3(A, rtol=1e-12)`: $\operatorname{adj}A / \det A$. Raise `ValueError` when $|\det A| \le$ `rtol`$\cdot(\max|A_{ij}|)^3$. The threshold must be **relative**: $10^{-6}\,\operatorname{diag}(1,2,3)$ is tiny but perfectly invertible, while $10^{-8}$ times a rank-2 matrix is singular.
+
+Then compare both with numpy on random matrices.
+
+**What is tested:** the quick-check matrix ($\det = 6$), $\det I = 1$, the singular matrix $[[1,2,3],[4,5,6],[7,8,9]]$ and its adjugate; 300 random matrices over three orders of magnitude against `np.linalg.det` / `inv`, with `np.linalg` blocked; $A\operatorname{adj}A = \operatorname{adj}A\,A = \det A\cdot I$ including rank-2 matrices; $\det(XY) = \det X\det Y$, $\det X^\top = \det X$, $\det(2X) = 8\det X$, sign flip on a row swap; rotation ($\det = 1$, inverse = transpose) and reflection ($\det = -1$); `ValueError` for four (numerically) singular matrices and none for a tiny well-conditioned one.

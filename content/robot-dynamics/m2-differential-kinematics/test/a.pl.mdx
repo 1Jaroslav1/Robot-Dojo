@@ -1,0 +1,17 @@
+# Test (a): Jakobian wyznaczony ręcznie dla nowego ramienia
+
+Ramię SCARA ma dwa przeguby obrotowe wokół osi pionowej i trzeci przegub pryzmatyczny, który przesuwa narzędzie **w dół**. Przy długościach członów $l_1 = 0.4$ m i $l_2 = 0.3$ m położenie narzędzia to
+
+$$
+x = l_1 \cos q_1 + l_2 \cos(q_1 + q_2), \quad y = l_1 \sin q_1 + l_2 \sin(q_1 + q_2), \quad z = h_0 - q_3 .
+$$
+
+Układ narzędzia obraca się wokół $e_z$ o kąt $q_1 + q_2$.
+
+W $q = (30°, 60°, 0.1\ \text{m})$:
+
+1. Zapisz jakobian geometryczny 6×3 $J = [J_P; J_R]$ (układ świata). Ustaw `J_ANSWER` na niego jako listę 6 wierszy.
+2. Dla prędkości przegubów $\dot q = (1\ \text{rad/s}, -1\ \text{rad/s}, 0.5\ \text{m/s})$ ustaw `TWIST_ANSWER` na skręt (twist) efektora końcowego $(v_x, v_y, v_z, \omega_x, \omega_y, \omega_z)$.
+3. Ustaw `RANK_ANSWER` na rząd $J$ w tej konfiguracji.
+
+Liczby są oceniane z tolerancją $10^{-3}$. Oblicz je ręcznie; model robota nie jest udostępniony.

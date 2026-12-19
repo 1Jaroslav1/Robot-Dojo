@@ -1,0 +1,28 @@
+Feet in contact cannot move, so their velocities give the contact constraint $J_c u = 0$. Build the foot positions of a planar quadruped and the stacked contact Jacobian of the feet in stance.
+
+### Model
+
+A planar quadruped seen from the side, moving in the x–z plane (x forward, z up, gravity $-z$).
+
+- Generalised coordinates (11): $q = (x, z, \theta, \alpha_0, \beta_0, \alpha_1, \beta_1, \alpha_2, \beta_2, \alpha_3, \beta_3)$, legs ordered LF, RF, LH, RH. Velocities $u = \dot q$.
+- $\theta$ is the base angle, counter-clockwise in the drawing (x right, z up), so a positive $\theta$ lifts the nose. $R(\theta) = \begin{bmatrix}\cos\theta & -\sin\theta\\ \sin\theta & \cos\theta\end{bmatrix}$ acts on $(x, z)$ vectors.
+- Leg $i$ has its hip at body-frame point $h_i$ (`model["hips"][i]`), a thigh of length $l_1$ and a shank of length $l_2$. Joint angles are relative: thigh at absolute angle $\varphi_1 = \theta + \alpha_i$, shank at $\varphi_2 = \theta + \alpha_i + \beta_i$, where angle 0 points straight down and $d(\varphi) = (\sin\varphi, -\cos\varphi)$.
+- Foot position: $p_i = (x, z) + R(\theta)\,h_i + l_1\, d(\varphi_1) + l_2\, d(\varphi_2)$.
+
+### Your function
+
+```python
+def foot_positions(q, model):
+    """(4, 2) array of world foot positions (x, z), legs LF, RF, LH, RH."""
+
+def contact_jacobian(q, model, stance=(0, 1, 2, 3)):
+    """(2*len(stance), 11) Jacobian: rows [x, z] of each stance foot, in the order given."""
+```
+
+`model = {"hips": [(hx, hz), ...4], "l1": ..., "l2": ...}`.
+
+### What the tests check
+
+- Foot positions at the nominal pose and at a random pose.
+- Every column of the Jacobian against central finite differences of `foot_positions`.
+- Shape, row order for a partial stance (for example only LF and RH), and that each foot only depends on the base and its own two joints.

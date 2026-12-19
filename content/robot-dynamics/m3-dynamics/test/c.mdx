@@ -1,0 +1,14 @@
+# (c) Pick and justify an integrator for a stiff case
+
+A robot foot is modelled as a mass $m = 1$ kg on a very stiff contact spring, $k = 10^4$ N/m, with light damping $c = 2$ N·s/m:
+
+$$m\ddot x + c\dot x + kx = 0.$$
+
+The physics engine must run at a fixed step $h = 0.05$ s to share a clock with a slow planner.
+
+1. **Pick** an integrator for this step size and **justify** the choice in 4–6 sentences. Address: the natural frequency and the value of $\omega h$; what explicit Euler, semi-implicit (symplectic) Euler and RK4 do at this $\omega h$ (each has a stability limit); what an implicit method costs per step for this linear system; and what accuracy you give up.
+2. **Back it with code:**
+   - `implicit_euler_step(x, v, dt, m, k, c)`: one backward (implicit) Euler step. Because the system is linear, solve the update in closed form: $v^+ = v + h(-kx^+ - cv^+)/m$, $x^+ = x + hv^+$.
+   - `choose_integrator()`: return the name of your choice as a short string, e.g. `"implicit-euler"`.
+
+The hidden tests only check that the code runs, matches a backward-Euler step, and stays bounded at this step size. Your written justification is graded with the rubric.

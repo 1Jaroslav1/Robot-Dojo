@@ -1,0 +1,470 @@
+{
+  "id": "rd.m0",
+  "slug": "m0-diagnostic",
+  "number": 0,
+  "kind": "diagnostic",
+  "title": "Diagnostic and math refresher",
+  "estimated_hours": 12,
+  "topics": [
+    "t0-1-vectors-dot-and-cross-product-skew-symmetric-matrices",
+    "t0-2-matrices-products-inverse-determinant",
+    "t0-3-linear-systems-rank-null-space-least-squares",
+    "t0-4-eigenvalues-eigenvectors-and-the-svd",
+    "t0-5-derivatives-chain-rule-gradients-and-jacobians-of-functions",
+    "t0-6-ordinary-differential-equations-and-numerical-integration",
+    "t0-7-mechanics-energy-momentum-centre-of-mass-moment-of-inertia",
+    "t0-8-numpy-for-robotics-arrays-broadcasting-linalg-vectorisation-random-seeds"
+  ],
+  "project": {
+    "id": "rd.m0.project",
+    "title": "Project 0: NumPy robotics toolkit (optional)",
+    "statement": "Build a small module `rd.toolkit` with tested helpers that later modules reuse: `skew` and `unskew` (also batched), `is_rotation(C, tol)`, `rank`, `null_space` and `condition_number` based on the SVD, `lstsq_fit` (minimum-norm least squares), and `integrate(f, x0, t, method)` with explicit Euler and RK4 on any time grid. It is graded by hidden tests; numpy's matrix_rank, pinv, lstsq, cond and inv are disabled while the SVD helpers run.",
+    "pass_criteria": [
+      {
+        "id": "pc1",
+        "text": "All hidden tests pass, including edge cases: rank-deficient and near-singular matrices, and a reflection with det = −1 that `is_rotation` must reject",
+        "metrics": []
+      },
+      {
+        "id": "pc2",
+        "text": "RK4 shows 4th-order convergence on ẋ = −x: the error ratio is about 16 when dt is halved",
+        "metrics": [
+          {
+            "name": "rk4_error_ratio_when_halving_dt",
+            "comparator": "within",
+            "value": 16,
+            "tolerance": 2
+          }
+        ]
+      },
+      {
+        "id": "pc3",
+        "text": "`skew`, `is_rotation` and the SVD helpers contain no Python loops over array elements",
+        "metrics": []
+      }
+    ],
+    "widget": null,
+    "files": {
+      "statement_mdx": "project/statement.mdx",
+      "starters": [
+        "project/starter_1_linalg.py",
+        "project/starter_2_integrate.py"
+      ],
+      "tests_hidden": "project/tests_hidden.py",
+      "solution": "project/solution.py"
+    },
+    "status": "ready"
+  },
+  "test": {
+    "id": "rd.m0.test",
+    "duration_minutes": 60,
+    "pass_threshold": 0.8,
+    "quick_questions": {
+      "count": 12,
+      "from_pools": [
+        "rd.m0.t0-1",
+        "rd.m0.t0-2",
+        "rd.m0.t0-3",
+        "rd.m0.t0-4",
+        "rd.m0.t0-5",
+        "rd.m0.t0-6",
+        "rd.m0.t0-7",
+        "rd.m0.t0-8"
+      ],
+      "randomised": true
+    },
+    "graded_tasks": [
+      {
+        "id": "rd.m0.test.a",
+        "label": "a",
+        "statement": "Implement null_space(A, tol) with the SVD, write the 2×3 Jacobian of a planar 3R arm by hand and return its self-motion directions. It is graded by hidden tests on rank-deficient and near-singular matrices, the skew matrix [w]×, and the singular stretched arm.",
+        "grading": "hidden-tests",
+        "rubric": [
+          "Null-space basis is orthonormal, has n − rank columns and satisfies A·N = 0 for rank-deficient, full-rank and zero matrices",
+          "Tolerance rule: singular values ≤ tol count as zero, default max(m, n)·ε·σ_max",
+          "Hand-derived 3R Jacobian matches central differences",
+          "Moving along the self-motion direction changes the hand position only to second order; the stretched arm has a 2-D null space"
+        ],
+        "files": {
+          "statement_mdx": "test/a.mdx",
+          "starter": "test/a_starter.py",
+          "tests_visible": "test/a_tests_visible.py",
+          "tests_hidden": "test/a_tests_hidden.py",
+          "solution": "test/a_solution.py"
+        },
+        "status": "ready"
+      },
+      {
+        "id": "rd.m0.test.b",
+        "label": "b",
+        "statement": "Integrate a damped pendulum with RK4 (θ₀ = 2.5 rad), return the energy at t = 5 s, check the energy balance with the dissipated work and show the error order. It is graded by hidden tests.",
+        "grading": "hidden-tests",
+        "rubric": [
+          "Energy and right-hand side correct, energy rate equals −cω² by the chain rule",
+          "E(5 s) correct to 1e-8 J with 2000 RK4 steps",
+          "E(0) − E(T) − W(T) = 0 to 1e-8, energy conserved without damping",
+          "Observed order from E_n, E_2n, E_4n between 3.6 and 4.4"
+        ],
+        "files": {
+          "statement_mdx": "test/b.mdx",
+          "starter": "test/b_starter.py",
+          "tests_visible": "test/b_tests_visible.py",
+          "tests_hidden": "test/b_tests_hidden.py",
+          "solution": "test/b_solution.py"
+        },
+        "status": "ready"
+      },
+      {
+        "id": "rd.m0.test.c",
+        "label": "c",
+        "statement": "Compute the inertia tensor of a composite robot link (tilted box, two cylinders, payload point) about its centre of mass, its principal moments and axes, and its kinetic energy. It is graded by hidden tests.",
+        "grading": "hidden-tests",
+        "rubric": [
+          "Each part rotated with C·I·Cᵀ and shifted with the 3D parallel-axis theorem to the composite centre of mass",
+          "Matches a 200-point cloud and transforms as R·I·Rᵀ under a rotation of the whole link",
+          "Principal moments ascending and positive, axes orthonormal and right-handed",
+          "Kinetic energy ½m|v|² + ½ωᵀIω matches the point-cloud sum"
+        ],
+        "files": {
+          "statement_mdx": "test/c.mdx",
+          "starter": "test/c_starter.py",
+          "tests_visible": "test/c_tests_visible.py",
+          "tests_hidden": "test/c_tests_hidden.py",
+          "solution": "test/c_solution.py"
+        },
+        "status": "ready"
+      }
+    ]
+  },
+  "diagnostic": {
+    "id": "rd.m0.diagnostic",
+    "duration_minutes": 30,
+    "pass_threshold": 0.7,
+    "on_fail": "If you score below 70%, the site points you to refresher links and to the matching refresher topics.",
+    "questions": [
+      {
+        "id": "rd.m0.diagnostic.q1",
+        "prompt": "Compute A·B for A = [[1, 2, 0], [0, 1, 0], [0, 0, 2]] and B = [[1, 0, 1], [0, 1, 0], [1, 0, 0]]. Enter the 9 entries row by row.",
+        "explanation": "Entry (i, j) is row i of A times column j of B. Row 1 of A is (1, 2, 0): with column 1 of B (1, 0, 1) it gives 1, with column 2 (0, 1, 0) it gives 2, with column 3 (1, 0, 0) it gives 1. Row 3 (0, 0, 2) picks twice the third row of B: (2, 0, 0).",
+        "status": "ready",
+        "source_text": "Compute the product of a 3×3 matrix with a 3×3 matrix.",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          1,
+          2,
+          1,
+          0,
+          1,
+          0,
+          2,
+          0,
+          0
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "(1,1)",
+          "(1,2)",
+          "(1,3)",
+          "(2,1)",
+          "(2,2)",
+          "(2,3)",
+          "(3,1)",
+          "(3,2)",
+          "(3,3)"
+        ]
+      },
+      {
+        "id": "rd.m0.diagnostic.q2",
+        "prompt": "Find the eigenvalues of [[2, 0], [0, 3]] (smallest first).",
+        "explanation": "For a diagonal (or triangular) matrix the eigenvalues are the diagonal entries: det([[2 − λ, 0], [0, 3 − λ]]) = (2 − λ)(3 − λ) = 0.",
+        "status": "ready",
+        "source_text": "Find the eigenvalues of [[2,0],[0,3]].",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          2,
+          3
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "lambda_1",
+          "lambda_2"
+        ],
+        "alternatives": [
+          [
+            3,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "rd.m0.diagnostic.q3",
+        "prompt": "Give the singular values of the diagonal matrix diag(−3, 1), largest first.",
+        "explanation": "Singular values are never negative. For a diagonal matrix they are the absolute values of the diagonal entries, sorted: diag(−3, 1) = U·diag(3, 1)·Vᵀ with U = diag(−1, 1) and V = I.",
+        "status": "ready",
+        "source_text": "Compute the SVD of a diagonal matrix.",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          3,
+          1
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "sigma_1",
+          "sigma_2"
+        ]
+      },
+      {
+        "id": "rd.m0.diagnostic.q4",
+        "prompt": "What is the rank of the 2×3 matrix [[1, 2, 3], [2, 4, 6]]?",
+        "explanation": "The second row is twice the first, so only one row is linearly independent: rank 1.",
+        "status": "ready",
+        "source_text": "Find the rank of a 2×3 matrix.",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 1,
+        "tolerance": 0
+      },
+      {
+        "id": "rd.m0.diagnostic.q5",
+        "prompt": "Compute the determinant of [[4, 1], [2, 3]].",
+        "explanation": "det [[a, b], [c, d]] = a·d − b·c = 4·3 − 1·2 = 10.",
+        "status": "ready",
+        "source_text": "Compute the determinant of a 2×2 matrix.",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 10,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rd.m0.diagnostic.q6",
+        "prompt": "Solve ẋ = −2x with x(0) = 1.",
+        "explanation": "A linear first-order ODE ẋ = a·x has the solution x(t) = x(0)·e^(a·t). With a = −2 and x(0) = 1 the state decays as e^(−2t). The option 1 − 2t is only the first-order Taylor approximation.",
+        "status": "ready",
+        "source_text": "Solve ẋ = −2x with x(0) = 1.",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "x(t) = e^(−2t)",
+          "x(t) = e^(2t)",
+          "x(t) = 1 − 2t",
+          "x(t) = −2·e^(−2t)"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m0.diagnostic.q7",
+        "prompt": "For a = (a1, a2, a3), which matrix [a]× satisfies a × b = [a]×·b for every vector b?",
+        "explanation": "The first component of a × b is a2·b3 − a3·b2, so row 1 is (0, −a3, a2); rows 2 and 3 follow the same pattern. The second option is the transpose, which computes b × a = −(a × b).",
+        "status": "ready",
+        "source_text": "Write the cross product as a skew-symmetric matrix product.",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "[[0, −a3, a2], [a3, 0, −a1], [−a2, a1, 0]]",
+          "[[0, a3, −a2], [−a3, 0, a1], [a2, −a1, 0]]",
+          "[[a1, 0, 0], [0, a2, 0], [0, 0, a3]]",
+          "[[0, −a1, a2], [a1, 0, −a3], [−a2, a3, 0]]"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m0.diagnostic.q8",
+        "prompt": "Numpy broadcasting: implement center_columns(X), which subtracts each column's mean from X (shape (n, m)) without Python loops and without changing X.",
+        "explanation": "X.mean(axis=0) has shape (m,); numpy broadcasts it over all n rows, so X − X.mean(axis=0) returns a new centred array in one line.",
+        "status": "ready",
+        "source_text": "Write a numpy broadcasting exercise.",
+        "difficulty": "junior",
+        "type": "code",
+        "starter": "import numpy as np\n\n\ndef center_columns(X):\n    \"\"\"Return X (shape (n, m)) with each column's mean subtracted.\n\n    Use numpy broadcasting: no Python loops.\n    \"\"\"\n    raise NotImplementedError(\"subtract the column means using broadcasting\")\n",
+        "tests": "import numpy as np\n\n\ndef test_small_example():\n    X = np.array([[1.0, 2.0, 3.0], [3.0, 6.0, 9.0]])\n    close(center_columns(X), [[-1.0, -2.0, -3.0], [1.0, 2.0, 3.0]], 1e-9)\n\n\ndef test_random_columns_have_zero_mean():\n    rng = np.random.default_rng(0)\n    X = rng.normal(size=(50, 4)) + 7.0\n    Y = np.asarray(center_columns(X))\n    close(Y.mean(axis=0), np.zeros(4), 1e-9)\n    close(X - Y, np.broadcast_to(X.mean(axis=0), X.shape), 1e-9)\n\n\ndef test_input_not_modified():\n    X = np.array([[1.0, 2.0], [3.0, 4.0]])\n    center_columns(X)\n    close(X, [[1.0, 2.0], [3.0, 4.0]], 0.0)\n"
+      },
+      {
+        "id": "rd.m0.diagnostic.q9",
+        "prompt": "Numpy linalg.solve: implement solve_system(A, b), which returns x with A·x = b using np.linalg.solve (no explicit inverse).",
+        "explanation": "np.linalg.solve(A, b) factorises A once (LU) and is faster and more accurate than np.linalg.inv(A) @ b.",
+        "status": "ready",
+        "source_text": "Write a numpy `linalg.solve` exercise.",
+        "difficulty": "junior",
+        "type": "code",
+        "starter": "import numpy as np\n\n\ndef solve_system(A, b):\n    \"\"\"Return x such that A @ x = b. Use np.linalg.solve (do not invert A).\"\"\"\n    raise NotImplementedError(\"use np.linalg.solve\")\n",
+        "tests": "import numpy as np\n\n\ndef test_given_system():\n    A = np.array([[3.0, 1.0], [1.0, 2.0]])\n    b = np.array([9.0, 8.0])\n    close(solve_system(A, b), [2.0, 3.0], 1e-9)\n\n\ndef test_random_system_residual():\n    rng = np.random.default_rng(1)\n    A = rng.normal(size=(5, 5)) + 5.0 * np.eye(5)\n    b = rng.normal(size=5)\n    x = np.asarray(solve_system(A, b))\n    close(A @ x, b, 1e-9)\n"
+      },
+      {
+        "id": "rd.m0.diagnostic.q10",
+        "prompt": "Compute the time derivative of sin(q(t)).",
+        "explanation": "Chain rule: d/dt sin(q) = cos(q)·dq/dt. Forgetting the q̇ factor is the usual mistake; it matters for every joint-velocity term in robot kinematics.",
+        "status": "ready",
+        "source_text": "Compute the derivative of sin(q(t)).",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "cos(q(t))·q̇(t)",
+          "cos(q(t))",
+          "−cos(q(t))·q̇(t)",
+          "sin(q̇(t))"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m0.diagnostic.q11",
+        "prompt": "What is the kinetic energy of a point mass m moving with speed v?",
+        "explanation": "T = ½·m·v². m·g·h is potential energy, and ½·m·v has the wrong units (momentum-like, not energy).",
+        "status": "ready",
+        "source_text": "Calculate the kinetic energy of a point mass.",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "½·m·v²",
+          "m·v²",
+          "m·g·h",
+          "½·m·v"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m0.diagnostic.q12",
+        "prompt": "Compute the moment of inertia of a uniform rod (mass m, length L) about its end.",
+        "explanation": "About the centre it is mL²/12; the parallel-axis theorem adds m·(L/2)² = mL²/4, giving mL²/12 + mL²/4 = mL²/3.",
+        "status": "ready",
+        "source_text": "Compute the moment of inertia of a rod about its end, which is mL²/3.",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "mL²/3",
+          "mL²/12",
+          "mL²/2",
+          "mL²"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ],
+    "refreshers": [
+      {
+        "id": "linear-algebra",
+        "title": "Linear algebra",
+        "question_ids": [
+          "rd.m0.diagnostic.q1",
+          "rd.m0.diagnostic.q2",
+          "rd.m0.diagnostic.q3",
+          "rd.m0.diagnostic.q4",
+          "rd.m0.diagnostic.q5"
+        ],
+        "topics": [
+          "rd.m0.t0-2",
+          "rd.m0.t0-3",
+          "rd.m0.t0-4"
+        ],
+        "links": [
+          {
+            "title": "MIT 18.06SC Linear Algebra (OCW)",
+            "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/",
+            "note": "matrices, rank, eigenvalues, SVD"
+          },
+          {
+            "title": "3Blue1Brown: Essence of linear algebra",
+            "url": "https://www.3blue1brown.com/topics/linear-algebra",
+            "note": "geometric intuition"
+          }
+        ]
+      },
+      {
+        "id": "vectors",
+        "title": "Vectors and cross products",
+        "question_ids": [
+          "rd.m0.diagnostic.q7"
+        ],
+        "topics": [
+          "rd.m0.t0-1"
+        ],
+        "links": [
+          {
+            "title": "Lynch & Park, Modern Robotics, Appendix and Chapter 3",
+            "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+            "note": "vectors, cross products, rotations"
+          },
+          {
+            "title": "3Blue1Brown: Essence of linear algebra",
+            "url": "https://www.3blue1brown.com/topics/linear-algebra",
+            "note": "geometric intuition"
+          }
+        ]
+      },
+      {
+        "id": "calculus-odes",
+        "title": "Calculus and ODEs",
+        "question_ids": [
+          "rd.m0.diagnostic.q6",
+          "rd.m0.diagnostic.q10"
+        ],
+        "topics": [
+          "rd.m0.t0-5",
+          "rd.m0.t0-6"
+        ],
+        "links": [
+          {
+            "title": "MIT 18.03SC Differential Equations (OCW)",
+            "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/",
+            "note": "first-order linear ODEs"
+          }
+        ]
+      },
+      {
+        "id": "mechanics",
+        "title": "Mechanics",
+        "question_ids": [
+          "rd.m0.diagnostic.q11",
+          "rd.m0.diagnostic.q12"
+        ],
+        "topics": [
+          "rd.m0.t0-7"
+        ],
+        "links": [
+          {
+            "title": "Lynch & Park, Modern Robotics, Appendix and Chapter 3",
+            "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+            "note": "vectors, cross products, rotations"
+          }
+        ]
+      },
+      {
+        "id": "numpy",
+        "title": "NumPy",
+        "question_ids": [
+          "rd.m0.diagnostic.q8",
+          "rd.m0.diagnostic.q9"
+        ],
+        "topics": [
+          "rd.m0.t0-8"
+        ],
+        "links": [
+          {
+            "title": "NumPy: the absolute basics for beginners",
+            "url": "https://numpy.org/doc/stable/user/absolute_beginners.html",
+            "note": "arrays, broadcasting, linalg.solve"
+          }
+        ]
+      }
+    ]
+  },
+  "notes": [
+    "plan heading: \"Diagnostic and math refresher (≈12 h)\"",
+    "q1: plan gives no matrices; author them",
+    "q3: plan gives no matrix; author it",
+    "q4: plan gives no matrix; author it",
+    "q5: plan gives no matrix; author it",
+    "q12: answer mL²/3 is in the plan; prompt reworded so it does not reveal it; distractors authored"
+  ]
+}

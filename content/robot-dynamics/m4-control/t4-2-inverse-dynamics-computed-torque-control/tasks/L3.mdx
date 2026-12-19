@@ -1,0 +1,9 @@
+### Robustness to payload and mass errors
+
+Real models are never exact. Here the controller uses masses scaled by $(1 + \delta)$ while the plant keeps the true ones.
+
+1. `ctc(...)`: your computed-torque controller from L2.
+2. `rms_sweep(simulate, deltas)`: the grader passes a function `simulate(delta)` that runs **your** `ctc` on the 3-DoF arm (1 s, $K_p = 100$, $K_d = 20$, a fast sinusoidal trajectory) with model masses scaled by $1 + \delta$, and returns `(t, q, q_d)` with shapes $(N,)$, $(N, 3)$, $(N, 3)$. Return an array with one tracking RMS per delta:
+   $\mathrm{rms} = \sqrt{\mathrm{mean}\big((q - q_d)^2\big)}$ over all samples and joints.
+
+**Hidden tests:** $\delta \in \{-20, -10, 0, 10, 20\}\,\%$. Your numbers must match the grader's; the RMS must be near zero for the exact model (below 3 mrad, only integration error), grow with $|\delta|$, be above 5 mrad at ±20 % and stay below 50 mrad. The plot shows RMS against $\delta$.

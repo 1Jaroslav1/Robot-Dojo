@@ -1,0 +1,9 @@
+# L2: Power iteration, deflation and the largest singular value
+
+Implement power iteration with a Rayleigh quotient and compare it with `np.linalg.eigh` (which, like `eig`, `eigvals`, `eigvalsh` and `svd`, is blocked while your code runs):
+
+- `power_iteration(A, tol=1e-10, max_iter=10000, seed=0)` → `(lam, v, iterations)`: the eigenpair of largest $|\lambda|$ of a symmetric $A$. Start from `np.random.default_rng(seed).normal(size=n)`; each step $w = Av$, $\lambda = v^\top w$, stop when $\lVert w - \lambda v\rVert \le$ `tol`$\cdot\max(1, |\lambda|)$, otherwise $v \leftarrow w/\lVert w\rVert$. Raise `RuntimeError` if `max_iter` is reached. Note the sign: for $\operatorname{diag}(-5, 1, 2)$ the answer is $-5$.
+- `top_k_eigs(A, k, ...)` → `(lams, V)`: the $k$ eigenpairs of largest $|\lambda|$ by **deflation** $A \leftarrow A - \lambda vv^\top$.
+- `sigma_max(J, ...)`: the largest singular value of any matrix, by power iteration on $J^\top J$. This is the long semi-axis of the manipulability ellipse.
+
+**What is tested:** ten random $6\times6$ SPD matrices against `eigh` (eigenvalue to $10^{-8}$ relative, eigenvector direction, unit norm, residual); a dominant **negative** eigenvalue; a 1 % gap ($\lambda_2/\lambda_1 = 0.99$) that must converge and take more than 100 steps; a $\pm3$ pair, which can never converge, must raise `RuntimeError` within 500 steps; the same seed gives the same result; top-3 of a $6\times6$ matrix with mixed signs; `sigma_max` of 20 random 2R Jacobians, a $3\times6$ and a $6\times3$ matrix against the SVD, and $\sqrt5$ for the stretched 2R arm.

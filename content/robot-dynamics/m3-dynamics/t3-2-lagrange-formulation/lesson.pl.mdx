@@ -1,0 +1,31 @@
+## Dlaczego to ważne
+
+Ramię Franka Panda kompensuje grawitację z częstotliwością 1 kHz: co milisekundę oblicza momenty, które utrzymują jego własne człony w bezruchu. Te momenty, a także człony bezwładności i Coriolisa potrzebne przy szybkiej trajektorii, wynikają wprost z równań Lagrange'a. Ten sam przepis daje równania ruchu wahadła odwróconego na wózku, wahadła podwójnego czy nogi robota kroczącego w fazie przenoszenia.
+
+## Koncepcja
+
+Zapisz energię kinetyczną $T(q,\dot q)$ i energię potencjalną $U(q)$ we współrzędnych uogólnionych $q$, utwórz lagranżjan (funkcję Lagrange'a) $L = T - U$ i zastosuj
+
+$$\frac{d}{dt}\frac{\partial L}{\partial \dot q} - \frac{\partial L}{\partial q} = \tau.$$
+
+Dla każdego robota $T = \tfrac12\dot q^\top M(q)\dot q$, więc wynik ma zawsze tę samą strukturę:
+
+$$M(q)\,\ddot q + b(q,\dot q) + g(q) = \tau + J^\top F_{ext}.$$
+
+Tutaj $M$ to symetryczna, dodatnio określona macierz mas (macierz bezwładności), $b$ zawiera człony Coriolisa i odśrodkowe (kwadratowe względem $\dot q$), a $g = \partial U/\partial q$. Siły zewnętrzne wchodzą do równań przez transpozycję jakobianu punktu, w którym działają.
+
+Dla pionowego ramienia 2R z masami punktowymi $m_1$ (w łokciu) i $m_2$ (na końcówce) oraz grawitacją skierowaną wzdłuż $-y$:
+
+$$M = \begin{pmatrix}(m_1+m_2)l_1^2 + m_2l_2^2 + 2m_2l_1l_2\cos q_2 & m_2l_2^2 + m_2l_1l_2\cos q_2\\ m_2l_2^2 + m_2l_1l_2\cos q_2 & m_2l_2^2\end{pmatrix}.$$
+
+## Przykład obliczeniowy
+
+Wahadło proste: masa $m$ na pręcie o długości $l$, kąt $q$ mierzony od pionu skierowanego w dół. Masa znajduje się w punkcie $(l\sin q,\ -l\cos q)$, zatem
+
+$$T = \tfrac12 m l^2\dot q^2,\qquad U = -m g l\cos q,\qquad L = \tfrac12 ml^2\dot q^2 + mgl\cos q.$$
+
+Wtedy $\partial L/\partial\dot q = ml^2\dot q$, jej pochodna po czasie to $ml^2\ddot q$, a $\partial L/\partial q = -mgl\sin q$. Równanie ruchu ma postać
+
+$$ml^2\ddot q + mgl\sin q = \tau.$$
+
+Dla $m = 2$ kg, $l = 0.5$ m i pręta w położeniu poziomym ($q = \pi/2$) utrzymanie bezruchu wymaga $\tau = 2\cdot 9.81\cdot 0.5 = 9.81$ N·m. Dla ramienia 2R z $m_1 = m_2 = 1$ kg, $l_1 = l_2 = 1$ m i $q_2 = 0$: $M = \begin{pmatrix}5 & 2\\ 2 & 1\end{pmatrix}$ kg·m².

@@ -1,0 +1,54 @@
+## Dlaczego to ważne
+
+Wycieranie, polerowanie, rysowanie i wkładanie kołka w otwór opisuje się na poziomie efektora końcowego, a nie przegubów. Sterowanie w przestrzeni operacyjnej (OSC, operational space control, Khatib) pozwala zapisać regulator bezpośrednio we współrzędnych zadania, a bezwładnością ramienia zajmuje się samo prawo sterowania; to podstawa regulatorów całego ciała (whole-body control) w robotach ANYmal i humanoidach. W ramieniu redundantnym, takim jak 7-DoF Franka, nadmiarowe przeguby mogą wtedy robić coś pożytecznego w przestrzeni zerowej (null space).
+
+## Koncepcja
+
+Niech $x = f(q)$ będą współrzędnymi zadania, $\dot x = J\dot q$ oraz $\ddot x = J\ddot q + \dot J\dot q$. Rzutowanie dynamiki przegubowej przez jakobian $J$ daje równania ruchu w przestrzeni zadania
+
+$$
+\Lambda\,\ddot x + \mu + p = F, \qquad \tau = J^\top F,
+$$
+
+gdzie
+
+$$
+\Lambda = \big(J M^{-1} J^\top\big)^{-1},\quad
+\mu = \Lambda\big(J M^{-1} b - \dot J\dot q\big),\quad
+p = \Lambda J M^{-1} g .
+$$
+
+$\Lambda$ to bezwładność, którą „czuje” efektor końcowy, gdy go pchasz; zależy od konfiguracji i od kierunku.
+
+**Regulator.** Wybierz zadane przyspieszenie w przestrzeni zadania i odwróć dynamikę zadania:
+
+$$
+\ddot x^* = \ddot x_d + K_d(\dot x_d - \dot x) + K_p(x_d - x), \qquad
+F = \Lambda\,\ddot x^* + \mu + p, \qquad \tau = J^\top F .
+$$
+
+Przy idealnym modelu układ zamknięty ma postać $\ddot e + K_d\dot e + K_p e = 0$ w przestrzeni zadania: te same wzmocnienia, ta sama odpowiedź w dowolnym miejscu przestrzeni roboczej.
+
+**Redundancja i przestrzeń zerowa.** Jeśli ramię ma więcej przegubów niż współrzędnych zadania, dodaj momenty, które nie zaburzają zadania:
+
+$$
+\tau = J^\top F + N^\top \tau_0, \qquad N^\top = I - J^\top \bar J^\top, \qquad \bar J = M^{-1}J^\top\Lambda .
+$$
+
+$\bar J$ to dynamicznie spójna odwrotność jakobianu i gwarantuje $J M^{-1} N^\top = 0$: żaden moment z przestrzeni zerowej nie przyspiesza efektora końcowego. Typowy $\tau_0 = K_q(q_{post} - q) - D_q\dot q$ przyciąga ramię do wygodnej postury. Ponieważ $J^\top p + N^\top g = g$, w typowej implementacji dodaje się pełne $g(q)$ i kompensuje grawitację w obu przestrzeniach.
+
+**Alternatywa: sterowanie kinematyczne.** Przelicz zadanie na wartości zadane w przegubach za pomocą $J^+$, a resztę zostaw sztywnemu regulatorowi PD w przegubach. Nie wymaga modelu dynamiki i jest odporne, ale pętla PD widzi pełną, zależną od konfiguracji bezwładność, więc szybkie lub dynamiczne ruchy są opóźnione.
+
+## Przykład obliczeniowy
+
+Ramię 2R z $l_1 = 0.6$ m, $l_2 = 0.4$ m w konfiguracji $q = (0, 90°)$ ma
+
+$$
+J = \begin{bmatrix} -0.4 & -0.4 \\ 0.6 & 0 \end{bmatrix}, \qquad
+M = \begin{bmatrix} 2 & 0.5 \\ 0.5 & 1 \end{bmatrix} \text{(dane)}.
+$$
+
+1. $M^{-1} = \frac{1}{1.75}\begin{bmatrix} 1 & -0.5 \\ -0.5 & 2\end{bmatrix}$.
+2. $J M^{-1} J^\top = \begin{bmatrix} 0.1829 & -0.0686 \\ -0.0686 & 0.2057\end{bmatrix}$.
+3. $\Lambda = \begin{bmatrix} 6.25 & 2.08 \\ 2.08 & 5.56 \end{bmatrix}$ kg. Pchanie narzędzia wzdłuż $x$ odczuwasz jak 6.25 kg, wzdłuż $y$ jak 5.56 kg, a wyraz pozadiagonalny oznacza, że pchnięcie w $x$ wywołuje też pewien ruch w $y$.
+4. Aby nadać końcówce przyspieszenie $\ddot x^* = (1, 0)$ m/s² ze spoczynku (pomijając $\mu$ i $p$): $F = \Lambda\ddot x^* = (6.25,\ 2.08)$ N oraz $\tau = J^\top F = (-0.4 \cdot 6.25 + 0.6 \cdot 2.08,\ -0.4 \cdot 6.25) = (-1.25,\ -2.5)$ N m.

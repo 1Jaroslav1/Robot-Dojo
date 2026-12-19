@@ -1,0 +1,33 @@
+# Project 2: Redundant-arm IK controller
+
+You get a 7-DoF arm modelled on the KUKA iiwa (classic DH, all link offsets $a_i = 0$, joint limits and joint velocity limits included in the starter). Write a kinematic controller that makes its end-effector follow a figure-8 pose trajectory.
+
+## What you write
+
+- `manipulability(J)`: the index $w = \sqrt{\det(J J^\top)}$, for a live readout.
+- `controller_step(q, ref, dt)`: returns the joint-rate command $\dot q$ (shape `(7,)`). `ref` holds the desired pose and twist at this instant in the world frame: `ref["p"]`, `ref["R"]`, `ref["v"]`, `ref["w"]`. The simulator integrates $q \leftarrow q + \Delta t\,\dot q$ with $\Delta t = 0.02$ s.
+
+A good controller combines three pieces from this module:
+
+$$
+\dot q = J^{\#}_{\lambda}\left(\begin{bmatrix} v_d \\ \omega_d \end{bmatrix} + K \begin{bmatrix} p_d - p \\ \operatorname{rotvec}(C_d C^\top) \end{bmatrix}\right) + \left(I - J^{+}J\right)\left(-k_0 \nabla H(q)\right)
+$$
+
+- damped least squares $J^{\#}_{\lambda} = J^\top (J J^\top + \lambda^2 I)^{-1}$ with $\lambda$ that grows only near a singularity,
+- task-space feedback on the position and the orientation error,
+- a null-space term that pushes the joints away from their limits, for example $H(q) = \tfrac12 \sum_i \big((q_i - \bar q_i)/(q_{\max,i} - q_{\min,i})\big)^2$.
+
+Keep every command inside the joint velocity limits `QD_MAX`.
+
+## How it is graded
+
+The hidden tests run your `controller_step` in a loop and measure the result with their own copy of the robot model.
+
+1. **Figure-8:** one 8 s period, starting exactly on the trajectory. Joint 5 starts 15° from its limit, and a controller without null-space avoidance drives it past the limit.
+   - maximum position error below 2 mm and orientation error below 1°,
+   - no joint-limit violation, every command within the velocity limits.
+2. **Near a singularity:** a 6 s path that stretches the elbow through full extension and back.
+   - joint rates stay below 60% of the velocity limit (the path itself needs less than 35%),
+   - position error stays below 10 mm and returns below 2 mm at the end, no joint-limit violation.
+
+The plots show the tracking errors and the manipulability over time for both runs.

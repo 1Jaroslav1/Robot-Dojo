@@ -1,0 +1,25 @@
+Pochyl podłoże. Jak strome może być zbocze, zanim robot przestanie móc stać nieruchomo? Użyj zadania QP ze stożkami tarcia z L3 jako testu dopuszczalności i zastosuj bisekcję względem kąta nachylenia. Dla robota niskiego i szerokiego odpowiedź powinna wynosić $\alpha_{max} = \tan^{-1}\mu$, niezależnie od masy. Wysoki, wąski robot najpierw się przewróci.
+
+### Model
+
+Pracuj w układzie zbocza: oś x wskazuje w górę zbocza wzdłuż jego powierzchni, oś z jest normalną do zbocza. Stopy $p_i$ i środek masy $c$ są nieruchome w tym układzie. Na zboczu o kącie $\alpha$ grawitacja w tym układzie wynosi $m g\,(-\sin\alpha, 0, -\cos\alpha)$, więc podłoże musi dostarczyć
+$$\sum_i f_i = m g\,(\sin\alpha,\, 0,\, \cos\alpha),\qquad \sum_i (p_i - c)\times f_i = 0,$$
+przy tych samych ostrosłupach tarcia co w L3 ($f_z \ge 0$, $|f_x|, |f_y| \le \mu f_z$ w układzie zbocza).
+
+Zadanie bez rozwiązania „psuje” zwykły QP. Zamiast tego testuj dopuszczalność za pomocą zmiennych swobodnych (slack): minimalizuj $\|s\|^2$ (plus bardzo mały składnik $10^{-8}\|f\|^2$) przy ograniczeniach $A_{eq} f + s = b_{eq}$ i stożkach. Podparcie jest dopuszczalne, gdy optymalne $\|s\|$ jest (numerycznie) zerowe, na przykład mniejsze niż $10^{-4} m g$.
+
+### Twoja funkcja
+
+```python
+def can_stand(alpha, mu, feet, com, mass):
+    """True when static balance on a slope of angle alpha (rad) is possible."""
+
+def max_slope(mu, feet, com, mass):
+    """Largest feasible slope angle in radians (bisection, accuracy 1e-4 rad or better)."""
+```
+
+### Co sprawdzają testy
+
+- `can_stand` tuż poniżej i tuż powyżej $\tan^{-1}\mu$.
+- `max_slope` dla $\mu$ = 0.3 i 0.6 jest równe $\tan^{-1}\mu$ z dokładnością 0.3° i nie zależy od masy.
+- Dla $\mu = 1$ robot (środek masy na wysokości 0.4 m, stopy 0.3 m przed nim i za nim) przewraca się, zanim zacznie się ślizgać: $\alpha_{max} = \tan^{-1}(0.3/0.4)$.

@@ -1,0 +1,19 @@
+# L4: 3R spatial arm from a link table
+
+Write code that builds the equations of motion of **any** serial revolute chain from a link table, then use it on a 3R spatial arm with distributed link inertias. Gravity is `gvec = [0, 0, -9.81]` (z up).
+
+**Link table.** `table` is a list of dicts, one per joint `i`:
+
+- `"p"`: position of joint `i` in the frame of link `i-1` (for the first joint, in the world frame).
+- `"axis"`: unit joint axis, in the same coordinates.
+- `"m"`: link mass; `"c"`: centre of mass in link frame `i`; `"I"`: 3×3 inertia about the COM in link frame `i`.
+
+Frame `i` is frame `i-1` translated by `p` and then rotated by `Rot(axis, q_i)` (Rodrigues). At `q = 0` all frames are parallel to the world frame.
+
+Implement:
+
+- `mass_matrix(table, q)`: $M = \sum_i J_{v,i}^\top m_i J_{v,i} + J_{\omega,i}^\top R_i I_i R_i^\top J_{\omega,i}$ (the Lagrangian kinetic energy written with COM Jacobians).
+- `gravity_vector(table, q, gvec)`: $g(q) = \partial U / \partial q = -\sum_i J_{v,i}^\top m_i\, g_{vec}$.
+- `coriolis_vector(table, q, qd)`: $b = \dot M \dot q - \tfrac12 \nabla_q (\dot q^\top M \dot q)$. Central finite differences of your `mass_matrix` are fine (step around 1e-6).
+
+The hidden tests compare your terms against an independent recursive Newton–Euler model on seeded random states (M and g to 1e-9, b to 1e-6). A symbolic version in sympy is a good offline exercise; the grader runs numpy only.

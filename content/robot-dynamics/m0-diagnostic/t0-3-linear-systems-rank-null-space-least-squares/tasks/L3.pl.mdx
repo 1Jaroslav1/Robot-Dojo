@@ -1,0 +1,13 @@
+# L3: Równania normalne a rozkład QR Householdera
+
+Pokaż numerycznie, że równania normalne tracą około **dwa razy więcej cyfr** niż QR dla źle uwarunkowanego zadania, i wyjaśnij to zależnością $\kappa(A^\top A) = \kappa(A)^2$. QR piszesz sam: podczas działania twojego QR i podstawiania wstecz zablokowane są `np.linalg.qr`, `lstsq`, `svd`, `pinv`, `solve`, `inv`, `eig`, `eigh` i `cholesky`.
+
+- `vander(x, deg)`: kolumny $1, x, \dots, x^{\text{deg}}$.
+- `householder_qr(A)` → cienkie `Q` $(m, n)$ i górnotrójkątna `R` $(n, n)$. Dla kolumny $k$ odbij $x = R_{k:,k}$ na wielokrotność $e_1$, biorąc $v = x + \operatorname{sign}(x_0)\lVert x\rVert e_1$ i $H = I - 2vv^\top/(v^\top v)$. Odbicia Householdera utrzymują ortonormalność $Q$ na poziomie zaokrągleń nawet dla $\kappa(A) \approx 10^7$, czego Gram–Schmidt (T0.2 L4) nie potrafi.
+- `back_substitution(R, c)`: rozwiąż $Rx = c$ od ostatniego wiersza w górę.
+- `solve_qr(A, b)`: $R x = Q^\top b$. `solve_normal(A, b)`: `np.linalg.solve(A.T @ A, A.T @ b)`.
+- `study(n_points=50, deg=10)`: $x$ = `linspace(0, 1, n_points)`, $A$ = `vander(x, deg)`, dokładne współczynniki $c = (1, \dots, 1)$, $b = Ac$. Zwróć słownik z kluczami `kappa_A`, `kappa_AtA` (`np.linalg.cond`), `err_normal`, `err_qr` ($\lVert \hat c - c\rVert/\lVert c\rVert$) oraz `digits_normal`, `digits_qr` (utracone cyfry, $\log_{10}(\text{err}/\varepsilon)$).
+
+Przy $\kappa(A) \approx 2\cdot10^7$ QR powinien stracić około 6–7 cyfr, a równania normalne około 13.
+
+**Co jest testowane:** `vander`; QR Householdera na pięciu kształtach (w tym z zerowym pierwszym elementem) przy zablokowanych solverach numpy; $\lVert Q^\top Q - I\rVert < 10^{-13}$ dla macierzy Vandermonde'a stopnia 10 (Gram–Schmidt tego nie spełnia); podstawianie wstecz; `solve_qr` porównane z `lstsq` oraz $A^\top r = 0$; badanie: poprawne $\kappa(A)$, $\kappa(A^\top A)/\kappa(A)^2$ w granicach czynnika 10, spójne liczby utraconych cyfr, błąd QR $< 10^{-7}$, błąd równań normalnych $> 1000\times$ błąd QR i stosunek utraconych cyfr między 1,5 a 4; dobrze uwarunkowane dopasowanie stopnia 4, w którym obie metody są dokładne.

@@ -1,0 +1,155 @@
+{
+  "id": "rd.m3",
+  "slug": "m3-dynamics",
+  "number": 3,
+  "kind": "standard",
+  "title": "Dynamics",
+  "estimated_hours": 18,
+  "topics": [
+    "t3-1-rigid-body-dynamics-basics",
+    "t3-2-lagrange-formulation",
+    "t3-3-projected-newton-euler-and-recursive-algorithms",
+    "t3-4-properties-of-the-equations-of-motion-and-external-forces",
+    "t3-5-simulation-and-integrators"
+  ],
+  "project": {
+    "id": "rd.m3.project",
+    "title": "Project 3: Dynamic simulator for a 3-DoF arm",
+    "statement": "Build a simulator for a 3-DoF planar arm in a vertical plane using your RNEA, CRBA and a semi-implicit integrator, with gravity and a tip payload. The hidden tests run the full 20 s at dt = 1 ms and check energy drift with an independent model, compare inverse dynamics with a reference, and report your real-time factor. The GUI is the Dynamics Lab in arm mode.",
+    "pass_criteria": [
+      {
+        "id": "pc1",
+        "text": "Energy drift < 0.5% over 20 s with no actuation and no friction, at dt = 1 ms",
+        "metrics": [
+          {
+            "name": "energy_drift",
+            "comparator": "<",
+            "value": 0.5,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "id": "pc2",
+        "text": "Inverse dynamics matches the reference on hidden tests",
+        "metrics": [
+          {
+            "name": "inverse_dynamics_error",
+            "comparator": "<",
+            "value": 1e-9,
+            "unit": "N·m"
+          }
+        ]
+      },
+      {
+        "id": "pc3",
+        "text": "The simulator runs in real time in the browser",
+        "metrics": [
+          {
+            "name": "real_time_factor",
+            "comparator": ">=",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "widget": {
+      "id": "dynamics-lab",
+      "params": {
+        "mode": "arm",
+        "robot": "3dof",
+        "payload": true,
+        "integrator": "semi-implicit-euler"
+      },
+      "description": "Inferred from C.4 Dynamics Lab: Pendulum, double pendulum, cart-pole, arm; edit masses; pick integrator & dt; energy plot; live M(q)"
+    },
+    "files": {
+      "statement_mdx": "project/statement.mdx",
+      "starters": [
+        "project/starter_model.py",
+        "project/starter_sim.py"
+      ],
+      "tests_hidden": "project/tests_hidden.py",
+      "solution": "project/solution.py"
+    },
+    "status": "ready"
+  },
+  "test": {
+    "id": "rd.m3.test",
+    "duration_minutes": 60,
+    "pass_threshold": 0.8,
+    "quick_questions": {
+      "count": 10,
+      "from_pools": [
+        "rd.m3.t3-1",
+        "rd.m3.t3-2",
+        "rd.m3.t3-3",
+        "rd.m3.t3-4",
+        "rd.m3.t3-5"
+      ],
+      "randomised": true
+    },
+    "graded_tasks": [
+      {
+        "id": "rd.m3.test.a",
+        "label": "a",
+        "statement": "Derive the equations of motion of a given 2-DoF system (prismatic + revolute).",
+        "grading": "hidden-tests",
+        "rubric": [
+          "Positions written correctly: slider at height q1, point mass at (l cos q2, q1 + l sin q2).",
+          "Kinetic energy has the coupling term m2 l cos q2 · q̇1 q̇2.",
+          "M = [[m1 + m2, m2 l cos q2], [m2 l cos q2, m2 l²]].",
+          "b = (−m2 l sin q2 · q̇2², 0) and g = ((m1 + m2) g, m2 g l cos q2).",
+          "The code passes the hidden tests."
+        ],
+        "files": {
+          "statement_mdx": "test/a.mdx",
+          "starter": "test/a_starter.py",
+          "tests_visible": null,
+          "tests_hidden": "test/a_tests_hidden.py",
+          "solution": "test/a_solution.py"
+        },
+        "status": "ready"
+      },
+      {
+        "id": "rd.m3.test.b",
+        "label": "b",
+        "statement": "Implement M(q) and g(q) and pass the hidden tests.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": "test/b.mdx",
+          "starter": "test/b_starter.py",
+          "tests_visible": null,
+          "tests_hidden": "test/b_tests_hidden.py",
+          "solution": "test/b_solution.py"
+        },
+        "status": "ready"
+      },
+      {
+        "id": "rd.m3.test.c",
+        "label": "c",
+        "statement": "Pick and justify an integrator for a stiff case.",
+        "grading": "self-rubric",
+        "rubric": [
+          "Computes ω = √(k/m) = 100 rad/s and ω·h = 5 for h = 0.05 s.",
+          "States that explicit Euler is unstable for an undamped or lightly damped oscillator at any step, and that symplectic Euler (ω·h below 2) and RK4 (ω·h below about 2.8) are also unstable at ω·h = 5.",
+          "Picks an implicit, A-stable method (e.g. backward Euler) and says why: bounded for any step size.",
+          "Names the cost: one linear solve per step (closed form for this linear 2×2 system).",
+          "Names the price: numerical damping of the stiff mode, acceptable here but wrong for slow modes that matter."
+        ],
+        "files": {
+          "statement_mdx": "test/c.mdx",
+          "starter": "test/c_starter.py",
+          "tests_visible": null,
+          "tests_hidden": "test/c_tests_hidden.py",
+          "solution": "test/c_solution.py"
+        },
+        "status": "ready"
+      }
+    ]
+  },
+  "diagnostic": null,
+  "notes": [
+    "plan heading: \"Dynamics (≈18 h)\""
+  ]
+}

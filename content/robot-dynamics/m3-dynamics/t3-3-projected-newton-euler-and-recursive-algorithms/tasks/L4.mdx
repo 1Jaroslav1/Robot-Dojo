@@ -1,0 +1,15 @@
+# L4: Articulated-body algorithm benchmark
+
+Forward dynamics with CRBA costs $O(n^3)$: build $M$, then solve $M\ddot q = \tau - b - g$. Featherstone's articulated-body algorithm (ABA) gets $\ddot q$ in $O(n)$ with three passes over the chain.
+
+Use the planar chain format from L2 (`"l"`, `"m"`, `"c"`, `"I"`, relative joint angles, gravity $-y$). A convenient form of ABA for planar chains works in world coordinates with 3-vectors $(\omega, v_x, v_y)$ referred to the world origin. A revolute joint at point $o_i$ has motion subspace $S_i = (1,\ o_{i,y},\ -o_{i,x})$. A link with mass $m$, COM $c$ (world) and inertia $I$ has spatial inertia
+
+$$\mathcal I = \begin{pmatrix} I + m\lVert c\rVert^2 & -m c_y & m c_x \\ -m c_y & m & 0 \\ m c_x & 0 & m \end{pmatrix}.$$
+
+Implement:
+
+- `aba_planar(links, q, qd, tau, g=9.81)`: returns $\ddot q$ with ABA (velocity pass, articulated-inertia pass from the tip, acceleration pass from the base with base acceleration $(0, 0, g)$).
+- `forward_dynamics_crba(links, q, qd, tau, g=9.81)`: returns $\ddot q = M^{-1}(\tau - b - g)$ using any method from this topic.
+- `benchmark(n_list, repeats=3)`: for each chain length `n` in `n_list`, time both functions on a random chain and return `{n: {"aba": seconds, "crba": seconds}}` (mean seconds per call).
+
+The hidden tests check both forward-dynamics functions against an independent model to 1e-9 and check the shape of the benchmark dict. They do not assert which method is faster: that depends on your machine and on `n`. Try `n_list = [5, 20, 60]` yourself and see where the curves cross.

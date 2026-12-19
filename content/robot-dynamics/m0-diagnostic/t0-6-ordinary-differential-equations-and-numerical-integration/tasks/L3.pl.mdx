@@ -1,0 +1,15 @@
+# L3: Rząd zbieżności i stabilność
+
+Dwa pytania decydują, czy metoda całkowania nadaje się do symulacji robota: **jak szybko maleje błąd**, gdy zmniejszasz $\Delta t$, oraz **jak duże może być $\Delta t$**, zanim symulacja wybuchnie.
+
+Zaimplementuj:
+
+- `euler_step(f, t, x, dt)` oraz `rk4_step(f, t, x, dt)`: po jednym kroku.
+- `integrate(step, f, x0, t_end, n)`: `n` kroków funkcji `step` z $\Delta t = t_\text{end}/n$; zwróć stan końcowy.
+- `errors_at_T(step, f, x0, T, exact_T, dts)`: błąd (największa bezwzględna składowa) w chwili $T$ dla każdego $\Delta t$ z `dts`.
+- `convergence_order(dts, errors)`: nachylenie prostej najmniejszych kwadratów $\log(\text{błąd})$ względem $\log \Delta t$. To zmierzony rząd $p$ we wzorze $E \approx C\Delta t^p$.
+- `max_stable_dt_euler(A)`: największe $\Delta t$, dla którego $\lvert 1 + \lambda\Delta t\rvert \le 1$ dla **każdej** wartości własnej $\lambda$ macierzy $A$ (skalar lub macierz). Dla $\operatorname{Re}\lambda < 0$ po podniesieniu do kwadratu dostajesz $\Delta t \le -2\operatorname{Re}\lambda / \lvert\lambda\rvert^2$. Zwróć `0.0`, jeśli któraś wartość własna ma $\operatorname{Re}\lambda \ge 0$ (i nie jest zerem), oraz `np.inf`, jeśli wszystkie wartości własne są zerowe.
+- `rk4_amplification(z)`: $R(z) = 1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}$, czyli czynnik, przez który jeden krok RK4 mnoży rozwiązanie $\dot x = \lambda x$, gdzie $z = \lambda\Delta t$.
+- `max_stable_dt_rk4_real(lam)`: największe $\Delta t$ z $\lvert R(\lambda\Delta t)\rvert \le 1$ dla rzeczywistego $\lambda < 0$, wyznaczone **bisekcją** po $x = -\lambda\Delta t \in [0, 10]$.
+
+**Co jest testowane:** pojedyncze kroki (także z `f` zależną od czasu), zmierzone rzędy $1 \pm 0{,}1$ (Euler) i $4 \pm 0{,}3$ (RK4) na $\dot x = -x$ oraz na układzie 2-wymiarowym (wykres log–log trafia na stronę), granice Eulera $0{,}04$ dla $\dot x = -50x$, $0{,}25$ dla $A = \begin{bmatrix} 0 & 1 \\ -4 & -1 \end{bmatrix}$ i $0{,}02$ dla $\operatorname{diag}(-1, -10, -100)$, przypadki nietłumiony i rosnący, symulacja przy 97% i 103% twojej granicy dla 5 losowych oscylatorów (zanik a wzrost) oraz granica RK4 $2{,}7853/\lvert\lambda\rvert$ potwierdzona symulacją.

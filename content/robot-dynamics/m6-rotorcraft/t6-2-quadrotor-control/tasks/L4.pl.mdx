@@ -1,0 +1,25 @@
+Kwadrokopter jest układem płaskim różniczkowo: położenie i kąt odchylenia (yaw) wyznaczają cały stan i wejścia. Ciąg wynika z przyspieszenia, orientacja z kierunku ciągu, prędkości kątowe korpusu ze zrywu (jerk, 3. pochodna położenia), a momenty z udaru (snap, 4. pochodna położenia). Gładka trajektoria położenia o małym udarze to więc taka, którą silniki faktycznie są w stanie wykonać. Wygeneruj trajektorię minimalnego udaru (minimum snap) przez listę punktów pośrednich oraz ciąg, jaki przewiduje wzdłuż niej płaskość różniczkowa.
+
+### Model
+
+- Każda oś jest planowana niezależnie jako wielomian 7. stopnia określony przedziałami. Segment $i$ używa czasu lokalnego $s \in [0, T_i]$: $p_i(s) = \sum_{j=0}^{7} c_{ij}\, s^j$.
+- Koszt: $\sum_i \int_0^{T_i} \big(p_i^{(4)}(s)\big)^2\, ds$ (kwadrat udaru), czasy trwania segmentów są ustalone.
+- Ograniczenia: segment $i$ zaczyna się w punkcie pośrednim $i$ i kończy w punkcie pośrednim $i+1$; prędkość, przyspieszenie i zryw są zerowe w pierwszym i ostatnim punkcie (ruch od spoczynku do spoczynku).
+- Przydatny fakt: optimum to funkcja sklejana 7. stopnia, której pochodne rzędu od 1 do 6 są ciągłe w każdym wewnętrznym punkcie pośrednim. Daje to dokładnie $8n$ równań liniowych dla $8n$ niewiadomych na każdą oś.
+- Płaskość różniczkowa: ciąg potrzebny wzdłuż toru wynosi $T(t) = m\,\lVert \ddot p(t) + g e_z \rVert$.
+
+### Twoja funkcja
+
+```python
+def min_snap(waypoints, durations):
+    """waypoints (n+1, d), durations (n,) -> coefficients (n, 8, d)."""
+
+def feedforward_thrust(coeffs, durations, t, m=1.0, g=9.81):
+    """Thrust (N) along a 3D trajectory at global time t."""
+```
+
+### Co sprawdzają testy
+
+- Wymiary, przejście przez punkty pośrednie, zerowe prędkość, przyspieszenie i zryw na obu końcach, ciągłość aż do udaru w węzłach wewnętrznych.
+- To, że koszt udaru nie jest większy niż optimum niezależnego zadania programowania kwadratowego rozwiązywanego w teście (losowe punkty pośrednie i czasy trwania).
+- To, że w spoczynku ciąg wynosi $mg$, a w locie zgadza się z $m\lVert\ddot p + g e_z\rVert$. Tor 3D jest przedstawiany na wykresie.

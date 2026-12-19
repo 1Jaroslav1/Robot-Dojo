@@ -1,0 +1,12 @@
+# L3: Jakobian analityczny dla kątów Eulera ZYX
+
+Sparametryzuj orientację kątami Eulera ZYX $\chi = (z, y, x)$, $C = R_z(z) R_y(y) R_x(x)$ (odchylenie, pochylenie, przechylenie; yaw, pitch, roll). Prędkość kątowa w układzie świata to $\omega = E(\chi)\,\dot\chi$.
+
+Zaimplementuj:
+
+- `E_zyx(chi)`: macierz 3×3 $E(\chi)$. Wskazówka: $\omega$ jest sumą $\dot z$ wokół $e_z$, $\dot y$ wokół $R_z(z) e_y$ oraz $\dot x$ wokół $R_z(z) R_y(y) e_x$.
+- `zyx_is_singular(chi, tol=1e-6)`: `True`, gdy $E$ nie da się odwrócić (użyj $|\det E| \lt$ `tol`).
+- `analytic_jacobian_zyx(J, chi)`: dla jakobianu geometrycznego 6×n $[J_P; J_R]$ i bieżącego $\chi$ zwróć $J_A = [J_P;\ E^{-1} J_R]$. Zgłoś `ValueError`, gdy parametryzacja jest osobliwa.
+- `SINGULAR_PITCHES`: listę wartości pochylenia w $(-\pi, \pi]$, dla których parametryzacja zawodzi.
+
+Testy porównują $J_A$ z różnicami skończonymi $[p(q);\ \chi(q)]$ na UR5.

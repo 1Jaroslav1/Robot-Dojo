@@ -1,0 +1,11 @@
+# L4: Rozmieszczenie zadania dla najlepszej manipulowalności
+
+Płaskie ramię 2R z $l_1 = 1$ m i $l_2 = 0.7$ m ma narysować poziomy odcinek o długości $L = 0.6$ m. Możesz wybrać, gdzie leży środek odcinka $c = (c_x, c_y)$. Wybierz go tak, aby najgorsza manipulowalność wzdłuż odcinka była jak największa.
+
+Zaimplementuj:
+
+- `path_points(center, length, n=41)`: tablicę `(n, 2)` punktów rozłożonych równomiernie od $c - (L/2, 0)$ do $c + (L/2, 0)$.
+- `min_manipulability(center, length, l1, l2, n=41)`: minimum $w = |\det J|$ po tych punktach, z użyciem kinematyki odwrotnej (dowolny łokieć; $w$ jest takie samo dla obu). Punkt, którego ramię nie może osiągnąć, liczy się jako $w = 0$.
+- `best_center(length, l1, l2)`: twój zoptymalizowany środek jako `(cx, cy)`.
+
+Testy porównują twoją `min_manipulability` z wartością referencyjną i wymagają, aby twój środek osiągał co najmniej 98% najlepszej wartości znalezionej gęstym przeszukiwaniem siatki.

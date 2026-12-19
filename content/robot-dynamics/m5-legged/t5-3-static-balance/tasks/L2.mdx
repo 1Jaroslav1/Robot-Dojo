@@ -1,0 +1,20 @@
+A robot of mass $m$ stands still on four feet on flat ground. Only vertical forces $f_i$ are used. Three equations must hold (total force, and moments about the x and y axes through the CoM), but there are four unknowns, so pick the solution with the smallest $\sum f_i^2$ (least squares, minimum norm).
+
+### Model
+
+$$\underbrace{\begin{bmatrix}1 & 1 & 1 & 1\\ y_1 - c_y & \cdots & & y_4 - c_y\\ x_1 - c_x & \cdots & & x_4 - c_x\end{bmatrix}}_{A} f = \begin{bmatrix} m g\\ 0\\ 0\end{bmatrix}, \qquad g = 9.81$$
+
+### Your function
+
+```python
+def distribute_weight(feet, com, mass):
+    """Vertical foot forces f (4,) in N, minimum-norm solution of the balance equations."""
+```
+
+`feet` is (4, 3) or (4, 2); `com` is (3,) or (2,). Only x and y are used.
+
+### What the tests check
+
+- A symmetric stance gives $mg/4$ per foot ($= 2.4525\,m$ N).
+- Asymmetric stances and CoM positions: the three balance equations hold, and $f$ is the minimum-norm solution (it lies in the row space of $A$).
+- A CoM shifted forward loads the front feet more.

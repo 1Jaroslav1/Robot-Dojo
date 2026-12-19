@@ -1,0 +1,15 @@
+# L3: The Euler-rate mapping E(χ) for ZYX
+
+With ZYX Euler angles `χ = (z, y, x)` and `C_IB = Rz(z)·Ry(y)·Rx(x)`, the angular velocity in the inertial frame is linear in the angle rates:
+
+`ω_I = E(χ) · χ̇`,  with `χ̇ = (ż, ẏ, ẋ)`.
+
+Derive `E` yourself: each rate spins the body about one axis, and that axis must be written in the inertial frame. `ż` turns about the world z axis, `ẏ` about the y axis after the yaw has been applied, and `ẋ` about the x axis after yaw and pitch. The three axes are the three columns of `E`, in the order of `χ`.
+
+Implement:
+
+- `E_zyx(chi)`: the 3×3 matrix above.
+- `euler_rates(chi, omega_I)`: the rates `χ̇` that produce a given `ω_I` (solve `E·χ̇ = ω_I`).
+- `is_singular_zyx(chi, tol=1e-6)`: `True` when `E` loses rank, to within `tol`.
+
+**What is tested:** `E` at `χ = 0`, a finite-difference check on random `χ` and `χ̇` (the tests rebuild `[ω_I]× = Ċ·Cᵀ` numerically, so a body-frame `E` fails), `euler_rates` as the inverse of `E`, `det E = 0` and rank 2 at pitch ±90°, and the singularity flag.

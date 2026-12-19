@@ -1,0 +1,13 @@
+# L3: SVD from the eigen-decomposition of AᵀA
+
+Compute the SVD of a $2\times3$ matrix (and, in fact, of any shape) from `np.linalg.eigh(A.T @ A)`; `np.linalg.svd` is blocked while your code runs.
+
+- `svd_via_eig(A, rtol=1e-7)` → `(U, s, Vt)`, thin: with $p = \min(m, n)$, `U` is $(m, p)$, `s` is $(p,)$ non-negative and descending, `Vt` is $(p, n)$, and $A = U\operatorname{diag}(s)V^\top$.
+  1. eigen-decompose $A^\top A$, sort descending, keep $p$ pairs: $\sigma_i = \sqrt{\max(\lambda_i, 0)}$;
+  2. **fix the signs** by building $u_i = Av_i/\sigma_i$ (a second `eigh(A @ A.T)` gives eigenvectors with random signs, and $U\Sigma V^\top$ then misses $A$);
+  3. for $\sigma_i \le$ `rtol`$\cdot\sigma_1$ set $\sigma_i = 0$ and complete $U$ with orthonormal vectors (Gram–Schmidt against the columns you have).
+- `smallest_sigma_two_ways(A)` → `(via_eig, via_svd)`: the smallest singular value from your function and from `np.linalg.svd`.
+
+**Explain** why this route is numerically worse: $A^\top A$ has eigenvalues $\sigma_i^2$, computed with an absolute error of about $\varepsilon\sigma_1^2$. Any $\sigma_i$ below about $\sqrt\varepsilon\,\sigma_1 \approx 1.5\cdot10^{-8}\sigma_1$ is lost in that noise (hence the default `rtol`), while LAPACK's SVD works on $A$ directly and resolves $\sigma_i$ down to about $\varepsilon\,\sigma_1$.
+
+**What is tested:** 50 random $2\times3$ matrices and five other shapes ($3\times2$, $4\times4$, $1\times5$, $5\times1$, $6\times3$): shapes, orthonormal `U` and `Vt`, descending non-negative `s`, $U\Sigma V^\top = A$ and agreement with the true singular values, all with `svd` blocked; $A$ and $-A$ both reproduced (sign handling); $\operatorname{diag}(-3, 1)$ gives $(3, 1)$; the rank-1 diagnostic matrix $[[1,2,3],[2,4,6]]$ gives $(\sqrt{70}, 0)$ with a completed orthonormal `U`; the zero matrix; a rank-1 $4\times4$; a matrix with $\sigma = (1, 10^{-10})$, where `np.linalg.svd` keeps $10^{-10}$ to $10^{-5}$ relative and your eigen route is off by more than 10 %.

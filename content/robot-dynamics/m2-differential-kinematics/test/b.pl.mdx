@@ -1,0 +1,13 @@
+# Test (b): Zaimplementuj DLS i zalicz ukryte testy śledzenia
+
+Szablon kodu daje płaskie ramię 3R (człony 0.5, 0.4, 0.3 m) z `fk_3r` i `jac_3r`. Jest ono redundantne względem położenia chwytaka w 2D.
+
+Zaimplementuj:
+
+- `dls(J, v, lam)`: $J^\top (J J^\top + \lambda^2 I)^{-1} v$ dla dowolnego $J$ o wymiarach $m \times n$.
+- `dls_controller(q, p_d, v_d, lam=0.05, K=10.0)`: $\dot q = $ `dls`$\big(J(q),\ v_d + K(p_d - \text{FK}(q)),\ \lambda\big)$.
+
+Ukryte testy sprawdzają wzór i uruchamiają twój sterownik przy $\Delta t = 5$ ms:
+
+1. okrąg leżący daleko wewnątrz przestrzeni roboczej: maksymalny błąd poniżej 2 mm,
+2. odcinek, który opuszcza przestrzeń roboczą przez pełne wyprostowanie: prędkości przegubów muszą pozostać ograniczone (poniżej 6 rad/s), a ramię musi wrócić do błędu poniżej 2 mm, gdy odcinek wraca do środka.

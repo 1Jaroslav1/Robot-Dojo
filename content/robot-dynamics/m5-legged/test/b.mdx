@@ -1,0 +1,22 @@
+Distribute a required wrench over the feet of a planar robot standing on uneven ground. Each foot has its own ground normal. Solve it as a QP and report when it is impossible.
+
+### Model
+
+- Feet $p_i \in \mathbb{R}^2$ in the x–z plane with unit ground normals $n_i$; the tangent is $t_i = (n_{i,z}, -n_{i,x})$.
+- Unknowns: foot forces $f_i = (f_{i,x}, f_{i,z})$, forces of the ground on the robot.
+- Required net wrench about the CoM $c$: $\sum_i f_i = (F_x, F_z)$ and $\sum_i (p_i - c)\times f_i = M_y$ with $a \times b = a_x b_z - a_z b_x$.
+- Each foot: $0 \le f_i\cdot n_i \le f_{max}$ and $|f_i\cdot t_i| \le \mu\, f_i\cdot n_i$.
+- Objective: minimise $\sum_i \|f_i\|^2$.
+
+`solve_qp(H, f, A_eq, b_eq, A_in, b_in)` is provided ($\min \tfrac12 x^T H x + f^T x$, $A_{eq}x = b_{eq}$, $A_{in}x \le b_{in}$). When no force set satisfies the constraints, return `None` (hint: a slack QP, as in T5.3 L4).
+
+### Your function
+
+```python
+def distribute_wrench(feet, normals, com, wrench, mu, fmax):
+    """(k, 2) optimal foot forces, or None when the wrench cannot be produced."""
+```
+
+### What the tests check
+
+Equilibrium, friction cones and force limits, optimality against a reference QP, and `None` for an infeasible case (too little friction for the requested push).

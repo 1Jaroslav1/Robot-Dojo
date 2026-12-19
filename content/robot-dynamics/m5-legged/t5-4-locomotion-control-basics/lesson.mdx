@@ -1,0 +1,23 @@
+## Why it matters
+
+Walking is balance in motion: feet leave the ground, so the support polygon shrinks and moves all the time. The trotting controllers of the MIT Cheetah, ANYmal and Spot share one structure: a gait clock, stance legs that produce the forces a body controller asks for, swing legs that fly to new footholds. Today many of these robots replace parts of the stack with MPC or with policies trained by reinforcement learning, but the pieces and the vocabulary are the same.
+
+## Concept
+
+**Gaits.** Each leg runs on a shared clock with a phase offset $o_i$ and is in stance while $(\varphi + o_i) \bmod 1 < \text{duty}$. A trot moves diagonal pairs together (offsets 0, ½, ½, 0 for LF, RF, LH, RH, duty ½); a walk lifts one leg at a time (duty ¾), so three feet are always down. The gait diagram plots these stance intervals over time.
+
+**Stance control.** A PD law on the body gives a desired wrench, for a planar robot
+$$W = \begin{pmatrix} m\,k_v(v_{des} - \dot x) \\ m\,(g + k_z(z_0 - z) - d_z\dot z) \\ I\,(-k_\theta\theta - d_\theta\dot\theta)\end{pmatrix} = \sum_{i \in \text{stance}} \begin{pmatrix} f_{i,x} \\ f_{i,z} \\ (p_i - c)\times f_i \end{pmatrix},$$
+which is distributed over the stance feet with the friction-cone QP (or least squares plus clipping). Joint torques follow from $\tau = -J_i^T f_i$ for a massless leg.
+
+**Swing control.** A swing foot follows a spline from lift-off to touch-down, for instance $x(s) = x_0 + (x_1 - x_0)(3s^2 - 2s^3)$ with a bump $64 h s^3(1 - s)^3$ in height, tracked by a joint-space PD.
+
+**Footstep placement (Raibert).** Land the foot half a stance ahead of the hip, so that the body passes over it symmetrically, and correct the velocity error:
+$$x_{td} = x_{hip}(t_{td}) + \tfrac12 v\,T_{stance} + k\,(v - v_{des}).$$
+A robot that is too fast steps further forward and is braked during the next stance.
+
+## Worked example
+
+Trot at $v = 0.3$ m/s with $T_{stance} = T_{swing} = 0.18$ s, so one stride takes 0.36 s and covers 0.108 m. A swing that starts with the hip at $x = 1.00$ m lands when the hip is at $1.00 + 0.3\cdot 0.18 = 1.054$ m. The neutral foothold is $0.5 \cdot 0.3 \cdot 0.18 = 0.027$ m ahead of it, so $x_{td} = 1.081$ m. During the next stance the hip moves 0.054 m, from 0.027 m behind the foot to 0.027 m in front of it, and the forward and backward pushes cancel.
+
+If a push raises the speed to 0.8 m/s with $k = 0.05$ s, the offset becomes $0.5\cdot 0.8\cdot 0.18 + 0.05\cdot 0.5 = 0.097$ m: the foot lands further forward and the stance phase brakes the robot.

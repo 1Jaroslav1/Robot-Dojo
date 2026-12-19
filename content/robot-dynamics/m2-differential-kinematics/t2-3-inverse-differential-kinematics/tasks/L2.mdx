@@ -1,0 +1,14 @@
+# L2: Pseudo-inverse and DLS, tracking a straight line
+
+Implement:
+
+- `pinv_solve(J, xdot)`: $\dot q = J^{+}\dot x$.
+- `dls_solve(J, xdot, lam)`: $\dot q = J^\top (J J^\top + \lambda^2 I)^{-1}\dot x$. It must work for any $m \times n$ $J$ and for a singular $J$.
+- `track_line_2r(q0, p_start, p_end, T, dt, method, lam=0.0, K=10.0)`: simulate a planar 2R arm ($l_1 = l_2 = 1$) that follows the straight line $x_d(t) = p_{start} + \tfrac{t}{T}(p_{end} - p_{start})$, starting from `q0` (which places the hand at `p_start`). For each step $k = 0, \dots, N-1$ with $N =$ `round(T / dt)`:
+  1. $t = k\,\Delta t$, $x = \text{FK}(q)$,
+  2. $\dot q = $ solve$\big(J(q),\ \dot x_d + K(x_d(t) - x)\big)$ with `pinv_solve` (`method="pinv"`) or `dls_solve` (`method="dls"`),
+  3. record $t$, $q$, $x$, $x_d(t)$, $\dot q$, then $q \leftarrow q + \Delta t\,\dot q$.
+
+  Return a dict of numpy arrays with keys `"t"` (N,), `"q"` (N, 2), `"x"` (N, 2), `"xd"` (N, 2), `"qdot"` (N, 2).
+
+The tests check the formulas, accurate tracking on a well-conditioned line, and, on a line that runs out past full extension to $(2.05, 0)$, outside the reach (through the stretched singularity), that DLS keeps the joint rates far below the pseudo-inverse. The joint-rate norms of both runs are plotted.

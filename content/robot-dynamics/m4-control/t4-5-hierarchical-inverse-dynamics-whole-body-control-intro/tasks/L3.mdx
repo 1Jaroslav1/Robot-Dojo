@@ -1,0 +1,12 @@
+### Hierarchical QP with torque limits
+
+Same two tasks, now with torque limits $\tau_{min} \le \tau \le \tau_{max}$. Substitute $\tau = M\ddot q + h$, so the limits become linear inequalities in $\ddot q$, and solve two QPs:
+
+- level 1: $\min \tfrac12\|J_1\ddot q - b_1\|^2 + \tfrac{\varepsilon}{2}\|\ddot q\|^2$ subject to the limits → $\ddot q_1^*$;
+- level 2: $\min \tfrac12\|J_2\ddot q - b_2\|^2 + \tfrac{\varepsilon}{2}\|\ddot q\|^2$ subject to the limits and $J_1\ddot q = J_1\ddot q_1^*$.
+
+Use $\varepsilon$ = `EPS` = 1e-6. In QP form $\tfrac12\ddot q^\top H\ddot q + f^\top\ddot q$ a level has $H = J^\top J + \varepsilon I$ and $f = -J^\top b$.
+
+The starter gives you a **QP helper**, `qp_solve(H, f, A_eq, b_eq, A_in, b_in)`, for $\min \tfrac12 x^\top Hx + f^\top x$ s.t. $A_{eq}x = b_{eq}$, $A_{in}x \le b_{in}$. It is a small exhaustive active-set solver: fine for the 6 inequalities here, far too slow for a real robot. Implement `hqp_two_tasks(J1, b1, J2, b2, M, h, tau_min, tau_max)` returning `(ddq, tau)`.
+
+**Hidden tests:** with loose limits the result must equal the null-space projection of L2; with limits that make task 1 infeasible (3 problems) the torques must stay within the limits, task 1 must be as good as the best feasible level-1 solution, and $\ddot q$ must match the reference hierarchy within 1e-4.

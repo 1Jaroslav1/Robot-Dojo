@@ -1,0 +1,29 @@
+Make the planar quadruped trot forward at 0.3 m/s. This is the classic recipe: a gait scheduler says which feet are on the ground, a stance controller turns a desired body wrench into foot forces that respect friction, and a footstep rule places the swing feet so that the legs stay under the body.
+
+### Model (simulator provided in the starter)
+
+A planar quadruped as a single rigid body (9 kg, pitch inertia 0.12 kg·m²) with massless legs, x forward, z up. State `state = [x, z, theta, vx, vz, omega]`; `theta` is counter-clockwise (nose up). Hips sit at $\pm 0.19$ m along the body, nominal CoM height $z_0 = 0.30$ m, maximum leg length 0.38 m, friction $\mu = 0.6$. All numbers are in the dictionary `TROT`.
+
+`simulate_trot(stance_forces, footstep, v_des, T, P=TROT, push=None)` runs the trot gait (diagonal pairs, 0.18 s stance, 0.18 s swing) at 2 ms steps:
+
+- every step it calls `stance_forces(state, feet, stance, v_des, P)`, which returns a (4, 2) array of ground forces $(f_x, f_z)$ on the robot; entries of swing legs are ignored;
+- every step of a swing it calls `footstep(state, hip_x, t_left, v_des, P)` for the touch-down $x$ of that foot ($t_{left}$ = time to touch-down); the swing foot moves on a spline to it;
+- the body obeys $m\ddot{\mathbf c} = \sum f_i - m g\,\hat z$ and $I\ddot\theta = \sum (p_i - c)\times f_i$.
+
+The robot **falls** when a stance force leaves the friction cone ($f_z \ge 0$, $|f_x| \le \mu f_z$, $f_z \le 250$ N), a stance leg is longer than 0.38 m, the body height leaves $[0.15, 0.43]$ m, or $|\theta| > 0.5$ rad. The result dictionary holds `fell`, `reason` and logs `t`, `x`, `z`, `theta`, `vx`.
+
+### Your function
+
+```python
+def stance_forces(state, feet, stance, v_des, P):
+    """(4, 2) ground forces on the robot for the stance feet (zeros for swing feet)."""
+
+def footstep(state, hip_x, t_left, v_des, P):
+    """Touch-down x of a swing foot."""
+```
+
+Suggested structure: a PD law gives the desired wrench $W = (m k_v(v_{des} - v_x),\; m(g + k_z(z_0 - z) - d_z v_z),\; I(-k_\theta\theta - d_\theta\omega))$; solve $A f = W$ for the stance feet in the least-squares sense and scale or clip each force into its friction cone. A first footstep rule: the hip position at touch-down plus half a stance length, $x = x_{hip} + v_x t_{left} + v_x T_{stance}/2$.
+
+### What the tests check
+
+A 6 s run from rest: the robot does not fall, and its mean forward speed over the last 2 s is $0.3 \pm 0.03$ m/s with height within 2 cm of $z_0$.

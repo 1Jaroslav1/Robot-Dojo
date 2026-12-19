@@ -1,0 +1,15 @@
+# L3: Tłumienie adaptacyjne
+
+Stałe tłumienie kosztuje dokładność wszędzie. Uzależnij $\lambda$ od najmniejszej wartości osobliwej $\sigma_{\min}$ macierzy $J$:
+
+$$
+\lambda^2 = \begin{cases} 0 & \sigma_{\min} \ge \varepsilon \\ \left(1 - (\sigma_{\min}/\varepsilon)^2\right)\lambda_{\max}^2 & \sigma_{\min} \lt \varepsilon \end{cases}
+$$
+
+Zaimplementuj:
+
+- `adaptive_lambda(sigma_min, eps=0.05, lam_max=0.1)`: zwraca $\lambda \ge 0$.
+- `adaptive_dls_solve(J, xdot, eps=0.05, lam_max=0.1)`: DLS z tym $\lambda$ (obliczonym z SVD macierzy `J`).
+- `track_line_adaptive(q0, p_start, p_end, T, dt, eps=0.05, lam_max=0.1, K=10.0)`: ten sam tracker odcinka dla ramienia 2R co w L2 ($l_1 = l_2 = 1$, ta sama pętla i ten sam zwracany słownik) plus klucz `"lam"` (N,) z tłumieniem użytym w każdym kroku.
+
+Testy sprawdzają wzór, to, że solver jest równy pseudoodwrotności z dala od osobliwości, to, że prędkości przegubów pozostają ograniczone w osobliwości, i rysują $\lambda$ oraz błąd śledzenia wzdłuż odcinka od $(1.2, 0)$ do $(2.05, 0)$, który opuszcza przestrzeń roboczą przez osobliwość wyprostowania (przebieg z $\varepsilon = 0.1$, $\lambda_{\max} = 0.1$).

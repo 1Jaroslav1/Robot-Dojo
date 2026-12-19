@@ -1,0 +1,9 @@
+# L2: Metoda potęgowa, deflacja i największa wartość osobliwa
+
+Zaimplementuj metodę potęgową z ilorazem Rayleigha i porównaj ją z `np.linalg.eigh` (które, podobnie jak `eig`, `eigvals`, `eigvalsh` i `svd`, jest zablokowane podczas działania twojego kodu):
+
+- `power_iteration(A, tol=1e-10, max_iter=10000, seed=0)` → `(lam, v, iterations)`: para własna o największym $|\lambda|$ symetrycznej macierzy $A$. Zacznij od `np.random.default_rng(seed).normal(size=n)`; w każdym kroku $w = Av$, $\lambda = v^\top w$; zatrzymaj się, gdy $\lVert w - \lambda v\rVert \le$ `tol`$\cdot\max(1, |\lambda|)$, w przeciwnym razie $v \leftarrow w/\lVert w\rVert$. Zgłoś `RuntimeError`, jeśli osiągniesz `max_iter`. Uwaga na znak: dla $\operatorname{diag}(-5, 1, 2)$ odpowiedź to $-5$.
+- `top_k_eigs(A, k, ...)` → `(lams, V)`: $k$ par własnych o największym $|\lambda|$ metodą **deflacji** $A \leftarrow A - \lambda vv^\top$.
+- `sigma_max(J, ...)`: największa wartość osobliwa dowolnej macierzy, metodą potęgową na $J^\top J$. To długa półoś elipsy manipulowalności.
+
+**Co jest testowane:** dziesięć losowych macierzy $6\times6$ symetrycznych dodatnio określonych porównanych z `eigh` (wartość własna z dokładnością względną $10^{-8}$, kierunek wektora własnego, norma jednostkowa, residuum); dominująca **ujemna** wartość własna; odstęp 1% ($\lambda_2/\lambda_1 = 0{,}99$), który musi się zbiec i wymagać ponad 100 kroków; para $\pm3$, która nigdy się nie zbiegnie, musi zgłosić `RuntimeError` w ciągu 500 kroków; to samo ziarno daje ten sam wynik; trzy największe pary dla macierzy $6\times6$ z wartościami różnych znaków; `sigma_max` dla 20 losowych jakobianów 2R, macierzy $3\times6$ i $6\times3$ porównane z SVD oraz $\sqrt5$ dla wyprostowanego ramienia 2R.

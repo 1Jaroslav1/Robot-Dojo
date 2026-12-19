@@ -1,0 +1,32 @@
+## Dlaczego to ważne
+
+Teleoperowane ramię Franka dostaje z joysticka zadaną prędkość chwytaka i tysiąc razy na sekundę musi odesłać prędkości przegubów. Robi to odwrócenie jakobianu, ale zwykła odwrotność eksploduje, gdy ramię zbliża się do osobliwości, i robot szarpie albo zgłasza błąd. Metoda najmniejszych kwadratów z tłumieniem (damped least squares) to standardowe rozwiązanie stosowane w prawdziwych ramionach: oddaje odrobinę dokładności śledzenia w zamian za ograniczone prędkości przegubów.
+
+## Koncepcja
+
+Dla zadanej prędkości efektora końcowego $\dot x$ szukamy $\dot q$ takiego, że $J\dot q = \dot x$.
+
+- Kwadratowe, nieosobliwe $J$: $\dot q = J^{-1}\dot x$.
+- Ogólne $J$: **pseudoodwrotność** Moore'a–Penrose'a (pseudo-inverse) $\dot q = J^{+}\dot x$. Dla ramienia redundantnego o pełnym rzędzie wierszowym $J^{+} = J^\top (J J^\top)^{-1}$ daje najmniejsze $\lVert\dot q\rVert$, które realizuje $\dot x$; w przeciwnym razie daje najlepsze dopasowanie w sensie najmniejszych kwadratów.
+
+W postaci SVD $J^{+} = \sum_i \frac{1}{\sigma_i} v_i u_i^\top$. Gdy $\sigma_m \to 0$, czynnik $1/\sigma_m$ rośnie nieograniczenie.
+
+**Metoda najmniejszych kwadratów z tłumieniem (DLS)** minimalizuje $\lVert J\dot q - \dot x\rVert^2 + \lambda^2 \lVert\dot q\rVert^2$:
+
+$$
+\dot q = J^\top \left(J J^\top + \lambda^2 I\right)^{-1} \dot x = \sum_i \frac{\sigma_i}{\sigma_i^2 + \lambda^2}\, v_i u_i^\top \dot x .
+$$
+
+Każde wzmocnienie $\sigma/(\sigma^2 + \lambda^2)$ wynosi co najwyżej $1/(2\lambda)$, więc prędkości przegubów pozostają ograniczone nawet w osobliwości. Ceną jest błąd śledzenia wzdłuż słabych kierunków. Częstym kompromisem jest **tłumienie adaptacyjne**: $\lambda = 0$ daleko od osobliwości i rośnie, gdy $\sigma_{\min}$ spada poniżej progu $\varepsilon$.
+
+## Przykład obliczeniowy
+
+Ramię 2R, $l_1 = l_2 = 1$, w $q = (0, 90°)$: $J = \begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}$, $\det J = 1$ oraz
+
+$$
+J^{-1} = \begin{bmatrix} 0 & 1 \\ -1 & -1 \end{bmatrix}.
+$$
+
+Aby poruszyć chwytakiem z prędkością $\dot x = (0.1, 0)$ m/s: $\dot q = J^{-1}\dot x = (0, -0.1)$ rad/s.
+
+W pobliżu pozycji wyprostowanej, $q = (0, 2°)$: wartości osobliwe wynoszą około $2.0$ i $0.0175$. Żądanie $\dot x = (0.1, 0)$ (promieniowo na zewnątrz, w słabym kierunku) daje z pseudoodwrotnością $\lVert\dot q\rVert \approx 0.1/0.0175 \approx 5.7$ rad/s. Z DLS i $\lambda = 0.1$ wzmocnienie w tym kierunku wynosi $0.0175 / (0.0175^2 + 0.01) \approx 1.7$, więc $\lVert\dot q\rVert \approx 0.17$ rad/s, a chwytak porusza się na zewnątrz z prędkością tylko około $0.003$ m/s zamiast $0.1$ m/s.

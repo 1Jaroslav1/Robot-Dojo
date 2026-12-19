@@ -1,0 +1,12 @@
+# L4: Kompresja obrazu przybliżeniem niskiego rzędu i randomizowane SVD
+
+Skompresuj obraz w skali szarości (testowy obraz $64\times48$: cieniowanie, jasny dysk, pasek i trochę szumu) rozkładem SVD rzędu $k$. `np.linalg.svd` jest dozwolone, z wyjątkiem ostatniej funkcji.
+
+- `low_rank(A, k)`: $A_k = U_{:,:k}\operatorname{diag}(s_{:k})V^\top_{:k}$; dla $k = 0$ zera.
+- `error_curve(A)` → `(ks, rel2, relF)` dla $k = 0 \dots \min(m, n)$, **mierzone na rzeczywistej reszcie** $A - A_k$: `rel2[k]` $= \lVert A - A_k\rVert_2/\lVert A\rVert_2$, `relF[k]` to samo w normie Frobeniusa. Sprawdź je z twierdzeniem Eckarta–Younga: $\sigma_{k+1}/\sigma_1$ oraz $\sqrt{\sum_{i>k}\sigma_i^2}/\lVert A\rVert_F$. Test rysuje `rel2` i `relF` w funkcji $k$.
+- `smallest_rank(A, max_rel_err)`: najmniejsze $k$, dla którego $\lVert A - A_k\rVert_2/\lVert A\rVert_2 \le$ `max_rel_err`, wyznaczone wyłącznie z wartości osobliwych.
+- `storage_ratio(m, n, k)` $= k(m + n + 1)/(mn)$.
+- `condition_number(A)` $= \sigma_{\max}/\sigma_{\min}$, `np.inf`, gdy $\sigma_{\min} = 0$.
+- `randomized_low_rank(A, k, p=5, q=2, seed=0)`: algorytm Halko–Martinssona–Troppa, który unika pełnego SVD dużej macierzy. Wylosuj $\Omega$ $(n, k+p)$, $Y = A\Omega$, wykonaj $q$ kroków potęgowych z ponowną ortonormalizacją (`np.linalg.qr`), $Q = \operatorname{qr}(Y)$, $B = Q^\top A$, oblicz SVD małej macierzy $B$ i zachowaj $k$ wyrazów. Wywołanie `np.linalg.svd` na macierzy, której oba wymiary przekraczają 20, oblewa test.
+
+**Co jest testowane:** $A_0 = 0$, $A_{48} = A$, rząd $A_5$; pełna krzywa błędu porównana z twierdzeniem Eckarta–Younga w obu normach (monotoniczna, 0 przy pełnym rzędzie); obcięcie SVD jest lepsze od losowych rzutów rzędu $k$ i od podzbiorów kolumn dla $k = 1, 3, 8$; `smallest_rank` jest minimalne dla pięciu progów i dwóch przykładów diagonalnych; współczynniki pamięci; $\kappa(\operatorname{diag}(10;\ 0{,}1)) = 100$, $\kappa(\operatorname{diag}(-3, 1)) = 3$, ogromne $\kappa$ dla macierzy rzędu 1 z testu diagnostycznego i `inf` dla macierzy zerowej; przybliżenie randomizowane dla $k = 2, 5, 10$: odtwarzalne z ziarna, rząd $\le k$, błąd między $\sigma_{k+1}$ a $1{,}5\,\sigma_{k+1}$, bez SVD dużej macierzy.

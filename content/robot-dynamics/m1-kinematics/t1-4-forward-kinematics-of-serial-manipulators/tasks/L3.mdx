@@ -1,0 +1,24 @@
+# L3: Generic forward kinematics from a DH table
+
+Implement forward kinematics for any serial arm of revolute joints described by a **classic (standard) Denavit–Hartenberg** table.
+
+- `dh_transform(a, alpha, d, theta)`: the 4×4 transform from frame i−1 to frame i,
+  `T = Rot_z(θ) · Trans_z(d) · Trans_x(a) · Rot_x(α)`.
+- `fk_dh(dh_table, q)`: `dh_table` is a list of rows `(a, alpha, d, theta_offset)`, one per joint; joint i uses `θ_i = q_i + theta_offset_i`. Return `T_0E = T_01 · T_12 · … · T_(n−1)n` as a 4×4 array.
+
+Do not confuse this with the *modified* DH convention (`Rot_x(α_(i−1)) · Trans_x(a_(i−1)) · Rot_z(θ_i) · Trans_z(d_i)`); it gives different frames for the same numbers.
+
+Validate against the UR5-like arm (published classic DH values, metres and radians):
+
+| joint | a | α | d | offset |
+|---|---|---|---|---|
+| 1 | 0 | π/2 | 0.089159 | 0 |
+| 2 | −0.425 | 0 | 0 | 0 |
+| 3 | −0.39225 | 0 | 0 | 0 |
+| 4 | 0 | π/2 | 0.10915 | 0 |
+| 5 | 0 | −π/2 | 0.09465 | 0 |
+| 6 | 0 | 0 | 0.0823 | 0 |
+
+At `q = 0` the tool sits at `(−0.81725, −0.19145, −0.005491)` m.
+
+**What is tested:** `dh_transform` entries, a planar 2R table against the 2R formula, three UR5 reference poses (position and rotation to 1e-9), theta offsets, and random configurations of a random 5-joint table against an independent implementation. A modified-DH implementation fails.

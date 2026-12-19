@@ -1,0 +1,234 @@
+{
+  "id": "rd.m1.t1-2",
+  "code": "T1.2",
+  "slug": "homogeneous-transformations-and-frames",
+  "file_slug": "t1-2-homogeneous-transformations-and-frames",
+  "module_id": "rd.m1",
+  "order": 2,
+  "title": "Homogeneous transformations and frames",
+  "minutes": 210,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "T_AB = [[C_AB, r_AB],[0,1]].",
+    "Composition, inverse, active vs passive interpretation, and frame notation."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can compose and invert transforms without numeric inversion, using T⁻¹ = [[Cᵀ, −Cᵀr],[0,1]].",
+      "verified_by": [
+        "task:rd.m1.t1-2.L2",
+        "quiz:rd.m1.t1-2.q2"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can express a point given in frame B in frame A.",
+      "verified_by": [
+        "task:rd.m1.t1-2.L1",
+        "task:rd.m1.t1-2.L3",
+        "quiz:rd.m1.t1-2.q1",
+        "quiz:rd.m1.t1-2.q3"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "frame-lab",
+    "params": {
+      "mode": "frame-tree",
+      "frames": [
+        "world",
+        "base",
+        "link",
+        "tool"
+      ]
+    },
+    "description": "a frame tree (world → base → link → tool) where you drag frames and read every T live."
+  },
+  "quick_check": {
+    "planned_count": 4,
+    "questions": [
+      {
+        "id": "rd.m1.t1-2.q1",
+        "prompt": "T_AB has C_AB = Rz(90°) and r_AB = (1, 0, 0). A point has coordinates p_B = (1, 0, 0) in frame B. What are its coordinates p_A in frame A?",
+        "explanation": "p_A = C_AB·p_B + r_AB = (0, 1, 0) + (1, 0, 0) = (1, 1, 0). Rz(90°) turns the x axis onto y.",
+        "status": "ready",
+        "source_text": "3 numeric transform questions, plus 1 question on frame-naming conventions.",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          1,
+          1,
+          0
+        ],
+        "tolerance": 0.001,
+        "unit": "m",
+        "answer_labels": [
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      {
+        "id": "rd.m1.t1-2.q2",
+        "prompt": "For the same T_AB (C_AB = Rz(90°), r_AB = (1, 0, 0)), what is the translation part of T_BA = T_AB⁻¹?",
+        "explanation": "The translation of the inverse is −C_ABᵀ·r_AB = −Rz(−90°)·(1, 0, 0) = −(0, −1, 0) = (0, 1, 0). It is the origin of A written in B, not simply −r_AB.",
+        "status": "ready",
+        "source_text": "3 numeric transform questions, plus 1 question on frame-naming conventions.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          0,
+          1,
+          0
+        ],
+        "tolerance": 0.001,
+        "unit": "m",
+        "answer_labels": [
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      {
+        "id": "rd.m1.t1-2.q3",
+        "prompt": "T_AB is a pure translation by (1, 0, 0). T_BC has C_BC = Rz(90°) and r_BC = (0, 2, 0). Where is the point p_C = (1, 0, 0) in frame A?",
+        "explanation": "First into B: p_B = Rz(90°)·(1, 0, 0) + (0, 2, 0) = (0, 3, 0). Then into A: p_A = p_B + (1, 0, 0) = (1, 3, 0). Equivalently p_A = T_AB·T_BC·p_C.",
+        "status": "ready",
+        "source_text": "3 numeric transform questions, plus 1 question on frame-naming conventions.",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          1,
+          3,
+          0
+        ],
+        "tolerance": 0.001,
+        "unit": "m",
+        "answer_labels": [
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      {
+        "id": "rd.m1.t1-2.q4",
+        "prompt": "In the notation _A r_AB used in this course, what does the vector describe?",
+        "explanation": "The subscripts after r say from where to where (A to B); the left subscript says in which frame the numbers are written (A). This is exactly the translation column of T_AB.",
+        "status": "ready",
+        "source_text": "3 numeric transform questions, plus 1 question on frame-naming conventions.",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "The position of the origin of B relative to the origin of A, with coordinates written in frame A",
+          "The position of the origin of A relative to the origin of B, with coordinates written in frame A",
+          "The position of the origin of B relative to the origin of A, with coordinates written in frame B",
+          "The rotation that maps frame A onto frame B"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m1.t1-2.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Transform a point",
+      "statement": "Compute T_AB·p for given numbers.",
+      "hints": [
+        "Start from np.eye(4) and fill the top-left 3×3 block with C and the first three entries of the last column with r.",
+        "transform_point does not need the 4×4 product: C @ p + r gives the 3-vector directly.",
+        "If you prefer the homogeneous form, append a 1 to p, multiply by T and drop the last entry."
+      ],
+      "files": {
+        "statement_mdx": "t1-2-homogeneous-transformations-and-frames/tasks/L1.mdx",
+        "starter": "t1-2-homogeneous-transformations-and-frames/tasks/L1_starter.py",
+        "tests_visible": "t1-2-homogeneous-transformations-and-frames/tasks/L1_tests_visible.py",
+        "tests_hidden": "t1-2-homogeneous-transformations-and-frames/tasks/L1_tests_hidden.py",
+        "solution": "t1-2-homogeneous-transformations-and-frames/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m1.t1-2.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Closed-form transform inverse",
+      "statement": "Implement `inv_T` and verify T·T⁻¹ = I.",
+      "hints": [
+        "Split T into C = T[:3, :3] and r = T[:3, 3].",
+        "The inverse rotation is C.T, and the inverse translation must undo r after rotating: −C.T @ r.",
+        "Check yourself with T @ inv_T(T), which must be the 4×4 identity."
+      ],
+      "files": {
+        "statement_mdx": "t1-2-homogeneous-transformations-and-frames/tasks/L2.mdx",
+        "starter": "t1-2-homogeneous-transformations-and-frames/tasks/L2_starter.py",
+        "tests_visible": "t1-2-homogeneous-transformations-and-frames/tasks/L2_tests_visible.py",
+        "tests_hidden": "t1-2-homogeneous-transformations-and-frames/tasks/L2_tests_hidden.py",
+        "solution": "t1-2-homogeneous-transformations-and-frames/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m1.t1-2.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Camera-on-robot frame chain",
+      "statement": "Solve a camera-on-robot problem: given T_world_base, T_base_tool and T_tool_cam, find a world point in camera coordinates.",
+      "hints": [
+        "Write the frame names next to each matrix: T_world_base · T_base_tool · T_tool_cam = T_world_cam, the inner names cancel.",
+        "You need the opposite direction (world into camera), so invert T_world_cam with the closed form.",
+        "Then apply the result to p_world: rotation times point plus translation."
+      ],
+      "files": {
+        "statement_mdx": "t1-2-homogeneous-transformations-and-frames/tasks/L3.mdx",
+        "starter": "t1-2-homogeneous-transformations-and-frames/tasks/L3_starter.py",
+        "tests_visible": "t1-2-homogeneous-transformations-and-frames/tasks/L3_tests_visible.py",
+        "tests_hidden": "t1-2-homogeneous-transformations-and-frames/tasks/L3_tests_hidden.py",
+        "solution": "t1-2-homogeneous-transformations-and-frames/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m1.t1-2.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Hand-eye calibration AX = XB",
+      "statement": "Do a hand-eye calibration (AX = XB) on synthetic data using Tsai–Lenz or least squares.",
+      "hints": [
+        "Rotation vector of a rotation matrix: θ = arccos((trace − 1)/2) and axis from the vee of (C − Cᵀ)/(2 sin θ).",
+        "Kabsch: with H = Σ β_i α_iᵀ and H = U·S·Vᵀ, the rotation is V·diag(1, 1, det(V·Uᵀ))·Uᵀ.",
+        "Stack the 3×3 blocks (C_Ai − I) into a 3N×3 matrix and the vectors C_X·r_Bi − r_Ai into a 3N vector, then np.linalg.lstsq."
+      ],
+      "files": {
+        "statement_mdx": "t1-2-homogeneous-transformations-and-frames/tasks/L4.mdx",
+        "starter": "t1-2-homogeneous-transformations-and-frames/tasks/L4_starter.py",
+        "tests_visible": "t1-2-homogeneous-transformations-and-frames/tasks/L4_tests_visible.py",
+        "tests_hidden": "t1-2-homogeneous-transformations-and-frames/tasks/L4_tests_hidden.py",
+        "solution": "t1-2-homogeneous-transformations-and-frames/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈14 h / 4 topics, rounded to 5 min"
+  ]
+}

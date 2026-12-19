@@ -1,0 +1,34 @@
+Build the classic cascaded controller: an outer position loop decides which way to tilt and how hard to push, and a much faster inner attitude loop makes the body follow that tilt. It must hold waypoints in gusty wind.
+
+### Model
+
+The planar $x$–$z$ quadrotor of L1 ($m = 1$ kg, pitch inertia $J = 0.01$ kg·m², $g = 9.81$), with linear drag in the air-relative velocity:
+
+$$
+\ddot x = \tfrac{T}{m}\sin\theta - \tfrac{c_d}{m}(\dot x - w_x),\qquad
+\ddot z = \tfrac{T}{m}\cos\theta - g - \tfrac{c_d}{m}(\dot z - w_z),\qquad
+\ddot\theta = \tau/J
+$$
+
+with $c_d = 0.3$ N·s/m. The test simulator clips $T$ to $[0, 2.5\,mg]$ and $|\tau|$ to 1 N·m and runs at $\Delta t = 5$ ms. Wind is a seeded sum of sinusoids whose speed never exceeds 3 m/s.
+
+The suggested structure:
+
+1. Outer PID per axis: $a = k_p e + k_i \int e - k_d \dot p$. Limit the integrator (anti-windup).
+2. Desired pitch and thrust: $\theta_d = \operatorname{atan2}(a_x, g + a_z)$, $T = m\,\lVert (a_x, g + a_z) \rVert$. Near hover this is $\theta_d \approx a_x/g$, the inverse of $\ddot x = g\theta$ from L1.
+3. Inner PD: $\tau = J\,(k_{p,\theta}(\theta_d - \theta) - k_{d,\theta}\dot\theta)$, about 5 to 10 times faster than the outer loop.
+
+### Your function
+
+```python
+class CascadedPID:
+    def __init__(self, m, J, g=9.81): ...
+    def control(self, state, target, dt):
+        """state = (x, z, theta, xd, zd, thetad); target = (x_ref, z_ref). Returns (T, tau)."""
+```
+
+### What the tests check
+
+- At the target and at rest the output is $T = mg$, $\tau = 0$; a target ahead pitches the drone forward.
+- In a constant 3 m/s wind the steady error is below 2 cm (this needs the integral term).
+- Four waypoints held 4 s each in gusts up to 3 m/s: the error over the last second at every waypoint stays below 10 cm (the T6.2 acceptance criterion). The trajectory is returned as plot data.

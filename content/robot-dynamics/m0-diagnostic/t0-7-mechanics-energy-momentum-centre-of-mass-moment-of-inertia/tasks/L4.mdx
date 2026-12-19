@@ -1,0 +1,26 @@
+# L4: Inertia tensor of a composite body
+
+A robot link is rarely one simple shape. Here it is a box (the housing) plus two cylinders (a motor and a tube). In a URDF you must give one mass, one centre of mass and one $3\times3$ inertia tensor about that centre of mass. Build them from the parts.
+
+**Parts.** Each part is a dict `{"m": mass, "I": tensor about its own CoM in its own frame, "C": 3×3 rotation, "p": CoM position}`. `C` maps part coordinates to body coordinates, and `p` is given in body coordinates.
+
+**Recipe.**
+
+1. Total mass $m = \sum m_k$ and centre of mass $c = \sum m_k p_k / m$.
+2. Rotate each tensor into the body frame: $\Theta_k = C_k\, I_k\, C_k^\top$.
+3. Shift each one to $c$ with the 3D parallel-axis theorem, $d_k = p_k - c$:
+   $$\Theta_c = \sum_k \Theta_k + m_k\,(d_k^\top d_k\, E - d_k d_k^\top).$$
+
+**Primitives** (about the CoM, own axes): box with sides $a, b, c$ along x, y, z: $\tfrac{m}{12}\mathrm{diag}(b^2 + c^2,\ a^2 + c^2,\ a^2 + b^2)$; solid cylinder of radius $r$ and height $h$ along z: $\mathrm{diag}\big(\tfrac{m}{12}(3r^2 + h^2),\ \tfrac{m}{12}(3r^2 + h^2),\ \tfrac12 m r^2\big)$.
+
+**Check by Monte Carlo.** Draw `n` uniform points in a box, give each the mass $m/n$ and sum $\frac{m}{n}\sum_i (x_i^\top x_i\, E - x_i x_i^\top)$. Use the `rng` you are given (`rng.random` or `rng.uniform`) so the experiment is reproducible.
+
+Implement:
+
+- `box_inertia(m, a, b, c)`, `cylinder_inertia(m, r, h)`.
+- `rotate_inertia(I, C)`: $C I C^\top$.
+- `parallel_axis_3d(I_c, m, d)`: $I_c + m(d^\top d\, E - d d^\top)$.
+- `composite_inertia(parts)`: returns `(m_total, com, I_about_com)`.
+- `mc_inertia_box(m, dims, C, p, n, rng)`: Monte-Carlo tensor about the **body origin** of a box with sides `dims`, orientation `C` and centre `p`.
+
+**What is tested:** the primitives, a box rotated by 90° and 45° (products of inertia appear, eigenvalues do not change), the 3D Steiner rule on a point mass, ten random box-plus-two-cylinder bodies against an independent computation to 1e-10, symmetry, positive definiteness and the triangle inequality of the principal moments, that rotating every part by R gives $R\,\Theta\,R^\top$, and the Monte-Carlo estimate within 2 % with identical output for the same seed.

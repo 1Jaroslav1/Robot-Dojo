@@ -1,0 +1,29 @@
+## Why it matters
+
+When ANYmal swings a leg, the controller must know how hard that leg resists being spun up. That resistance is the leg's inertia tensor, moved into the hip's frame. Get it wrong and the body wobbles every step. A drone's attitude controller needs the same numbers to turn a desired angular acceleration into rotor torques.
+
+## Concept
+
+A rigid body is described by its mass $m$, the position of its centre of mass (COM), and its **inertia tensor** about the COM, $I_C$: a symmetric positive-definite 3×3 matrix. For simple shapes, with axes along the body's symmetry axes:
+
+$$I_{\text{rod, end}} = \tfrac13 mL^2,\qquad I_{\text{box}} = \tfrac{m}{12}\operatorname{diag}(b^2+c^2,\ a^2+c^2,\ a^2+b^2),\qquad I_{\text{cyl},z} = \tfrac12 mr^2.$$
+
+**Changing frames.** If $C_{AB}$ maps B-coordinates to A-coordinates, then $I_A = C_{AB}\, I_B\, C_{AB}^\top$. **Changing the reference point** (parallel-axis theorem), with $r$ the COM position relative to the new point:
+
+$$I_P = I_C + m\left(r^\top r\, E - r\, r^\top\right).$$
+
+**Newton–Euler for one body.** Linear momentum $p = m v_C$ and angular momentum $L_C = I_C\,\omega$ give
+
+$$m\,a_C = F,\qquad I_C\,\dot\omega + \omega\times I_C\,\omega = T_C.$$
+
+The **gyroscopic term** $\omega\times I\omega$ is what makes a spinning body precess. With no torque it also makes spin about the intermediate principal axis unstable: the Dzhanibekov "T-handle flip".
+
+## Worked example
+
+A uniform rod has $m = 2$ kg and $L = 0.6$ m and lies along the body x-axis.
+
+1. About its COM: $I_y = I_z = \tfrac{1}{12}\cdot 2\cdot 0.36 = 0.06$ kg·m², and $I_x \approx 0$.
+2. About its end, with $r = (0.3, 0, 0)$: $m(r^\top r) = 2\cdot 0.09 = 0.18$, so $I_y = 0.06 + 0.18 = 0.24 = \tfrac13 mL^2$. The $x$ entry gains $0.18 - 0.18 = 0$.
+3. Now turn the rod 90° about z, so $C_{AB} = R_z(90°)$. Then $I_A = C\,\operatorname{diag}(0, 0.24, 0.24)\,C^\top = \operatorname{diag}(0.24, 0, 0.24)$. The rod now points along y, so its stiff axes become x and z.
+
+A T-handle with principal moments $(1, 2, 3)$ kg·m² spinning at 6 rad/s about axis 2, with a 0.02 rad/s wobble, flips its spin direction after about 2 s. The same spin about axis 1 or axis 3 stays steady.

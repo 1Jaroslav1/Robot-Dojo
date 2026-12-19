@@ -1,0 +1,234 @@
+{
+  "locale": "pl",
+  "entries": {
+    "rd.m6": {
+      "title": "Wielowirnikowce (kwadrokopter)",
+      "notes": [
+        "nagłówek w planie: „Wielowirnikowce (kwadrokopter) (≈8 h)”"
+      ]
+    },
+    "rd.m6.project": {
+      "title": "Projekt 6: Wyścigowy dron przelatujący przez punkty pośrednie",
+      "statement": "Napisz regulator, który prowadzi kwadrokopter o masie 1 kg w konfiguracji X od zawisu przez sześć bramek po kolei, przy stałym lub losowym (z ustalonym ziarnem) wietrze do 3 m/s. Błąd największego zbliżenia w każdej bramce musi być mniejszy niż 15 cm, dron nigdy nie może uderzyć w podłoże ani opuścić hali, a trasa musi zostać ukończona w ciągu 25 s symulowanego lotu.",
+      "pass_criteria": [
+        {
+          "id": "pc1",
+          "text": "Dron przelatuje przez 6 bramek bez kolizji"
+        },
+        {
+          "id": "pc2",
+          "text": "Błąd w każdej bramce jest mniejszy niż 15 cm"
+        },
+        {
+          "id": "pc3",
+          "text": "Radzi sobie z losowym wiatrem do 3 m/s"
+        }
+      ],
+      "widget": {
+        "description": "Na podstawie C.4 Laboratorium drona: kwadrokopter, suwaki wirników, wzmocnienia regulatora, punkty pośrednie, wiatr"
+      }
+    },
+    "rd.m6.test.a": {
+      "statement": "Macierz alokacji."
+    },
+    "rd.m6.test.b": {
+      "statement": "Kaskadowy regulator orientacji, oceniany ukrytymi testami."
+    },
+    "rd.m6.t6-1": {
+      "title": "Model kwadrokoptera",
+      "objectives": [
+        "ciąg wirnika f = k·ω² i moment oporu aerodynamicznego, macierz miksera (alokacji), równania bryły sztywnej o 6 stopniach swobody oraz ciąg jednego wirnika w zawisie = mg/4."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz zbudować i odwrócić macierz alokacji."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz zasymulować kwadrokopter o 6 stopniach swobody."
+        }
+      ],
+      "widget": {
+        "description": "Kwadrokopter 3D z czterema suwakami prędkości wirników. Odkrywasz odchylenie (yaw), obracając wirniki z różnymi prędkościami."
+      },
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L) — strona kursu i notatki z wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Underactuated Robotics (notatki MIT 6.8210)"
+        }
+      ],
+      "notes": [
+        "wyznaczone minuty: ≈8 h / 2 tematy, zaokrąglone do 5 min",
+        "L1: odpowiedź przeniesiona z treści zadania do reference_answer",
+        "L1: reference_value = mg/4 = 9.81/4 = 2.4525 N; plan zaokrągla do 2.45 N"
+      ]
+    },
+    "rd.m6.t6-1.q1": {
+      "prompt": "Kwadrokopter o masie 1.5 kg zawisa w poziomie (g = 9.81 m/s²). Jaki ciąg wytwarza każdy z jego czterech wirników?",
+      "explanation": "W zawisie cztery równe siły ciągu przenoszą ciężar: f = mg/4 = 1.5 · 9.81 / 4 = 3.68 N."
+    },
+    "rd.m6.t6-1.q2": {
+      "prompt": "Wirnik ma współczynnik ciągu k = 6·10⁻⁶ N·s². Przy jakiej prędkości daje on ciąg zawisu drona o masie 1 kg, równy 2.4525 N?",
+      "explanation": "f = kω², więc ω = √(f/k) = √(2.4525 / 6·10⁻⁶) ≈ 639.3 rad/s."
+    },
+    "rd.m6.t6-1.q3": {
+      "prompt": "Dlaczego sąsiednie wirniki kwadrokoptera obracają się w przeciwnych kierunkach?",
+      "explanation": "Moment oporu aerodynamicznego bω² każdego wirnika działa (jako reakcja) na korpus. Przy dwóch wirnikach obracających się zgodnie z ruchem wskazówek zegara i dwóch przeciwnie momenty te znoszą się w zawisie, a szybsze obracanie jednej pary niż drugiej daje wypadkowy moment odchylenia bez zmiany ciągu całkowitego.",
+      "options": [
+        "Aby ich momenty oporu (reakcji) znosiły się w zawisie, a odchyleniem można było sterować, przyspieszając jedną parę",
+        "Aby znosiły się siły ciągu sąsiednich wirników",
+        "Aby podwoić ciąg całkowity",
+        "Aby macierz alokacji była symetryczna, co jest wymagane do jej odwracalności"
+      ]
+    },
+    "rd.m6.t6-1.q4": {
+      "prompt": "Konfiguracja X z c = b/k = 0.02 m. Siły ciągu wirników to f = (2, 3, 2, 3) N dla wirników 1 (CCW, przeciwnie do ruchu wskazówek zegara), 2 (CW, zgodnie z ruchem wskazówek zegara), 3 (CCW), 4 (CW). Ile wynosi moment odchylenia τ_z działający na korpus?",
+      "explanation": "τ_z = c(−f₁ + f₂ − f₃ + f₄) = 0.02 · (−2 + 3 − 2 + 3) = 0.04 N·m: wirniki obracające się zgodnie z ruchem wskazówek zegara obracają korpus przeciwnie do ruchu wskazówek zegara."
+    },
+    "rd.m6.t6-1.q5": {
+      "prompt": "Kwadrokopter może przyspieszać poziomo, utrzymując korpus idealnie w poziomie.",
+      "explanation": "Wszystkie siły ciągu wirników są skierowane wzdłuż osi z korpusu. Gdy korpus jest poziomy, siła wypadkowa jest pionowa, więc aby przyspieszyć w bok, dron musi się przechylić (jest niedoaktuowany: 4 wejścia, 6 stopni swobody)."
+    },
+    "rd.m6.t6-1.L1": {
+      "title": "Ciąg jednego wirnika w zawisie",
+      "statement": "Oblicz ciąg jednego wirnika w zawisie dla m = 1 kg.",
+      "reference_answer": "2.45 N przy g = 9.81",
+      "hints": [
+        "W zawisie cztery wirniki dzielą ciężar mg po równo.",
+        "Odwróć f = kω², aby wyznaczyć prędkość: ω = √(f/k)."
+      ]
+    },
+    "rd.m6.t6-1.L2": {
+      "title": "Macierz alokacji konfiguracji X",
+      "statement": "Zbuduj macierz alokacji dla konfiguracji X.",
+      "hints": [
+        "Siła f e_z przyłożona w (x, y, 0) daje moment (y·f, −x·f, 0).",
+        "W wierszu odchylenia jest −c dla wirników obracających się przeciwnie do ruchu wskazówek zegara (1, 3) i +c dla wirników obracających się zgodnie z ruchem wskazówek zegara (2, 4).",
+        "Do odwrócenia użyj np.linalg.solve(A, wrench), a nie jawnej macierzy odwrotnej."
+      ]
+    },
+    "rd.m6.t6-1.L3": {
+      "title": "Symulacja o 6 stopniach swobody z kwaternionem",
+      "statement": "Uruchom symulację o 6 stopniach swobody z orientacją zapisaną kwaternionem.",
+      "hints": [
+        "Napisz jedną funkcję deriv(s), która zwraca 13-wymiarowy wektor pochodnych po czasie, a następnie wykonaj cztery etapy RK4.",
+        "q̇ = ½ q ⊗ (0, ω) z ω w układzie korpusu; kierunek ciągu w układzie świata to trzecia kolumna C(q).",
+        "Normalizuj kwaternion po kroku oraz wewnątrz deriv, gdy budujesz C(q)."
+      ]
+    },
+    "rd.m6.t6-1.L4": {
+      "title": "Dynamika wirników, nasycenie, opór",
+      "statement": "Dodaj dynamikę wirników, nasycenie i opór aerodynamiczny.",
+      "hints": [
+        "Najpierw obetnij polecenie, potem zastosuj dokładne opóźnienie ω_c + (ω − ω_c)·e^(−Δt/τ_m).",
+        "Siły ciągu wynikają z nowych prędkości wirników: f = k·ω_next².",
+        "Przekaż opór jako f_ext=lambda v: drag_force(v, wind, c_d), aby był obliczany w każdym etapie RK4."
+      ]
+    },
+    "rd.m6.t6-2": {
+      "title": "Sterowanie kwadrokopterem",
+      "objectives": [
+        "linearyzacja wokół zawisu, pętla kaskadowa (wewnętrzna pętla orientacji, zewnętrzna pętla położenia) oraz wprowadzenie do sterowania geometrycznego na SO(3) i płaskości różniczkowej."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz prowadzić drona przez punkty pośrednie z błędem mniejszym niż 10 cm przy porywach wiatru 3 m/s."
+        }
+      ],
+      "widget": {
+        "description": "Na podstawie C.4 Laboratorium drona: kwadrokopter, suwaki wirników, wzmocnienia regulatora, punkty pośrednie, wiatr"
+      },
+      "further_reading": [
+        {
+          "title": "ETH Robot Dynamics (151-0851-00L) — strona kursu i notatki z wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Underactuated Robotics (notatki MIT 6.8210)"
+        }
+      ],
+      "notes": [
+        "wyznaczone minuty: ≈8 h / 2 tematy, zaokrąglone do 5 min",
+        "widżet wywnioskowany z C.4 (drone-lab, używany w Module 6)"
+      ]
+    },
+    "rd.m6.t6-2.q1": {
+      "prompt": "W pobliżu zawisu kwadrokopter pochyla się do przodu o θ = 0.1 rad, utrzymując wysokość. Ile wynosi jego przyspieszenie poziome (g = 9.81 m/s²)?",
+      "explanation": "Linearyzacja wokół zawisu daje ẍ = g·θ = 9.81 · 0.1 = 0.981 m/s²."
+    },
+    "rd.m6.t6-2.q2": {
+      "prompt": "Dlaczego w kaskadowym regulatorze kwadrokoptera pętla orientacji (wewnętrzna) jest strojona tak, aby była 5–10 razy szybsza od pętli położenia (zewnętrznej)?",
+      "explanation": "Separacja skal czasowych: jeśli pętla wewnętrzna jest znacznie szybsza, pętla zewnętrzna widzi (prawie) idealny element wykonawczy przechylenia i można ją projektować na prostym modelu ẍ = gθ.",
+      "options": [
+        "Aby pętla zewnętrzna mogła traktować orientację tak, jakby natychmiast osiągała wartość zadaną",
+        "Ponieważ czujniki orientacji są dokładniejsze niż czujniki położenia",
+        "Aby oszczędzać baterię",
+        "Ponieważ w przeciwnym razie pętla położenia jest niestabilna nawet przy idealnej orientacji"
+      ]
+    },
+    "rd.m6.t6-2.q3": {
+      "prompt": "Dron o masie 1 kg używa pętli położenia PD z k_p = 4 s⁻² i bez członu całkującego. Stały wiatr wywołuje siłę oporu 0.9 N. Jak daleko z wiatrem się ustali?",
+      "explanation": "W stanie ustalonym m·k_p·e = 0.9 N, więc e = 0.9 / (1 · 4) = 0.225 m. Człon całkujący usuwa ten uchyb."
+    },
+    "rd.m6.t6-2.q4": {
+      "prompt": "Geometryczny regulator orientacji na SO(3) Lee i in. jest zbieżny z każdej orientacji początkowej, łącznie z dokładnie odwróconą „do góry nogami” przy zerowej prędkości kątowej.",
+      "explanation": "Jest on prawie globalnie stabilny: przy błędzie 180° e_R = 0, a korpus znajduje się w niestabilnym punkcie równowagi. Z każdej innej orientacji (np. 170°) jest zbieżny."
+    },
+    "rd.m6.t6-2.q5": {
+      "prompt": "Trajektoria minimalnego udaru (minimum snap) z segmentami wielomianowymi 7. stopnia i ustalonymi czasami segmentów: które pochodne są w optimum ciągłe w wewnętrznych punktach pośrednich?",
+      "explanation": "Warunki optymalności dla ∫(p⁽⁴⁾)² sprawiają, że rozwiązanie jest funkcją sklejaną 7. stopnia klasy C⁶ w węzłach wewnętrznych, co daje dokładnie 8 równań na segment.",
+      "options": [
+        "Pochodne rzędu od 1 do 6",
+        "Tylko pochodne rzędu od 1 do 3",
+        "Tylko pochodne rzędu od 1 do 4",
+        "Tylko położenie"
+      ]
+    },
+    "rd.m6.t6-2.L1": {
+      "title": "Linearyzacja wokół zawisu",
+      "statement": "Zlinearyzuj model w punkcie zawisu. Pokaż, że kąt pochylenia sprawia, że x przyspiesza z przyspieszeniem g·θ.",
+      "reference_answer": "ẍ = g·θ",
+      "hints": [
+        "Pierwsze trzy wiersze mówią po prostu, że położenia są całkami prędkości.",
+        "Zróżniczkuj (T/m)·sin θ względem θ w punkcie θ = 0, T = mg: otrzymasz g.",
+        "δT wchodzi do z̈ ze współczynnikiem 1/m, τ wchodzi do θ̈ ze współczynnikiem 1/J."
+      ]
+    },
+    "rd.m6.t6-2.L2": {
+      "title": "Kaskadowy PID",
+      "statement": "Zaimplementuj kaskadowy regulator PID.",
+      "hints": [
+        "Pętla zewnętrzna: a = k_p·e + k_i·∫e − k_d·v; następnie θ_d = atan2(a_x, g + a_z) oraz T = m·|(a_x, g + a_z)|.",
+        "Zamrażaj lub ograniczaj integrator przy dużych błędach (anti-windup), inaczej skoki punktów pośrednich wywołają przeregulowanie.",
+        "Spraw, aby pętla wewnętrzna była około dziesięć razy szybsza od zewnętrznej (np. 20 rad/s wobec 2–3 rad/s)."
+      ]
+    },
+    "rd.m6.t6-2.L3": {
+      "title": "Geometryczne sterowanie orientacją na SO(3)",
+      "statement": "Zaimplementuj geometryczny regulator orientacji na SO(3) (Lee i in.) i przetestuj go na dużych przewrotach.",
+      "hints": [
+        "vee(hat(w)) = w; hat(w) @ b = np.cross(w, b).",
+        "e_R używa R_d.T @ R − R.T @ R_d, a nie R − R_d.",
+        "W desired_rotation znormalizuj b2 = b3 × b1c przed obliczeniem b1 = b2 × b3."
+      ]
+    },
+    "rd.m6.t6-2.L4": {
+      "title": "Trajektoria minimalnego udaru (minimum snap)",
+      "statement": "Wygeneruj trajektorię minimalnego udaru (minimum snap), korzystając z płaskości różniczkowej.",
+      "hints": [
+        "Zbuduj wiersz r(t, k) taki, że r @ c jest k-tą pochodną Σ c_j t^j w chwili t.",
+        "Równania: 2 na segment dla punktów pośrednich, 3 + 3 warunki spoczynku, 6 równań ciągłości na każdy węzeł wewnętrzny (pochodne rzędu 1–6).",
+        "Rozwiąż każdą oś (lub wszystkie kolumny naraz) za pomocą np.linalg.solve; układ jest kwadratowy."
+      ]
+    }
+  }
+}

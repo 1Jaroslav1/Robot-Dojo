@@ -1,0 +1,240 @@
+{
+  "id": "rd.m1.t1-1",
+  "code": "T1.1",
+  "slug": "rotation-representations",
+  "file_slug": "t1-1-rotation-representations",
+  "module_id": "rd.m1",
+  "order": 1,
+  "title": "Rotation representations",
+  "minutes": 210,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "rotation matrices, Euler angles (ZYX and XYZ), angle-axis, rotation vector, and unit quaternions.",
+    "Converting between them.",
+    "Singularities (gimbal lock) and double cover."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can convert between all five representations in code. The round-trip error must be below 1e-9.",
+      "verified_by": [
+        "task:rd.m1.t1-1.L2",
+        "task:rd.m1.t1-1.L4"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can state the properties of a rotation matrix: CᵀC = I and det C = +1.",
+      "verified_by": [
+        "task:rd.m1.t1-1.L1",
+        "quiz:rd.m1.t1-1.q2"
+      ]
+    },
+    {
+      "id": "ac3",
+      "text": "You can explain why ZYX Euler angles are singular at pitch θ = ±90°, and why q and −q are the same rotation.",
+      "verified_by": [
+        "widget:rd.m1.t1-1",
+        "quiz:rd.m1.t1-1.q1",
+        "quiz:rd.m1.t1-1.q3",
+        "task:rd.m1.t1-1.L4"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "frame-lab",
+    "params": {
+      "mode": "representations",
+      "representations": [
+        "rotmat",
+        "euler-zyx",
+        "euler-xyz",
+        "angle-axis",
+        "rotation-vector",
+        "quaternion"
+      ],
+      "gimbalLockButton": true
+    },
+    "description": "a 3D frame you rotate with sliders for each representation, with all the other representations updating live. A \"gimbal lock\" button sets pitch to 90° and shows that two sliders now do the same thing."
+  },
+  "quick_check": {
+    "planned_count": 4,
+    "questions": [
+      {
+        "id": "rd.m1.t1-1.q1",
+        "prompt": "Give the unit quaternion (w, x, y, z) for a rotation of 90° about z (Hamilton, scalar first).",
+        "explanation": "q = (cos(θ/2), u·sin(θ/2)) with θ = 90° and u = (0, 0, 1) gives (√2/2, 0, 0, √2/2). Because of the half angle, q and −q describe the same rotation (double cover), so (−√2/2, 0, 0, −√2/2) is also accepted.",
+        "status": "ready",
+        "source_text": "Give the quaternion for 90° about z. Answer: (w,x,y,z) = (√2/2, 0, 0, √2/2).",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          0.70710678,
+          0,
+          0,
+          0.70710678
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "w",
+          "x",
+          "y",
+          "z"
+        ],
+        "alternatives": [
+          [
+            -0.70710678,
+            0,
+            0,
+            -0.70710678
+          ]
+        ]
+      },
+      {
+        "id": "rd.m1.t1-1.q2",
+        "prompt": "A matrix C is a rotation matrix only if CᵀC = I and det C equals which value?",
+        "explanation": "CᵀC = I alone allows det C = −1, which is a reflection (it turns a right-handed frame into a left-handed one). Proper rotations have det C = +1.",
+        "status": "ready",
+        "source_text": "det C must be: +1.",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 1,
+        "tolerance": 0
+      },
+      {
+        "id": "rd.m1.t1-1.q3",
+        "prompt": "True or false: Euler-angle rates equal the angular velocity.",
+        "explanation": "The rates are taken about axes that move with the previous rotations, so ω = E(χ)·χ̇ with a configuration-dependent E. E is singular at pitch ±90°, where no Euler rates can produce some angular velocities.",
+        "status": "ready",
+        "source_text": "True or false: Euler-angle rates equal the angular velocity. Answer: false.",
+        "difficulty": "junior",
+        "type": "truefalse",
+        "answer": false
+      },
+      {
+        "id": "rd.m1.t1-1.q4",
+        "prompt": "A unit quaternion stores how many numbers, and how many constraints do they satisfy?",
+        "explanation": "Four numbers (w, x, y, z) with one constraint, w² + x² + y² + z² = 1, leave 3 degrees of freedom, the same as any rotation. A rotation matrix has 9 numbers and 6 constraints.",
+        "status": "ready",
+        "source_text": "How many numbers does a quaternion have, and how many constraints? Answer: 4 numbers, 1 constraint.",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          4,
+          1
+        ],
+        "tolerance": 0,
+        "answer_labels": [
+          "numbers",
+          "constraints"
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m1.t1-1.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Elementary rotation matrices",
+      "statement": "Write Rx(φ), Ry(θ) and Rz(ψ). Check that Rz(90°)·[1,0,0]ᵀ = [0,1,0]ᵀ.",
+      "reference_answer": "Rz(90°)·[1,0,0]ᵀ = [0,1,0]ᵀ",
+      "reference_value": [
+        0,
+        1,
+        0
+      ],
+      "hints": [
+        "Each matrix keeps its own axis fixed: rot_x has a 1 in the top-left corner and zeros in the rest of that row and column.",
+        "The columns of rot_z(psi) are the images of the x, y, z axes: x goes to (cos ψ, sin ψ, 0) and y goes to (−sin ψ, cos ψ, 0).",
+        "rot_y is the odd one: the right-hand rule about y turns z towards x, so the +sin θ sits in row 0, column 2 and −sin θ in row 2, column 0."
+      ],
+      "files": {
+        "statement_mdx": "t1-1-rotation-representations/tasks/L1.mdx",
+        "starter": "t1-1-rotation-representations/tasks/L1_starter.py",
+        "tests_visible": "t1-1-rotation-representations/tasks/L1_tests_visible.py",
+        "tests_hidden": "t1-1-rotation-representations/tasks/L1_tests_hidden.py",
+        "solution": "t1-1-rotation-representations/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m1.t1-1.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Euler, matrix and quaternion conversions",
+      "statement": "Implement `euler_zyx_to_rotmat`, `rotmat_to_quat` and `quat_to_rotmat`. Verify the round trip on 1000 random samples.",
+      "hints": [
+        "euler_zyx_to_rotmat is a product of three elementary matrices in the order Rz · Ry · Rx; reuse your L1 functions.",
+        "quat_to_rotmat: the off-diagonal entries are sums and differences like 2(xy − wz) and 2(xy + wz). Test it on 90° about z before anything else.",
+        "rotmat_to_quat: w = ½√(1 + trace C) works for most samples, but choosing the largest of trace, C00, C11, C22 first (Shepperd) avoids dividing by a tiny w. Flip the sign at the end if w is negative."
+      ],
+      "files": {
+        "statement_mdx": "t1-1-rotation-representations/tasks/L2.mdx",
+        "starter": "t1-1-rotation-representations/tasks/L2_starter.py",
+        "tests_visible": "t1-1-rotation-representations/tasks/L2_tests_visible.py",
+        "tests_hidden": "t1-1-rotation-representations/tasks/L2_tests_hidden.py",
+        "solution": "t1-1-rotation-representations/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m1.t1-1.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Quaternion product and SLERP",
+      "statement": "Implement quaternion multiplication and SLERP. Show that linear interpolation of Euler angles gives a different path than SLERP, and plot both.",
+      "hints": [
+        "Write p ⊗ q with scalar and vector parts: (pw·qw − pv·qv, pw·qv + qw·pv + pv × qv). The cross product order is what makes it Hamilton.",
+        "SLERP: θ = arccos(q0·q1), then q(t) = (sin((1−t)θ)·q0 + sin(tθ)·q1) / sin θ. Flip q1 first if the dot product is negative.",
+        "For max_path_deviation build the Euler quaternion as quat_mul(quat_mul(qz, qy), qx), loop over t = linspace(0, 1, n) and keep the largest 2·arccos(|p·q|)."
+      ],
+      "files": {
+        "statement_mdx": "t1-1-rotation-representations/tasks/L3.mdx",
+        "starter": "t1-1-rotation-representations/tasks/L3_starter.py",
+        "tests_visible": "t1-1-rotation-representations/tasks/L3_tests_visible.py",
+        "tests_hidden": "t1-1-rotation-representations/tasks/L3_tests_hidden.py",
+        "solution": "t1-1-rotation-representations/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m1.t1-1.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Robust rotmat_to_quat (Shepperd)",
+      "statement": "Implement a numerically robust `rotmat_to_quat` using Shepperd's method. Test it on near-180° rotations, where the naive method fails.",
+      "hints": [
+        "4w² = 1 + trace, 4x² = 1 + 2·C00 − trace, 4y² = 1 + 2·C11 − trace, 4z² = 1 + 2·C22 − trace. The largest of these is at least 1.",
+        "Once you know the largest component, the others come from C21 − C12, C02 − C20, C10 − C01 (involving w) and C01 + C10, C02 + C20, C12 + C21 (between x, y, z), each divided by 4 times the known component.",
+        "Normalise at the end and flip the whole quaternion if w is negative."
+      ],
+      "files": {
+        "statement_mdx": "t1-1-rotation-representations/tasks/L4.mdx",
+        "starter": "t1-1-rotation-representations/tasks/L4_starter.py",
+        "tests_visible": "t1-1-rotation-representations/tasks/L4_tests_visible.py",
+        "tests_hidden": "t1-1-rotation-representations/tasks/L4_tests_hidden.py",
+        "solution": "t1-1-rotation-representations/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈14 h / 4 topics, rounded to 5 min"
+  ]
+}

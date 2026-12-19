@@ -1,0 +1,12 @@
+# L1: Dot product, cross product and angle
+
+For $a = (1, 2, 2)$ and $b = (2, 0, 1)$ compute $a \cdot b$, $a \times b$ and the angle between them, first by hand (the lesson's worked example), then in code. Implement:
+
+- `cross(a, b)`: the cross product of two 3-vectors, written out component by component. `np.cross` is not allowed.
+- `angle(a, b)`: the angle in radians, in $[0, \pi]$. It must be accurate for **every** angle, including $10^{-7}$ rad and exactly parallel or antiparallel vectors. Raise `ValueError` if either vector is zero.
+- `project(a, b)`: the vector projection of `a` onto the direction of `b` (`b` need not be a unit vector). Raise `ValueError` if `b` is zero.
+- `triangle_area(p, q, r)`: the area of the triangle with corners `p`, `q`, `r` in 3D.
+
+Expected for the plan example: $a \cdot b = 4$, $a \times b = (2, 3, -4)$, angle $\approx 0.932$ rad.
+
+**What is tested:** the plan example; `cross` against the component formula on 200 random pairs with `np.cross` blocked; perpendicularity, anti-commutativity and the scalar triple product $= \det[a\,b\,c]$; the angle against a reference on 300 random pairs, exactly $0$ and $\pi$ for parallel and antiparallel vectors, and relative accuracy $10^{-6}$ at angles down to $3\cdot10^{-8}$ (`arccos` fails here); `ValueError` for zero vectors; projection properties; triangle areas including a degenerate (collinear) triangle.

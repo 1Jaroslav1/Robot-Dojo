@@ -1,0 +1,39 @@
+## Why it matters
+
+A quadrotor has no swashplate, no control surfaces and no gearbox: four fixed-pitch propellers are the only actuators, and every manoeuvre, from a DJI camera drone holding still in a breeze to an FPV racer diving through a gate, is produced by changing four rotor speeds. Autonomous inspection drones such as Skydio's rely on the same model. Before you can control one you need to know exactly how four thrusts become one force and three torques, and how the body then moves.
+
+## Concept
+
+**Rotor model.** A propeller spinning at $\omega_i$ pushes along the body $z$ axis with thrust $f_i = k\,\omega_i^2$ and feels an aerodynamic drag torque $b\,\omega_i^2$ that tries to slow it down. The motor has to supply that torque, so the body receives the reaction about $z$, opposite to the spin. Writing $c = b/k$, each rotor contributes a yaw torque of $\pm c\,f_i$.
+
+**X configuration.** With body axes $x$ forward, $y$ left, $z$ up and the arms at 45°, the hubs sit at $(\pm d, \pm d)$ with $d = L/\sqrt2$. Neighbouring rotors spin in opposite directions so the drag torques cancel at hover. A force $f_i e_z$ at $r_i = (x_i, y_i, 0)$ produces the torque $r_i \times f_i e_z = (y_i f_i, -x_i f_i, 0)$. Stacking all four gives the allocation (mixer) matrix
+
+$$
+\begin{bmatrix} T \\ \tau_x \\ \tau_y \\ \tau_z \end{bmatrix} =
+\begin{bmatrix} 1 & 1 & 1 & 1 \\ -d & d & d & -d \\ -d & -d & d & d \\ -c & c & -c & c \end{bmatrix}
+\begin{bmatrix} f_1 \\ f_2 \\ f_3 \\ f_4 \end{bmatrix}
+$$
+
+for rotor 1 front-right (counter-clockwise), 2 front-left (clockwise), 3 rear-left (counter-clockwise), 4 rear-right (clockwise). The matrix is square and invertible, so a controller can ask for any wrench and get the thrusts with $f = A^{-1} w$, as long as they stay between zero and the motor limit.
+
+**Rigid-body equations.** With position $p$ and velocity $v$ in the world frame, attitude as a unit quaternion $q$ (Hamilton, $w$ first) and body rate $\omega$:
+
+$$
+\dot p = v,\qquad m\dot v = T\,C(q)\,e_z - mg\,e_z + F_\text{ext},\qquad
+\dot q = \tfrac12\,q\otimes(0,\omega),\qquad J\dot\omega = \tau - \omega\times J\omega .
+$$
+
+Only the thrust direction $C(q)e_z$ can move the drone sideways: to accelerate, it must first tilt. That is the underactuation at the heart of quadrotor control (four inputs, six degrees of freedom).
+
+**Hover.** Level, at rest and with zero torque, the four thrusts are equal and sum to $mg$, so each rotor carries $mg/4$.
+
+**Beyond the ideal model.** Motors follow their speed command with a first-order lag of a few tens of milliseconds, speeds saturate, and the airframe feels drag that grows with the air-relative speed. These effects decide how aggressive a controller can be.
+
+## Worked example
+
+Take $m = 1$ kg, $L = 0.2$ m, $k = 6\cdot10^{-6}$ N·s², $b = 1.2\cdot10^{-7}$ N·m·s², so $d = 0.1414$ m and $c = 0.02$ m.
+
+1. Hover thrust per rotor: $f = mg/4 = 9.81/4 = 2.4525$ N.
+2. Hover speed: $\omega = \sqrt{2.4525 / 6\cdot10^{-6}} = 639.3$ rad/s, about 6100 rpm.
+3. Ask for a yaw torque of 0.04 N·m on top of hover: $A^{-1}$ adds $\Delta f = \tau_z/(4c) = 0.5$ N to the clockwise rotors 2 and 4 and removes 0.5 N from 1 and 3. Thrusts become $(1.9525, 2.9525, 1.9525, 2.9525)$ N: total thrust and roll and pitch torques are unchanged, and the body yaws at $\tau_z/J_{zz} = 0.04/0.02 = 2$ rad/s².
+4. Ask instead for a roll torque of 0.1 N·m: $\Delta f = \tau_x/(4d) = 0.177$ N added to the left rotors 2 and 3 and removed from 1 and 4. The right side drops, the thrust vector tips toward $-y$, and the drone starts to slide to its right.

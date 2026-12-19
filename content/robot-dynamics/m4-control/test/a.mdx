@@ -1,0 +1,8 @@
+### (a) Computed-torque gains for a given specification
+
+1. `ctc_gains(omega_n, zeta)` returns `(Kp, Kd)` for the error dynamics $\ddot e + K_d\dot e + K_p e = 0$.
+2. `gains_for_settling(t_s, band=0.02)` returns critically damped gains such that a step error has decayed to `band` (2 %) of its initial size after `t_s` seconds, i.e. $(1 + \omega_n t_s)e^{-\omega_n t_s} = 0.02$. Solve for $x = \omega_n t_s$ numerically (Newton or bisection).
+
+For $t_s = 0.3$ s the answer is about $K_p = 378$ s⁻², $K_d = 38.9$ s⁻¹.
+
+**Graded:** gains for three $(\omega_n, \zeta)$ specs and three settling times.

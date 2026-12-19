@@ -1,0 +1,13 @@
+# L3: Track a full pose
+
+Now the UR5 (`ur5_fk_jac` is in the starter) must track position **and** orientation: its tool moves on a horizontal circle while it rocks about the vertical axis.
+
+Implement:
+
+- `rotation_error(R_d, R)`: the world-frame rotation vector of $C_d C^\top$.
+- `pose_step(q, p_d, R_d, v_d, w_d, Kp=20.0, Ko=20.0)`: 
+$$
+\dot q = J^{-1}\begin{bmatrix} v_d + K_p (p_d - p) \\ \omega_d + K_o\, \operatorname{rotvec}(C_d C^\top) \end{bmatrix}.
+$$
+
+The test runs one 2 s period at $\Delta t = 2$ ms with $p_d(t) = p_0 + 0.08\,(\cos\omega t - 1, \sin\omega t, 0)$ and $C_d(t) = R_z(0.3 \sin\omega t)\, C_0$, starting on the trajectory. It requires a maximum position error below 1 mm and an orientation error below 0.1°.

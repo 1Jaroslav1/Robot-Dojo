@@ -1,0 +1,32 @@
+## Why it matters
+
+A teleoperated Franka arm receives a desired hand velocity from a joystick and must send joint rates back, a thousand times per second. Inverting the Jacobian does that, but a plain inverse explodes as the arm approaches a singularity and the robot jerks or faults. Damped least squares is the standard fix used on real arms: it trades a little tracking accuracy for bounded joint rates.
+
+## Concept
+
+Given a desired end-effector velocity $\dot x$, we want $\dot q$ with $J\dot q = \dot x$.
+
+- Square, non-singular $J$: $\dot q = J^{-1}\dot x$.
+- General $J$: the Moore–Penrose **pseudo-inverse** $\dot q = J^{+}\dot x$. For a redundant arm with full row rank, $J^{+} = J^\top (J J^\top)^{-1}$ gives the smallest $\lVert\dot q\rVert$ that achieves $\dot x$; otherwise it gives the least-squares best fit.
+
+In SVD form $J^{+} = \sum_i \frac{1}{\sigma_i} v_i u_i^\top$. As $\sigma_m \to 0$ the factor $1/\sigma_m$ blows up.
+
+**Damped least squares (DLS)** minimises $\lVert J\dot q - \dot x\rVert^2 + \lambda^2 \lVert\dot q\rVert^2$:
+
+$$
+\dot q = J^\top \left(J J^\top + \lambda^2 I\right)^{-1} \dot x = \sum_i \frac{\sigma_i}{\sigma_i^2 + \lambda^2}\, v_i u_i^\top \dot x .
+$$
+
+Each gain $\sigma/(\sigma^2 + \lambda^2)$ is at most $1/(2\lambda)$, so joint rates stay bounded even at a singularity. The price is a tracking error along the weak directions. A common compromise is **adaptive damping**: $\lambda = 0$ far from singularities and growing as $\sigma_{\min}$ drops below a threshold $\varepsilon$.
+
+## Worked example
+
+2R arm, $l_1 = l_2 = 1$, at $q = (0, 90°)$: $J = \begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}$, $\det J = 1$, and
+
+$$
+J^{-1} = \begin{bmatrix} 0 & 1 \\ -1 & -1 \end{bmatrix}.
+$$
+
+To move the hand at $\dot x = (0.1, 0)$ m/s: $\dot q = J^{-1}\dot x = (0, -0.1)$ rad/s.
+
+Near the stretched pose, $q = (0, 2°)$: the singular values are about $2.0$ and $0.0175$. Asking for $\dot x = (0.1, 0)$ (radially outward, the weak direction) gives with the pseudo-inverse $\lVert\dot q\rVert \approx 0.1/0.0175 \approx 5.7$ rad/s. With DLS and $\lambda = 0.1$, the gain on that direction is $0.0175 / (0.0175^2 + 0.01) \approx 1.7$, so $\lVert\dot q\rVert \approx 0.17$ rad/s, and the hand moves outward at only about $0.003$ m/s instead of $0.1$ m/s.

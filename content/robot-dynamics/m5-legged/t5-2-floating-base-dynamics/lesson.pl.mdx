@@ -1,0 +1,25 @@
+## Dlaczego to ważne
+
+Gdy ANYmal stoi, upada lub skacze, każdą z tych faz opisuje to samo równanie ruchu; zmienia się tylko zbiór aktywnych kontaktów. Jego kluczowa cecha: w sześciu równaniach nie występuje żaden moment silnika. Bazy nie da się popchnąć bezpośrednio, tylko przez stopy. Każdy regulator robota kroczącego jest zbudowany wokół tego niedoaktuowania (underactuation).
+
+## Koncepcja
+
+**Równania ruchu robota o swobodnej bazie.**
+$$M(q)\,\dot u + b(q, u) + g(q) = S^T\tau + J_c^T\lambda$$
+gdzie $M \in \mathbb{R}^{n_u \times n_u}$, $\tau \in \mathbb{R}^{n_j}$, a $\lambda$ to zestawione siły kontaktu, którymi podłoże działa na robota. **Macierz selekcji** $S = [\,0_{n_j \times 6}\;\; I_{n_j}\,]$ wprowadza momenty przegubowe wyłącznie do wierszy przegubów. Pierwsze sześć wierszy ma postać
+$$M_{bb}\dot u_b + M_{bj}\ddot q_j + h_b = J_{c,b}^T\lambda,$$
+czyli są to równania Newtona–Eulera całego robota: tylko siły zewnętrzne zmieniają jego całkowity pęd. Przy $\lambda = 0$ (faza lotu) środek masy spada z przyspieszeniem $-g$, niezależnie od tego, co robią przeguby.
+
+**Kontakty.** Stopa, która pozostaje w miejscu, spełnia $J_c u = 0$, a więc także $J_c\dot u + \dot J_c u = 0$. Razem z równaniami ruchu daje to układ KKT
+$$\begin{bmatrix} M & -J_c^T \\ J_c & 0\end{bmatrix}\begin{bmatrix}\dot u\\ \lambda\end{bmatrix} = \begin{bmatrix}S^T\tau - b - g\\ -\dot J_c u\end{bmatrix}.$$
+Prawdziwa stopa może tylko pchać ($\lambda_n \ge 0$) i musi pozostać wewnątrz swojego stożka tarcia; symulatory i regulatory muszą to sprawdzać.
+
+**Dynamika rzutowana.** Projektor $P = I - J_c^+ J_c$ spełnia $P J_c^T = 0$, więc eliminuje $\lambda$:
+$$P\,(M\dot u + b + g) = P\,S^T\tau.$$
+To jest dynamika „zgodna z więzami” (constraint-consistent), używana w sterowaniu całym ciałem (whole-body control); $\lambda$ można potem odzyskać z pełnego równania.
+
+## Przykład obliczeniowy
+
+Czworonóg z 12 przegubami i czterema punktowymi stopami na ziemi: $q \in \mathbb{R}^{19}$, $u \in \mathbb{R}^{18}$, $M$ ma wymiar $18 \times 18$, $S$ — $12 \times 18$, $J_c$ — $12 \times 18$, a $\lambda \in \mathbb{R}^{12}$.
+
+W bezruchu ($u = 0$, $\dot u = 0$) równanie przyjmuje postać $S^T\tau + J_c^T\lambda = g(q)$: 18 równań i $12 + 12 = 24$ niewiadome. Spójrz na pionowy wiersz bazy: występuje w nim $g_z = m_{tot}\,g$, a $S^T\tau$ nic do niego nie wnosi, więc $\sum_i \lambda_{i,z} = m_{tot}\,g$. Dla robota o masie 30 kg stopy przenoszą łącznie 294.3 N, czyli około 73.6 N każda przy symetrycznym podparciu. Pozostałe 6 stopni swobody pary $(\tau, \lambda)$ to siły wewnętrzne: nogi mogą „ściskać” podłoże, nie poruszając robota, i właśnie to wykorzystuje regulator uwzględniający tarcie.

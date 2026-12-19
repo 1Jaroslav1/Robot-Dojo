@@ -1,0 +1,28 @@
+Real rotors are not ideal force sources. Their speed follows the command with a lag, it is limited by the motor and battery, and the airframe feels aerodynamic drag. Add all three to the simulator.
+
+### Model
+
+- **Saturation:** the commanded speed is clipped to $[\omega_\min, \omega_\max]$ before it reaches the motor.
+- **Motor lag:** first order, $\dot\omega = (\omega_c - \omega)/\tau_m$. With $\omega_c$ held over a step the exact update is
+  $$\omega_{k+1} = \omega_c + (\omega_k - \omega_c)\,e^{-\Delta t/\tau_m}.$$
+- **Drag:** linear in the air-relative velocity, world frame: $F_d = -c_d\,(v - v_\text{wind})$. This is a simplification of quadratic drag that is good enough for speeds of a few m/s.
+- **Order inside one step:** saturate the command, update the rotor speeds, compute thrusts $f_i = k\,\omega_{i,k+1}^2$, then advance the body with the provided `rigid_body_step` (the RK4 model of L3) passing the drag as `f_ext`.
+
+`params` keys: `m`, `g`, `J`, `L`, `k`, `b`, `tau_m`, `omega_min`, `omega_max`, `c_d`, `wind` (3-vector).
+
+### Your function
+
+```python
+def saturate(omega_cmd, omega_min, omega_max): ...
+def rotor_lag_step(omega, omega_cmd, tau_m, dt): ...
+def drag_force(v, wind, c_d): ...
+def step_full(state, omega, omega_cmd, params, dt):
+    """Returns (state_next, omega_next)."""
+```
+
+### What the tests check
+
+- Clipping, the exact lag update ($63.2\%$ after one time constant) and the drag sign.
+- A command above $\omega_\max$ is clipped inside `step_full`.
+- At hover speed, horizontal velocity decays as $e^{-c_d t/m}$ and a 3 m/s side wind drags the drone along.
+- Motors that start at rest make the drone sink a little before it can hold altitude.

@@ -1,0 +1,12 @@
+### Dwa zadania z rzutowaniem na przestrzeń zerową
+
+Napisz
+
+- `nullspace_two_tasks(J1, b1, J2, b2)`: ścisły priorytet zadania 1 ($J_1\ddot q = b_1$) nad zadaniem 2 ($J_2\ddot q = b_2$):
+  $\ddot q_1 = J_1^+b_1$, $N_1 = I - J_1^+J_1$, $\ddot q = \ddot q_1 + N_1(J_2N_1)^+(b_2 - J_2\ddot q_1)$.
+  Macierz $J_2N_1$ z konstrukcji ma niepełny rząd, więc użyj `np.linalg.pinv(J2 @ N1, 1e-10)`, aby odciąć bardzo małe wartości osobliwe.
+- `torques(M, h, ddq)`: dynamika odwrotna $\tau = M\ddot q + h$.
+
+Przykład z lekcji ($J_1 = [1\ 0\ 0]$, $b_1 = 1$, $J_2 = [[1, 1, 0], [0, 0, 1]]$, $b_2 = (3, -1)$) daje $\ddot q = (1, 2, -1)$.
+
+**Testy ukryte:** przykład; pięć losowych, sprzecznych par zadań dla 4 przegubów (zadanie 2 ma 3 wiersze, więc nie wszystko da się spełnić). Zadanie 1 musi być spełnione dokładnie, a wynik musi być równy najlepszemu rozwiązaniu zadania 2 w przestrzeni zerowej zadania 1. Do tego sprawdzenie momentów.

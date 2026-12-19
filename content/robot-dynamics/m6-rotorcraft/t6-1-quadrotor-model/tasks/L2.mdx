@@ -1,0 +1,33 @@
+The mixer (allocation matrix) turns four rotor thrusts into the quantities the controller actually thinks in: one collective thrust and three body torques. Build it for an X-configuration quadrotor and invert it, so a controller can ask for a wrench and get rotor thrusts back.
+
+### Model
+
+Body frame: $x$ forward, $y$ left, $z$ up. The four arms have length $L$ (centre to rotor hub) and sit at 45° to the body axes, so each hub is at $d = L/\sqrt{2}$ along $x$ and $y$:
+
+| rotor | position $(x, y)$ | spin (seen from above) | yaw reaction on the body |
+|---|---|---|---|
+| 1 front-right | $(+d, -d)$ | counter-clockwise | $-c\,f_1$ |
+| 2 front-left | $(+d, +d)$ | clockwise | $+c\,f_2$ |
+| 3 rear-left | $(-d, +d)$ | counter-clockwise | $-c\,f_3$ |
+| 4 rear-right | $(-d, -d)$ | clockwise | $+c\,f_4$ |
+
+Each rotor pushes along body $+z$ with $f_i = k\,\omega_i^2$, so its torque is $r_i \times f_i e_z = (y_i f_i,\ -x_i f_i,\ 0)$. The drag torque is $b\,\omega_i^2 = c\,f_i$ with $c = b/k$ (metres) and acts against the spin.
+
+$$
+\begin{bmatrix} T \\ \tau_x \\ \tau_y \\ \tau_z \end{bmatrix} = A \begin{bmatrix} f_1 \\ f_2 \\ f_3 \\ f_4 \end{bmatrix}
+$$
+
+### Your function
+
+```python
+def allocation_matrix(L, c):
+    """4x4 matrix A with [T, tau_x, tau_y, tau_z] = A @ [f1, f2, f3, f4]."""
+
+def rotor_forces(wrench, L, c):
+    """Rotor thrusts [f1..f4] that produce wrench = [T, tau_x, tau_y, tau_z]."""
+```
+
+### What the tests check
+
+- The matrix matches the table above for several $L$ and $c$.
+- `rotor_forces` inverts the matrix (round trip), a pure-thrust wrench gives four equal thrusts, and a pure yaw torque gives the alternating pattern $(-,+,-,+)$.

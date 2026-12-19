@@ -1,0 +1,15 @@
+# L2: Równania ruchu ramienia 2R
+
+Pionowe płaskie ramię 2R porusza się w płaszczyźnie x–y, a grawitacja działa wzdłuż $-y$. Kąt przegubu 1 jest bezwzględny (mierzony od osi x), a kąt przegubu 2 względny, więc łokieć znajduje się w punkcie $(l_1 c_1,\ l_1 s_1)$, a końcówka w punkcie $(l_1 c_1 + l_2 c_{12},\ l_1 s_1 + l_2 s_{12})$. Człony są nieważkie, z masami punktowymi `m1` w łokciu i `m2` na końcówce.
+
+Wyprowadź ręcznie $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$, korzystając z $L = T - U$. Twoja macierz mas powinna być zgodna z:
+
+$$M_{11} = (m_1+m_2)l_1^2 + m_2 l_2^2 + 2 m_2 l_1 l_2 \cos q_2,\quad M_{12} = m_2 l_2^2 + m_2 l_1 l_2 \cos q_2,\quad M_{22} = m_2 l_2^2.$$
+
+Zaimplementuj (zwracając tablice numpy):
+
+- `M_2r(q, m1, m2, l1, l2)`: 2×2
+- `b_2r(q, qd, m1, m2, l1, l2)`: długość 2 (człony Coriolisa i odśrodkowe)
+- `g_2r(q, m1, m2, l1, l2, g=9.81)`: długość 2
+
+Program oceniający korzysta wyłącznie z numpy. Jeśli chcesz sprawdzić wynik symbolicznie, wyprowadź te same człony poza platformą w sympy i porównaj: testy ukryte porównują Twoje człony z niezależnym modelem i sprawdzają bilans mocy $\frac{dE}{dt} = \dot q^\top \tau$.

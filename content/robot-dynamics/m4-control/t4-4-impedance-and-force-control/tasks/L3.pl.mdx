@@ -1,0 +1,12 @@
+### Sterowanie hybrydowe siłowo-pozycyjne: wycieranie stołu
+
+Ramię 2R z L2 wyciera poziomy stół, którego blat to prosta $y = -0.3$ m (normalna $+y$). Stół to sztywna sprężyna z tłumikiem: 5000 N/m i 30 N s/m. Końcówka startuje 1 cm nad stołem w $x = 0.6$ m.
+
+Napisz `hybrid_controller(q, dq, x_d, dx_d, ddx_d, F_meas, F_d, model)`:
+
+- wzdłuż $x$ (stół): śledź $x_d(t) = 0.6 + 0.1\sin(\pi t)$ m; `x_d`, `dx_d`, `ddx_d` są skalarami;
+- wzdłuż $y$ (normalna): naciskaj tak, aby stół odpychał końcówkę siłą `F_d` = 10 N. `F_meas` $\ge 0$ to zmierzona siła normalna działająca na końcówkę.
+
+Wzmocnienia dobierz sam. Dobra struktura: sterowanie ruchem w przestrzeni operacyjnej wzdłuż $x$, samo tłumienie wzdłuż $y$ oraz siła normalna $-(F_d + K_f(F_d - F_{meas}))$ dodana do $F$ przed obliczeniem $\tau = J^\top F + g(q)$.
+
+**Testy ukryte:** przebieg 3 s. Po 1 s siła kontaktu musi w każdej próbce podczas przesuwania mieścić się w przedziale **10 N ± 1 N**, a uchyb w $x$ musi być mniejszy niż 5 mm. Wykres pokazuje siłę i uchyb przesuwania.

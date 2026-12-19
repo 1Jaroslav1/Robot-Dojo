@@ -1,0 +1,15 @@
+# L4: Odległość punkt–prosta i prosta–prosta
+
+**Wyprowadź** za pomocą iloczynów wektorowych:
+
+- odległość punktu $p$ od prostej $\{a + s\,d\}$: $\ \lVert (p - a) \times d\rVert / \lVert d \rVert$ (pole równoległoboku podzielone przez długość podstawy);
+- najmniejszą odległość między prostymi $\{a_1 + s\,d_1\}$ i $\{a_2 + t\,d_2\}$: przy $n = d_1 \times d_2$ wynosi ona $|(a_2 - a_1)\cdot n| / \lVert n\rVert$, a najbliższe punkty wynikają z $s = ((a_2 - a_1)\times d_2)\cdot n / \lVert n\rVert^2$, $t = ((a_2 - a_1)\times d_1)\cdot n / \lVert n\rVert^2$.
+
+**Zaimplementuj** je w sposób odporny numerycznie:
+
+- `point_line_distance(p, a, d)`; `ValueError` dla $d = 0$.
+- `line_line_closest(a1, d1, a2, d2, tol=1e-12)` → `(dist, p1, p2)`, gdzie `p1` leży na prostej 1, `p2` na prostej 2 i $\lVert p_1 - p_2\rVert = $ `dist`. Gdy $\lVert d_1 \times d_2\rVert \le$ `tol`$\,\lVert d_1\rVert\lVert d_2\rVert$, traktuj proste jako równoległe i zwróć `p1 = a1` oraz `p2` = spodek prostopadłej opuszczonej z `a1` na prostą 2. `ValueError` dla zerowego kierunku.
+
+To jest rdzeń sprawdzania kolizji kapsuła–kapsuła między członami robota.
+
+**Co jest testowane:** odległości punkt–prosta na 300 losowych przypadkach (długość i zwrot kierunku nie mogą mieć znaczenia); 40 losowych par prostych skośnych porównanych z **minimalizatorem siatkowym (brute force)**, przy czym najbliższe punkty leżą na swoich prostych, a $p_1 - p_2$ jest prostopadłe do obu kierunków; proste przecinające się (odległość 0, oba punkty w punkcie przecięcia); 50 par dokładnie równoległych z $d_2 = -2{,}5\,d_1$ (naiwny wzór dzieli 0 przez szum zaokrągleń); para prawie równoległa z $\lVert d_1 \times d_2\rVert \approx 10^{-15}$, której najbliższe punkty nie mogą uciec do $10^{13}$; `ValueError` dla zerowych kierunków.

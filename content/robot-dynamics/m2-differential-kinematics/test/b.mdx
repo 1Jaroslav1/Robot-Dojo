@@ -1,0 +1,13 @@
+# Test (b): Implement DLS and pass hidden tracking tests
+
+The starter gives a planar 3R arm (links 0.5, 0.4, 0.3 m) with `fk_3r` and `jac_3r`. It is redundant for a 2D hand position.
+
+Implement:
+
+- `dls(J, v, lam)`: $J^\top (J J^\top + \lambda^2 I)^{-1} v$ for any $m \times n$ $J$.
+- `dls_controller(q, p_d, v_d, lam=0.05, K=10.0)`: $\dot q = $ `dls`$\big(J(q),\ v_d + K(p_d - \text{FK}(q)),\ \lambda\big)$.
+
+The hidden tests check the formula and run your controller at $\Delta t = 5$ ms:
+
+1. a circle well inside the workspace: maximum error below 2 mm,
+2. a line that leaves the workspace through full extension: joint rates must stay bounded (below 6 rad/s), and the arm must come back to within 2 mm once the line returns inside.

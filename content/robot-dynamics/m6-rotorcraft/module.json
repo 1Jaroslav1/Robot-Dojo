@@ -1,0 +1,119 @@
+{
+  "id": "rd.m6",
+  "slug": "m6-rotorcraft",
+  "number": 6,
+  "kind": "standard",
+  "title": "Rotorcraft (quadrotor)",
+  "estimated_hours": 8,
+  "topics": [
+    "t6-1-quadrotor-model",
+    "t6-2-quadrotor-control"
+  ],
+  "project": {
+    "id": "rd.m6.project",
+    "title": "Project 6: Waypoint racing drone",
+    "statement": "Write a controller that flies a 1 kg X-configuration quadrotor from a hover through six gates in order, in steady or seeded random wind of up to 3 m/s. Every gate's closest-approach error must be below 15 cm, the drone must never hit the ground or leave the hall, and the course must be finished within 25 s of simulated flight.",
+    "pass_criteria": [
+      {
+        "id": "pc1",
+        "text": "The drone flies through 6 gates with no collisions",
+        "metrics": [
+          {
+            "name": "collisions",
+            "comparator": "==",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "pc2",
+        "text": "Error at each gate is < 15 cm",
+        "metrics": [
+          {
+            "name": "gate_error",
+            "comparator": "<",
+            "value": 15,
+            "unit": "cm"
+          }
+        ]
+      },
+      {
+        "id": "pc3",
+        "text": "It handles a random wind of up to 3 m/s",
+        "metrics": [
+          {
+            "name": "max_wind_speed",
+            "comparator": ">=",
+            "value": 3,
+            "unit": "m/s"
+          }
+        ]
+      }
+    ],
+    "widget": {
+      "id": "drone-lab",
+      "params": {
+        "mode": "waypoints",
+        "gates": 6,
+        "wind": true
+      },
+      "description": "Inferred from C.4 Drone Lab: Quadrotor, rotor sliders, controller gains, waypoints, wind"
+    },
+    "files": {
+      "statement_mdx": "project/statement.mdx",
+      "starters": [
+        "project/starter_controller.py"
+      ],
+      "tests_hidden": "project/tests_hidden.py",
+      "solution": "project/solution.py"
+    },
+    "status": "ready"
+  },
+  "test": {
+    "id": "rd.m6.test",
+    "duration_minutes": 30,
+    "pass_threshold": 0.8,
+    "quick_questions": {
+      "count": 8,
+      "from_pools": [
+        "rd.m6.t6-1",
+        "rd.m6.t6-2"
+      ],
+      "randomised": true
+    },
+    "graded_tasks": [
+      {
+        "id": "rd.m6.test.a",
+        "label": "a",
+        "statement": "The allocation matrix.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": "test/a.mdx",
+          "starter": "test/a_starter.py",
+          "tests_visible": null,
+          "tests_hidden": "test/a_tests_hidden.py",
+          "solution": "test/a_solution.py"
+        },
+        "status": "ready"
+      },
+      {
+        "id": "rd.m6.test.b",
+        "label": "b",
+        "statement": "A cascaded attitude controller, graded by hidden tests.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": "test/b.mdx",
+          "starter": "test/b_starter.py",
+          "tests_visible": null,
+          "tests_hidden": "test/b_tests_hidden.py",
+          "solution": "test/b_solution.py"
+        },
+        "status": "ready"
+      }
+    ]
+  },
+  "diagnostic": null,
+  "notes": [
+    "plan heading: \"Rotorcraft (quadrotor) (≈8 h)\""
+  ]
+}

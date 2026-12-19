@@ -1,0 +1,15 @@
+# L2: 2R equations of motion
+
+A vertical planar 2R arm moves in the x–y plane with gravity along $-y$. Joint angles are absolute for link 1 (from the x-axis) and relative for link 2, so the elbow is at $(l_1 c_1,\ l_1 s_1)$ and the tip at $(l_1 c_1 + l_2 c_{12},\ l_1 s_1 + l_2 s_{12})$. The links are massless with point masses `m1` at the elbow and `m2` at the tip.
+
+Derive $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$ by hand with $L = T - U$. Your mass matrix should match:
+
+$$M_{11} = (m_1+m_2)l_1^2 + m_2 l_2^2 + 2 m_2 l_1 l_2 \cos q_2,\quad M_{12} = m_2 l_2^2 + m_2 l_1 l_2 \cos q_2,\quad M_{22} = m_2 l_2^2.$$
+
+Implement, returning numpy arrays:
+
+- `M_2r(q, m1, m2, l1, l2)`: 2×2
+- `b_2r(q, qd, m1, m2, l1, l2)`: length 2 (Coriolis and centrifugal terms)
+- `g_2r(q, m1, m2, l1, l2, g=9.81)`: length 2
+
+The grader runs numpy only. If you want a symbolic check, derive the same terms offline with sympy and compare: the hidden tests check your terms against an independent model and check the power balance $\frac{dE}{dt} = \dot q^\top \tau$.

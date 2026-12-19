@@ -1,0 +1,13 @@
+### PID with anti-windup (optional)
+
+The pendulum of L1 ($m = 1$ kg, $l = 0.5$ m) now has **no** gravity compensation and a motor that saturates at $\pm\tau_{max}$. An integral term can remove the gravity offset, but while the motor is saturated a naive integrator winds up and the arm overshoots badly (in the test it even swings over the top).
+
+Write `make_pid(Kp, Ki, Kd, tau_max, dt)` that returns a function `step(q, dq, q_d) -> tau` for one joint, called once every `dt`:
+
+$$
+u = K_p e + K_i \textstyle\int e\,dt - K_d\dot q,\qquad \tau = \mathrm{clip}(u, -\tau_{max}, \tau_{max}),
+$$
+
+with anti-windup: for example stop integrating while saturated unless the error drives $u$ back out of saturation (clamping), or use back-calculation. Keep the integral state inside the closure.
+
+**Hidden tests:** a swing-up from −90° to 45° with $K_p = 20$, $K_i = 30$, $K_d = 2$, $\tau_{max} = 6$ N m, and a second case. $|\tau| \le \tau_{max}$ always, final error below 2 mrad after 4 s, overshoot below 0.3 rad and below a quarter of the naive PID's overshoot.

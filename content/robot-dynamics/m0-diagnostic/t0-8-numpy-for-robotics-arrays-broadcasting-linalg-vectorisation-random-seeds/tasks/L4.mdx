@@ -1,0 +1,18 @@
+# L4: Vectorised batch FK and Jacobians of a planar 3R arm
+
+A sampling-based planner or a reinforcement-learning environment evaluates the forward kinematics of millions of configurations. Here you write FK and its Jacobian for a whole batch at once.
+
+The arm is planar with revolute joints and link lengths `L = (l1, l2, l3)`. For one configuration `q = (q1, q2, q3)` the absolute link angles are `θ = (q1, q1+q2, q1+q2+q3)` and
+
+`x = Σ l_i cos θ_i`,  `y = Σ l_i sin θ_i`,  `φ = q1 + q2 + q3`.
+
+`Q` has shape `(N, 3)`, one configuration per row. Implement:
+
+- `fk_3r_batch(Q, L)`: shape `(N, 3)`, rows `(x, y, φ)`. Use `np.cumsum(Q, axis=1)` and broadcasting with `L`; no Python loops.
+- `joint_positions_batch(Q, L)`: shape `(N, 4, 2)`: the base `(0, 0)`, the elbow, the wrist and the tip for every configuration (cumulative sums of the link vectors). No loops.
+- `jacobian_3r_batch(Q, L)`: shape `(N, 3, 3)`, the analytic Jacobian of `(x, y, φ)` with respect to `q`. Column j of the position rows is the derivative of the tip with respect to `q_j`: only links j, j+1, … move, so it is `(−Σ_{i≥j} l_i sin θ_i, Σ_{i≥j} l_i cos θ_i)` (a reversed cumulative sum). The last row is `(1, 1, 1)`. No loops.
+- `fd_jacobian_batch(Q, L, h=1e-6)`: the same Jacobian by **central differences** over the whole batch: for each joint j call `fk_3r_batch` on `Q ± h·e_j` (2·3 calls in total). A loop over the 3 joints is allowed; a loop over the N configurations is not.
+
+Then time `fk_3r_batch` on N = 100 000 against a Python loop and reduce temporaries with in-place operations (`out=`, `+=`). The speed-up is for you to report; the grader checks correctness and the absence of loops.
+
+**What is tested:** FK, joint positions and the analytic Jacobian against a per-configuration reference on 200 seeded configurations, shapes for N = 1 and N = 100 000, the analytic Jacobian against your finite-difference Jacobian to 1e-6, that `fd_jacobian_batch` calls `fk_3r_batch` exactly 6 times whatever N is, at a stretched configuration (`q2 = q3 = 0`) rank 1 of the position rows and rank 2 of the full Jacobian, and that `fk_3r_batch`, `joint_positions_batch` and `jacobian_3r_batch` contain no Python loops.

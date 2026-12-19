@@ -1,0 +1,10 @@
+# (b) Zaimplementuj M(q) i g(q)
+
+Płaskie ramię o 3 członach porusza się w pionowej płaszczyźnie x–y (grawitacja wzdłuż $-y$). `links` to lista słowników z kluczami `"l"` (długość), `"m"` (masa), `"c"` (odległość środka masy od przegubu członu, mierzona wzdłuż członu) i `"I"` (moment bezwładności względem środka masy). Kąty przegubów są względne: człon $i$ jest skierowany pod kątem $\theta_i = q_1 + \dots + q_i$ względem osi x.
+
+Zaimplementuj:
+
+- `mass_matrix(links, q)`: macierz mas $n\times n$ w przestrzeni przegubowej.
+- `gravity(links, q, g=9.81)`: wektor grawitacji $g(q) = \partial U/\partial q$.
+
+Użyj dowolnej metody z tego modułu (suma jakobianów, CRBA lub kolumny z RNEA). Testy ukryte używają losowych ramion i konfiguracji, więc nie zakładaj na sztywno trzech członów.

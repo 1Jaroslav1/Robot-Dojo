@@ -1,0 +1,12 @@
+# L1: Explicit Euler pendulum
+
+Simulate the frictionless single pendulum from T3.2 L1 with no motor torque. Per unit mass, with $q$ from the downward vertical:
+
+$$\ddot q = -\frac{g}{l}\sin q, \qquad E = \tfrac12 l^2\dot q^2 - g\,l\cos q.$$
+
+Implement:
+
+- `pendulum_energy(q, qd, l=1.0, g=9.81)`: energy per unit mass as above (works on scalars or numpy arrays).
+- `explicit_euler_pendulum(q0, qd0, dt, n_steps, l=1.0, g=9.81)`: returns `(Q, QD)`, arrays of length `n_steps + 1`. Explicit Euler uses the **old** state for both updates: $q_{k+1} = q_k + h\dot q_k$, $\dot q_{k+1} = \dot q_k + h\ddot q(q_k)$.
+
+Run it for 10 s at `dt = 0.01` from $q_0 = 1$ rad and plot the energy. It should creep upward: explicit Euler pumps energy into the pendulum.

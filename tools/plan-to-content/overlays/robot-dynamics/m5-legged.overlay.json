@@ -1,0 +1,418 @@
+{
+  "$comment": "Module 5 (floating-base and legged robots) authored content: quick checks, hints, verified_by, project statement, module-test grading. Code lives under content/robot-dynamics/m5-legged/.",
+  "entries": {
+    "rd.m5": {
+      "notes": [
+        "All Module 5 simulations are planar (x–z plane, z up, gravity −z) unless a task says 3D; each task's .mdx documents its simplified model."
+      ]
+    },
+    "rd.m5.t5-1": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "A humanoid has 30 joints and a free-floating base whose orientation is stored as a unit quaternion. How many position coordinates n_q and velocity coordinates n_u does it have?",
+          "answer_labels": [
+            "n_q",
+            "n_u"
+          ],
+          "tolerance": 0,
+          "answer": [
+            37,
+            36
+          ],
+          "explanation": "Base position 3 + quaternion 4 + 30 joints = 37 position coordinates; base twist 6 + 30 joint rates = 36 velocity coordinates.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why does a floating-base robot with a quaternion base have one more position coordinate than velocity coordinates?",
+          "options": [
+            "The quaternion uses 4 numbers for 3 rotational degrees of freedom, while the angular velocity has 3 components",
+            "The base position needs an extra homogeneous coordinate",
+            "Every leg has one passive joint that has no velocity",
+            "The contact constraint removes one velocity"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "Orientation has 3 degrees of freedom but the quaternion stores it in 4 numbers with a unit-norm constraint; the angular velocity has 3 components. So q̇ ≠ u and q̇ = E(q)u.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "A 12-joint quadruped (u ∈ ℝ¹⁸) stands with all four point feet on the ground and J_c has full row rank. How many independent motions u keep all four feet still?",
+          "tolerance": 0,
+          "answer": 6,
+          "explanation": "Four 3D point contacts give 12 constraints J_c u = 0, so the null space of J_c has dimension 18 − 12 = 6: the body can still translate and rotate over its fixed feet.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "In the stacked contact Jacobian of a legged robot, the rows of foot i are non-zero only in the base columns and in the columns of leg i's joints.",
+          "answer": true,
+          "explanation": "A foot moves when the base moves or when its own joints move; the other legs' joints do not affect it. This makes the joint part of J_c block diagonal, so each leg can be solved on its own.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "With the base twist (v, ω) expressed in the world frame and the foot at world position p, what is the base block of that foot's 3×6 contact Jacobian?",
+          "options": [
+            "[I₃, [p − r]×]",
+            "[I₃, −[p − r]×]",
+            "[C_IB, 0]",
+            "[0, I₃]"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "ṗ = v + ω × (p − r) = v − [p − r]× ω, so the base block is [I₃, −[p − r]×].",
+          "difficulty": "senior",
+          "status": "ready"
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "task:L2",
+          "task:L3",
+          "test:a"
+        ]
+      }
+    },
+    "rd.m5.t5-1.L1": {
+      "hints": [
+        "Count the base first: 3 numbers for position plus 4 (quaternion), 3 (Euler) or, for the planar base, (x, z, θ) only.",
+        "The velocity coordinates of a 3D base are always 6 (linear and angular velocity), whatever the orientation parametrisation.",
+        "Raise ValueError for any other base string."
+      ]
+    },
+    "rd.m5.t5-1.L2": {
+      "hints": [
+        "Write a helper that returns base, hip, knee and foot of one leg; foot_positions just stacks the feet.",
+        "Every revolute joint (including θ) moves the foot by the joint-to-foot vector rotated by +90°: ∂p/∂φ = ⊥(p − p_joint) with ⊥(a, b) = (−b, a).",
+        "Columns: x, z → identity; θ → ⊥(p − base); α_i → ⊥(p − hip_i); β_i → ⊥(p − knee_i); all other joints → 0."
+      ]
+    },
+    "rd.m5.t5-1.L3": {
+      "hints": [
+        "Use the SVD: the rows of Vᵀ beyond the rank span the null space.",
+        "Split J_c into its first three columns (base) and the rest (joints) and solve J_j q̇_j = −J_b v_b with np.linalg.lstsq.",
+        "Check your answer: J_c @ u should be numerically zero."
+      ]
+    },
+    "rd.m5.t5-1.L4": {
+      "hints": [
+        "Convert the quaternion to C_IB first; the foot is r + C · ₍B₎p.",
+        "With ω in world coordinates, the rotation column block is −[C ₍B₎p]×; the joint block is C times the leg Jacobian in the body frame.",
+        "For the leg Jacobian, each joint column is axis × (foot − joint point), with the flexion and knee axes rotated by the abduction R_x(a)."
+      ]
+    },
+    "rd.m5.t5-2": {
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Why can the base of a legged robot not be moved directly by its motors?",
+          "options": [
+            "Because the base is much heavier than the legs",
+            "Because the mass matrix is singular in the base rows",
+            "Because Sᵀτ has zeros in the six base rows, so only contact forces can change the robot's total momentum",
+            "Because the base Jacobian is not invertible"
+          ],
+          "answer": [
+            2
+          ],
+          "explanation": "S = [0 I] puts torques only into the joint rows. The six base rows of the EOM contain only inertia, gravity and contact forces, so the base moves only through forces the ground applies at the feet.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "A quadruped has 12 actuated joints and a 3D floating base. What is the shape (rows, columns) of the selection matrix S in M u̇ + b + g = Sᵀτ + J_cᵀλ?",
+          "answer_labels": [
+            "rows",
+            "columns"
+          ],
+          "tolerance": 0,
+          "answer": [
+            12,
+            18
+          ],
+          "explanation": "τ ∈ ℝ¹² and u ∈ ℝ¹⁸, so S is 12 × 18 and Sᵀτ is an 18-vector with zeros in the base rows.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "During a flight phase (no contacts), the centre of mass of a legged robot accelerates with −g whatever the joint torques are.",
+          "answer": true,
+          "explanation": "Joint torques are internal forces. Without contact forces the base rows of the EOM say that the total linear momentum changes only through gravity.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "A 30 kg quadruped stands still on flat ground. What is the sum of the vertical contact forces λ_z of its four feet (g = 9.81 m/s²)?",
+          "unit": "N",
+          "tolerance": 0.1,
+          "answer": 294.3,
+          "explanation": "With u = u̇ = 0 the vertical base row of the EOM reads Σλ_z = m g = 30 · 9.81 = 294.3 N.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "Which property makes P = I − J_c⁺J_c useful in floating-base dynamics?",
+          "options": [
+            "P J_cᵀ = 0, so P(M u̇ + b + g) = P Sᵀτ no longer contains λ",
+            "P M = M P, so P diagonalises the mass matrix",
+            "P S = 0, so the joint torques drop out",
+            "P is the inverse of the mass matrix restricted to the contacts"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "P J_cᵀ = J_cᵀ − J_c⁺J_c J_cᵀ = 0 (J_c⁺ = J_cᵀ(J_cJ_cᵀ)⁻¹), so multiplying the EOM by P removes the unknown contact forces λ.",
+          "difficulty": "senior",
+          "status": "ready"
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "task:L2",
+          "task:L3",
+          "quiz:q1"
+        ]
+      }
+    },
+    "rd.m5.t5-2.L1": {
+      "hints": [
+        "Start from n_j = legs × joints per leg; n_u = 6 + n_j and n_q = 7 + n_j.",
+        "λ stacks contact_dim numbers per contact, so J_c is (n_contacts·contact_dim) × n_u.",
+        "With no contacts the shapes are (0, n_u) and (0,): use tuples, not None."
+      ]
+    },
+    "rd.m5.t5-2.L2": {
+      "hints": [
+        "Solve M u̇ = Sᵀτ − b − g with np.linalg.solve; do not invert M.",
+        "Semi-implicit Euler: update u first, then q with the new u.",
+        "Store the initial state as row 0 so that the arrays have N + 1 rows."
+      ]
+    },
+    "rd.m5.t5-2.L3": {
+      "hints": [
+        "At rest the controller must make Sᵀτ + J_cᵀλ = g(q) solvable: solve [Sᵀ J_cᵀ][τ; λ] = g with np.linalg.lstsq and keep τ.",
+        "Add joint PD on top: τ = τ_ff + K_p(q_ref − q)_joints − K_d u_joints. Moderate gains (a few hundred N·m/rad) keep the contact forces inside the cone.",
+        "If a foot pulls on the ground in the test, your gains are too aggressive or the feed-forward ignores the contacts."
+      ]
+    },
+    "rd.m5.t5-2.L4": {
+      "hints": [
+        "np.linalg.pinv(Jc) gives J_c⁺; P = I − J_c⁺J_c.",
+        "Stack the rows [P M; J_c] and the right-hand side [P(Sᵀτ − h); −J̇_c u] and use np.linalg.lstsq: the stacked matrix has full column rank.",
+        "For λ solve J_cᵀλ = M u̇ + h − Sᵀτ in the least-squares sense."
+      ]
+    },
+    "rd.m5.t5-3": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "A robot stands on a slope with friction coefficient μ = 0.6. Ignoring tipping, what is the steepest slope (in degrees) on which it can stand still?",
+          "unit": "deg",
+          "tolerance": 0.05,
+          "answer": 30.96,
+          "explanation": "Static friction holds the tangential part of gravity while tan α ≤ μ, so α_max = tan⁻¹(0.6) = 30.96°.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "A heavier robot can stand on a steeper slope, because a larger normal force gives more friction.",
+          "answer": false,
+          "explanation": "Both the tangential load (m g sin α) and the available friction (μ m g cos α) scale with the mass, so the limit tan α = μ does not depend on it.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "A 20 kg robot stands on feet at x = ±0.3 m (two feet at each x) with its CoM at x = −0.03 m. Using vertical forces only and the minimum-norm distribution, what force does each front foot carry?",
+          "unit": "N",
+          "tolerance": 0.05,
+          "answer": 44.145,
+          "explanation": "f_front = mg/4 + mg·c_x/(4·0.3) = 49.05 − 4.905 = 44.145 N. Check the moment: 2·44.145·0.33 = 2·53.955·0.27.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "The friction cone ‖f_t‖ ≤ μ f_n is often replaced by the pyramid |f_x| ≤ μ f_z, |f_y| ≤ μ f_z. How does this pyramid relate to the cone?",
+          "options": [
+            "It lies inside the cone, so it is always conservative",
+            "It contains the cone: along the diagonals it allows √2·μ·f_z, so it can over-estimate the friction available",
+            "It is identical to the cone for every force direction",
+            "It ignores the normal force"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "Its corners allow ‖f_t‖ = √2·μ f_z along the diagonals, so it contains the cone (an outer approximation). Using μ/√2 instead gives an inner pyramid that is always safe.",
+          "difficulty": "senior",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "A robot's CoM is at height 0.5 m and x = 0.10 m and accelerates forward at 1 m/s². Where is the ZMP (x coordinate, in m)? Use x_zmp = x_c − z_c·ẍ_c/g with g = 9.81.",
+          "unit": "m",
+          "tolerance": 0.001,
+          "answer": 0.049,
+          "explanation": "x_zmp = 0.10 − 0.5·1/9.81 = 0.10 − 0.051 = 0.049 m: accelerating forward moves the ZMP backwards.",
+          "difficulty": "mid",
+          "status": "ready"
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "task:L1",
+          "quiz:q3"
+        ],
+        "ac2": [
+          "task:L3",
+          "test:b"
+        ]
+      }
+    },
+    "rd.m5.t5-3.L1": {
+      "hints": [
+        "For each edge, take the edge normal and orient it so that the opposite vertex is on the positive side.",
+        "The signed distance of the CoM to an edge line is n·(c − a) with a unit normal n; the margin is the minimum over the three edges.",
+        "Only x and y matter: slice the inputs with [:2]."
+      ]
+    },
+    "rd.m5.t5-3.L2": {
+      "hints": [
+        "Build A with rows [1 1 1 1], [y_i − c_y], [x_i − c_x] and b = (m g, 0, 0).",
+        "np.linalg.pinv(A) @ b is the minimum-norm solution.",
+        "Check a symmetric stance first: every foot must carry exactly m g / 4."
+      ]
+    },
+    "rd.m5.t5-3.L3": {
+      "hints": [
+        "Unknowns x = (f₁, f₂, f₃, f₄) ∈ ℝ¹². The force rows of A_eq are four 3×3 identities side by side; the moment rows are [p_i − c]×.",
+        "Each foot gives five inequalities: ±f_x − μf_z ≤ 0, ±f_y − μf_z ≤ 0 and −f_z ≤ 0.",
+        "Call solve_qp(np.eye(12), np.zeros(12), A_eq, b_eq, A_in, np.zeros(20)) and reshape to (4, 3)."
+      ]
+    },
+    "rd.m5.t5-3.L4": {
+      "hints": [
+        "Extend the unknowns with a slack s ∈ ℝ⁶: A_eq f + s = b, objective ‖s‖² + 10⁻⁸‖f‖² (a diagonal H).",
+        "On a slope of angle α the ground must supply m g (sin α, 0, cos α) in the slope frame.",
+        "Bisect on [0, π/2): keep the lower end feasible and stop when the interval is below 1e-4 rad."
+      ]
+    },
+    "rd.m5.t5-4": {
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "In a trot, which legs are on the ground at the same time?",
+          "options": [
+            "LF and RF",
+            "LF and LH",
+            "LF and RH",
+            "All four, alternating with a flight phase"
+          ],
+          "answer": [
+            2
+          ],
+          "explanation": "A trot moves the diagonal pairs together: LF with RH, and RF with LH.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "In a walk with duty factor 0.75, how many feet are on the ground on average?",
+          "tolerance": 0,
+          "answer": 3,
+          "explanation": "Each leg is in stance 75% of the time, so on average 4 · 0.75 = 3 feet are down (and with evenly spread offsets it is exactly 3 at all times).",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "Raibert's neutral foothold lies half a stance length ahead of the hip at touch-down. For v = 0.5 m/s and a stance time of 0.2 s, how far ahead is it (in m)?",
+          "unit": "m",
+          "tolerance": 0.001,
+          "answer": 0.05,
+          "explanation": "Offset = v·T_stance/2 = 0.5 · 0.2 / 2 = 0.05 m. The hip then passes over the foot symmetrically during stance.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "A robot trotting faster than commanded should, by Raibert's heuristic, place its next footholds further forward than the neutral point.",
+          "answer": true,
+          "explanation": "The feedback term k(v − v_des) is positive, so the foot lands ahead of the neutral point and the following stance brakes the body.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "In the stance-force controller of a trotting quadruped, what decides the foot forces at each control step?",
+          "options": [
+            "A QP that distributes a desired body wrench over the stance feet subject to friction cones",
+            "Inverse kinematics of the swing feet",
+            "The gait table alone",
+            "A PD loop on each joint angle with no model of the body"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "A body PD law (or MPC) gives the desired wrench; it is distributed over the stance feet by a QP with friction cones and force limits, and the joint torques follow from τ = −Jᵀf.",
+          "difficulty": "mid",
+          "status": "ready"
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "task:L3",
+          "project"
+        ]
+      }
+    },
+    "rd.m5.t5-4.L1": {
+      "hints": [
+        "Store the offsets and duty factors in a dictionary keyed by gait name.",
+        "With phi = np.arange(n)[:, None] / n, the table is ((phi + offsets) % 1 < duty).astype(int).",
+        "Raise ValueError for an unknown gait name."
+      ]
+    },
+    "rd.m5.t5-4.L2": {
+      "hints": [
+        "Use s = t/T and the smooth step 3s² − 2s³ for both coordinates; its derivative vanishes at both ends.",
+        "Add the bump 64·h·s³(1 − s)³ to z: it is h at s = ½ and has zero slope at the ends.",
+        "Differentiate with the chain rule: d/dt = (1/T)·d/ds."
+      ]
+    },
+    "rd.m5.t5-4.L3": {
+      "hints": [
+        "Desired wrench: (m k_v(v_des − v_x), m(g + k_z(z₀ − z) − d_z v_z), I(−k_θθ − d_θω)); gains around k_v = 4, k_z = k_θ = 150, d = 25 work.",
+        "Build A (3 × 2k) with rows Σf_x, Σf_z and Σ(r_x f_z − r_z f_x), r = foot − CoM; solve with lstsq; clip f_z to [0, f_max] and f_x to ±0.98 μ f_z.",
+        "Footstep: hip_x + v_x·t_left + v_x·T_stance/2 already gives a steady trot."
+      ]
+    },
+    "rd.m5.t5-4.L4": {
+      "hints": [
+        "Implement the formula literally; np.clip(offset, −r, r) with r = 0.9·√(L_max² − z₀²).",
+        "Your L3 stance controller can stay as it is; the push tests check that the robot survives and slows back to 0.3 m/s.",
+        "If a leg over-extends after the push, check the sign of k(v_x − v_des): a too-fast robot must step further forward."
+      ]
+    },
+    "rd.m5.project": {
+      "statement": "Write the stance-force and footstep functions of a 40 kg planar quadruped (single rigid body, massless legs). It must stand on a 15° slope with μ = 0.6, trot 5 m on flat ground without falling, and survive 50 N·s horizontal pushes while trotting."
+    },
+    "rd.m5.test.a": {
+      "grading": "hidden-tests"
+    }
+  }
+}

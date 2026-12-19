@@ -1,0 +1,11 @@
+# L3: Null-space joint-limit avoidance on a 7-DoF arm
+
+The starter gives a 7-DoF arm modelled on the KUKA iiwa (`iiwa_fk_jac(q)`, joint limits `Q_MIN`, `Q_MAX`). Its hand pose has 6 numbers, so one degree of freedom is left: the elbow can swing without moving the hand.
+
+Use the cost $H(q) = \tfrac12 \sum_i \left(\dfrac{q_i - \bar q_i}{q_{\max,i} - q_{\min,i}}\right)^2$, $\bar q_i = \tfrac12(q_{\min,i} + q_{\max,i})$, and implement:
+
+- `joint_limit_gradient(q, q_min, q_max)`: $\nabla H(q)$.
+- `nullspace_projector(J)`: $N = I - J^{+}J$.
+- `redundant_step(J, xdot, q, q_min, q_max, k0=50.0)`: $\dot q = J^{+}\dot x + N\,(-k_0 \nabla H(q))$.
+
+The tests check that the null-space term never disturbs the hand ($J\dot q = \dot x$), then hold the hand pose still from a configuration where joint 5 is 15° from its limit and check that your controller moves joint 5 away from the limit while the hand stays put to within 1 mm and 1 mrad.

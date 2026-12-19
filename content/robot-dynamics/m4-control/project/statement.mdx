@@ -1,0 +1,36 @@
+### Project 4: Wiping robot
+
+A robot arm wipes a tilted table: it slides a tool back and forth along the surface while pressing on it with a constant force, and keeps a comfortable arm shape with its spare joint.
+
+**Simplification of the plan.** The plan describes a 7-DoF arm in 3D. To keep the grader under a few seconds in the browser, this project uses a **planar 3-DoF arm** in the vertical $x$–$y$ plane (gravity $-y$). The structure of the controller is the same: operational-space motion control along the surface, force control along the surface normal, and a posture task in the one-dimensional null space (the same role the 7th joint plays on a real arm).
+
+**Setup**
+
+- Arm: link lengths $(0.5, 0.45, 0.3)$ m, point masses $(2, 1.5, 0)$ kg at the link tips plus a 1 kg tool at the tip.
+- Payload: nominally 1.0 kg at the tip. At $t = 1.5$ s it changes to **1.3 kg** in one run and **0.7 kg** in the other (±30 %). Your `model` always describes the nominal 1.0 kg.
+- Table: tilted by 15°, through the point $p_0 = (0.7, -0.15)$ m, with tangent $\hat t = (\cos 15°, \sin 15°)$ and normal $\hat n = (-\sin 15°, \cos 15°)$ pointing towards the robot. Contact is a spring–damper (5000 N/m, 30 N s/m) with friction $\mu = 0.1$ along the surface.
+- Wiping path along the surface: $s_d(t) = 0.12\sin(\pi t)$ m from $p_0$. The tool starts 5 mm above $p_0$, already moving at the path speed.
+- Each run lasts 3 s with a control period of 2 ms.
+
+**What to write** (in `starter_wiping.py`)
+
+`wiping_controller(q, dq, t, F_meas, model, task)` returns the three joint torques. `reset()` clears any controller state; the grader calls it before each run.
+
+- `model`: `M(q)`, `b(q, dq)`, `g(q)`, `J(q)` (2×3), `Jdot_dq(q, dq)`, `fk(q)`, all for the nominal payload.
+- `task`: `p0`, `t_hat`, `n_hat`, `s_d(t)`, `ds_d(t)`, `dds_d(t)`, `F_d` (10 N), `q_posture`, `dt`.
+- `F_meas` $\ge 0$: the normal force the table applies to the tool.
+
+A suggested structure:
+
+1. Motion along $\hat t$: $a_t = \ddot s_d + K_d(\dot s_d - \dot s) + K_p(s_d - s)$ (an integral term helps against friction and payload error), only damping along $\hat n$, and $F = \Lambda(a - \dot J\dot q) + \Lambda J M^{-1} b$.
+2. Force along $-\hat n$: feed-forward $F_d$ plus PI feedback on $F_d - F_{meas}$ (integrate only while in contact).
+3. Posture: $\tau = J^\top F + g(q) + N^\top\big(K_q(q_{post} - q) - D_q\dot q\big)$ with the dynamically consistent $N^\top$.
+
+**Pass criteria** (checked for both payload changes)
+
+1. The contact force stays within **10 N ± 2 N** for at least 90 % of the run, and also for 90 % of the time after the payload change.
+2. The path error along the surface, $|s - s_d|$, stays **below 5 mm** after the first 0.5 s.
+3. The run survives the **±30 % payload change** (both runs above pass).
+4. The posture task works: `q_posture` is another arm shape with the tool at $p_0$. At $t = 3$ s the tool is back at $p_0$, and the distance $\|q - q_{post}\|$ must have shrunk to under 30 % of its initial value.
+
+The grader plots the contact force and the path error over time for both runs.

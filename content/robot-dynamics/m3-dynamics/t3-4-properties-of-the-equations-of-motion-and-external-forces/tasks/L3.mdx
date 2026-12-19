@@ -1,0 +1,12 @@
+# L3: Force ellipsoid
+
+Unit joint velocities $\lVert\dot q\rVert \le 1$ map to the **velocity ellipsoid** $\{\,v = J\dot q\,\}$. Unit joint torques $\lVert\tau\rVert \le 1$ map, through $\tau = J^\top F$, to the **force ellipsoid** $\{\,F : F^\top J J^\top F \le 1\,\}$.
+
+With the SVD $J = U\Sigma V^\top$, both ellipsoids have the same principal axes $u_i$. The velocity radii are $\sigma_i$ and the force radii are $1/\sigma_i$: where the arm moves fast it pushes weakly, and the other way round.
+
+Implement, for a full-row-rank $J$ (2×2 or 2×n):
+
+- `velocity_ellipsoid(J)`: returns `(radii, axes)`.
+- `force_ellipsoid(J)`: returns `(radii, axes)`.
+
+In both, `radii` is a 1-D array sorted in **descending** order and `axes` is a matrix whose column `k` is the unit axis for `radii[k]`. Axis signs are free.

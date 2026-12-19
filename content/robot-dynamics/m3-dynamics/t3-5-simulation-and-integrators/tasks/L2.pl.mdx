@@ -1,0 +1,17 @@
+# L2: Porównanie trzech metod całkowania
+
+To samo wahadło co w L1 ($\ddot q = -\frac{g}{l}\sin q$, energia na jednostkę masy $E = \tfrac12 l^2\dot q^2 - g l\cos q$). Zaimplementuj jeden krok każdej metody całkowania dla stanu $(q, \dot q)$:
+
+- `"euler"` (jawna): $q^+ = q + h\dot q$, $\dot q^+ = \dot q + h\ddot q(q)$.
+- `"symplectic"` (półniejawna metoda Eulera): najpierw prędkość, potem położenie z **nową** prędkością: $\dot q^+ = \dot q + h\ddot q(q)$, $q^+ = q + h\dot q^+$.
+- `"rk4"`: klasyczna metoda Rungego–Kutty 4. rzędu dla $(q, \dot q)$.
+
+Funkcje:
+
+- `step(method, q, qd, dt, l=1.0, g=9.81)`: zwraca `(q_new, qd_new)`.
+- `simulate(method, q0, qd0, dt, n_steps, l=1.0, g=9.81)`: zwraca `(Q, QD)` o długości `n_steps + 1`.
+- `energy(q, qd, l=1.0, g=9.81)`: działa na tablicach.
+
+Testy ukryte uruchamiają symulację na 20 s przy `dt = 0.01` z $q_0 = 1$ rad i rysują trzy krzywe energii. Jawna metoda Eulera musi zwiększać energię, symplektyczna metoda Eulera musi oscylować wokół prawdziwej energii bez trendu, a RK4 musi pozostawać bardzo blisko, ale powoli tracić energię.
+
+**Dlaczego.** Symplektyczna metoda Eulera dokładnie zachowuje nieco zaburzoną energię „cień” (shadow energy), więc jej błąd pozostaje ograniczony. Jawna metoda Eulera mnoży energię oscylatora liniowego przez $(1 + \omega^2 h^2)$ w każdym kroku, więc błąd się kumuluje.

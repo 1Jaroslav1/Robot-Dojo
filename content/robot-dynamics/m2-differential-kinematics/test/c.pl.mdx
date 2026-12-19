@@ -1,0 +1,9 @@
+# Test (c): Znajdź błąd w niedziałającym solverze kinematyki odwrotnej
+
+Szablon kodu zawiera kompletny solver kinematyki odwrotnej dla UR5 oparty na metodzie Newtona z tłumieniem: kinematykę prostą z jakobianem geometrycznym, funkcję błędu pozy i pętlę iteracji. Wygląda rozsądnie, ale prawie nigdy nie jest zbieżny: przy starcie w odległości ±0.6 rad od rozwiązania większość przebiegów się rozbiega lub utyka.
+
+Jest w nim dokładnie jeden błąd i jest to pomyłka **znaku lub układu współrzędnych**. Znajdź go i popraw. Zachowaj nazwy i sygnatury funkcji (`ur5_fk_jac`, `rotvec`, `pose_error`, `ik_solve`).
+
+Wskazówki do debugowania: porównaj wektor błędu z tym, co faktycznie daje $J\,\Delta q$ dla małego $\Delta q$, i sprawdź, w jakim układzie jest wyrażona każda wielkość (P6: $J$ to jakobian geometryczny w układzie świata $[J_P; J_R]$).
+
+Ukryte testy sprawdzają `pose_error` względem rozwiązania referencyjnego i wymagają, aby `ik_solve` zbiegał do $10^{-6}$ w mniej niż 100 iteracjach dla co najmniej 95% z 40 losowych osiągalnych celów.

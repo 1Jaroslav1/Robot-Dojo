@@ -1,0 +1,23 @@
+A hovering quadrotor is in static equilibrium: the four rotor thrusts together carry the weight, and because the rotors are placed symmetrically each one carries the same share. Compute that share, and the rotor speed that produces it.
+
+### Model
+
+- Gravity acts along $-z$ with $g = 9.81\ \text{m/s}^2$ (z up).
+- At hover the body is level, so all thrust points along $+z$ and the net torque is zero. With the X layout this forces $f_1 = f_2 = f_3 = f_4$.
+- Rotor thrust follows $f = k\,\omega^2$ ($k$ in N·s², $\omega$ in rad/s).
+
+### Your function
+
+```python
+def hover_thrust_per_rotor(m, g=9.81):
+    """Thrust of one rotor (N) when a quadrotor of mass m (kg) hovers."""
+
+def hover_rotor_speed(m, k, g=9.81):
+    """Rotor speed (rad/s) that gives the hover thrust, with f = k * omega**2."""
+```
+
+### What the tests check
+
+- $m = 1$ kg gives $2.4525$ N per rotor.
+- The thrust scales linearly with $m$ and with $g$.
+- The hover speed squared times $k$ gives the hover thrust back.

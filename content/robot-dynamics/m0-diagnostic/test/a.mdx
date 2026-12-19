@@ -1,0 +1,13 @@
+# Test (a): Null space with the SVD, and the self-motion of a 3R arm
+
+Combines the SVD and rank (T0.3, T0.4), the skew matrix (T0.1) and the Jacobian of a function (T0.5).
+
+Implement:
+
+- `null_space(A, tol=None)`: an orthonormal basis of $\{x : Ax = 0\}$ as **columns**, shape `(n, n − r)`, from `np.linalg.svd(A, full_matrices=True)`: the rows of $V^\top$ that belong to zero singular values. A singular value counts as zero when it is $\le$ `tol`; the default is $\max(m, n)\cdot\varepsilon\cdot\sigma_\text{max}$. A full-rank square matrix gives shape `(n, 0)`. `np.linalg.matrix_rank`, `pinv` and `lstsq` are disabled during the tests.
+- `jacobian_3r(q, L)`: the $2\times 3$ Jacobian of the hand position of a planar 3R arm, $x = \sum_k L_k\cos\varphi_k$, $y = \sum_k L_k\sin\varphi_k$ with $\varphi_k = q_1 + \dots + q_k$. Derive it by hand.
+- `self_motion(q, L, tol=None)`: `null_space(jacobian_3r(q, L), tol)`, the joint directions that, to first order, do not move the hand.
+
+Think before you code: what is the null space of $[w]_\times$? How many self-motion directions does the arm have when it is stretched out ($q_2 = q_3 = 0$)?
+
+**Graded by hidden tests:** rank-deficient matrices of five shapes (including a tall one and a zero-rank one), full rank and the zero matrix, a near-singular $4\times 4$ matrix with $\sigma = (3, 1, 10^{-7}, 10^{-18})$ and three tolerances, $\operatorname{null}([w]_\times) = \operatorname{span}(w)$, your Jacobian against central differences on 20 random arms, a hand that moves only by $O(\varepsilon^2)$ along the self-motion direction, and the singular stretched arm (2-D null space; near it the answer depends on `tol`).

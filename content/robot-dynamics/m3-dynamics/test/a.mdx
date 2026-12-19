@@ -1,0 +1,11 @@
+# (a) Equations of motion of a prismatic + revolute system
+
+A slider of mass $m_1$ moves on a **vertical** prismatic joint; its height is $q_1$. On the slider sits a revolute joint carrying a massless rod of length $l$ with a point mass $m_2$ at its end. The rod angle $q_2$ is measured from the horizontal x-axis, so the point mass is at $(l\cos q_2,\ q_1 + l\sin q_2)$. Gravity is along $-y$. The joint efforts are $\tau = (F, \tau_2)$: a force on the slider and a torque at the pivot.
+
+1. Derive by hand, with $L = T - U$, the equations of motion $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$.
+2. Implement your result:
+   - `M_pr(q, m1, m2, l)`: 2×2
+   - `b_pr(q, qd, m1, m2, l)`: length 2
+   - `g_pr(q, m1, m2, l, g=9.81)`: length 2
+
+The hidden tests compare your terms with a reference on random states. Then compare your paper derivation with the rubric.

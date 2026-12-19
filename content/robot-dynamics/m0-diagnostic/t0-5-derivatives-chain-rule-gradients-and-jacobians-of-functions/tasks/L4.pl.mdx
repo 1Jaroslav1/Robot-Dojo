@@ -1,0 +1,19 @@
+# L4: Automatyczne różniczkowanie w przód z liczbami dualnymi
+
+Różnice skończone zawsze wymieniają błąd obcięcia na błąd zaokrągleń. **Różniczkowanie automatyczne** (automatic differentiation) nie ma żadnego kroku i jest dokładne do zaokrągleń. Tryb w przód (forward mode) używa **liczb dualnych** (dual numbers) $a + b\,\varepsilon$ z regułą $\varepsilon^2 = 0$. Wtedy
+
+$$f(a + b\varepsilon) = f(a) + f'(a)\,b\,\varepsilon ,$$
+
+więc jeśli przez każde działanie przenosisz wartość `val` i pochodną `der`, pochodna wychodzi za darmo. Biblioteki takie jak JAX oraz autodiff w Drake i Pinocchio robią dokładnie to (oraz tryb wsteczny).
+
+Zaimplementuj w pliku startowym:
+
+- Operatory klasy `Dual`: `+`, `-`, `*`, `/` między dwiema liczbami `Dual` oraz między `Dual` a zwykłą liczbą, **w obu kolejnościach** (`2 * d` i `d * 2`, `1 / d` i `d / 4`), oraz jednoargumentowy `-`. Reguła iloczynu: $(a + b\varepsilon)(c + d\varepsilon) = ac + (ad + bc)\varepsilon$. Dla `/` reguła ilorazu.
+- `sin(x)`, `cos(x)`, `exp(x)`: dla `Dual` zwróć `Dual` (reguła łańcuchowa), dla zwykłej liczby zwykłą wartość.
+- `jacobian_ad(f, x)`: `f` przyjmuje listę $n$ wejść i zwraca listę $m$ wyjść (liczb lub `Dual`). Wykonaj jedno przejście na każde wejście $j$: ustaw wejściu $j$ `der = 1`, a pozostałym `der = 0`; `der` wyjść to kolumna $j$. Stałe wyjście ma pochodną 0.
+
+Funkcja `fk_2r` jest podana i używa twoich `sin`/`cos`, więc `jacobian_ad(fk_2r, q)` to jakobian ramienia 2R.
+
+Nie używaj różnic skończonych: testy wymagają dokładności względnej $10^{-13}$ dla $e^{10x_0}/x_1$, której żaden krok $h$ nie osiągnie.
+
+**Co jest testowane:** każdy operator z liczbą po dowolnej stronie, reguła ilorazu, `sin`/`cos`/`exp` dla liczb zwykłych i dualnych, złożenie funkcji, jakobian 2R dla 20 losowych ramion z dokładnością $10^{-14}$, przypadek $e^{10x_0}/x_1$ oraz niekwadratowy jakobian ze stałym wyjściem.

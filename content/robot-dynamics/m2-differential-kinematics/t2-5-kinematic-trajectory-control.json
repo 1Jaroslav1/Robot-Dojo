@@ -1,0 +1,210 @@
+{
+  "id": "rd.m2.t2-5",
+  "code": "T2.5",
+  "slug": "kinematic-trajectory-control",
+  "file_slug": "t2-5-kinematic-trajectory-control",
+  "module_id": "rd.m2",
+  "order": 5,
+  "title": "Kinematic trajectory control",
+  "minutes": 190,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "task-space trajectory following with feedback, q̇ = J⁺(ẋ_d + K(x_d − x)), and orientation error using a quaternion or rotation vector."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can track a circle with an error below 1 mm in kinematic simulation.",
+      "verified_by": [
+        "task:rd.m2.t2-5.L2",
+        "task:rd.m2.t2-5.L3",
+        "quiz:rd.m2.t2-5.q3"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "arm-lab",
+    "params": {
+      "mode": "trajectory-tracking"
+    },
+    "description": "Inferred from C.4 Arm Lab: Pick a robot (2R, 3R, UR5-like, 7-DoF), drag joints or target, see FK/IK/Jacobian/ellipsoids/workspace"
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m2.t2-5.q1",
+        "prompt": "Hamilton quaternions (w, x, y, z): the current orientation is (1, 0, 0, 0) and the desired one is (cos 45°, 0, 0, sin 45°). What is the rotation-vector error φ of q_d ⊗ q⁻¹ (in rad)?",
+        "explanation": "The error quaternion is q_d itself: a rotation of 2 · 45° = 90° about z, so φ = (0, 0, π/2).",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          0,
+          0,
+          1.570796
+        ],
+        "tolerance": 0.001,
+        "unit": "rad",
+        "answer_labels": [
+          "φx",
+          "φy",
+          "φz"
+        ]
+      },
+      {
+        "id": "rd.m2.t2-5.q2",
+        "prompt": "True or false: because q and −q describe the same rotation, the error quaternion should be flipped to w ≥ 0 before converting it to a rotation vector.",
+        "explanation": "Without the flip the error may describe the long way round (angle above 180°), and the controller turns the wrong way.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "truefalse",
+        "answer": true
+      },
+      {
+        "id": "rd.m2.t2-5.q3",
+        "prompt": "With q̇ = J⁺(ẋ_d + K(x_d − x)) and K = 20 1/s, the error obeys ė = −K e. After how many seconds has an initial error dropped to 1/e of its value?",
+        "explanation": "e(t) = e(0) exp(−K t), so the time constant is 1/K = 0.05 s.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 0.05,
+        "tolerance": 0.001,
+        "unit": "s"
+      },
+      {
+        "id": "rd.m2.t2-5.q4",
+        "prompt": "What does the feed-forward term ẋ_d contribute to q̇ = J⁺(ẋ_d + K(x_d − x))?",
+        "explanation": "Without ẋ_d the arm only reacts to error, so it lags a moving target by about ‖ẋ_d‖/K.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "It moves the arm along the moving reference, so feedback only has to correct small drift",
+          "It removes the need for the Jacobian",
+          "It keeps the arm away from singularities",
+          "It is needed only for orientation, not position"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m2.t2-5.q5",
+        "prompt": "A move uses the quintic time scaling s(u) = 10u³ − 15u⁴ + 6u⁵ with u = t/T and T = 2 s. What is the peak value of ṡ, in 1/s?",
+        "explanation": "ṡ = (30u² − 60u³ + 30u⁴)/T peaks at u = 0.5 with 1.875/T = 0.9375 1/s.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 0.9375,
+        "tolerance": 0.001,
+        "unit": "1/s"
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m2.t2-5.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Quaternion orientation error",
+      "statement": "Compute the orientation error between two quaternions.",
+      "hints": [
+        "Hamilton product: w = w1w2 − v1·v2, v = w1 v2 + w2 v1 + v1 × v2.",
+        "Flip the error quaternion to w ≥ 0 before taking the angle, so the error takes the short way.",
+        "θ = 2 atan2(‖v‖, w) is accurate for small and large angles alike."
+      ],
+      "files": {
+        "statement_mdx": "t2-5-kinematic-trajectory-control/tasks/L1.mdx",
+        "starter": "t2-5-kinematic-trajectory-control/tasks/L1_starter.py",
+        "tests_visible": "t2-5-kinematic-trajectory-control/tasks/L1_tests_visible.py",
+        "tests_hidden": "t2-5-kinematic-trajectory-control/tasks/L1_tests_hidden.py",
+        "solution": "t2-5-kinematic-trajectory-control/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m2.t2-5.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Track a circle (position)",
+      "statement": "Track a circle (position only).",
+      "hints": [
+        "p_d is a cosine/sine circle; v_d is its time derivative, radius · ω · (−sin, cos).",
+        "q̇ = solve(J(q), v_d + K (p_d − fk(q))).",
+        "Without the feed-forward v_d the arm lags the reference by about |v_d|/K."
+      ],
+      "files": {
+        "statement_mdx": "t2-5-kinematic-trajectory-control/tasks/L2.mdx",
+        "starter": "t2-5-kinematic-trajectory-control/tasks/L2_starter.py",
+        "tests_visible": "t2-5-kinematic-trajectory-control/tasks/L2_tests_visible.py",
+        "tests_hidden": "t2-5-kinematic-trajectory-control/tasks/L2_tests_hidden.py",
+        "solution": "t2-5-kinematic-trajectory-control/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m2.t2-5.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Track a full pose",
+      "statement": "Track a full pose (position and orientation).",
+      "hints": [
+        "Stack [v_d + Kp e_p; ω_d + Ko e_o] and solve with the 6×6 Jacobian.",
+        "e_o = rotvec(C_d Cᵀ), the world-frame error that matches J_R.",
+        "For C_d(t) = R_z(θ(t)) C0 the feed-forward angular velocity is θ̇ e_z."
+      ],
+      "files": {
+        "statement_mdx": "t2-5-kinematic-trajectory-control/tasks/L3.mdx",
+        "starter": "t2-5-kinematic-trajectory-control/tasks/L3_starter.py",
+        "tests_visible": "t2-5-kinematic-trajectory-control/tasks/L3_tests_visible.py",
+        "tests_hidden": "t2-5-kinematic-trajectory-control/tasks/L3_tests_hidden.py",
+        "solution": "t2-5-kinematic-trajectory-control/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m2.t2-5.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Real-time-safe trajectory tracking",
+      "statement": "Make it real-time safe: limited joint accelerations, smooth start and stop.",
+      "hints": [
+        "ṡ = (30u² − 60u³ + 30u⁴)/T with u = t/T.",
+        "Scale the change Δ = q̇_cmd − q̇_prev by one common factor so that max_i |Δ_i| = a_max Δt.",
+        "Keep the feedback term after the move ends so the arm settles exactly on p_b."
+      ],
+      "files": {
+        "statement_mdx": "t2-5-kinematic-trajectory-control/tasks/L4.mdx",
+        "starter": "t2-5-kinematic-trajectory-control/tasks/L4_starter.py",
+        "tests_visible": "t2-5-kinematic-trajectory-control/tasks/L4_tests_visible.py",
+        "tests_hidden": "t2-5-kinematic-trajectory-control/tasks/L4_tests_hidden.py",
+        "solution": "t2-5-kinematic-trajectory-control/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Tedrake, Robotic Manipulation (MIT 6.4210 notes)",
+      "url": "https://manipulation.csail.mit.edu/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈16 h / 5 topics, rounded to 5 min",
+    "widget inferred from C.4 (arm-lab, used in T0.4, T1.4, Module 2)"
+  ]
+}

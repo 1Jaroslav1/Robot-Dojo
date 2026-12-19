@@ -1,0 +1,211 @@
+{
+  "id": "rd.m6.t6-1",
+  "code": "T6.1",
+  "slug": "quadrotor-model",
+  "file_slug": "t6-1-quadrotor-model",
+  "module_id": "rd.m6",
+  "order": 1,
+  "title": "Quadrotor model",
+  "minutes": 240,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "rotor thrust f = k·ω² and drag torque, the mixer (allocation) matrix, 6-DoF rigid-body equations, and hover thrust per rotor = mg/4."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can build and invert the allocation matrix.",
+      "verified_by": [
+        "task:rd.m6.t6-1.L2",
+        "test:rd.m6.test.a"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can simulate a quadrotor in 6 DoF.",
+      "verified_by": [
+        "task:rd.m6.t6-1.L3",
+        "task:rd.m6.t6-1.L4"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "drone-lab",
+    "params": {
+      "mode": "rotor-sliders",
+      "rotors": 4
+    },
+    "description": "a 3D quadrotor with four rotor-speed sliders. You discover yaw by spinning the rotors differentially."
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m6.t6-1.q1",
+        "prompt": "A 1.5 kg quadrotor hovers level (g = 9.81 m/s²). What thrust does each of its four rotors produce?",
+        "explanation": "At hover the four equal thrusts carry the weight: f = mg/4 = 1.5 · 9.81 / 4 = 3.68 N.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 3.67875,
+        "tolerance": 0.01,
+        "unit": "N"
+      },
+      {
+        "id": "rd.m6.t6-1.q2",
+        "prompt": "A rotor has thrust coefficient k = 6·10⁻⁶ N·s². At what speed does it give the 1 kg hover thrust of 2.4525 N?",
+        "explanation": "f = kω², so ω = √(f/k) = √(2.4525 / 6·10⁻⁶) ≈ 639.3 rad/s.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 639.3,
+        "tolerance": 1,
+        "unit": "rad/s"
+      },
+      {
+        "id": "rd.m6.t6-1.q3",
+        "prompt": "Why do neighbouring rotors of a quadrotor spin in opposite directions?",
+        "explanation": "Each rotor's drag torque bω² reacts on the body. With two clockwise and two counter-clockwise rotors these cancel at hover, and spinning one pair faster than the other produces a net yaw torque without changing the total thrust.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "So that their drag (reaction) torques cancel at hover and yaw can be controlled by speeding up one pair",
+          "So that the thrusts of neighbouring rotors cancel",
+          "To double the total thrust",
+          "To make the allocation matrix symmetric, which is required for it to be invertible"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m6.t6-1.q4",
+        "prompt": "X-configuration with c = b/k = 0.02 m. Rotor thrusts are f = (2, 3, 2, 3) N for rotors 1 (CCW), 2 (CW), 3 (CCW), 4 (CW). What is the yaw torque τ_z on the body?",
+        "explanation": "τ_z = c(−f₁ + f₂ − f₃ + f₄) = 0.02 · (−2 + 3 − 2 + 3) = 0.04 N·m: the clockwise rotors push the body counter-clockwise.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 0.04,
+        "tolerance": 0.001,
+        "unit": "N·m"
+      },
+      {
+        "id": "rd.m6.t6-1.q5",
+        "prompt": "A quadrotor can accelerate horizontally while its body stays perfectly level.",
+        "explanation": "All rotor thrusts point along body z. With the body level the net force is vertical, so the drone must tilt to accelerate sideways (it is underactuated: 4 inputs, 6 DoF).",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "truefalse",
+        "answer": false
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m6.t6-1.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Hover thrust per rotor",
+      "statement": "Compute the hover thrust per rotor for m = 1 kg.",
+      "reference_answer": "2.45 N with g = 9.81",
+      "reference_value": 2.4525,
+      "hints": [
+        "The four rotors share the weight mg equally at hover.",
+        "Invert f = kω² for the speed: ω = √(f/k)."
+      ],
+      "files": {
+        "statement_mdx": "t6-1-quadrotor-model/tasks/L1.mdx",
+        "starter": "t6-1-quadrotor-model/tasks/L1_starter.py",
+        "tests_visible": "t6-1-quadrotor-model/tasks/L1_tests_visible.py",
+        "tests_hidden": "t6-1-quadrotor-model/tasks/L1_tests_hidden.py",
+        "solution": "t6-1-quadrotor-model/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m6.t6-1.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "X-configuration allocation matrix",
+      "statement": "Build the allocation matrix for an X-configuration.",
+      "hints": [
+        "A force f e_z at (x, y, 0) gives the torque (y·f, −x·f, 0).",
+        "The yaw row is −c for counter-clockwise rotors (1, 3) and +c for clockwise rotors (2, 4).",
+        "For the inverse use np.linalg.solve(A, wrench), not an explicit inverse."
+      ],
+      "files": {
+        "statement_mdx": "t6-1-quadrotor-model/tasks/L2.mdx",
+        "starter": "t6-1-quadrotor-model/tasks/L2_starter.py",
+        "tests_visible": "t6-1-quadrotor-model/tasks/L2_tests_visible.py",
+        "tests_hidden": "t6-1-quadrotor-model/tasks/L2_tests_hidden.py",
+        "solution": "t6-1-quadrotor-model/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m6.t6-1.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "6-DoF quaternion simulation",
+      "statement": "Run a 6-DoF simulation with quaternion attitude.",
+      "hints": [
+        "Write one function deriv(s) that returns the 13-vector of time derivatives, then do the four RK4 stages.",
+        "q̇ = ½ q ⊗ (0, ω) with ω in the body frame; the thrust direction in the world is the third column of C(q).",
+        "Normalise the quaternion after the step, and inside deriv when you build C(q)."
+      ],
+      "files": {
+        "statement_mdx": "t6-1-quadrotor-model/tasks/L3.mdx",
+        "starter": "t6-1-quadrotor-model/tasks/L3_starter.py",
+        "tests_visible": "t6-1-quadrotor-model/tasks/L3_tests_visible.py",
+        "tests_hidden": "t6-1-quadrotor-model/tasks/L3_tests_hidden.py",
+        "solution": "t6-1-quadrotor-model/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m6.t6-1.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Rotor dynamics, saturation, drag",
+      "statement": "Add rotor dynamics, saturation and aerodynamic drag.",
+      "hints": [
+        "Clip the command first, then apply the exact lag ω_c + (ω − ω_c)·e^(−Δt/τ_m).",
+        "Thrusts come from the new rotor speeds: f = k·ω_next².",
+        "Pass the drag as f_ext=lambda v: drag_force(v, wind, c_d) so it is evaluated inside every RK4 stage."
+      ],
+      "files": {
+        "statement_mdx": "t6-1-quadrotor-model/tasks/L4.mdx",
+        "starter": "t6-1-quadrotor-model/tasks/L4_starter.py",
+        "tests_visible": "t6-1-quadrotor-model/tasks/L4_tests_visible.py",
+        "tests_hidden": "t6-1-quadrotor-model/tasks/L4_tests_hidden.py",
+        "solution": "t6-1-quadrotor-model/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Tedrake, Underactuated Robotics (MIT 6.8210 notes)",
+      "url": "https://underactuated.csail.mit.edu/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈8 h / 2 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer",
+    "L1: reference_value = mg/4 = 9.81/4 = 2.4525 N; the plan rounds to 2.45 N"
+  ]
+}

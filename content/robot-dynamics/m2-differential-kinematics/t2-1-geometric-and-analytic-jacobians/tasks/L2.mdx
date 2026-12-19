@@ -1,0 +1,17 @@
+# L2: Geometric Jacobian with a finite-difference check
+
+A serial chain is given by a classic DH table. Row $i$ is `(theta0, d, a, alpha)` and the link transform is
+
+$$
+T_{i-1,i} = R_z(\theta_i)\, T_z(d_i)\, T_x(a_i)\, R_x(\alpha_i).
+$$
+
+For a revolute joint (`"R"`) $\theta_i = \theta_{0,i} + q_i$ and $d_i$ is fixed. For a prismatic joint (`"P"`) $\theta_i = \theta_{0,i}$ and $d_i = d_{0,i} + q_i$.
+
+Implement:
+
+- `fk_dh(dh, q, joint_types=None)`: returns $T_{0E}$ (4×4). `joint_types` is a string such as `"RRP"`; `None` means all revolute.
+- `geometric_jacobian(dh, q, joint_types=None)`: returns the 6×n world-frame Jacobian $[J_P; J_R]$. Joint $i$ moves about (or along) the $z$ axis of frame $i-1$.
+- `fd_jacobian(dh, q, joint_types=None, h=1e-6)`: the same Jacobian from central finite differences of `fk_dh`. For the angular rows use $\dot C C^\top = [\omega]_\times$.
+
+The hidden tests check your Jacobian against finite differences on the UR5 and on random mixed chains, to within $10^{-6}$.

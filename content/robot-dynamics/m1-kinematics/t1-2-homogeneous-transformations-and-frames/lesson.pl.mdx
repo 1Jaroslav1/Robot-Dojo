@@ -1,0 +1,31 @@
+## Dlaczego to ważne
+
+Ramię Franka chwytające detal potrzebuje pozy detalu z kamery, pozy kamery na kołnierzu i pozy kołnierza wyznaczonej z kątów przegubów, wszystkich złożonych w jeden układ. ANYmal robi to samo, żeby umieścić na mapie świata punkt podparcia stopy zobaczony przez czujniki głębi. Przekształcenia jednorodne to księgowość, dzięki której takie łańcuchy są poprawne.
+
+## Koncepcja
+
+Poza ciała sztywnego łączy obrót i przesunięcie. Przekształcenie z układu B do układu A to
+
+$$T_{AB} = \begin{bmatrix} C_{AB} & {}_A r_{AB} \\ 0 & 1 \end{bmatrix},$$
+
+gdzie ${}_A r_{AB}$ to położenie początku układu B względem początku układu A, zapisane we współrzędnych A. Punkt zapisany w B przenosisz do A wzorem
+
+$${}_A p = C_{AB}\,{}_B p + {}_A r_{AB}, \qquad \begin{bmatrix} {}_A p \\ 1 \end{bmatrix} = T_{AB} \begin{bmatrix} {}_B p \\ 1 \end{bmatrix}.$$
+
+**Składanie.** Nazwy układów skracają się jak w ułamkach: $T_{AC} = T_{AB}\,T_{BC}$. Jeśli wewnętrzne nazwy się nie zgadzają, iloczyn jest błędny.
+
+**Odwrotność.** Ponieważ $C^{-1} = C^\top$, odwrotność nigdy nie wymaga numerycznego odwracania macierzy:
+
+$$T_{AB}^{-1} = T_{BA} = \begin{bmatrix} C_{AB}^\top & -C_{AB}^\top\,{}_A r_{AB} \\ 0 & 1 \end{bmatrix}.$$
+
+**Interpretacja czynna i bierna.** Tę samą macierz można odczytać na dwa sposoby: jako *przesunięcie punktu* w obrębie jednego układu (czynna, active) albo jako *ponowne wyrażenie* nieruchomego punktu w innym układzie (bierna, passive). W tym kursie $T_{AB}$ czytamy biernie: zmienia ono układ, w którym zapisany jest punkt. Pilnuj indeksów, a odczyt pozostanie jednoznaczny.
+
+## Przykład obliczeniowy
+
+Układ kamery K jest zamocowany na układzie narzędzia E. Dane jest $T_{EK}$ z $C_{EK} = R_z(90^\circ)$ i ${}_E r_{EK} = (0.1, 0, 0.05)$ m oraz punkt ${}_K p = (0.2, 0, 0.3)$ m. Wyznacz ten punkt w układzie narzędzia, a potem wróć.
+
+1. **Obrót.** $R_z(90^\circ)\,(0.2, 0, 0.3) = (0, 0.2, 0.3)$, bo oś x przechodzi na oś y.
+2. **Przesunięcie.** ${}_E p = (0, 0.2, 0.3) + (0.1, 0, 0.05) = (0.1, 0.2, 0.35)$.
+3. **Odwrócenie.** $C_{EK}^\top = R_z(-90^\circ)$ oraz $-C_{EK}^\top\,{}_E r_{EK} = -R_z(-90^\circ)(0.1, 0, 0.05) = -(0, -0.1, 0.05) = (0, 0.1, -0.05)$.
+4. **Sprawdzenie drogi w obie strony.** ${}_K p = R_z(-90^\circ)(0.1, 0.2, 0.35) + (0, 0.1, -0.05) = (0.2, -0.1, 0.35) + (0, 0.1, -0.05) = (0.2, 0, 0.3)$. Punkt wraca niezmieniony.
+5. **Łańcuch.** Jeśli narzędzie ma w świecie pozę $T_{IE}$, poza kamery w świecie to $T_{IK} = T_{IE}\,T_{EK}$: wewnętrzne E się skraca.

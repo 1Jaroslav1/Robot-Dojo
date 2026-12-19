@@ -1,0 +1,13 @@
+### Computed-torque control on the 3-DoF arm
+
+The simulator is a vertical planar 3R arm: $l = (0.5, 0.4, 0.3)$ m, point masses $(2, 1.5, 1)$ kg at the link tips, gravity $-y$.
+
+Write `ctc(q, dq, q_d, dq_d, ddq_d, model, Kp, Kd)` returning
+
+$$
+\tau = M(q)\big(\ddot q_d + K_d(\dot q_d - \dot q) + K_p(q_d - q)\big) + b(q,\dot q) + g(q),
+$$
+
+using `model["M"](q)`, `model["b"](q, dq)` and `model["g"](q)`. `Kp` and `Kd` may be scalars or $n\times n$ matrices.
+
+**Hidden tests:** one torque checked against the model with matrix gains; then 1 s of tracking a sinusoidal joint trajectory, starting with an error of (0.05, −0.05, 0.08) rad, with $K_p = 100$, $K_d = 20$. Each joint error must follow $e_0(1 + 10t)e^{-10t}$ within 2 mrad (predictable damping), and be below 1 mrad at the end.

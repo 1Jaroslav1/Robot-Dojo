@@ -1,0 +1,9 @@
+### Odporność na błędy ładunku i mas
+
+Rzeczywiste modele nigdy nie są dokładne. Tutaj regulator używa mas przeskalowanych o $(1 + \delta)$, a obiekt zachowuje prawdziwe masy.
+
+1. `ctc(...)`: twój regulator metodą momentu obliczanego z L2.
+2. `rms_sweep(simulate, deltas)`: program oceniający przekazuje funkcję `simulate(delta)`, która uruchamia **twój** `ctc` na ramieniu 3-DoF (1 s, $K_p = 100$, $K_d = 20$, szybka trajektoria sinusoidalna) z masami modelu przeskalowanymi o $1 + \delta$ i zwraca `(t, q, q_d)` o kształtach $(N,)$, $(N, 3)$, $(N, 3)$. Zwróć tablicę z jedną wartością RMS uchybu śledzenia dla każdego delta:
+   $\mathrm{rms} = \sqrt{\mathrm{mean}\big((q - q_d)^2\big)}$ po wszystkich próbkach i przegubach.
+
+**Testy ukryte:** $\delta \in \{-20, -10, 0, 10, 20\}\,\%$. Twoje liczby muszą zgadzać się z wynikami programu oceniającego; RMS musi być bliskie zeru dla dokładnego modelu (poniżej 3 mrad, tylko błąd całkowania), rosnąć wraz z $|\delta|$, przekraczać 5 mrad przy ±20 % i pozostać poniżej 50 mrad. Wykres pokazuje RMS w funkcji $\delta$.

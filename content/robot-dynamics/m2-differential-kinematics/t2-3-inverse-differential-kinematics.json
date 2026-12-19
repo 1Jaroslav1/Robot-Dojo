@@ -1,0 +1,225 @@
+{
+  "id": "rd.m2.t2-3",
+  "code": "T2.3",
+  "slug": "inverse-differential-kinematics",
+  "file_slug": "t2-3-inverse-differential-kinematics",
+  "module_id": "rd.m2",
+  "order": 3,
+  "title": "Inverse differential kinematics",
+  "minutes": 190,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "q̇ = J⁺ẋ.",
+    "Pseudo-inverse, damped least squares q̇ = Jᵀ(JJᵀ + λ²I)⁻¹ẋ, and the trade-off between accuracy and joint-rate blow-up near singularities."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can implement DLS and show, with a plot, the effect of λ near a singularity.",
+      "verified_by": [
+        "task:rd.m2.t2-3.L2",
+        "task:rd.m2.t2-3.L3",
+        "quiz:rd.m2.t2-3.q2",
+        "widget:rd.m2.t2-3",
+        "test:rd.m2.test.b"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "arm-lab",
+    "params": {
+      "mode": "inverse-differential",
+      "solvers": [
+        "pseudo-inverse",
+        "dls"
+      ],
+      "lambdaSlider": true,
+      "jointRatePlot": true
+    },
+    "description": "drag a target along a line that crosses a singularity. You compare the pseudo-inverse with DLS while a λ slider changes the result, and a joint-rate plot updates live."
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m2.t2-3.q1",
+        "prompt": "A 2R arm with l1 = l2 = 1 m is at q = (0, 90°), where J = [[−1, −1], [1, 0]]. Which joint rates (q̇1, q̇2) in rad/s move the hand at ẋ = (0.1, 0) m/s?",
+        "explanation": "J⁻¹ = [[0, 1], [−1, −1]], so q̇ = J⁻¹ ẋ = (0, −0.1). Check: J (0, −0.1) = (0.1, 0).",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          0,
+          -0.1
+        ],
+        "tolerance": 0.001,
+        "unit": "rad/s",
+        "answer_labels": [
+          "q̇1",
+          "q̇2"
+        ]
+      },
+      {
+        "id": "rd.m2.t2-3.q2",
+        "prompt": "Damped least squares scales the component along a singular direction by σ/(σ² + λ²). What is that gain for σ = 0.01 and λ = 0.1?",
+        "explanation": "0.01/(0.0001 + 0.01) ≈ 0.99, instead of 1/σ = 100 for the pseudo-inverse.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 0.990099,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rd.m2.t2-3.q3",
+        "prompt": "With damping λ = 0.05, what is the largest possible gain σ/(σ² + λ²) of DLS over all σ ≥ 0?",
+        "explanation": "The gain peaks at σ = λ with value 1/(2λ) = 10. That bound is why DLS joint rates cannot blow up.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 10,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rd.m2.t2-3.q4",
+        "prompt": "True or false: for a redundant arm whose J has full row rank, J⁺ẋ is the joint-rate vector of smallest norm that achieves ẋ exactly.",
+        "explanation": "J⁺ = Jᵀ(J Jᵀ)⁻¹ solves min ‖q̇‖ subject to J q̇ = ẋ; any other solution adds a null-space component and is longer.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "truefalse",
+        "answer": true
+      },
+      {
+        "id": "rd.m2.t2-3.q5",
+        "prompt": "What happens as you increase a constant damping λ in DLS?",
+        "explanation": "λ trades accuracy for bounded rates. A constant λ also biases well-conditioned directions slightly, which is why adaptive damping switches it on only near singularities.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "Joint rates near singularities shrink, but tracking error grows everywhere",
+          "Tracking becomes exact everywhere",
+          "Joint rates near singularities grow",
+          "Nothing changes away from singularities"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m2.t2-3.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Invert the 2R Jacobian by hand",
+      "statement": "Invert the Jacobian from T2.1 by hand.",
+      "reference_answer": "J⁻¹ = 1/(l1 l2 sin q2) · [[l2 c12, l2 s12], [−l1 c1 − l2 c12, −l1 s1 − l2 s12]]; at q = (0, 90°): [[0, 1], [−1, −1]]",
+      "reference_value": [
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "hints": [
+        "Use the determinant from T2.2: det J = l1 l2 sin q2.",
+        "Swap the diagonal entries, negate the off-diagonal ones, divide by det J.",
+        "Check: at q = (0, 90°) the inverse is [[0, 1], [−1, −1]]."
+      ],
+      "files": {
+        "statement_mdx": "t2-3-inverse-differential-kinematics/tasks/L1.mdx",
+        "starter": "t2-3-inverse-differential-kinematics/tasks/L1_starter.py",
+        "tests_visible": "t2-3-inverse-differential-kinematics/tasks/L1_tests_visible.py",
+        "tests_hidden": "t2-3-inverse-differential-kinematics/tasks/L1_tests_hidden.py",
+        "solution": "t2-3-inverse-differential-kinematics/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m2.t2-3.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Pseudo-inverse and DLS line tracking",
+      "statement": "Implement the pseudo-inverse and DLS. Track a straight line.",
+      "hints": [
+        "Use np.linalg.solve(J @ J.T + lam**2 * np.eye(m), xdot) rather than an explicit inverse.",
+        "The feed-forward velocity of the line is constant: (p_end − p_start)/T.",
+        "Record q before you update it, so q[0] is q0."
+      ],
+      "files": {
+        "statement_mdx": "t2-3-inverse-differential-kinematics/tasks/L2.mdx",
+        "starter": "t2-3-inverse-differential-kinematics/tasks/L2_starter.py",
+        "tests_visible": "t2-3-inverse-differential-kinematics/tasks/L2_tests_visible.py",
+        "tests_hidden": "t2-3-inverse-differential-kinematics/tasks/L2_tests_hidden.py",
+        "solution": "t2-3-inverse-differential-kinematics/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m2.t2-3.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Adaptive damping",
+      "statement": "Implement adaptive damping (λ as a function of the smallest singular value).",
+      "hints": [
+        "Compute the SVD once and apply the gains σ_i/(σ_i² + λ²) per singular direction.",
+        "When λ = 0 and some σ_i = 0, use gain 0 for that direction instead of dividing by zero.",
+        "λ must be 0 for σ_min ≥ ε and approach λ_max as σ_min → 0."
+      ],
+      "files": {
+        "statement_mdx": "t2-3-inverse-differential-kinematics/tasks/L3.mdx",
+        "starter": "t2-3-inverse-differential-kinematics/tasks/L3_starter.py",
+        "tests_visible": "t2-3-inverse-differential-kinematics/tasks/L3_tests_visible.py",
+        "tests_hidden": "t2-3-inverse-differential-kinematics/tasks/L3_tests_hidden.py",
+        "solution": "t2-3-inverse-differential-kinematics/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m2.t2-3.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Joint-velocity limits by rescaling",
+      "statement": "Add joint-velocity limits by clamping and rescaling. Prove the task direction is preserved.",
+      "hints": [
+        "Scaling: s = min(1, min_i q̇_max,i / |q̇_i|), then return s · q̇.",
+        "Clamping changes each component by a different factor, so J q̇ can point elsewhere.",
+        "For the angle use arccos of the normalised dot product, clipped to [−1, 1]."
+      ],
+      "files": {
+        "statement_mdx": "t2-3-inverse-differential-kinematics/tasks/L4.mdx",
+        "starter": "t2-3-inverse-differential-kinematics/tasks/L4_starter.py",
+        "tests_visible": "t2-3-inverse-differential-kinematics/tasks/L4_tests_visible.py",
+        "tests_hidden": "t2-3-inverse-differential-kinematics/tasks/L4_tests_hidden.py",
+        "solution": "t2-3-inverse-differential-kinematics/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Tedrake, Robotic Manipulation (MIT 6.4210 notes)",
+      "url": "https://manipulation.csail.mit.edu/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈16 h / 5 topics, rounded to 5 min"
+  ]
+}

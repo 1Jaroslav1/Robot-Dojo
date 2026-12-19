@@ -1,0 +1,90 @@
+{
+  "id": "robot-dynamics",
+  "code": "rd",
+  "title": "Robot Dynamics",
+  "source_course": {
+    "eth_code": "151-0851-00L",
+    "title": "Robot Dynamics",
+    "lecturers": [
+      "Hutter",
+      "Leutenegger"
+    ],
+    "summary": "Its topics are kinematics and dynamics of robot arms, legged robots, rotary-wing and fixed-wing systems."
+  },
+  "cross_check": [
+    "MIT 2.12 Introduction to Robotics",
+    "MIT 6.4210 Robotic Manipulation"
+  ],
+  "prerequisites": [
+    "linear algebra (matrices, SVD, eigenvalues)",
+    "ODEs",
+    "basic mechanics",
+    "Python with numpy"
+  ],
+  "notation": [
+    {
+      "symbol": "C_AB",
+      "meaning": "the rotation matrix from frame B to frame A"
+    },
+    {
+      "symbol": "q",
+      "meaning": "the vector of joint coordinates"
+    },
+    {
+      "symbol": "J",
+      "meaning": "the Jacobian"
+    },
+    {
+      "symbol": "M(q)",
+      "meaning": "the mass matrix"
+    },
+    {
+      "symbol": "b(q,q̇)",
+      "meaning": "Coriolis and centrifugal terms"
+    },
+    {
+      "symbol": "g(q)",
+      "meaning": "gravity"
+    },
+    {
+      "symbol": "τ",
+      "meaning": "joint torque"
+    }
+  ],
+  "estimated_hours": {
+    "min": 70,
+    "max": 90
+  },
+  "modules": [
+    "m0-diagnostic",
+    "m1-kinematics",
+    "m2-differential-kinematics",
+    "m3-dynamics",
+    "m4-control",
+    "m5-legged",
+    "m6-rotorcraft"
+  ],
+  "final_exam": "final-exam",
+  "references": [
+    {
+      "title": "ETH Robot Dynamics lecture notes (Hutter et al.), on the course page 151-0851-00L.",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free PDF, plus Coursera).",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "Siciliano et al., Robotics: Modelling, Planning and Control.",
+      "url": "https://link.springer.com/book/10.1007/978-1-84628-642-1"
+    },
+    {
+      "title": "Featherstone, Rigid Body Dynamics Algorithms (RNEA, CRBA, ABA).",
+      "url": "https://link.springer.com/book/10.1007/978-1-4899-7560-7"
+    },
+    {
+      "title": "R. Tedrake, Robotic Manipulation and Underactuated Robotics (MIT 6.4210 / 6.8210 online notes).",
+      "url": "https://manipulation.csail.mit.edu/"
+    }
+  ]
+}

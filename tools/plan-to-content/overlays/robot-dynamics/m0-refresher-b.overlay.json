@@ -1,0 +1,511 @@
+{
+  "$comment": "Module 0 refresher, part B: T0.5–T0.8 quick checks (per-id entries) and task hints, Project 0 and the Module 0 test. T0.1–T0.4 live in another file.",
+  "entries": {
+    "rd.m0.t0-5": {
+      "further_reading": [
+        {
+          "title": "3Blue1Brown, Essence of calculus (videos)",
+          "url": "https://www.3blue1brown.com/topics/calculus",
+          "note": "derivatives and the chain rule as pictures"
+        },
+        {
+          "title": "Baydin et al., Automatic differentiation in machine learning: a survey",
+          "url": "https://arxiv.org/abs/1502.05767",
+          "note": "forward mode with dual numbers, reverse mode"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (free book and videos)",
+          "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+          "note": "Ch. 5: velocity kinematics, the Jacobian of forward kinematics"
+        }
+      ]
+    },
+    "rd.m0.t0-5.L1": {
+      "hints": [
+        "cos²(q) = (cos q)²: outer derivative 2·cos q, then −sin q, then q̇. The result simplifies to −sin(2q)·q̇.",
+        "d/dt [cos(q)·q̇] needs the product rule: (d/dt cos q)·q̇ + cos q·q̈ = −sin q·q̇² + cos q·q̈.",
+        "For ∂f/∂x treat y as a constant number; for ∂f/∂y treat x as a constant."
+      ]
+    },
+    "rd.m0.t0-5.L2": {
+      "hints": [
+        "Column 1 is ∂(x, y)/∂r = (cos φ, sin φ); column 2 is ∂(x, y)/∂φ = (−r sin φ, r cos φ).",
+        "Build column j from f(x + h·e_j) and f(x − h·e_j), where e_j = np.eye(n)[j]; stack the columns with np.column_stack.",
+        "Convert x to a float array first, otherwise x + h·e_j fails or rounds for integer input."
+      ]
+    },
+    "rd.m0.t0-5.L3": {
+      "hints": [
+        "Forward differences reuse f(x): evaluate it once before the loop over the n columns, which gives n + 1 calls.",
+        "np.polyfit(np.log10(hs), np.log10(errors), 1)[0] is the fitted slope; best_step is hs[np.argmin(errors)].",
+        "directional_check: num = (f(x + h·v) − f(x − h·v))/(2h), ana = grad(x) @ v; never build the full Jacobian or Hessian."
+      ]
+    },
+    "rd.m0.t0-5.L4": {
+      "hints": [
+        "Write a helper that turns a plain number into Dual(number, 0); then every operator works on two Duals. __radd__ and __rmul__ can reuse __add__ and __mul__, but __rsub__ and __rtruediv__ cannot (order matters).",
+        "Chain rule in each function: sin(Dual(a, b)) = Dual(sin a, cos a · b), exp(Dual(a, b)) = Dual(eᵃ, eᵃ · b).",
+        "jacobian_ad: for column j build xs = [Dual(x_i, 1.0 if i == j else 0.0)], call f(xs) and read .der of each output (0.0 for a plain number)."
+      ]
+    },
+    "rd.m0.t0-5.q1": {
+      "type": "numeric",
+      "prompt": "Along a trajectory, q₁ = q₂ = π/6 rad with q̇₁ = 1 rad/s and q̇₂ = 2 rad/s at the same instant. What is d/dt sin(q₁(t) + q₂(t)) at that instant?",
+      "answer": 1.5,
+      "tolerance": 0.001,
+      "unit": "1/s",
+      "explanation": "Chain rule: d/dt sin(q₁ + q₂) = cos(q₁ + q₂)·(q̇₁ + q̇₂) = cos(π/3)·3 = 0.5·3 = 1.5. Forgetting the inner derivative gives cos(π/3) = 0.5.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-5.q2": {
+      "type": "numeric",
+      "prompt": "Give the gradient ∇f = (∂f/∂x, ∂f/∂y) of f(x, y) = x²y + sin y at the point (1, 0).",
+      "answer": [
+        0,
+        2
+      ],
+      "answer_labels": [
+        "∂f/∂x",
+        "∂f/∂y"
+      ],
+      "tolerance": 0.001,
+      "explanation": "Freeze y: ∂f/∂x = 2xy = 0 at (1, 0). Freeze x: ∂f/∂y = x² + cos y = 1 + 1 = 2.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.t0-5.q3": {
+      "type": "numeric",
+      "prompt": "A planar 2R arm with l₁ = l₂ = 1 m has x = cos q₁ + cos(q₁+q₂), y = sin q₁ + sin(q₁+q₂). Give its 2×2 Jacobian ∂(x, y)/∂(q₁, q₂) at q = (0, π/2), row by row.",
+      "answer": [
+        -1,
+        -1,
+        1,
+        0
+      ],
+      "answer_labels": [
+        "J11",
+        "J12",
+        "J21",
+        "J22"
+      ],
+      "tolerance": 0.001,
+      "explanation": "Row 1 (x): (−sin q₁ − sin(q₁+q₂), −sin(q₁+q₂)) = (−1, −1). Row 2 (y): (cos q₁ + cos(q₁+q₂), cos(q₁+q₂)) = (1, 0). Rows are outputs, columns are joints.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-5.q4": {
+      "type": "mcq",
+      "prompt": "You compute a derivative with the central difference (f(x+h) − f(x−h))/(2h) and halve h. The step is still far above the round-off regime. What happens to the error?",
+      "options": [
+        "It is roughly halved",
+        "It drops to roughly a quarter",
+        "It drops to roughly an eighth",
+        "It stays the same"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "The central difference has a truncation error ≈ (h²/6)·f‴(x), which is O(h²): halving h divides it by 4. The forward difference is O(h) and would only halve. Below h ≈ 1e-5 round-off grows as ε/h and the rule breaks.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-5.q5": {
+      "type": "numeric",
+      "prompt": "Linearise f(x) = √x around x = 4 and use it to estimate √4.1. Then give the linearisation error √4.1 − estimate.",
+      "answer": [
+        2.025,
+        -0.000154
+      ],
+      "answer_labels": [
+        "estimate",
+        "error"
+      ],
+      "tolerance": 1e-05,
+      "explanation": "f(4) = 2 and f′(4) = 1/(2√4) = 0.25, so √4.1 ≈ 2 + 0.25·0.1 = 2.025. The true value is 2.0248457, so the error is −0.000154. It matches ½f″(4)·0.1² = ½·(−1/32)·0.01 ≈ −0.000156: the error is second order in the step and negative because √x curves down.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-6": {
+      "further_reading": [
+        {
+          "title": "MIT 18.03 Differential Equations (OCW)",
+          "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/",
+          "note": "linear ODEs, damping, systems and stability"
+        },
+        {
+          "title": "Hairer, Nørsett & Wanner, Solving Ordinary Differential Equations I",
+          "url": "https://link.springer.com/book/10.1007/978-3-540-78862-1",
+          "note": "Runge–Kutta methods, order, step-size control"
+        },
+        {
+          "title": "Dormand & Prince (1980), A family of embedded Runge–Kutta formulae",
+          "url": "https://doi.org/10.1016/0771-050X(80)90013-3",
+          "note": "the RK45 pair behind ode45"
+        }
+      ]
+    },
+    "rd.m0.t0-6.L1": {
+      "hints": [
+        "Separate variables: dx/x = a·dt, so ln x = a·t + C and x(t) = x₀·e^(at).",
+        "Solve x₀·e^(at) = frac·x₀ for t: t = ln(frac)/a (positive, because both are negative).",
+        "One Euler step multiplies x by (1 + a·Δt); a loop of n steps is enough."
+      ]
+    },
+    "rd.m0.t0-6.L2": {
+      "hints": [
+        "oscillator_rhs returns an inner function f(t, s) that unpacks x, v = s and returns np.array([v, −2ζωv − ω²x]).",
+        "Allocate s = np.zeros((n + 1, len(s0))), set s[0] = s0 and fill row k + 1 from row k; RK4 evaluates f at t, t + Δt/2 (twice) and t + Δt.",
+        "Overdamped case: r₁,₂ = −ζω ± ω√(ζ² − 1); from c₁ + c₂ = x₀ and r₁c₁ + r₂c₂ = v₀ you get c₁ = (v₀ − r₂x₀)/(r₁ − r₂)."
+      ]
+    },
+    "rd.m0.t0-6.L3": {
+      "hints": [
+        "errors_at_T: n = int(round(T/dt)) steps for each dt; the slope of log(error) against log(dt) from np.polyfit is the order.",
+        "For a complex eigenvalue λ = a + ib with a < 0: |1 + λΔt|² = (1 + aΔt)² + (bΔt)² ≤ 1 gives Δt ≤ −2a/(a² + b²). Take the minimum over all eigenvalues.",
+        "Bisection on x in [0, 10]: keep lo where |R(−x)| ≤ 1 and hi where it is > 1; the answer is lo/|λ| (about 2.785/|λ|)."
+      ]
+    },
+    "rd.m0.t0-6.L4": {
+      "hints": [
+        "Stage i uses x + h·Σ_j A[i][j]·k_j over the stages already computed; store the k's in a list and finish with x5 = x + h·(B5 @ K) and err = h·((B5 − B4) @ K).",
+        "Clip h = min(h, t1 − t) before each attempt; on rejection keep t and x and only shrink h.",
+        "Stiff case: the accepted step stays near 3.3/|λ| whatever rtol you choose; that limit comes from stability, which is why implicit methods (stable for every Δt when Re λ < 0) are used for stiff contacts."
+      ]
+    },
+    "rd.m0.t0-6.q1": {
+      "type": "numeric",
+      "prompt": "For ẋ = Ax with A = [[0, 1], [−4, −1]], give the real part of the eigenvalues and the positive imaginary part (the damped oscillation frequency in rad/s).",
+      "answer": [
+        -0.5,
+        1.93649167
+      ],
+      "answer_labels": [
+        "Re λ",
+        "Im λ"
+      ],
+      "tolerance": 0.001,
+      "explanation": "det(λI − A) = λ² + λ + 4 = 0 gives λ = −0.5 ± i·√15/2 = −0.5 ± 1.936i. The negative real part means the system is stable (the oscillation decays as e^(−0.5t)).",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-6.q2": {
+      "type": "numeric",
+      "prompt": "For ẍ + 2ẋ + 16x = 0, give the natural frequency ω (rad/s) and the damping ratio ζ.",
+      "answer": [
+        4,
+        0.25
+      ],
+      "answer_labels": [
+        "ω",
+        "ζ"
+      ],
+      "tolerance": 0.001,
+      "explanation": "Compare with ẍ + 2ζωẋ + ω²x = 0: ω² = 16 gives ω = 4, and 2ζω = 2 gives ζ = 2/8 = 0.25 (underdamped, it oscillates). ζ is not the coefficient 2 divided by 2.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-6.q3": {
+      "type": "numeric",
+      "prompt": "You halve the time step of an RK4 simulation (fixed final time, error dominated by truncation). By roughly what factor does the global error shrink?",
+      "answer": 16,
+      "tolerance": 0.5,
+      "explanation": "RK4 has global error order 4: E ≈ C·Δt⁴, so halving Δt divides the error by 2⁴ = 16. Explicit Euler (order 1) would only halve it.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-6.q4": {
+      "type": "numeric",
+      "prompt": "Take one semi-implicit (symplectic) Euler step of ẍ = −x from x = 1, v = 0 with Δt = 0.1: update v first, then x with the new v. Give the new (x, v).",
+      "answer": [
+        0.99,
+        -0.1
+      ],
+      "answer_labels": [
+        "x",
+        "v"
+      ],
+      "tolerance": 0.0001,
+      "explanation": "v₁ = v₀ + Δt·(−x₀) = −0.1, then x₁ = x₀ + Δt·v₁ = 1 − 0.01 = 0.99. Explicit Euler would use the old v and leave x at 1.0; the new-velocity update is what keeps the energy bounded.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-6.q5": {
+      "type": "numeric",
+      "prompt": "What is the largest time step (in s) for which explicit Euler stays stable on ẋ = −50x?",
+      "answer": 0.04,
+      "tolerance": 0.0001,
+      "unit": "s",
+      "explanation": "Each step multiplies x by (1 − 50Δt). Stability needs |1 − 50Δt| ≤ 1, i.e. Δt ≤ 2/50 = 0.04 s. At Δt = 0.05 the factor is −1.5 and the numbers oscillate and grow, although the true solution decays.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-7": {
+      "further_reading": [
+        {
+          "title": "MIT 8.01SC Classical Mechanics (OCW)",
+          "url": "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/",
+          "note": "energy, momentum, rotation and moment of inertia with worked problems"
+        },
+        {
+          "title": "Wikipedia: List of moments of inertia",
+          "url": "https://en.wikipedia.org/wiki/List_of_moments_of_inertia",
+          "note": "rods, discs, rings, boxes and cylinders, including 3D tensors"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (free book and videos)",
+          "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+          "note": "Ch. 8.2: rigid-body dynamics, inertia matrix"
+        }
+      ]
+    },
+    "rd.m0.t0-7.L1": {
+      "hints": [
+        "With masses m of shape (N,) and positions r of shape (N, d), m @ r is the mass-weighted sum of positions, shape (d,).",
+        "Check the total mass before dividing, and raise ValueError when it is not positive.",
+        "The CoM velocity is the total momentum divided by the total mass."
+      ]
+    },
+    "rd.m0.t0-7.L2": {
+      "hints": [
+        "Slice centres: x = (np.arange(n) + 0.5) * L / n; each slice has mass m / n.",
+        "With n = 1 the whole rod is one point at L/2, so about the end you get mL²/4, not mL²/3. That is what the test expects.",
+        "Steiner from the centre to the end: d = L/2, so mL²/12 + m(L/2)² = mL²/3."
+      ]
+    },
+    "rd.m0.t0-7.L3": {
+      "hints": [
+        "Write the state as s = (θ, ω) with ṡ = (ω, −(g/l) sin θ) and take RK4 steps on s.",
+        "Inside the step where θ changes sign, a = θ_k / (θ_k − θ_k+1) is the fraction of the step to θ = 0; interpolate ω with the same a.",
+        "Double pendulum: p2 = p1 + l2(sin θ2, −cos θ2), so v2 = v1 + l2 ω2 (cos θ2, sin θ2); expanding |v2|² gives the cos(θ1 − θ2) coupling term."
+      ]
+    },
+    "rd.m0.t0-7.L4": {
+      "hints": [
+        "Rotate first (C I Cᵀ), then shift with d = p − com, where com is the CoM of the whole body, not the origin.",
+        "parallel_axis_3d: m * ((d @ d) * np.eye(3) − np.outer(d, d)).",
+        "Monte Carlo: u = (rng.random((n, 3)) − 0.5) * dims, x = p + u @ C.T, then (m/n) * (sum of |x|² · E − x.T @ x)."
+      ]
+    },
+    "rd.m0.t0-7.q1": {
+      "type": "numeric",
+      "prompt": "A uniform rod of mass 2 kg and length 1 m rotates about one of its ends at 3 rad/s. What is its kinetic energy, in J?",
+      "answer": 3,
+      "tolerance": 0.01,
+      "unit": "J",
+      "explanation": "About its end the rod has I = mL²/3 = 2/3 kg·m² (not mL²/12, which is about the centre). T = ½·I·ω² = ½·(2/3)·9 = 3 J.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-7.q2": {
+      "type": "numeric",
+      "prompt": "A solid disc (m = 2 kg, r = 0.5 m) rotates about an axis perpendicular to the disc that passes through a point on its rim. What is its moment of inertia, in kg·m²?",
+      "answer": 0.75,
+      "tolerance": 0.001,
+      "unit": "kg·m²",
+      "explanation": "About its centre I_C = ½mr² = 0.25 kg·m². The rim is d = r = 0.5 m away, so by the parallel-axis (Steiner) theorem I = I_C + md² = 0.25 + 2·0.25 = 0.75 kg·m².",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-7.q3": {
+      "type": "numeric",
+      "prompt": "A force F = (0, 0, −20) N acts at the point r = (0.3, 0.4, 0) m. What is its torque τ = r × F about the origin?",
+      "answer": [
+        -8,
+        6,
+        0
+      ],
+      "answer_labels": [
+        "x",
+        "y",
+        "z"
+      ],
+      "tolerance": 0.001,
+      "unit": "N·m",
+      "explanation": "τ = (r_y F_z − r_z F_y, r_z F_x − r_x F_z, r_x F_y − r_y F_x) = (0.4·(−20) − 0, 0 − 0.3·(−20), 0 − 0) = (−8, 6, 0) N·m. A weight hanging off a horizontal arm loads both horizontal joint axes.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-7.q4": {
+      "type": "numeric",
+      "prompt": "A point-mass pendulum of length 1 m is released from rest at 60° from the vertical (g = 9.81 m/s²). What is its speed at the bottom of the swing?",
+      "answer": 3.13209195,
+      "tolerance": 0.01,
+      "unit": "m/s",
+      "explanation": "The mass drops h = l(1 − cos 60°) = 0.5 m. Energy conservation ½mv² = mgh gives v = √(2·9.81·0.5) = √9.81 ≈ 3.132 m/s; the mass m cancels.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-7.q5": {
+      "type": "truefalse",
+      "prompt": "True or false: when a spinning skater pulls in her arms, both her angular momentum and her rotational kinetic energy stay constant.",
+      "answer": false,
+      "explanation": "Without external torque L = Iω stays constant, so a smaller I means a larger ω. The kinetic energy ½Iω² = L²/(2I) then grows: her muscles do work pulling the arms in.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-8": {
+      "further_reading": [
+        {
+          "title": "NumPy user guide: Broadcasting",
+          "url": "https://numpy.org/doc/stable/user/basics.broadcasting.html",
+          "note": "the alignment rule with pictures"
+        },
+        {
+          "title": "NumPy user guide: Copies and views",
+          "url": "https://numpy.org/doc/stable/user/basics.copies.html",
+          "note": "which indexing returns a view and which a copy"
+        },
+        {
+          "title": "NumPy reference: Random Generator",
+          "url": "https://numpy.org/doc/stable/reference/random/generator.html",
+          "note": "default_rng and seeding"
+        },
+        {
+          "title": "NumPy reference: numpy.einsum",
+          "url": "https://numpy.org/doc/stable/reference/generated/numpy.einsum.html",
+          "note": "batched products with named axes"
+        }
+      ]
+    },
+    "rd.m0.t0-8.L1": {
+      "hints": [
+        "np.arange(12).reshape(4, 3) builds the grid; a[:, 1] is the second column.",
+        "Basic slicing and .T return views; a list or boolean array as an index returns a copy. Check each one with np.shares_memory(a, result).",
+        "flatten() always copies; ravel() copies only when the array is not contiguous in memory."
+      ]
+    },
+    "rd.m0.t0-8.L2": {
+      "hints": [
+        "P[:, None, :] has shape (N, 1, d) and Q[None, :, :] has shape (1, M, d); their difference has shape (N, M, d).",
+        "Sum the squares over axis=-1 and take np.sqrt. Do not use the |p|² + |q|² − 2p·q trick here: it does not give an exact zero diagonal.",
+        "For nearest_neighbour, copy the distance matrix, np.fill_diagonal(D, np.inf), then np.argmin(D, axis=1)."
+      ]
+    },
+    "rd.m0.t0-8.L3": {
+      "hints": [
+        "np.linalg.qr works on a (n, 3, 3) stack. s = np.sign of the diagonal of R (np.diagonal(R, axis1=-2, axis2=-1)); Q * s[:, None, :] scales the columns.",
+        "einsum('nij,nj->ni', C, v) rotates every vector; einsum('nki,nkj->nij', C, C) is CᵀC for every matrix. Reduce with np.max(np.abs(...), axis=(-2, -1)).",
+        "solve_batch: np.linalg.solve(A, b[..., None])[..., 0]. Combine the two conditions of are_rotations with &."
+      ]
+    },
+    "rd.m0.t0-8.L4": {
+      "hints": [
+        "th = np.cumsum(Q, axis=1) gives the absolute angles; np.cos(th) @ L is the x coordinate of every tip at once.",
+        "The link vectors L * cos(th) and L * sin(th) have shape (N, 3); np.cumsum over axis 1 gives elbow, wrist and tip. The Jacobian needs sums over i ≥ j: reverse, cumsum, reverse ([:, ::-1]).",
+        "In fd_jacobian_batch build E = h·e_j with shape (3,) and use Q + E and Q − E: broadcasting shifts every row at once."
+      ]
+    },
+    "rd.m0.t0-8.q1": {
+      "type": "numeric",
+      "prompt": "What is the shape of np.zeros((5, 1, 3)) + np.zeros((4, 1))? Enter the sizes axis by axis.",
+      "answer": [
+        5,
+        4,
+        3
+      ],
+      "answer_labels": [
+        "axis 0",
+        "axis 1",
+        "axis 2"
+      ],
+      "tolerance": 0,
+      "explanation": "Align from the right and pad the shorter shape with 1s: (5, 1, 3) and (1, 4, 1). Position by position 5 vs 1 → 5, 1 vs 4 → 4, 3 vs 1 → 3, so the result is (5, 4, 3).",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-8.q2": {
+      "type": "truefalse",
+      "prompt": "True or false: after a = np.arange(12).reshape(3, 4); b = a[[0, 2]]; b[0, 0] = 99, the entry a[0, 0] is 99.",
+      "answer": false,
+      "explanation": "a[[0, 2]] is fancy indexing with a list, which always makes a copy, so a[0, 0] stays 0. A basic slice such as a[0:3:2] would be a view and the write would reach a.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-8.q3": {
+      "type": "mcq",
+      "prompt": "A has shape (1000, 3, 3) and b has shape (1000, 3). Which call returns all 1000 solutions of A[k] x[k] = b[k] as an array of shape (1000, 3) (NumPy 2.x)?",
+      "options": [
+        "np.linalg.inv(A) @ b",
+        "np.linalg.solve(A, b[..., None])[..., 0]",
+        "np.linalg.solve(A, b)",
+        "np.einsum('nij,nj->ni', A, b)"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "In NumPy 2.x solve reads a 2-D b as one matrix, so solve(A, b) fails with a core-dimension mismatch (1000 vs 3). Adding a trailing axis makes b a stack of (3, 1) columns, and [..., 0] removes it again. The einsum computes A·b, not the solution, and inv(A) @ b forms 1000 inverses (slower, less accurate) and has the same shape problem.",
+      "difficulty": "senior",
+      "status": "ready"
+    },
+    "rd.m0.t0-8.q4": {
+      "type": "truefalse",
+      "prompt": "True or false: after rng = np.random.default_rng(42); a = rng.normal(size=3); b = rng.normal(size=3), the arrays a and b are equal.",
+      "answer": false,
+      "explanation": "Every call advances the generator, so b continues the sequence after a. Two separate generators created with the same seed (default_rng(42) twice) would give equal arrays.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.t0-8.q5": {
+      "type": "mcq",
+      "prompt": "Which check correctly decides that a computed 3×3 matrix C is a rotation matrix?",
+      "options": [
+        "np.all(C.T @ C == np.eye(3))",
+        "np.allclose(C.T @ C, np.eye(3), atol=1e-9) and np.linalg.det(C) > 0",
+        "np.isclose(np.linalg.det(C), 1)",
+        "C.T @ C is np.eye(3)"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Rounding makes exact == fail on real rotations, so compare with a tolerance; atol matters because most entries of CᵀC − I are near 0. Orthogonality alone also allows reflections (det = −1), hence the determinant sign. det = 1 alone accepts shears, and `is` compares object identity, not values.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.project": {
+      "statement": "Build a small module `rd.toolkit` with tested helpers that later modules reuse: `skew` and `unskew` (also batched), `is_rotation(C, tol)`, `rank`, `null_space` and `condition_number` based on the SVD, `lstsq_fit` (minimum-norm least squares), and `integrate(f, x0, t, method)` with explicit Euler and RK4 on any time grid. It is graded by hidden tests; numpy's matrix_rank, pinv, lstsq, cond and inv are disabled while the SVD helpers run."
+    },
+    "rd.m0.test": {
+      "from_pools": [
+        "rd.m0.t0-1",
+        "rd.m0.t0-2",
+        "rd.m0.t0-3",
+        "rd.m0.t0-4",
+        "rd.m0.t0-5",
+        "rd.m0.t0-6",
+        "rd.m0.t0-7",
+        "rd.m0.t0-8"
+      ]
+    },
+    "rd.m0.test.a": {
+      "statement": "Implement null_space(A, tol) with the SVD, write the 2×3 Jacobian of a planar 3R arm by hand and return its self-motion directions. It is graded by hidden tests on rank-deficient and near-singular matrices, the skew matrix [w]×, and the singular stretched arm.",
+      "grading": "hidden-tests",
+      "rubric": [
+        "Null-space basis is orthonormal, has n − rank columns and satisfies A·N = 0 for rank-deficient, full-rank and zero matrices",
+        "Tolerance rule: singular values ≤ tol count as zero, default max(m, n)·ε·σ_max",
+        "Hand-derived 3R Jacobian matches central differences",
+        "Moving along the self-motion direction changes the hand position only to second order; the stretched arm has a 2-D null space"
+      ]
+    },
+    "rd.m0.test.b": {
+      "statement": "Integrate a damped pendulum with RK4 (θ₀ = 2.5 rad), return the energy at t = 5 s, check the energy balance with the dissipated work and show the error order. It is graded by hidden tests.",
+      "grading": "hidden-tests",
+      "rubric": [
+        "Energy and right-hand side correct, energy rate equals −cω² by the chain rule",
+        "E(5 s) correct to 1e-8 J with 2000 RK4 steps",
+        "E(0) − E(T) − W(T) = 0 to 1e-8, energy conserved without damping",
+        "Observed order from E_n, E_2n, E_4n between 3.6 and 4.4"
+      ]
+    },
+    "rd.m0.test.c": {
+      "statement": "Compute the inertia tensor of a composite robot link (tilted box, two cylinders, payload point) about its centre of mass, its principal moments and axes, and its kinetic energy. It is graded by hidden tests.",
+      "grading": "hidden-tests",
+      "rubric": [
+        "Each part rotated with C·I·Cᵀ and shifted with the 3D parallel-axis theorem to the composite centre of mass",
+        "Matches a 200-point cloud and transforms as R·I·Rᵀ under a rotation of the whole link",
+        "Principal moments ascending and positive, axes orthonormal and right-handed",
+        "Kinetic energy ½m|v|² + ½ωᵀIω matches the point-cloud sum"
+      ]
+    }
+  }
+}

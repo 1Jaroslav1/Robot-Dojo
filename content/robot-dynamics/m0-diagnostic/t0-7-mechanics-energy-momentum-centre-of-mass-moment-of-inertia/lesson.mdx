@@ -1,0 +1,79 @@
+## Why it matters
+
+Every number in a robot's equations of motion is mechanics from this lesson. The mass matrix $M(q)$ of an arm is built from the masses, centres of mass and inertia tensors of its links. The gravity torque a motor must hold is $\tau = r \times F$. The first sanity check of any simulator is "does the energy stay constant when there is no friction?". If you get the inertia of one link wrong by a factor of 4 (a classic: rod about its centre instead of about its end), the controller is tuned for a robot that does not exist.
+
+## Concept
+
+### Intuition
+
+- **Mass** resists changes of *linear* motion. **Moment of inertia** (moment bezwładności) resists changes of *rotation*, and it depends on *where* the mass sits: mass far from the axis counts with the square of the distance.
+- **Centre of mass** (środek masy) is the mass-weighted average position. Gravity acting on the whole body acts as if it pulled only at this point.
+- **Energy** (energia) is a single number that stays constant in a frictionless system. **Momentum** (pęd) is a vector that stays constant when no external force acts.
+
+### Notation: dots are time derivatives
+
+A dot over a symbol means "derivative with respect to time" (Newton's notation). Two dots mean the second derivative:
+
+$$\dot x = \frac{dx}{dt}, \qquad \ddot x = \frac{d^2x}{dt^2}, \qquad \dot\theta = \omega \ \text{(angular velocity)}, \qquad \ddot\theta \ \text{(angular acceleration)}.$$
+
+For a robot, $q$ are the joint angles, $\dot q$ the joint velocities and $\ddot q$ the joint accelerations.
+
+### Definitions
+
+**Centre of mass** of point masses $m_i$ at positions $r_i$, with $m = \sum m_i$:
+
+$$r_C = \frac{1}{m}\sum_i m_i r_i .$$
+
+**Linear momentum** (pęd) $p = \sum m_i \dot r_i = m\,\dot r_C$: the total momentum equals the total mass moving with the centre of mass. **Angular momentum** (moment pędu) $L = I\omega$ about a fixed axis; without external torque it is conserved, even if the body changes shape.
+
+**Kinetic energy** (energia kinetyczna) and **potential energy** (energia potencjalna) in gravity $g$:
+
+$$T = \tfrac12 m v^2 + \tfrac12 I \omega^2, \qquad V = m g h .$$
+
+**Moment of inertia** about an axis, with $d$ the distance of each mass element from the axis:
+
+$$I = \int d^2\, dm \qquad \text{(sum } \textstyle\sum m_i d_i^2 \text{ for point masses).}$$
+
+Standard results: thin rod about its centre $\tfrac{1}{12}mL^2$, about its end $\tfrac13 mL^2$; solid disc about its axis $\tfrac12 mr^2$; thin ring $mr^2$; box with sides $a, b, c$ about the axis along $c$: $\tfrac{1}{12}m(a^2+b^2)$.
+
+**Parallel-axis theorem** (twierdzenie Steinera): if $I_C$ is about an axis through the centre of mass, then about a parallel axis at distance $d$
+
+$$I = I_C + m d^2 .$$
+
+**Inertia tensor** (tensor bezwładności). In 3D, rotation about any axis needs a $3\times3$ symmetric matrix $\Theta$ with $L = \Theta\,\omega$ and $T = \tfrac12 \omega^\top \Theta\, \omega$. If a body's tensor is $\Theta_C$ in its own frame and its frame is rotated by $C$ (ETH convention, $C$ maps body to world coordinates), then in the world frame $\Theta = C\,\Theta_C\,C^\top$. The 3D Steiner rule for a shift $d$ of the reference point is
+
+$$\Theta_O = \Theta_C + m\,(d^\top d\; E - d\,d^\top), \qquad E = \text{identity}.$$
+
+**Torque** (moment siły) of a force $F$ applied at $r$ about the origin: $\tau = r \times F$.
+
+### In robotics
+
+- **Equations of motion.** In $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$, the mass matrix $M(q)$ is a sum over links of $m_i J_{P,i}^\top J_{P,i} + J_{R,i}^\top \Theta_i J_{R,i}$: every link mass, centre of mass and inertia tensor enters here (Module 3).
+- **Gravity torque.** A joint holding a link of mass $m$ whose centre of mass is at $r$ from the joint must give $\tau = -\,r \times (m g)$; with the arm horizontal this is $m g\,|r|$. Motor sizing starts with this number.
+- **Energy check.** For a frictionless simulation, $T + V$ must stay constant. If it drifts, the integrator or the equations are wrong (Topic T0.6).
+- **CAD and URDF.** A robot description lists for each link its mass, centre of mass and inertia tensor about the centre of mass. Composite links (motor + tube + gripper) are combined with the 3D Steiner rule.
+
+### Common mistakes
+
+- Using $\tfrac1{12}mL^2$ for a link that rotates about its **end** (the joint). About the end it is $\tfrac13 mL^2$, four times larger.
+- Applying Steiner between two axes that are **both** away from the centre of mass. The theorem always starts from the axis through the centre of mass.
+- Writing $\Theta = C^\top \Theta_C C$ instead of $C\,\Theta_C\,C^\top$ (wrong direction of the rotation).
+- Forgetting that $L$ is conserved but $T$ is not when a body changes shape: a skater who pulls in her arms spins faster and her kinetic energy *increases* (her muscles do work).
+- Mixing degrees and radians in $\cos\theta$, or forgetting that $g$ is $9.81$ m/s² and $V = mgh$ needs a reference height.
+
+## Worked example
+
+**A. Rod about its end, two ways.** A uniform rod has mass $m = 2$ kg and length $L = 1$ m, and it turns about one end.
+
+1. **By integration.** Put the axis at $x = 0$. A slice of length $dx$ has mass $dm = \frac{m}{L}dx$, so
+   $$I_{\text{end}} = \int_0^L x^2 \frac{m}{L}\,dx = \frac{m}{L}\cdot\frac{L^3}{3} = \frac13 mL^2 = \frac{2}{3} \approx 0.667\ \text{kg m}^2 .$$
+2. **By Steiner.** About the centre, $I_C = \int_{-L/2}^{L/2} x^2 \frac mL dx = \frac{1}{12}mL^2 = \frac{1}{6}$ kg m². The end is $d = L/2 = 0.5$ m away, so $I_{\text{end}} = \frac16 + 2\cdot 0.25 = \frac23$ kg m². Same answer.
+3. **Energy.** Spinning at $\omega = 3$ rad/s about the end, $T = \tfrac12 \cdot \tfrac23 \cdot 9 = 3$ J.
+
+**B. Pendulum.** A point mass $m = 1$ kg on a massless rod $l = 1$ m is released from rest at $\theta_0 = 60^\circ$.
+
+1. **Height lost.** $h = l(1 - \cos\theta_0) = 1 - 0.5 = 0.5$ m.
+2. **Energy conservation.** $\tfrac12 m v^2 = m g h \Rightarrow v = \sqrt{2gh} = \sqrt{9.81} \approx 3.132$ m/s.
+3. **Rod tension at the bottom.** The mass moves on a circle, so the net upward force is the centripetal force: $S - mg = m v^2/l$, giving $S = mg + m\cdot 9.81 = 2mg \approx 19.62$ N. In general $S = mg(3 - 2\cos\theta_0)$.
+
+**C. Static torque.** The same link held horizontally along $x$ with its centre of mass at $r = (0.5, 0, 0)$ m and weight $F = (0, 0, -19.62)$ N: $\tau = r \times F = (0,\ 0.5\cdot 19.62,\ 0) = (0, 9.81, 0)$ N m. The joint about $y$ must supply $-9.81$ N m to hold it.

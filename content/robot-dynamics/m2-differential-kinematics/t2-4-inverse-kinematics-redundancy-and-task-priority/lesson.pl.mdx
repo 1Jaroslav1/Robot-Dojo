@@ -1,0 +1,40 @@
+## Dlaczego to ważne
+
+Ramię Franka ma siedem przegubów, a poza chwytaka tylko sześć liczb, więc dla większości póz istnieje jednoparametrowa rodzina konfiguracji przegubów: łokieć może się wychylać, nie poruszając chwytakiem. Sterowniki takich ramion wykorzystują tę nadmiarową swobodę, aby trzymać się z dala od ograniczeń przegubów i przeszkód, podczas gdy chwytak dalej wykonuje swoje zadanie. Ta sama idea, ułożona w kilka poziomów, pozwala sterownikowi całego ciała robota ANYmal utrzymać stopy na ziemi, gdy sięga ramieniem.
+
+## Koncepcja
+
+**Kinematyka odwrotna** (inverse kinematics) znajduje $q$ takie, że $x(q) = x_d$. Dla ramienia 2R istnieje postać zamknięta z dwoma rozwiązaniami: $\cos q_2 = \frac{x^2 + y^2 - l_1^2 - l_2^2}{2 l_1 l_2}$, $q_2 = \pm\arccos(\cdot)$, a następnie $q_1 = \operatorname{atan2}(y, x) - \operatorname{atan2}(l_2 \sin q_2,\ l_1 + l_2 \cos q_2)$.
+
+Dla ogólnych ramion iteruj krok Newtona / Gaussa–Newtona z tłumieniem:
+
+$$
+e = \begin{bmatrix} p_d - p(q) \\ \operatorname{rotvec}\!\left(C_d\, C(q)^\top\right) \end{bmatrix}, \qquad q \leftarrow q + J^\top\!\left(J J^\top + \lambda^2 I\right)^{-1} e .
+$$
+
+Błąd orientacji to wektor obrotu w układzie świata, zgodny z $J_R$ wyrażonym w układzie świata.
+
+**Redundancja.** Jeśli $n \gt m$, każde $\dot q$ postaci
+
+$$
+\dot q = J^{+}\dot x + \left(I - J^{+}J\right)\dot q_0
+$$
+
+realizuje $J\dot q = \dot x$, ponieważ $N = I - J^{+}J$ rzutuje na przestrzeń zerową (null space) macierzy $J$. Wybór $\dot q_0 = -k_0\nabla H(q)$ dla funkcji kosztu $H$ (na przykład odległości od środków zakresów przegubów) poprawia cel drugorzędny bez zaburzania chwytaka.
+
+**Priorytet zadań** (Siciliano–Slotine) układa zadania $(J_1, \dot x_1), (J_2, \dot x_2), \dots$ w stos:
+
+$$
+\dot q_1 = J_1^{+}\dot x_1, \qquad \dot q_k = \dot q_{k-1} + \left(J_k N_{k-1}\right)^{+}\left(\dot x_k - J_k \dot q_{k-1}\right),
+$$
+
+gdzie $N_{k-1}$ rzutuje na wspólną przestrzeń zerową zadań $1, \dots, k-1$. Zadanie niższe nigdy nie zmienia tego, co osiąga zadanie wyższe.
+
+## Przykład obliczeniowy
+
+Ramię 2R, $l_1 = l_2 = 1$, cel $(1, 1)$. Wtedy $\cos q_2 = (2 - 2)/2 = 0$, więc $q_2 = \pm 90°$.
+
+- $q_2 = +90°$: $q_1 = 45° - \operatorname{atan2}(1, 1) = 0°$. Sprawdzenie: $(\cos 0 + \cos 90°,\ \sin 0 + \sin 90°) = (1, 1)$.
+- $q_2 = -90°$: $q_1 = 45° - \operatorname{atan2}(-1, 1) = 90°$. Sprawdzenie: $(\cos 90° + \cos 0,\ \sin 90° + \sin 0) = (1, 1)$.
+
+Przestrzeń zerowa: płaskie ramię 3R o jednostkowych członach w $q = (0, 90°, -90°)$ ma jakobian położeniowy $\begin{bmatrix} -1 & -1 & 0 \\ 2 & 1 & 1 \end{bmatrix}$. Wektor $(1, -1, -1)$ spełnia $J n = 0$: obracanie przegubów z takimi względnymi prędkościami porusza członami, ale chwytak stoi w miejscu.

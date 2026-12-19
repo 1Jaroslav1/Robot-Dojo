@@ -1,0 +1,10 @@
+### Adaptive payload estimation, Slotine–Li (optional)
+
+The 2R arm of T4.1 ($l = (0.6, 0.4)$ m, tip masses (2, 1) kg) carries an **unknown** payload at its tip (the test uses 1.5 kg). The model you get (`model["M"](q)`, `model["C"](q, dq)`, `model["g"](q)`) describes the arm without the payload. Because the payload sits at the tip, it simply adds to $m_2$.
+
+1. `regressor(q, dq, dq_r, ddq_r)` returns $Y$ (2 values) with $Y\,m_p$ = the payload's share of $M\ddot q_r + C\dot q_r + g$, i.e. $\partial/\partial m_2$ of that expression. Use $C = \begin{bmatrix}-h\dot q_2 & -h(\dot q_1+\dot q_2)\\ h\dot q_1 & 0\end{bmatrix}$ with $h = m_2 l_1 l_2\sin q_2$, so per kilogram of tip mass $h = l_1 l_2\sin q_2$.
+2. `class SlotineLi(model, Lam, KD, gamma, a0=0.0)` with method `torque(q, dq, q_d, dq_d, ddq_d, dt)`:
+   $e = q - q_d$, $\dot q_r = \dot q_d - \Lambda e$, $\ddot q_r = \ddot q_d - \Lambda(\dot q - \dot q_d)$, $s = \dot q - \dot q_r$,
+   $\tau = M\ddot q_r + C\dot q_r + g + Y\hat a - K_D s$, then update $\hat a \leftarrow \hat a - \Delta t\,\gamma\,Y^\top s$ and store it in `self.a_hat`.
+
+**Hidden tests:** the regressor against the true model; a 4 s run with $\gamma = 3$ against the same law with $\gamma = 0$. The last-second tracking RMS must be under 30 % of the non-adaptive one, and `a_hat` within 0.3 kg of the true payload.

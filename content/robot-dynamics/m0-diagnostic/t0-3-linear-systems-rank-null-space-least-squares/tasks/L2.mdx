@@ -1,0 +1,14 @@
+# L2: Line fit three ways, plus weights
+
+Fit a line $y = a\,x + b$ to 50 noisy points. The unknowns are $p = (a, b)$ and the **design matrix** has rows $(x_i, 1)$.
+
+- `design_matrix(x)` → shape $(N, 2)$.
+- `fit_normal(x, y)`: solve the normal equations $A^\top A\,p = A^\top y$ with `np.linalg.solve`. Raise `ValueError` when $A^\top A$ is singular (all $x_i$ equal).
+- `fit_lstsq(x, y)`: `np.linalg.lstsq`.
+- `fit_pinv(x, y)`: `np.linalg.pinv(A) @ y`. For a rank-deficient $A$ this is the **minimum-norm** solution.
+- `fit_weighted(x, y, w)`: minimise $\sum_i w_i (a x_i + b - y_i)^2$ for $w_i \ge 0$; `ValueError` for negative weights. A weight of 0 removes a point, which is how outliers flagged by a sensor are dropped.
+- `residual(x, y, p)` $= y - A p$.
+
+Compare the three plain fits and explain why the residual is orthogonal to both columns of $A$.
+
+**What is tested:** the design matrix; the three fits agree to $10^{-10}$ on ten noisy data sets and recover $(1.7, -0.4)$; $A^\top r = 0$, $\sum r_i = 0$, and every perturbed $p$ has a larger residual; all-equal $x$: `fit_normal` raises, `fit_pinv` returns the minimum-norm $(2, 1)\,\bar y / 5$; weighted fit against the weighted normal equations, unit weights = plain fit, invariance to scaling all weights; three gross outliers with weight 0 are ignored exactly (the unweighted fit is visibly ruined); `ValueError` for a negative weight.

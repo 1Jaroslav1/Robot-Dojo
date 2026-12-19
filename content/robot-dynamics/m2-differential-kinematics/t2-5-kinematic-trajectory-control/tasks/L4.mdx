@@ -1,0 +1,9 @@
+# L4: Real-time-safe tracking
+
+A real arm cannot jump from rest to full speed. Make the 2R tracker from L2 safe to run on hardware:
+
+- **Smooth start and stop.** Move the hand from $p_a$ to $p_b$ along a straight line with the quintic time scaling $s(u) = 10u^3 - 15u^4 + 6u^5$, $u = t/T$, which has zero velocity and acceleration at both ends. Implement `quintic_scaling(t, T)` returning $(s, \dot s)$, with $s = 0$ for $t \le 0$ and $s = 1$ for $t \ge T$ (and $\dot s = 0$ outside $(0, T)$).
+- **Limited joint acceleration.** `limit_acceleration(qdot_cmd, qdot_prev, a_max, dt)`: let $\Delta = \dot q_{cmd} - \dot q_{prev}$; if any $|\Delta_i| \gt a_{\max}\,\Delta t$, scale the whole $\Delta$ down uniformly so the largest one is exactly at the limit (this keeps the direction of the change); return $\dot q_{prev} + \Delta$.
+- `safe_track_step(q, qdot_prev, t, p_a, p_b, T, K, a_max, dt)`: compute $p_d, v_d$ from the scaling, the command $J^{-1}(v_d + K(p_d - x))$, and return it after the acceleration limit.
+
+The tests run the loop from rest ($\dot q_{prev} = 0$) at $\Delta t = 2$ ms and check that no step exceeds $a_{\max}$, that the arm starts and ends at rest, and that it arrives within 1 mm, both for a gentle move and for an aggressive one where the limiter is active. Joint rates and accelerations are plotted.

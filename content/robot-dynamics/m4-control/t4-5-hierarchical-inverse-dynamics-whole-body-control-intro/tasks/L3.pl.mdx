@@ -1,0 +1,12 @@
+### Hierarchiczne QP z ograniczeniami momentów
+
+Te same dwa zadania, teraz z ograniczeniami momentów $\tau_{min} \le \tau \le \tau_{max}$. Podstaw $\tau = M\ddot q + h$, dzięki czemu ograniczenia stają się nierównościami liniowymi względem $\ddot q$, i rozwiąż dwa zadania QP:
+
+- poziom 1: $\min \tfrac12\|J_1\ddot q - b_1\|^2 + \tfrac{\varepsilon}{2}\|\ddot q\|^2$ przy ograniczeniach → $\ddot q_1^*$;
+- poziom 2: $\min \tfrac12\|J_2\ddot q - b_2\|^2 + \tfrac{\varepsilon}{2}\|\ddot q\|^2$ przy ograniczeniach oraz $J_1\ddot q = J_1\ddot q_1^*$.
+
+Użyj $\varepsilon$ = `EPS` = 1e-6. W postaci QP $\tfrac12\ddot q^\top H\ddot q + f^\top\ddot q$ poziom ma $H = J^\top J + \varepsilon I$ oraz $f = -J^\top b$.
+
+Kod startowy zawiera **funkcję pomocniczą QP**, `qp_solve(H, f, A_eq, b_eq, A_in, b_in)`, dla $\min \tfrac12 x^\top Hx + f^\top x$ p.o. $A_{eq}x = b_{eq}$, $A_{in}x \le b_{in}$. To mały, wyczerpujący solver metodą zbioru aktywnego: wystarcza dla 6 nierówności w tym zadaniu, ale jest o wiele za wolny dla prawdziwego robota. Zaimplementuj `hqp_two_tasks(J1, b1, J2, b2, M, h, tau_min, tau_max)`, która zwraca `(ddq, tau)`.
+
+**Testy ukryte:** przy luźnych ograniczeniach wynik musi być równy rzutowaniu na przestrzeń zerową z L2; przy ograniczeniach, które czynią zadanie 1 niewykonalnym (3 problemy), momenty muszą mieścić się w ograniczeniach, zadanie 1 musi być spełnione tak dobrze jak najlepsze dopuszczalne rozwiązanie poziomu 1, a $\ddot q$ musi zgadzać się z hierarchią referencyjną z dokładnością do 1e-4.

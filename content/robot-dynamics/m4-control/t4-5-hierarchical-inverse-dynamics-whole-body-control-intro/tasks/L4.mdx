@@ -1,0 +1,13 @@
+### Timing and quality of the two methods (optional)
+
+Paste your `nullspace_two_tasks` (L2) and `hqp_two_tasks` (L3) into the starter, which already contains the QP helper. Then write `compare_methods(problems)`. Each problem is a dict with `J1, b1, J2, b2, M, h, tau_min, tau_max`. Solve each one with both methods; for the projection, $\tau = M\ddot q + h$ **without** clipping. Return a dict:
+
+| key | meaning |
+|---|---|
+| `ns_time`, `qp_time` | total wall time of each method in seconds (`time.perf_counter`) |
+| `ns_violation`, `qp_violation` | largest torque-limit violation over all problems in N m (0 if none) |
+| `ns_task1`, `qp_task1` | largest task-1 residual $\|J_1\ddot q - b_1\|$ over all problems |
+
+**Hidden tests:** 12 problems with tight limits. Your violation and residual numbers must match the reference; the projection must violate the limits, the QP must not; the QP is slower and pays in task-1 accuracy when the limits bind.
+
+What to take away: projection is cheap but blind to limits; the QP hierarchy respects them and gives up task accuracy in priority order.

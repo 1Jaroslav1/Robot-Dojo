@@ -1,0 +1,330 @@
+{
+  "$comment": "Module 0 refresher topics T0.1-T0.4 (linear algebra): quick checks as per-id entries, task hints, further reading. T0.5-T0.8 live in another overlay.",
+  "entries": {
+    "rd.m0.t0-1": {
+      "further_reading": [
+        { "title": "3Blue1Brown, Essence of linear algebra (video series)", "url": "https://www.3blue1brown.com/topics/linear-algebra", "note": "chapters on the dot and cross product give the geometric picture" },
+        { "title": "Lynch & Park, Modern Robotics (free book and videos)", "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", "note": "section 3.2: skew-symmetric matrices, angular velocity and the matrix exponential" },
+        { "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes", "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html" },
+        { "title": "MIT 18.06SC Linear Algebra (OCW)", "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/" }
+      ]
+    },
+    "rd.m0.t0-1.q1": {
+      "type": "numeric",
+      "prompt": "Compute (1, 0, 0) × (0, 1, 0).",
+      "answer": [0, 0, 1],
+      "answer_labels": ["x", "y", "z"],
+      "tolerance": 0.001,
+      "explanation": "x × y = z: this is the right-hand rule that defines a right-handed frame. The result is perpendicular to both inputs and its length is the area of the unit square they span, 1.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.t0-1.q2": {
+      "type": "numeric",
+      "prompt": "Give the skew-symmetric matrix [a]× for a = (1, 2, 3), so that a × b = [a]×b. Enter the 9 entries row by row.",
+      "answer": [0, -3, 2, 3, 0, -1, -2, 1, 0],
+      "answer_labels": ["(1,1)", "(1,2)", "(1,3)", "(2,1)", "(2,2)", "(2,3)", "(3,1)", "(3,2)", "(3,3)"],
+      "tolerance": 0,
+      "explanation": "[a]× = [[0, −a3, a2], [a3, 0, −a1], [−a2, a1, 0]] = [[0, −3, 2], [3, 0, −1], [−2, 1, 0]]. Check with b = e1: [a]× e1 is the first column (0, 3, −2), and a × e1 = (0, 3, −2). The transpose gives b × a instead, the most common sign error.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-1.q3": {
+      "type": "numeric",
+      "prompt": "A revolute joint sits at p = (1, 0, 0) and turns about the axis n = (0, 0, 1) at q̇ = 2 rad/s. What linear velocity does this joint alone give the end-effector point r_E = (1, 3, 0.5)?",
+      "answer": [-6, 0, 0],
+      "answer_labels": ["vx", "vy", "vz"],
+      "tolerance": 0.001,
+      "unit": "m/s",
+      "explanation": "v = q̇ · n × (r_E − p) = 2 · (0, 0, 1) × (0, 3, 0.5). With [n]× = [[0, −1, 0], [1, 0, 0], [0, 0, 0]] this is 2 · (−3, 0, 0) = (−6, 0, 0). The z offset 0.5 lies along the axis and contributes nothing. n × (r_E − p) is exactly the linear-velocity column of the geometric Jacobian for this joint (T2.1).",
+      "difficulty": "senior",
+      "status": "ready"
+    },
+    "rd.m0.t0-1.q4": {
+      "type": "mcq",
+      "prompt": "For a ≠ 0, which vectors x satisfy [a]× x = 0 (the null space of [a]×)?",
+      "options": [
+        "Only the zero vector, because [a]× is invertible",
+        "All multiples of a",
+        "The plane perpendicular to a",
+        "All of ℝ³"
+      ],
+      "answer": [1],
+      "explanation": "[a]× x = a × x, and a cross product is zero exactly when the vectors are parallel. So the null space is the line spanned by a, [a]× has rank 2 and is never invertible. This is why the angular velocity ω cannot be recovered from [ω]× r for a single point r: the component of r along ω is lost.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-1.q5": {
+      "type": "numeric",
+      "prompt": "For a = (0, 3, 4), give the eigenvalues of [a]×[a]×, smallest first.",
+      "answer": [-25, -25, 0],
+      "answer_labels": ["λ1", "λ2", "λ3"],
+      "tolerance": 0.001,
+      "explanation": "Use [a]×[a]× = a aᵀ − |a|² I with |a|² = 25. Along a: a aᵀ a − 25 a = 25 a − 25 a = 0, so λ = 0. For any x ⊥ a: a aᵀ x = 0, so [a]×² x = −25 x, a double eigenvalue −25. The matrix is symmetric and negative semi-definite; this term is the (1 − cos θ) part of Rodrigues' formula.",
+      "difficulty": "senior",
+      "status": "ready"
+    },
+    "rd.m0.t0-1.L1": { "hints": [
+      "Write each component as a 2×2 determinant: (a × b)_x = a_y b_z − a_z b_y, then cycle x → y → z → x for the other two.",
+      "arccos(a·b / (|a||b|)) is inaccurate near 0 and π, because cos is flat there. Use atan2(|a × b|, a·b): the sine and cosine parts together fix the angle to full precision.",
+      "The projection of a onto b is (a·b / b·b) b; dividing by b·b (not |b|) means b does not need to be a unit vector."
+    ] },
+    "rd.m0.t0-1.L2": { "hints": [
+      "Read the rows off a × b: the first component is −a3 b2 + a2 b3, so row 0 is (0, −a3, a2).",
+      "For the batched version index with a[..., 0], a[..., 1], a[..., 2] and build the matrix with np.stack(..., axis=-1) for the rows and axis=-2 to stack them: the same code then works for shape (3,) and (N, 3).",
+      "unskew takes K = (S − Sᵀ)/2 first (np.swapaxes(S, -1, -2) is a batched transpose), then reads (K[2,1], K[0,2], K[1,0])."
+    ] },
+    "rd.m0.t0-1.L3": { "hints": [
+      "Prove the identity column by column: [a]×[a]× b = a × (a × b) = a (a·b) − b (a·a) by the vector triple product (BAC−CAB).",
+      "Multiply the identity by [a]× once more and use [a]× a = 0: [a]×³ = [a]× a aᵀ − |a|² [a]× = −|a|² [a]×. So powers repeat with period 2 up to a factor −|a|²: write n = 1 + 2k + r.",
+      "In the exponential series group odd and even powers: they sum to sin θ / θ · [φ]× and (1 − cos θ) / θ² · [φ]×². Compute 1 − cos θ as 2 sin²(θ/2), or use a Taylor series below θ ≈ 1e-4."
+    ] },
+    "rd.m0.t0-1.L4": { "hints": [
+      "|(p − a) × d| is the area of the parallelogram spanned by p − a and d; divide by the base |d| to get the height, which is the distance.",
+      "For two lines the common perpendicular is n = d1 × d2, and the distance is |(a2 − a1)·n| / |n|. For the closest points solve (a1 + s d1) − (a2 + t d2) ∥ n; Cramer's rule gives s = ((a2 − a1) × d2)·n / |n|² and t = ((a2 − a1) × d1)·n / |n|².",
+      "Test |n| against tol·|d1||d2| before dividing. Below it the lines are parallel and the distance is the point–line distance from a1 to line 2."
+    ] },
+
+    "rd.m0.t0-2": {
+      "further_reading": [
+        { "title": "3Blue1Brown, Essence of linear algebra (video series)", "url": "https://www.3blue1brown.com/topics/linear-algebra", "note": "matrix multiplication as composition, the determinant as an area scale" },
+        { "title": "MIT 18.06SC Linear Algebra (OCW)", "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/", "note": "elimination, inverses, determinants, Gram–Schmidt" },
+        { "title": "NumPy linear algebra reference (numpy.linalg)", "url": "https://numpy.org/doc/stable/reference/routines.linalg.html" },
+        { "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes", "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html" }
+      ]
+    },
+    "rd.m0.t0-2.q1": {
+      "type": "numeric",
+      "prompt": "Compute det [[2, 1, 0], [0, 3, 0], [1, 0, 1]].",
+      "answer": 6,
+      "tolerance": 0.001,
+      "explanation": "Expand along the second row, which has one non-zero entry: 3 · (−1)^(2+2) · det [[2, 0], [1, 1]] = 3 · 2 = 6. Choosing the row or column with the most zeros saves work.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.t0-2.q2": {
+      "type": "numeric",
+      "prompt": "A is 3×3 with det A = 3. Compute det(2 A⁻¹ Aᵀ).",
+      "answer": 8,
+      "tolerance": 0.001,
+      "explanation": "det(cM) = cⁿ det M for an n×n matrix, so the factor 2 gives 2³ = 8. det A⁻¹ = 1/3 and det Aᵀ = det A = 3. Together: 8 · (1/3) · 3 = 8.",
+      "difficulty": "senior",
+      "status": "ready"
+    },
+    "rd.m0.t0-2.q3": {
+      "type": "numeric",
+      "prompt": "Give the inverse of [[2, 1], [1, 1]]. Enter the 4 entries row by row.",
+      "answer": [1, -1, -1, 2],
+      "answer_labels": ["(1,1)", "(1,2)", "(2,1)", "(2,2)"],
+      "tolerance": 0.001,
+      "explanation": "For [[a, b], [c, d]] the inverse is [[d, −b], [−c, a]] / (ad − bc). Here ad − bc = 2 − 1 = 1, so the inverse is [[1, −1], [−1, 2]]. Check: [[2, 1], [1, 1]] · [[1, −1], [−1, 2]] = I.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-2.q4": {
+      "type": "numeric",
+      "prompt": "C is a 3×3 rotation matrix and A = C · diag(1, 2, 3) · Cᵀ (an inertia tensor written in a rotated frame). Give det A and det(A − 2I).",
+      "answer": [6, 0],
+      "answer_labels": ["det A", "det(A − 2I)"],
+      "tolerance": 0.001,
+      "explanation": "det A = det C · 6 · det Cᵀ = 6, because det C = det Cᵀ = 1. Since CCᵀ = I, A − 2I = C (diag(1, 2, 3) − 2I) Cᵀ = C diag(−1, 0, 1) Cᵀ, which has determinant 0: 2 is an eigenvalue of A. Rotating a matrix this way (a similarity transform) never changes its determinant or eigenvalues.",
+      "difficulty": "senior",
+      "status": "ready"
+    },
+    "rd.m0.t0-2.q5": {
+      "type": "mcq",
+      "prompt": "Which of these matrices is orthogonal (QᵀQ = I)?",
+      "options": [
+        "[[0, 1], [1, 0]]",
+        "[[1, 1], [0, 1]]",
+        "[[2, 0], [0, 0.5]]",
+        "[[0.6, 0.8], [0.8, 0.6]]"
+      ],
+      "answer": [0],
+      "explanation": "[[0, 1], [1, 0]] has orthonormal columns; it is a reflection (det = −1), not a rotation. [[2, 0], [0, 0.5]] has det = 1 but stretches lengths, so det = ±1 is necessary, not sufficient. In [[0.6, 0.8], [0.8, 0.6]] each column has length 1 but the columns are not perpendicular (0.6·0.8 + 0.8·0.6 = 0.96).",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-2.L1": { "hints": [
+      "Entry (i, j) of AB is row i of A dotted with column j of B: three nested loops over i, j and the inner index k.",
+      "(AB)p = A(Bp): the matrix on the right acts first. AB means first stretch y by 2, then rotate by 90°; BA means rotate first, then stretch the new y.",
+      "The image of the unit square under M has corners M·(0,0), M·(1,0), M·(1,1), M·(0,1). With corners as rows that is corners @ Mᵀ, and the shoelace formula gives its signed area, which equals det M."
+    ] },
+    "rd.m0.t0-2.L2": { "hints": [
+      "Minor M_ij is the 2×2 determinant left after deleting row i and column j; the cofactor is (−1)^(i+j) M_ij. det A = Σ_j A_0j C_0j.",
+      "The adjugate is the TRANSPOSE of the cofactor matrix. A·adj(A) = det(A)·I holds even for singular A, which makes a good self-check.",
+      "Make the singularity test relative: |det A| scales like ‖A‖³ for a 3×3 matrix, so compare against rtol·max|A|³ rather than a fixed 1e-12."
+    ] },
+    "rd.m0.t0-2.L3": { "hints": [
+      "Work on the augmented matrix [A | I]. In column k pick the row with the largest |entry| at or below the diagonal, swap it up, divide the row by the pivot, and subtract multiples from ALL other rows (Gauss–Jordan).",
+      "The determinant is the product of the pivots before you divide, times −1 for each row swap.",
+      "For the study use np.linalg.cond(H) for κ and the exact integer inverse for the error. The rule of thumb is that you lose about log10 κ digits: at n = 12, κ ≈ 1.7e16 leaves essentially no correct digits."
+    ] },
+    "rd.m0.t0-2.L4": { "hints": [
+      "Classical: r_ij = q_i · a_j uses the ORIGINAL column a_j for all i < j, then subtracts all projections at once.",
+      "Modified: as soon as q_j is known, remove its component from every remaining column. Later projections then see the updated columns, so rounding errors made earlier are projected out again.",
+      "For the study draw U and V with np.linalg.qr(rng.normal(size=...))[0] in the order the docstring gives, so the test can rebuild the same matrices. CGS loss grows like κ²·eps, MGS loss like κ·eps."
+    ] },
+
+    "rd.m0.t0-3": {
+      "further_reading": [
+        { "title": "MIT 18.06SC Linear Algebra (OCW)", "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/", "note": "the four fundamental subspaces, least squares, the pseudo-inverse" },
+        { "title": "Lynch & Park, Modern Robotics (free book and videos)", "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", "note": "chapter 6: numerical inverse kinematics with the pseudo-inverse" },
+        { "title": "NumPy linear algebra reference (numpy.linalg)", "url": "https://numpy.org/doc/stable/reference/routines.linalg.html", "note": "solve, lstsq, pinv, matrix_rank and their rcond / tol arguments" },
+        { "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes", "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html" }
+      ]
+    },
+    "rd.m0.t0-3.q1": {
+      "type": "numeric",
+      "prompt": "What is the rank of [[1, 0, 2], [0, 1, 3], [1, 1, 5]]?",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "Row 3 = row 1 + row 2, and rows 1 and 2 are independent, so the rank is 2. Rank–nullity then gives a null space of dimension 3 − 2 = 1, spanned by (−2, −3, 1).",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.t0-3.q2": {
+      "type": "numeric",
+      "prompt": "The 6×7 geometric Jacobian of a 7-DoF arm has rank 5 at some configuration. Give the dimension of its null space (joint motions that do not move the end effector) and the number of independent end-effector twist directions the arm cannot produce there.",
+      "answer": [2, 1],
+      "answer_labels": ["null space", "lost twist directions"],
+      "tolerance": 0,
+      "explanation": "Rank–nullity on the 7 columns: 7 − 5 = 2 independent self-motions. The reachable twists form the column space (dimension 5) inside ℝ⁶, so 6 − 5 = 1 direction is lost (the left null space). The arm is redundant (null space ≥ 1 everywhere) and at this configuration also singular (rank < 6).",
+      "difficulty": "senior",
+      "status": "ready"
+    },
+    "rd.m0.t0-3.q3": {
+      "type": "truefalse",
+      "prompt": "True or false: the least-squares residual b − Ax* is orthogonal to every column of A.",
+      "answer": true,
+      "explanation": "That is the normal equations: Aᵀ(b − Ax*) = 0. Geometrically Ax* is the orthogonal projection of b onto the column space, and the residual is what is left over, perpendicular to that space.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-3.q4": {
+      "type": "numeric",
+      "prompt": "Fit y = c0 + c1·t to the points (t, y) = (0, 1), (1, 2), (2, 4) by least squares. Give c0 and c1.",
+      "answer": [0.833333, 1.5],
+      "answer_labels": ["c0", "c1"],
+      "tolerance": 0.001,
+      "explanation": "A = [[1, 0], [1, 1], [1, 2]], AᵀA = [[3, 3], [3, 5]] and Aᵀy = (7, 10). det AᵀA = 6, so (c0, c1) = [[5, −3], [−3, 3]]·(7, 10) / 6 = (5/6, 9/6) = (0.833, 1.5). Residuals (1 − 0.833, 2 − 2.333, 4 − 3.833) = (0.167, −0.333, 0.167) sum to zero and are orthogonal to t = (0, 1, 2).",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-3.q5": {
+      "type": "mcq",
+      "prompt": "J is a 2×3 Jacobian of rank 2 and v a desired task velocity. Which numpy expression gives the joint velocity q̇ that achieves v exactly and has the smallest norm?",
+      "options": [
+        "np.linalg.solve(J, v)",
+        "np.linalg.pinv(J) @ v",
+        "np.linalg.inv(J.T @ J) @ J.T @ v",
+        "J.T @ v"
+      ],
+      "answer": [1],
+      "explanation": "J⁺ = Jᵀ(JJᵀ)⁻¹ for a full-row-rank J gives the minimum-norm exact solution. solve needs a square matrix. JᵀJ is 3×3 with rank 2, so it is singular: that formula is the over-determined least-squares one. Jᵀv (the Jacobian transpose) points in a useful direction but does not satisfy Jq̇ = v in general.",
+      "difficulty": "senior",
+      "status": "ready"
+    },
+    "rd.m0.t0-3.L1": { "hints": [
+      "Eliminate to reduced row echelon form: pivot, scale the pivot row to 1, clear the column above AND below. Columns without a pivot are the free variables.",
+      "For each free variable f: set x_f = 1, the other free variables to 0, and read the pivot variables from R: x_p = −R[row of p, f].",
+      "Use a tolerance relative to max|A| when deciding that a pivot is zero, otherwise rounding noise like 1e-17 counts as a pivot and the rank comes out too large."
+    ] },
+    "rd.m0.t0-3.L2": { "hints": [
+      "The design matrix has one row (x_i, 1) per point; the unknowns are (a, b).",
+      "Weighted least squares is ordinary least squares after multiplying row i of A and y_i by √w_i.",
+      "If all x are equal, the two columns of A are parallel, AᵀA is singular and the line is not determined. pinv then picks the shortest (a, b) among all minimisers."
+    ] },
+    "rd.m0.t0-3.L3": { "hints": [
+      "Householder: for column k take x = R[k:, k], set v = x + sign(x0)·|x|·e1, normalise, and apply R[k:, k:] −= 2 v (vᵀ R[k:, k:]). The sign choice avoids cancellation.",
+      "Accumulate Q by applying the same reflections from the right to an identity matrix: Q[:, k:] −= 2 (Q[:, k:] v) vᵀ. Keep the first n columns.",
+      "κ(AᵀA) = κ(A)²: the normal equations lose about 2·log10 κ(A) digits, QR about log10 κ(A). With κ(A) ≈ 2e7 that is roughly 13 versus 6–7 digits."
+    ] },
+    "rd.m0.t0-3.L4": { "hints": [
+      "With A = U Σ Vᵀ, the pseudo-inverse is V Σ⁺ Uᵀ where Σ⁺ inverts only σ_i > rtol·σ_1 and puts 0 elsewhere. That cut-off is what keeps x bounded near a singularity.",
+      "I − A⁺A projects onto the null space: A(I − A⁺A) = 0, so adding (I − A⁺A)z never disturbs Ax = b.",
+      "For the weighted objective take the null-space basis Z = the rows of Vᵀ beyond the rank, write x = x0 + Z y and set the gradient in y to zero: (ZᵀWZ) y = ZᵀW (c − x0)."
+    ] },
+
+    "rd.m0.t0-4": {
+      "further_reading": [
+        { "title": "3Blue1Brown, Essence of linear algebra (video series)", "url": "https://www.3blue1brown.com/topics/linear-algebra", "note": "eigenvectors and eigenvalues as directions a map only stretches" },
+        { "title": "MIT 18.06SC Linear Algebra (OCW)", "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/", "note": "symmetric and positive definite matrices, the SVD" },
+        { "title": "Halko, Martinsson & Tropp, Finding structure with randomness (arXiv:0909.4061)", "url": "https://arxiv.org/abs/0909.4061", "note": "randomized low-rank approximation, used in L4" },
+        { "title": "Lynch & Park, Modern Robotics (free book and videos)", "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", "note": "section 5.4: manipulability ellipsoids from the singular values of J" }
+      ],
+      "verified_by": { "ac1": ["task:L1", "quiz:q1"], "ac2": ["widget", "task:L3", "quiz:q5"], "ac3": ["task:L1", "quiz:q3"] }
+    },
+    "rd.m0.t0-4.q1": {
+      "type": "numeric",
+      "prompt": "Give the eigenvalues of [[4, 1], [2, 3]], smallest first.",
+      "answer": [2, 5],
+      "answer_labels": ["λ1", "λ2"],
+      "tolerance": 0.001,
+      "explanation": "The characteristic polynomial is λ² − (tr A)λ + det A = λ² − 7λ + 10 = (λ − 2)(λ − 5). Check: the eigenvalues add up to the trace 7 and multiply to the determinant 10.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.t0-4.q2": {
+      "type": "numeric",
+      "prompt": "Give the singular values of the shear [[1, 1], [0, 1]], largest first.",
+      "answer": [1.618034, 0.618034],
+      "answer_labels": ["σ1", "σ2"],
+      "tolerance": 0.001,
+      "explanation": "Singular values are the square roots of the eigenvalues of AᵀA = [[1, 1], [1, 2]]: λ = (3 ± √5)/2, so σ = (1 ± √5)/2 in absolute value, 1.618 and 0.618. Both eigenvalues of A are 1, but the shear stretches one direction and shrinks another, which only the SVD sees. σ1·σ2 = |det A| = 1.",
+      "difficulty": "senior",
+      "status": "ready"
+    },
+    "rd.m0.t0-4.q3": {
+      "type": "truefalse",
+      "prompt": "True or false: a symmetric 3×3 matrix whose diagonal entries are all positive and whose determinant is positive must be positive definite.",
+      "answer": false,
+      "explanation": "Counter-example: A = [[1, 2, 2], [2, 1, 2], [2, 2, 1]] has a positive diagonal and det A = 5, but its eigenvalues are 5, −1, −1 (two negative eigenvalues multiply to a positive number). Sylvester's criterion needs ALL leading minors positive, and here the 2×2 minor is 1 − 4 = −3. Cholesky fails on it too.",
+      "difficulty": "senior",
+      "status": "ready"
+    },
+    "rd.m0.t0-4.q4": {
+      "type": "numeric",
+      "prompt": "A planar 2R arm with l1 = l2 = 1 has the Jacobian J = [[−1, −1], [1, 0]] at q = (0, 90°). Give its 2-norm condition number σ_max/σ_min.",
+      "answer": 2.618034,
+      "tolerance": 0.001,
+      "explanation": "JᵀJ = [[2, 1], [1, 1]] has eigenvalues (3 ± √5)/2 = 2.618 and 0.382, so σ = 1.618 and 0.618 and κ = 1.618/0.618 = 2.618. The velocity ellipse has semi-axes 1.618 and 0.618; manipulability w = σ1·σ2 = |det J| = 1. As the arm stretches out (q2 → 0) σ_min → 0 and κ → ∞.",
+      "difficulty": "senior",
+      "status": "ready"
+    },
+    "rd.m0.t0-4.q5": {
+      "type": "mcq",
+      "prompt": "In the SVD A = UΣVᵀ (σ1 ≥ σ2 ≥ …), which vector is the input direction that A stretches the most?",
+      "options": [
+        "The first column of V",
+        "The first column of U",
+        "The first row of U",
+        "The eigenvector of A with the largest eigenvalue"
+      ],
+      "answer": [0],
+      "explanation": "A v1 = σ1 u1: v1 lives in the input space (for a Jacobian, joint space) and is mapped onto u1 in the output space (task space) with gain σ1. U holds output directions. For a non-symmetric A the top eigenvector is generally a different direction.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m0.t0-4.L1": { "hints": [
+      "For [[a, b], [b, d]] write m = (a + d)/2 and r = √(((a − d)/2)² + b²); the eigenvalues are m ± r. Compute r with np.hypot, not as √(tr²/4 − det), which cancels badly when the eigenvalues are close.",
+      "The eigenvector of m + r is (cos θ, sin θ) with θ = ½·atan2(2b, a − d); the other one is perpendicular to it. When r = 0 every direction is an eigenvector: return the identity.",
+      "For is_pos_def: wrap np.linalg.cholesky in try / except np.linalg.LinAlgError, and compute the leading minors with np.linalg.det(A[:k, :k]) for k = 1 … n."
+    ] },
+    "rd.m0.t0-4.L2": { "hints": [
+      "Each step: w = A v, λ = v·w (the Rayleigh quotient), check ‖w − λv‖, then v = w/‖w‖. Check the residual BEFORE normalising, with the same v you return.",
+      "The convergence factor is |λ2/λ1| per step. If |λ2| = |λ1| (for example +3 and −3) the vector keeps jumping between the two eigenvectors and never settles: that is the case that must end in RuntimeError.",
+      "Deflation: after finding (λ, v), the matrix A − λ v vᵀ has the same eigenvectors, with λ replaced by 0. For sigma_max run the iteration on JᵀJ and take the square root."
+    ] },
+    "rd.m0.t0-4.L3": { "hints": [
+      "np.linalg.eigh(A.T @ A) returns eigenvalues in ascending order: reverse them and the columns of V, then keep the first p = min(m, n).",
+      "Do not compute U from a separate eigh(A @ A.T): its eigenvectors have arbitrary signs. Set u_i = A v_i / σ_i so that A v_i = σ_i u_i holds by construction.",
+      "When σ_i is (numerically) zero there is no A v_i to divide: fill those columns of U by Gram–Schmidt against the columns you already have, starting from unit vectors e1, e2, …"
+    ] },
+    "rd.m0.t0-4.L4": { "hints": [
+      "A_k = U[:, :k] · diag(s[:k]) · Vt[:k]; with broadcasting that is (U[:, :k] * s[:k]) @ Vt[:k].",
+      "Eckart–Young: ‖A − A_k‖₂ = σ_{k+1} and ‖A − A_k‖_F = √(σ_{k+1}² + … + σ_r²). smallest_rank needs only the singular values.",
+      "Randomized: Y = A Ω captures the dominant column space; each power step Q ← qr(A · qr(Aᵀ Q)) sharpens it by a factor (σ_{k+1}/σ_k)². Then B = QᵀA is small and its SVD is cheap."
+    ] }
+  }
+}

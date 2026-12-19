@@ -1,0 +1,45 @@
+## Why it matters
+
+Fast pick-and-place arms and the joint loops of legged robots such as ANYmal use the model to cancel the arm's own dynamics. Then every joint behaves like a unit mass, and one pair of gains gives the same damping ratio in every pose. The price is dependence on the model: a wrong payload shows up directly as tracking error.
+
+## Concept
+
+Computed-torque control (inverse dynamics control) chooses
+
+$$
+\tau = M(q)\,\big(\ddot q_d + K_d\,\dot e + K_p\, e\big) + b(q,\dot q) + g(q),
+\qquad e = q_d - q .
+$$
+
+Substituting into $M\ddot q + b + g = \tau$ and cancelling $M$ (it is invertible) gives, for a perfect model,
+
+$$
+\ddot e + K_d\,\dot e + K_p\, e = 0 .
+$$
+
+The error dynamics are linear, decoupled and the same in every configuration. With scalar gains, matching $\ddot e + 2\zeta\omega_n\dot e + \omega_n^2 e = 0$ gives
+
+$$
+K_p = \omega_n^2, \qquad K_d = 2\zeta\omega_n .
+$$
+
+Note the units: these gains are in s⁻² and s⁻¹, because they act on accelerations, not torques.
+
+**Model error.** If the controller uses $\hat M, \hat b, \hat g$, the error obeys
+
+$$
+\ddot e + K_d\dot e + K_p e = M^{-1}\Big[(M - \hat M)\,v + (b - \hat b) + (g - \hat g)\Big],\quad v = \ddot q_d + K_d\dot e + K_p e .
+$$
+
+The right side acts as a disturbance. It grows with the mass error and with the commanded acceleration, and the feedback gains decide how much of it reaches $e$: roughly $\|e\| \sim \|\text{disturbance}\|/\omega_n^2$.
+
+**Adaptive control (Slotine–Li).** The dynamics are linear in the inertial parameters, $M\ddot q_r + C\dot q_r + g = Y(q,\dot q,\dot q_r,\ddot q_r)\,a$. Use the reference velocity $\dot q_r = \dot q_d - \Lambda (q - q_d)$, the sliding variable $s = \dot q - \dot q_r$, the law $\tau = Y\hat a - K_D s$ and the update $\dot{\hat a} = -\Gamma Y^\top s$. A Lyapunov function $\tfrac12 s^\top M s + \tfrac12\tilde a^\top\Gamma^{-1}\tilde a$ shows $s \to 0$, and with a rich enough trajectory $\hat a$ converges to the true parameters.
+
+## Worked example
+
+Specification: critically damped joint errors with $\omega_n = 10$ rad/s.
+
+1. $K_p = \omega_n^2 = 100$ s⁻² and $K_d = 2 \cdot 1 \cdot 10 = 20$ s⁻¹.
+2. A 0.05 rad initial error decays as $e(t) = 0.05\,(1 + 10t)\,e^{-10t}$: 0.0203 rad at $t = 0.2$ s and 0.0020 rad at $t = 0.5$ s, in every pose of the arm.
+3. Settling to 2 %: solve $(1 + x)e^{-x} = 0.02$, giving $x = \omega_n t_s = 5.83$, so $t_s = 0.58$ s.
+4. Robustness: if the model masses are 20 % low, gravity alone leaves a disturbance $0.2\,M^{-1}g$. For a holding torque of 20 N m on a joint with effective inertia 1 kg m², that is 4 rad/s², and the static error is $4/\omega_n^2 = 0.04$ rad. Doubling $\omega_n$ cuts it by four, at the cost of more noise and torque.

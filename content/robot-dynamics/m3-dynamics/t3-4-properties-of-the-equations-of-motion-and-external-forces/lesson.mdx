@@ -1,0 +1,25 @@
+## Why it matters
+
+A Franka arm wiping a table, or an ANYmal leg pushing on the ground, has to know which joint torques produce which contact force. That mapping is $J^\top$. The structural properties of the equations of motion are what make passivity-based and impedance controllers provably stable: $M$ is positive definite, and $\dot M - 2C$ is skew-symmetric.
+
+## Concept
+
+- **$M(q)$ is symmetric positive definite**, because kinetic energy $\tfrac12\dot q^\top M\dot q$ is positive for any motion.
+- **Skew-symmetry.** With $b = C(q,\dot q)\dot q$ and $C$ built from Christoffel symbols, $N = \dot M - 2C$ satisfies $z^\top N z = 0$ for every $z$. As a result, the energy balance is $\dot E = \dot q^\top(\tau + J^\top F_{ext})$.
+- **External wrenches.** A force $F_{ext}$ (applied by the environment on the robot) at a point with Jacobian $J$ enters as $J^\top F_{ext}$. Holding still against it needs
+
+$$\tau = g(q) - J^\top F_{ext}.$$
+
+- **Force ellipsoid.** Joint torques $\lVert\tau\rVert \le 1$ yield end-effector forces with $F^\top JJ^\top F \le 1$. Its axes are those of the velocity ellipsoid, with reciprocal lengths.
+- **Contacts as constraints.** $J_c\ddot q + \dot J_c\dot q = 0$, solved together with $M\ddot q + h = \tau + J_c^\top\lambda$.
+
+## Worked example
+
+2R arm, $l_1 = l_2 = 1$ m, point masses $m_1 = m_2 = 1$ kg, stretched horizontally ($q = 0$), holding a 1 kg payload at the tip.
+
+1. Gravity of the arm: $g(q) = 9.81\,(2\cdot 1 + 1,\ 1) = (29.43,\ 9.81)$ N·m.
+2. Tip Jacobian at $q = 0$: $J = \begin{pmatrix}0 & 0\\ 2 & 1\end{pmatrix}$.
+3. The payload pulls down on the robot: $F_{ext} = (0, -9.81)$ N, so $J^\top F_{ext} = (-19.62,\ -9.81)$.
+4. $\tau = g - J^\top F_{ext} = (49.05,\ 19.62)$ N·m.
+
+Check: the payload adds $9.81 \cdot 2$ m at the shoulder and $9.81\cdot 1$ m at the elbow, exactly the difference.

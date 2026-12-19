@@ -1,0 +1,14 @@
+### Orientation and null-space posture
+
+*Simplification:* the plan uses a 7-DoF arm. Here a planar 4-DoF arm plays that role: the task is the full planar pose $(x, y, \varphi)$, with $\varphi = q_1 + q_2 + q_3 + q_4$, so one joint is redundant, just as a 7-DoF arm has one spare joint for a 6-D pose. Arm: $l = (0.4, 0.35, 0.3, 0.15)$ m, tip masses (2, 1.5, 1, 0.5) kg.
+
+Write `osc_pose_controller(q, dq, x_d, model, Kp, Kd, q_post, Kq, Dq)` for a fixed target pose:
+
+- $e = x_d - \mathrm{fk}(q)$, with the angle error wrapped to $[-\pi, \pi)$;
+- $F = \Lambda(K_p e - K_d J\dot q - \dot J\dot q) + \Lambda J M^{-1} b$;
+- $\tau_0 = K_q(q_{post} - q) - D_q\dot q$;
+- $\tau = J^\top F + g(q) + N^\top\tau_0$ with the dynamically consistent $N^\top = I - J^\top\bar J^\top$.
+
+Here `model["J"]` is 3×4 and `model["fk"]` returns $(x, y, \varphi)$.
+
+**Hidden tests:** 2 s runs with $K_p = 100$, $K_d = 20$, $D_q = 3$. With $K_q = 30$ the pose error must end below 1 mm and 1 mrad. Then the run is repeated with $K_q = 0$: the end-effector error history must be the same within 1e-3 (the posture task lives in the null space), while the distance to `q_post` must be clearly smaller with the posture task on.

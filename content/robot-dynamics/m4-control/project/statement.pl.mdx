@@ -1,0 +1,36 @@
+### Projekt 4: Robot wycierający stół
+
+Ramię robota wyciera pochylony stół: przesuwa narzędzie tam i z powrotem wzdłuż powierzchni, dociskając je stałą siłą, a nadmiarowym przegubem utrzymuje wygodny kształt ramienia.
+
+**Uproszczenie względem planu.** Plan opisuje ramię 7-DoF w 3D. Aby ocenianie w przeglądarce trwało najwyżej kilka sekund, w tym projekcie używasz **płaskiego ramienia 3-DoF** w pionowej płaszczyźnie $x$–$y$ (grawitacja wzdłuż $-y$). Struktura regulatora jest taka sama: sterowanie ruchem w przestrzeni operacyjnej wzdłuż powierzchni, sterowanie siłowe wzdłuż normalnej do powierzchni oraz zadanie postury w jednowymiarowej przestrzeni zerowej (tę samą rolę pełni 7. przegub w rzeczywistym ramieniu).
+
+**Konfiguracja**
+
+- Ramię: długości członów $(0.5, 0.45, 0.3)$ m, masy punktowe $(2, 1.5, 0)$ kg na końcach członów oraz narzędzie 1 kg na końcówce.
+- Ładunek: nominalnie 1.0 kg na końcówce. W chwili $t = 1.5$ s zmienia się na **1.3 kg** w jednym przebiegu i na **0.7 kg** w drugim (±30 %). Twój `model` zawsze opisuje nominalne 1.0 kg.
+- Stół: pochylony o 15°, przechodzi przez punkt $p_0 = (0.7, -0.15)$ m, z wektorem stycznym $\hat t = (\cos 15°, \sin 15°)$ i normalną $\hat n = (-\sin 15°, \cos 15°)$ skierowaną w stronę robota. Kontakt modeluje sprężyna z tłumikiem (5000 N/m, 30 N s/m) z tarciem $\mu = 0.1$ wzdłuż powierzchni.
+- Ścieżka wycierania wzdłuż powierzchni: $s_d(t) = 0.12\sin(\pi t)$ m od $p_0$. Narzędzie startuje 5 mm nad $p_0$ i już porusza się z prędkością ścieżki.
+- Każdy przebieg trwa 3 s przy okresie sterowania 2 ms.
+
+**Co masz napisać** (w `starter_wiping.py`)
+
+`wiping_controller(q, dq, t, F_meas, model, task)` zwraca trzy momenty w przegubach. `reset()` czyści stan regulatora; program oceniający wywołuje ją przed każdym przebiegiem.
+
+- `model`: `M(q)`, `b(q, dq)`, `g(q)`, `J(q)` (2×3), `Jdot_dq(q, dq)`, `fk(q)`, wszystkie dla nominalnego ładunku.
+- `task`: `p0`, `t_hat`, `n_hat`, `s_d(t)`, `ds_d(t)`, `dds_d(t)`, `F_d` (10 N), `q_posture`, `dt`.
+- `F_meas` $\ge 0$: siła normalna, z jaką stół działa na narzędzie.
+
+Proponowana struktura:
+
+1. Ruch wzdłuż $\hat t$: $a_t = \ddot s_d + K_d(\dot s_d - \dot s) + K_p(s_d - s)$ (człon całkujący pomaga przeciw tarciu i błędowi ładunku), wzdłuż $\hat n$ tylko tłumienie, oraz $F = \Lambda(a - \dot J\dot q) + \Lambda J M^{-1} b$.
+2. Siła wzdłuż $-\hat n$: sprzężenie w przód $F_d$ plus sprzężenie zwrotne PI od $F_d - F_{meas}$ (całkuj tylko podczas kontaktu).
+3. Postura: $\tau = J^\top F + g(q) + N^\top\big(K_q(q_{post} - q) - D_q\dot q\big)$ z dynamicznie spójnym $N^\top$.
+
+**Kryteria zaliczenia** (sprawdzane dla obu zmian ładunku)
+
+1. Siła kontaktu mieści się w przedziale **10 N ± 2 N** przez co najmniej 90 % przebiegu, a także przez 90 % czasu po zmianie ładunku.
+2. Uchyb ścieżki wzdłuż powierzchni, $|s - s_d|$, pozostaje **poniżej 5 mm** po pierwszych 0.5 s.
+3. Przebieg wytrzymuje **zmianę ładunku o ±30 %** (oba powyższe przebiegi są zaliczone).
+4. Zadanie postury działa: `q_posture` to inny kształt ramienia z narzędziem w $p_0$. W chwili $t = 3$ s narzędzie wraca do $p_0$, a odległość $\|q - q_{post}\|$ musi zmaleć poniżej 30 % wartości początkowej.
+
+Program oceniający rysuje wykresy siły kontaktu i uchybu ścieżki w czasie dla obu przebiegów.

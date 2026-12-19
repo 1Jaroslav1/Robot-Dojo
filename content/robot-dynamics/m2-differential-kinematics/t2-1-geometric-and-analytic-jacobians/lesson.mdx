@@ -1,0 +1,40 @@
+## Why it matters
+
+When a Franka arm wipes a table, its controller has to turn a desired hand velocity into seven joint rates hundreds of times per second. The Jacobian is the matrix that does this: it maps joint rates to the linear and angular velocity of the end-effector. Every later tool in this module (singularities, inverse kinematics, trajectory tracking) is built from it.
+
+## Concept
+
+For joint coordinates $q \in \mathbb{R}^n$ the end-effector velocity is linear in the joint rates:
+
+$$
+\begin{bmatrix} v_E \\ \omega_E \end{bmatrix} = \begin{bmatrix} J_P(q) \\ J_R(q) \end{bmatrix} \dot q, \qquad J = \begin{bmatrix} J_P \\ J_R \end{bmatrix} \in \mathbb{R}^{6 \times n}.
+$$
+
+Column $i$ is the twist the end-effector gets when only joint $i$ moves at unit rate. With $n_i$ the joint axis and $r_{iE}$ the vector from a point on that axis to the end-effector, both in the world frame:
+
+- revolute joint: $J_{P,i} = n_i \times r_{iE}$, $J_{R,i} = n_i$,
+- prismatic joint: $J_{P,i} = n_i$, $J_{R,i} = 0$.
+
+In classic DH the axis of joint $i$ is the $z$ axis of frame $i-1$, so you read $n_i$ and the point on the axis straight from the forward-kinematics frames.
+
+This is the **geometric** Jacobian. The **analytic** Jacobian $J_A$ instead differentiates a chosen parametrisation $\chi$ of the orientation (for example ZYX Euler angles). The two are related by $\omega = E(\chi)\,\dot\chi$, so $J_{A,R} = E(\chi)^{-1} J_R$. This fails wherever $E$ is singular, which for ZYX is pitch $= \pm 90°$.
+
+For a planar 2R arm with link lengths $l_1, l_2$ the position part is
+
+$$
+J(q) = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} & -l_2 s_{12} \\ l_1 c_1 + l_2 c_{12} & l_2 c_{12} \end{bmatrix},
+$$
+
+with $s_{12} = \sin(q_1 + q_2)$ and $c_{12} = \cos(q_1 + q_2)$.
+
+## Worked example
+
+Take $l_1 = l_2 = 1$ and $q = (0, 90°)$. Then $s_1 = 0$, $c_1 = 1$, $s_{12} = 1$, $c_{12} = 0$:
+
+$$
+J = \begin{bmatrix} -0 - 1 & -1 \\ 1 + 0 & 0 \end{bmatrix} = \begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}.
+$$
+
+Check with the column rule. Joint 1 sits at the origin with axis $n_1 = e_z$, and the end-effector is at $r_{1E} = (1, 1, 0)$, so $n_1 \times r_{1E} = (-1, 1, 0)$, the first column. Joint 2 sits at $(1, 0, 0)$, so $r_{2E} = (0, 1, 0)$ and $e_z \times r_{2E} = (-1, 0, 0)$, the second column.
+
+If the joints move at $\dot q = (0.5, -0.5)$ rad/s, the hand moves at $v = J \dot q = (-0.5 + 0.5,\ 0.5) = (0, 0.5)$ m/s: straight up.

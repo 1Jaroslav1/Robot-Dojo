@@ -1,0 +1,11 @@
+# L4: Place a task for the best manipulability
+
+A planar 2R arm with $l_1 = 1$ m and $l_2 = 0.7$ m has to draw a horizontal line of length $L = 0.6$ m. You may choose where the line's centre $c = (c_x, c_y)$ is. Choose it so that the worst manipulability along the line is as large as possible.
+
+Implement:
+
+- `path_points(center, length, n=41)`: an `(n, 2)` array of points evenly spaced from $c - (L/2, 0)$ to $c + (L/2, 0)$.
+- `min_manipulability(center, length, l1, l2, n=41)`: the minimum of $w = |\det J|$ over those points, using inverse kinematics (any elbow; $w$ is the same for both). A point the arm cannot reach counts as $w = 0$.
+- `best_center(length, l1, l2)`: your optimised centre as `(cx, cy)`.
+
+The tests compare your `min_manipulability` with a reference and require your centre to reach at least 98% of the best value found by a fine grid search.

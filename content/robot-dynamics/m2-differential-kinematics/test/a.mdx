@@ -1,0 +1,17 @@
+# Test (a): A Jacobian by hand for a new arm
+
+A SCARA arm has two revolute joints about the vertical axis and a prismatic third joint that moves the tool **down**. With link lengths $l_1 = 0.4$ m and $l_2 = 0.3$ m its tool position is
+
+$$
+x = l_1 \cos q_1 + l_2 \cos(q_1 + q_2), \quad y = l_1 \sin q_1 + l_2 \sin(q_1 + q_2), \quad z = h_0 - q_3 .
+$$
+
+The tool frame turns about $e_z$ with angle $q_1 + q_2$.
+
+At $q = (30°, 60°, 0.1\ \text{m})$:
+
+1. Write the 6×3 geometric Jacobian $J = [J_P; J_R]$ (world frame). Set `J_ANSWER` to it as a list of 6 rows.
+2. For joint rates $\dot q = (1\ \text{rad/s}, -1\ \text{rad/s}, 0.5\ \text{m/s})$, set `TWIST_ANSWER` to the end-effector twist $(v_x, v_y, v_z, \omega_x, \omega_y, \omega_z)$.
+3. Set `RANK_ANSWER` to the rank of $J$ at this configuration.
+
+Numbers are graded with a tolerance of $10^{-3}$. Work them out by hand; no robot model is provided.

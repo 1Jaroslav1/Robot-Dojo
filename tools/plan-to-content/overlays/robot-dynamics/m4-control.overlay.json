@@ -1,0 +1,528 @@
+{
+  "entries": {
+    "rd.m4.t4-1": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "A pendulum has a 2 kg point mass on a 0.5 m massless rod, with gravity compensated. Choose PD gains for ωn = 6 rad/s and ζ = 1.",
+          "answer": [
+            18,
+            6
+          ],
+          "tolerance": 0.01,
+          "answer_labels": [
+            "Kp",
+            "Kd"
+          ],
+          "explanation": "I = m l² = 0.5 kg m². Kp = I ωn² = 0.5 · 36 = 18 N m/rad, Kd = 2 ζ I ωn = 2 · 0.5 · 6 = 6 N m s/rad.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "A 1 kg point mass on a 0.5 m rod is held horizontal (q_d = 0) by plain PD with Kp = 50 N m/rad and no gravity compensation. Estimate the steady-state error to first order.",
+          "answer": 0.0981,
+          "tolerance": 0.002,
+          "unit": "rad",
+          "explanation": "At rest Kp e = g(q) ≈ m g l = 4.905 N m, so e ≈ 4.905 / 50 = 0.098 rad (about 5.6°). The exact rest point is slightly smaller because cos q < 1 once the arm sags.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "For PD + gravity compensation with V = ½ q̇ᵀ M q̇ + ½ eᵀ Kp e, why does V̇ = −q̇ᵀ Kd q̇ prove convergence to the target?",
+          "options": [
+            "V̇ ≤ 0 everywhere, and the only motion with V̇ = 0 that the closed loop can sustain is rest at e = 0 (LaSalle)",
+            "V̇ < 0 strictly everywhere, including at rest away from the target",
+            "Because M(q) is constant",
+            "Because Kd makes the system linear"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "V̇ is only negative semi-definite: it is zero whenever q̇ = 0. LaSalle's principle adds the missing step: at q̇ = 0 with e ≠ 0 the spring Kp e accelerates the arm, so the only invariant set is the target at rest.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Raising Kp alone (no gravity term, no integral) can make the steady-state error of plain PD under gravity exactly zero.",
+          "answer": false,
+          "explanation": "The error is about Kp⁻¹ g(q): larger Kp shrinks it but never to zero. Gravity compensation or an integral term removes it.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "What problem does anti-windup solve in a PID joint controller?",
+          "options": [
+            "The integral keeps growing while the motor is saturated, which causes a large overshoot afterwards",
+            "The derivative term amplifies sensor noise",
+            "The proportional gain is too low to hold the arm",
+            "Gravity compensation becomes wrong when the payload changes"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "While saturated, extra integral does not change the torque but accumulates error; once the arm reaches the target the stored integral drives it far past. Clamping or back-calculation stops that.",
+          "difficulty": "mid",
+          "status": "ready"
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "task:L2",
+          "quiz:q2",
+          "quiz:q4",
+          "widget"
+        ]
+      }
+    },
+    "rd.m4.t4-1.L1": {
+      "hints": [
+        "The gravity-compensated loop is I ë + Kd ė + Kp e = 0 with I = m l². Compare it with ë + 2ζωn ė + ωn² e = 0.",
+        "Multiply both normalised gains by I: Kp = I ωn², Kd = 2 ζ I ωn.",
+        "With q measured from +x and gravity along −y, the gravity torque is m g l cos q (largest when the rod is horizontal)."
+      ]
+    },
+    "rd.m4.t4-1.L2": {
+      "hints": [
+        "Each tip mass contributes its weight times the horizontal lever arm: joint 1 carries both masses, joint 2 only m2 at l2 cos(q1 + q2).",
+        "g(q) = [(m1 + m2) g l1 cos q1 + m2 g l2 cos(q1+q2), m2 g l2 cos(q1+q2)].",
+        "For pd_offset start with e = 0 and repeat e = solve(Kp, gravity(q_d − e)) a few dozen times."
+      ]
+    },
+    "rd.m4.t4-1.L3": {
+      "hints": [
+        "V is a float: 0.5 * dq @ M @ dq + 0.5 * e @ Kp @ e.",
+        "Record V before the loop, then after every step; use the mass matrix at the new q for the new V.",
+        "If V rises noticeably, check the integration order: update dq first, then q with the new dq."
+      ]
+    },
+    "rd.m4.t4-1.L4": {
+      "hints": [
+        "Keep the integral in a dict or list captured by the inner function so it survives between calls.",
+        "Compute the unsaturated u, clip it, then integrate only if u was not clipped or if e has the opposite sign of u.",
+        "Without any integral the arm sags by about m g l cos q_d / Kp, so the integral is needed to pass."
+      ]
+    },
+    "rd.m4.t4-2": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "Computed-torque control with ωn = 10 rad/s and ζ = 1: give Kp and Kd.",
+          "answer": [
+            100,
+            20
+          ],
+          "tolerance": 1e-06,
+          "answer_labels": [
+            "Kp",
+            "Kd"
+          ],
+          "explanation": "Kp = ωn² = 100 s⁻², Kd = 2 ζ ωn = 20 s⁻¹ (the plan's answer).",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "Computed-torque gains for ωn = 5 rad/s and ζ = 0.7?",
+          "answer": [
+            25,
+            7
+          ],
+          "tolerance": 1e-06,
+          "answer_labels": [
+            "Kp",
+            "Kd"
+          ],
+          "explanation": "Kp = 25, Kd = 2 · 0.7 · 5 = 7.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "Critically damped CTC with ωn = 20 rad/s: after how long has a step error decayed to 2 % (solve (1 + ωn t) e^(−ωn t) = 0.02)?",
+          "answer": 0.292,
+          "tolerance": 0.01,
+          "unit": "s",
+          "explanation": "(1 + x) e^(−x) = 0.02 at x ≈ 5.83, so t = 5.83 / 20 ≈ 0.29 s.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "With a perfect model, what do computed-torque error dynamics look like?",
+          "options": [
+            "ë + Kd ė + Kp e = 0 on every joint, independent of the configuration",
+            "M(q) ë + Kd ė + Kp e = 0, so the damping depends on the pose",
+            "ė + Kp e = 0 (first order)",
+            "They are nonlinear because b(q, q̇) remains"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "Multiplying the PD acceleration by M(q) and adding b + g cancels the arm's dynamics exactly, leaving a decoupled linear system per joint.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "In computed-torque control the gains Kp and Kd have the units N m/rad and N m s/rad.",
+          "answer": false,
+          "explanation": "They act on the commanded acceleration before it is multiplied by M(q), so they are in s⁻² and s⁻¹.",
+          "difficulty": "mid",
+          "status": "ready"
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "task:L1",
+          "task:L2",
+          "quiz:q1"
+        ],
+        "ac2": [
+          "task:L3"
+        ]
+      }
+    },
+    "rd.m4.t4-2.L1": {
+      "hints": [
+        "Match ë + Kd ė + Kp e = 0 with ë + 2ζωn ė + ωn² e = 0.",
+        "No inertia appears here: M(q) is already in the control law."
+      ]
+    },
+    "rd.m4.t4-2.L2": {
+      "hints": [
+        "Turn scalar gains into matrices with Kp * np.eye(n) so one code path handles both.",
+        "Build v = ddq_d + Kd (dq_d − dq) + Kp (q_d − q) first, then tau = M v + b + g.",
+        "If the error follows the right shape but too slowly or with overshoot, check the signs of e and ė."
+      ]
+    },
+    "rd.m4.t4-2.L3": {
+      "hints": [
+        "rms_sweep only loops over deltas, calls simulate(delta) and reduces (q − q_d) to one number.",
+        "Use np.sqrt(np.mean((q - q_d) ** 2)) over the whole array, all joints together.",
+        "If the δ = 0 RMS is large, your ctc is wrong, not the sweep: test it on L2 first."
+      ]
+    },
+    "rd.m4.t4-2.L4": {
+      "hints": [
+        "Write M, C and g of the 2R arm with m2 = 1 and l1, l2 as given, without m1 terms: that is the regressor.",
+        "Check: at rest stretched along +x the regressor is 9.81 · (l1 + l2, l2).",
+        "Compute tau with the old a_hat, then update a_hat with −dt · gamma · (Y @ s)."
+      ]
+    },
+    "rd.m4.t4-3": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "J = [[1, 0], [0, 2]] and M = diag(2, 1). Compute Λ = (J M⁻¹ Jᵀ)⁻¹ (it is diagonal).",
+          "answer": [
+            2,
+            0.25
+          ],
+          "tolerance": 1e-06,
+          "answer_labels": [
+            "Λ11",
+            "Λ22"
+          ],
+          "explanation": "J M⁻¹ Jᵀ = diag(1 · ½ · 1, 2 · 1 · 2) = diag(0.5, 4), so Λ = diag(2, 0.25). A larger Jacobian entry makes the tip feel lighter in that direction.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "A non-redundant arm whose only mass is a 3 kg point mass at the tip (M = 3 JᵀJ). What is Λ11?",
+          "answer": 3,
+          "tolerance": 1e-06,
+          "unit": "kg",
+          "explanation": "Λ = (J (3 JᵀJ)⁻¹ Jᵀ)⁻¹ = 3 I for a square, invertible J: the tip feels exactly the point mass.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why use the dynamically consistent projector Nᵀ = I − Jᵀ J̄ᵀ, J̄ = M⁻¹ Jᵀ Λ, for null-space torques?",
+          "options": [
+            "Torques Nᵀ τ0 then produce no end-effector acceleration, so the posture task cannot disturb the main task",
+            "It makes the null-space torques as small as possible",
+            "It is the only projector that exists for redundant arms",
+            "It removes the need for gravity compensation"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "J M⁻¹ Nᵀ = 0 holds exactly for the dynamically consistent inverse; a projector built from the plain pseudo-inverse leaks into the task acceleration.",
+          "difficulty": "senior",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Near a kinematic singularity, Λ grows without bound in the lost direction (the tip feels infinitely heavy there).",
+          "answer": true,
+          "explanation": "J M⁻¹ Jᵀ loses rank at a singularity, so its inverse blows up along the lost direction. Practical controllers damp or regularise this.",
+          "difficulty": "senior",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "A 7-DoF arm controls the full 6-D pose of its tool. What is the dimension of the null space available for a posture task?",
+          "answer": 1,
+          "tolerance": 0,
+          "explanation": "7 joints − 6 task coordinates = 1 redundant degree of freedom.",
+          "difficulty": "junior",
+          "status": "ready"
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "task:L2",
+          "quiz:q3"
+        ]
+      }
+    },
+    "rd.m4.t4-3.L1": {
+      "hints": [
+        "Minv_JT = np.linalg.solve(M, J.T) avoids inverting M explicitly.",
+        "Λ = inv(J @ Minv_JT); J̄ = Minv_JT @ Λ.",
+        "Check yourself: J @ J̄ must be the identity."
+      ]
+    },
+    "rd.m4.t4-3.L2": {
+      "hints": [
+        "The tip velocity is J @ dq; the model gives fk(q) for the tip position.",
+        "F = Λ (a* − Jdot_dq) + Λ (Minv_JT.T @ b): note Minv_JT.T = J M⁻¹ because M is symmetric.",
+        "Nᵀ = I − Jᵀ J̄ᵀ. Without the null-space damping the redundant joint drifts but the tip still tracks."
+      ]
+    },
+    "rd.m4.t4-3.L3": {
+      "hints": [
+        "Wrap the angle error with (e + π) % (2π) − π.",
+        "Compute Λ, J̄ and Nᵀ exactly as in L2, but J is now 3×4.",
+        "If the end-effector error changes when you switch the posture task on, your projector is not the dynamically consistent one."
+      ]
+    },
+    "rd.m4.t4-3.L4": {
+      "hints": [
+        "kinematic_controller needs only J, fk and g: no M, no b, no Λ.",
+        "Use np.linalg.pinv(J) once and reuse it for dq_ref and dq_err.",
+        "On the fast circle the joint PD lags because it ignores the arm's inertia; that is the expected result."
+      ]
+    },
+    "rd.m4.t4-4": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "Robot stiffness 1000 N/m, wall stiffness 1000 N/m, set-point 20 mm behind the wall surface. Steady contact force?",
+          "answer": 10,
+          "tolerance": 0.01,
+          "unit": "N",
+          "explanation": "Series stiffness 1000·1000/2000 = 500 N/m; F = 500 · 0.02 = 10 N (penetration 10 mm).",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "Against a rigid wall, an impedance controller with stiffness 400 N/m should press with 10 N. How far behind the surface must the set-point be?",
+          "answer": 25,
+          "tolerance": 0.1,
+          "unit": "mm",
+          "explanation": "F = k d, so d = 10 / 400 = 0.025 m = 25 mm.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "A robot wipes a horizontal table. In hybrid force/position control, which direction is force-controlled?",
+          "options": [
+            "The direction normal to the table",
+            "Both directions along the table",
+            "None: everything is position-controlled",
+            "The direction of motion along the table"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "The table constrains motion along its normal, so that is where you control force; along the surface you control motion.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "A controller that behaves like a passive spring–damper at the end-effector stays stable in contact with any passive environment, however stiff.",
+          "answer": true,
+          "explanation": "Coupling two passive systems gives a passive (hence stable) system; this is the main argument for impedance control in contact.",
+          "difficulty": "senior",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "With sampled force feedback and a one-sample sensor delay, what happens as the environment stiffness keeps increasing?",
+          "options": [
+            "The loop gain grows until the contact becomes unstable and chatters",
+            "The contact force error goes to zero and stays stable for any stiffness",
+            "Nothing changes, since stiffness only affects the penetration",
+            "The robot becomes more passive"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "The environment stiffness multiplies the force-loop gain; with delay the loop eventually injects energy faster than damping removes it.",
+          "difficulty": "mid",
+          "status": "ready"
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "task:L3",
+          "widget",
+          "quiz:q3"
+        ]
+      }
+    },
+    "rd.m4.t4-4.L1": {
+      "hints": [
+        "Two springs in series: k = k_r k_e / (k_r + k_e).",
+        "F = k · depth, and the wall penetration is F / k_e."
+      ]
+    },
+    "rd.m4.t4-4.L2": {
+      "hints": [
+        "The tip velocity is J dq; no Λ is needed for plain impedance control.",
+        "Add g(q), otherwise the tip sags before anyone pushes it.",
+        "At steady state K (x0 − x) balances the push, so the deflection is K⁻¹ F."
+      ]
+    },
+    "rd.m4.t4-4.L3": {
+      "hints": [
+        "Pressing down means a force along −y: F_y = −(F_d + K_f (F_d − F_meas)) plus damping on ẏ.",
+        "Use operational-space motion control along x (Λ, Jdot_dq, b) so the sliding does not shake the normal force.",
+        "A small K_f (about 1) and normal damping keep the stiff contact calm; the feed-forward F_d does most of the work."
+      ]
+    },
+    "rd.m4.t4-4.L4": {
+      "hints": [
+        "Write v_{k+1} as a row acting on (x_k, v_k, x_{k−1}); x_{k+1} = x_k + dt v_{k+1} reuses that row.",
+        "The third row just copies x_k into the delayed slot: (1, 0, 0).",
+        "Bisect on log10(k_env) between 0 and 9, testing max |eig(A)| < 1."
+      ]
+    },
+    "rd.m4.t4-5": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "J1 = [0 1 0], b1 = 2; J2 = [1 1 1], b2 = 5. Compute the null-space projection solution ddq = ddq1 + N1 (J2 N1)⁺ (b2 − J2 ddq1).",
+          "answer": [
+            1.5,
+            2,
+            1.5
+          ],
+          "tolerance": 1e-06,
+          "answer_labels": [
+            "ddq1",
+            "ddq2",
+            "ddq3"
+          ],
+          "explanation": "ddq1 = (0, 2, 0); N1 = diag(1, 0, 1); J2 N1 = [1 0 1]; residual 5 − 2 = 3; (J2 N1)⁺ · 3 = (1.5, 0, 1.5). Sum: (1.5, 2, 1.5).",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "numeric",
+          "prompt": "Task 1 has a 2×3 full-rank Jacobian. How many dimensions does its null space leave for task 2?",
+          "answer": 1,
+          "tolerance": 0,
+          "explanation": "3 joints − rank 2 = 1.",
+          "difficulty": "junior",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why can't plain null-space projection enforce torque limits?",
+          "options": [
+            "It only handles equalities; inequality limits need an optimiser such as a QP",
+            "Pseudo-inverses cannot be computed when limits exist",
+            "It ignores task 1",
+            "Torque limits only matter for floating-base robots"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "Projection gives a closed-form solution of equality tasks. Limits are inequalities, which need a QP (or a hierarchy of QPs).",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "In the level-2 QP, the constraint J1 ddq = J1 ddq1* keeps whatever level 1 achieved, so task 2 cannot degrade task 1.",
+          "answer": true,
+          "explanation": "It freezes task 1's achieved acceleration (including its residual when limits made it infeasible), which is what strict priority means.",
+          "difficulty": "mid",
+          "status": "ready"
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why add a small ε‖ddq‖² to each level's cost?",
+          "options": [
+            "It makes each QP strictly convex, so the solution is unique and the solver well-posed",
+            "It makes the robot move faster",
+            "It enforces the torque limits",
+            "It is needed for the dynamics equation"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "JᵀJ is singular for redundant tasks; ε I makes the Hessian positive definite and picks the smallest acceleration among equally good ones.",
+          "difficulty": "mid",
+          "status": "ready"
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "task:L3",
+          "quiz:q3"
+        ]
+      }
+    },
+    "rd.m4.t4-5.L1": {
+      "hints": [
+        "A is simply J; b moves the known part to the right: b = ẍ* − J̇q̇.",
+        "np.linalg.pinv(A) @ b gives the minimum-norm least-squares solution in all cases."
+      ]
+    },
+    "rd.m4.t4-5.L2": {
+      "hints": [
+        "N1 = I − pinv(J1) @ J1 is the projector onto the null space of J1.",
+        "Pass rcond: np.linalg.pinv(J2 @ N1, 1e-10). The default keeps a near-zero singular value and the answer explodes.",
+        "Check: J1 @ ddq must equal b1 exactly."
+      ]
+    },
+    "rd.m4.t4-5.L3": {
+      "hints": [
+        "Limits: M ddq ≤ tau_max − h and −M ddq ≤ h − tau_min, so A_in = vstack([M, −M]).",
+        "Level 1: qp_solve(J1.T @ J1 + EPS I, −J1.T @ b1, A_in=..., b_in=...).",
+        "Level 2: same limits plus A_eq = J1, b_eq = J1 @ ddq1. Return (ddq, M @ ddq + h)."
+      ]
+    },
+    "rd.m4.t4-5.L4": {
+      "hints": [
+        "Time each method separately with time.perf_counter() around the call and add up over problems.",
+        "Violation of one torque vector: max(0, max(tau − tau_max), max(tau_min − tau)).",
+        "Do not clip the projection torques: the point is to see how far they exceed the limits."
+      ]
+    },
+    "rd.m4.project": {
+      "statement": "A 7-DoF arm wipes a tilted table. It uses operational-space control with hybrid force control normal to the table and a null-space posture task. Graded on a planar 3-DoF arm with one redundant joint (see the statement for the simplification)."
+    },
+    "rd.m4.test.a": {
+      "grading": "auto-numeric"
+    },
+    "rd.m4.test.b": {
+      "grading": "hidden-tests"
+    },
+    "rd.m4.test.c": {
+      "grading": "auto-numeric"
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "$comment": "Module 0 diagnostic: all 12 questions authored as gradable items (per-question entries rd.m0.diagnostic.qN).",
+  "entries": {
+    "rd.m0.diagnostic.q1": {
+      "type": "numeric",
+      "prompt": "Compute A·B for A = [[1, 2, 0], [0, 1, 0], [0, 0, 2]] and B = [[1, 0, 1], [0, 1, 0], [1, 0, 0]]. Enter the 9 entries row by row.",
+      "answer": [1, 2, 1, 0, 1, 0, 2, 0, 0],
+      "answer_labels": ["(1,1)", "(1,2)", "(1,3)", "(2,1)", "(2,2)", "(2,3)", "(3,1)", "(3,2)", "(3,3)"],
+      "tolerance": 0.001,
+      "explanation": "Entry (i, j) is row i of A times column j of B. Row 1 of A is (1, 2, 0): with column 1 of B (1, 0, 1) it gives 1, with column 2 (0, 1, 0) it gives 2, with column 3 (1, 0, 0) it gives 1. Row 3 (0, 0, 2) picks twice the third row of B: (2, 0, 0).",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.diagnostic.q2": {
+      "type": "numeric",
+      "prompt": "Find the eigenvalues of [[2, 0], [0, 3]] (smallest first).",
+      "answer": [2, 3],
+      "answer_labels": ["lambda_1", "lambda_2"],
+      "tolerance": 0.001,
+      "alternatives": [[3, 2]],
+      "explanation": "For a diagonal (or triangular) matrix the eigenvalues are the diagonal entries: det([[2 − λ, 0], [0, 3 − λ]]) = (2 − λ)(3 − λ) = 0.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.diagnostic.q3": {
+      "type": "numeric",
+      "prompt": "Give the singular values of the diagonal matrix diag(−3, 1), largest first.",
+      "answer": [3, 1],
+      "answer_labels": ["sigma_1", "sigma_2"],
+      "tolerance": 0.001,
+      "explanation": "Singular values are never negative. For a diagonal matrix they are the absolute values of the diagonal entries, sorted: diag(−3, 1) = U·diag(3, 1)·Vᵀ with U = diag(−1, 1) and V = I.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.diagnostic.q4": {
+      "type": "numeric",
+      "prompt": "What is the rank of the 2×3 matrix [[1, 2, 3], [2, 4, 6]]?",
+      "answer": 1,
+      "tolerance": 0,
+      "explanation": "The second row is twice the first, so only one row is linearly independent: rank 1.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.diagnostic.q5": {
+      "type": "numeric",
+      "prompt": "Compute the determinant of [[4, 1], [2, 3]].",
+      "answer": 10,
+      "tolerance": 0.001,
+      "explanation": "det [[a, b], [c, d]] = a·d − b·c = 4·3 − 1·2 = 10.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.diagnostic.q6": {
+      "type": "mcq",
+      "prompt": "Solve ẋ = −2x with x(0) = 1.",
+      "options": ["x(t) = e^(−2t)", "x(t) = e^(2t)", "x(t) = 1 − 2t", "x(t) = −2·e^(−2t)"],
+      "answer": [0],
+      "explanation": "A linear first-order ODE ẋ = a·x has the solution x(t) = x(0)·e^(a·t). With a = −2 and x(0) = 1 the state decays as e^(−2t). The option 1 − 2t is only the first-order Taylor approximation.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.diagnostic.q7": {
+      "type": "mcq",
+      "prompt": "For a = (a1, a2, a3), which matrix [a]× satisfies a × b = [a]×·b for every vector b?",
+      "options": [
+        "[[0, −a3, a2], [a3, 0, −a1], [−a2, a1, 0]]",
+        "[[0, a3, −a2], [−a3, 0, a1], [a2, −a1, 0]]",
+        "[[a1, 0, 0], [0, a2, 0], [0, 0, a3]]",
+        "[[0, −a1, a2], [a1, 0, −a3], [−a2, a3, 0]]"
+      ],
+      "answer": [0],
+      "explanation": "The first component of a × b is a2·b3 − a3·b2, so row 1 is (0, −a3, a2); rows 2 and 3 follow the same pattern. The second option is the transpose, which computes b × a = −(a × b).",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.diagnostic.q8": {
+      "type": "code",
+      "prompt": "Numpy broadcasting: implement center_columns(X), which subtracts each column's mean from X (shape (n, m)) without Python loops and without changing X.",
+      "starter_file": "code/m0-diagnostic/q8_starter.py",
+      "tests_file": "code/m0-diagnostic/q8_tests.py",
+      "explanation": "X.mean(axis=0) has shape (m,); numpy broadcasts it over all n rows, so X − X.mean(axis=0) returns a new centred array in one line.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.diagnostic.q9": {
+      "type": "code",
+      "prompt": "Numpy linalg.solve: implement solve_system(A, b), which returns x with A·x = b using np.linalg.solve (no explicit inverse).",
+      "starter_file": "code/m0-diagnostic/q9_starter.py",
+      "tests_file": "code/m0-diagnostic/q9_tests.py",
+      "explanation": "np.linalg.solve(A, b) factorises A once (LU) and is faster and more accurate than np.linalg.inv(A) @ b.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.diagnostic.q10": {
+      "type": "mcq",
+      "prompt": "Compute the time derivative of sin(q(t)).",
+      "options": ["cos(q(t))·q̇(t)", "cos(q(t))", "−cos(q(t))·q̇(t)", "sin(q̇(t))"],
+      "answer": [0],
+      "explanation": "Chain rule: d/dt sin(q) = cos(q)·dq/dt. Forgetting the q̇ factor is the usual mistake; it matters for every joint-velocity term in robot kinematics.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.diagnostic.q11": {
+      "type": "mcq",
+      "prompt": "What is the kinetic energy of a point mass m moving with speed v?",
+      "options": ["½·m·v²", "m·v²", "m·g·h", "½·m·v"],
+      "answer": [0],
+      "explanation": "T = ½·m·v². m·g·h is potential energy, and ½·m·v has the wrong units (momentum-like, not energy).",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m0.diagnostic.q12": {
+      "type": "mcq",
+      "prompt": "Compute the moment of inertia of a uniform rod (mass m, length L) about its end.",
+      "options": ["mL²/3", "mL²/12", "mL²/2", "mL²"],
+      "answer": [0],
+      "explanation": "About the centre it is mL²/12; the parallel-axis theorem adds m·(L/2)² = mL²/4, giving mL²/12 + mL²/4 = mL²/3.",
+      "difficulty": "mid",
+      "status": "ready"
+    }
+  }
+}

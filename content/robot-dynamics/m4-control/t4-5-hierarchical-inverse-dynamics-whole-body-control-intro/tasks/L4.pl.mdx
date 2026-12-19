@@ -1,0 +1,13 @@
+### Czas obliczeń i jakość obu metod (opcjonalne)
+
+Wklej swoje `nullspace_two_tasks` (L2) i `hqp_two_tasks` (L3) do kodu startowego, który zawiera już funkcję pomocniczą QP. Następnie napisz `compare_methods(problems)`. Każdy problem to słownik z `J1, b1, J2, b2, M, h, tau_min, tau_max`. Rozwiąż każdy obiema metodami; dla rzutowania $\tau = M\ddot q + h$ **bez** przycinania. Zwróć słownik:
+
+| klucz | znaczenie |
+|---|---|
+| `ns_time`, `qp_time` | łączny czas rzeczywisty każdej metody w sekundach (`time.perf_counter`) |
+| `ns_violation`, `qp_violation` | największe naruszenie ograniczenia momentu po wszystkich problemach w N m (0, jeśli brak) |
+| `ns_task1`, `qp_task1` | największe residuum zadania 1 $\|J_1\ddot q - b_1\|$ po wszystkich problemach |
+
+**Testy ukryte:** 12 problemów z ciasnymi ograniczeniami. Twoje wartości naruszeń i residuów muszą zgadzać się z referencją; rzutowanie musi naruszać ograniczenia, a QP nie; QP jest wolniejsze i płaci dokładnością zadania 1, gdy ograniczenia są aktywne.
+
+Wniosek: rzutowanie jest tanie, ale ślepe na ograniczenia; hierarchia QP je respektuje i poświęca dokładność zadań w kolejności priorytetów.

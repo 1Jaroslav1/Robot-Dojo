@@ -1,0 +1,21 @@
+The Lagrange multipliers $\lambda$ are often a nuisance. Project them out: with $P = I - J_c^+ J_c$ we have $P J_c^T = 0$, so
+$$P\,(M\dot u + h) = P\,S^T\tau, \qquad h = b + g,$$
+and together with the contact acceleration constraint $J_c\dot u = -\dot J_c u$ this fixes $\dot u$ uniquely. Afterwards the contact forces can be recovered from the full equation.
+
+### Your function
+
+```python
+def contact_projector(Jc):
+    """P = I - pinv(Jc) Jc (n x n)."""
+
+def constrained_acceleration(M, h, S, tau, Jc, dJc_u):
+    """u_dot from the projected equations [P M; Jc] u_dot = [P (S^T tau - h); -dJc_u]."""
+
+def contact_forces(M, h, S, tau, Jc, u_dot):
+    """lambda (least squares) from J_c^T lambda = M u_dot + h - S^T tau."""
+```
+
+### What the tests check
+
+- $P$ is symmetric, idempotent and $J_c P = 0$, $P J_c^T = 0$ (random $J_c$, including rank-deficient ones).
+- $\dot u$ and $\lambda$ match the solution of the full KKT system for random dynamics and for the biped from L2/L3 (the biped helpers are in the starter).

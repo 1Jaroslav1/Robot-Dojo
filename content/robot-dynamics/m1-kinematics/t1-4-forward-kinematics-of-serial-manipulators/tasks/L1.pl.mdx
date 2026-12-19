@@ -1,0 +1,9 @@
+# L1: Położenie efektora końcowego ramienia 2R
+
+Płaskie ramię z dwoma przegubami obrotowymi porusza się w płaszczyźnie x–y. Człon 1 ma długość `l1`, człon 2 ma długość `l2`, kąt `q1` jest mierzony od osi x, a `q2` względem członu 1 (oba w radianach, dodatnie przeciwnie do ruchu wskazówek zegara).
+
+Zaimplementuj `fk_2r(q, l1=1.0, l2=1.0)`, która zwraca położenie efektora końcowego `[x, y]` jako tablicę numpy o kształcie `(2,)`.
+
+Sprawdzenie: dla `l1 = l2 = 1` i `q = (0, 90°)` efektor końcowy jest w punkcie `(1, 1)`.
+
+**Co jest testowane:** wartość `(1, 1)` z planu, poza wyprostowana `(2, 0)`, inne długości członów, losowe konfiguracje względem rozwiązania referencyjnego oraz to, że kąty są w radianach (`q2` jest względny, a nie bezwzględny).

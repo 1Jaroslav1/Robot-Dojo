@@ -1,0 +1,11 @@
+# L2: Konwersje: kąty Eulera, macierz, kwaternion
+
+Zaimplementuj trzy konwersje:
+
+- `euler_zyx_to_rotmat(chi)`: `chi = (z, y, x)` to kąty Eulera ZYX w radianach (odchylenie, pochylenie, przechylenie). Zwróć `C = Rz(z) · Ry(y) · Rx(x)` jako tablicę 3×3.
+- `quat_to_rotmat(q)`: `q = (w, x, y, z)` to jednostkowy kwaternion Hamiltona ze skalarem na początku. Zwróć macierz obrotu 3×3, którą reprezentuje.
+- `rotmat_to_quat(C)`: konwersja odwrotna. Zwróć kwaternion jednostkowy `(w, x, y, z)` z **`w ≥ 0`** (q i −q to ten sam obrót; kurs zawsze zwraca ten z `w ≥ 0`).
+
+Konwencje: `C` przekształca współrzędne ciała na współrzędne świata (`C_IB`), więc obrót o 90° wokół z to `q = (√2/2, 0, 0, √2/2)`, a `quat_to_rotmat` tego kwaternionu przekształca `[1, 0, 0]` w `[0, 1, 0]`.
+
+**Co jest testowane:** wartości referencyjne dla 90°, kolejność mnożenia ZYX względem `Rz·Ry·Rx` (kolejność XYZ nie przechodzi), reguła znaku `w ≥ 0`, norma jednostkowa oraz konwersje w obie strony (round trip) na 1000 losowych próbkach w obu kierunkach (`q → C → q` oraz `χ → C → q → C`) z błędem poniżej 1e-9.

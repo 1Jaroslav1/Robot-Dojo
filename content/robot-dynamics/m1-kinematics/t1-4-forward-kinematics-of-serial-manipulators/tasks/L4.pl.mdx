@@ -1,0 +1,13 @@
+# L4: Kinematyka prosta z pliku URDF
+
+Roboty opisuje się zwykle w URDF, formacie XML. Zaimplementuj `fk_from_urdf(urdf_xml, q)`, która parsuje tekst URDF za pomocą wbudowanego modułu Pythona `xml.etree.ElementTree` i zwraca pozę 4×4 **ostatniego członu** łańcucha w układzie **członu korzenia** (root link).
+
+Podzbiór, który musisz obsłużyć:
+
+- elementy `<link name="..."/>` (ich zawartość można pominąć).
+- `<joint name="..." type="revolute|continuous|fixed">` z `<parent link="..."/>`, `<child link="..."/>`, opcjonalnym `<origin xyz="x y z" rpy="r p y"/>` (domyślnie zera) i opcjonalnym `<axis xyz="..."/>` (domyślnie `1 0 0`; znormalizuj tę oś).
+- Człony tworzą jeden łańcuch. Korzeń to człon, który nigdy nie jest dzieckiem (child); ostatni człon to ten, który nigdy nie jest rodzicem (parent). **Przeguby mogą występować w pliku w dowolnej kolejności**, więc przechodź łańcuch od korzenia.
+
+Każdy przegub wnosi `T_parent_child(q) = Trans(xyz) · Rot(rpy) · Rot(axis, q_j)`, gdzie `Rot(rpy) = Rz(yaw) · Ry(pitch) · Rx(roll)` (kąty przechylenie–pochylenie–odchylenie URDF względem osi stałych), a `Rot(axis, q_j)` to obrót wokół osi przegubu (wzór Rodriguesa). Przeguby stałe (fixed) nie mają `q`. Elementy `q` należą do przegubów ruchomych w kolejności łańcucha od korzenia.
+
+**Co jest testowane:** płaski URDF 2R względem wzoru dla 2R, plik z przegubami wypisanymi w odwrotnej kolejności, stały przegub narzędzia na końcu, nietrywialne wartości `rpy` w `origin` i osie o długości różnej od 1 oraz ramię 6-przegubowe w losowych konfiguracjach względem niezależnej implementacji.

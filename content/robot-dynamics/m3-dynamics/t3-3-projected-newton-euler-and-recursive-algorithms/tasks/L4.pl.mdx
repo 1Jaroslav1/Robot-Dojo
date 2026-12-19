@@ -1,0 +1,15 @@
+# L4: Porównanie wydajności algorytmu ciała przegubowego
+
+Dynamika prosta z użyciem CRBA kosztuje $O(n^3)$: trzeba zbudować $M$, a potem rozwiązać $M\ddot q = \tau - b - g$. Algorytm ciała przegubowego (ABA, articulated body algorithm) Featherstone'a wyznacza $\ddot q$ w czasie $O(n)$ w trzech przebiegach wzdłuż łańcucha.
+
+Użyj formatu płaskiego łańcucha z L2 (`"l"`, `"m"`, `"c"`, `"I"`, względne kąty przegubów, grawitacja wzdłuż $-y$). Wygodna postać ABA dla łańcuchów płaskich działa we współrzędnych świata z 3-wektorami $(\omega, v_x, v_y)$ odniesionymi do początku układu świata. Przegub obrotowy w punkcie $o_i$ ma podprzestrzeń ruchu $S_i = (1,\ o_{i,y},\ -o_{i,x})$. Człon o masie $m$, środku masy $c$ (we współrzędnych świata) i momencie bezwładności $I$ ma bezwładność przestrzenną
+
+$$\mathcal I = \begin{pmatrix} I + m\lVert c\rVert^2 & -m c_y & m c_x \\ -m c_y & m & 0 \\ m c_x & 0 & m \end{pmatrix}.$$
+
+Zaimplementuj:
+
+- `aba_planar(links, q, qd, tau, g=9.81)`: zwraca $\ddot q$ obliczone algorytmem ABA (przebieg prędkości, przebieg bezwładności przegubowych od końcówki, przebieg przyspieszeń od podstawy z przyspieszeniem podstawy $(0, 0, g)$).
+- `forward_dynamics_crba(links, q, qd, tau, g=9.81)`: zwraca $\ddot q = M^{-1}(\tau - b - g)$ z użyciem dowolnej metody z tego tematu.
+- `benchmark(n_list, repeats=3)`: dla każdej długości łańcucha `n` z `n_list` zmierz czas działania obu funkcji na losowym łańcuchu i zwróć `{n: {"aba": seconds, "crba": seconds}}` (średni czas jednego wywołania w sekundach).
+
+Testy ukryte sprawdzają obie funkcje dynamiki prostej względem niezależnego modelu z dokładnością 1e-9 oraz strukturę słownika z wynikami pomiarów. Nie rozstrzygają, która metoda jest szybsza: zależy to od Twojego komputera i od `n`. Wypróbuj samodzielnie `n_list = [5, 20, 60]` i zobacz, gdzie krzywe się przecinają.

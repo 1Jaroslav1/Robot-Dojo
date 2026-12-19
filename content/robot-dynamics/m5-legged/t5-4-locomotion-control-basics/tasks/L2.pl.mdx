@@ -1,0 +1,22 @@
+Przenoszona stopa musi łagodnie oderwać się od podłoża, ominąć przeszkody i łagodnie wylądować. Zbuduj trajektorię fazy przenoszenia w płaszczyźnie x–z od punktu oderwania $p_0$ do punktu postawienia $p_1$ w czasie $T$.
+
+### Model
+
+Dobrym wyborem jest — przy $s = t/T$ (obciętym do $[0, 1]$) i gładkim skoku $\sigma(s) = 3s^2 - 2s^3$:
+$$x(t) = x_0 + (x_1 - x_0)\,\sigma(s),\qquad z(t) = z_0 + (z_1 - z_0)\,\sigma(s) + 64\,h\,s^3(1 - s)^3.$$
+Inne wielomiany też są w porządku, o ile spełniają poniższe własności.
+
+### Twoja funkcja
+
+```python
+def swing_foot(p0, p1, h, T, t):
+    """(position (2,), velocity (2,)) of the swing foot at time t in [0, T]."""
+```
+
+Poza przedziałem $[0, T]$ zwróć punkt końcowy i zerową prędkość.
+
+### Co sprawdzają testy
+
+- Początek i koniec w $p_0$ i $p_1$ z zerową prędkością na obu końcach.
+- Dla $t = T/2$ stopa jest na wysokości $h$ nad środkiem odcinka między $p_0$ i $p_1$; nigdy nie schodzi poniżej niższego z punktów końcowych.
+- $x$ nigdy nie cofa się, a zwracana prędkość zgadza się z różnicami skończonymi położenia.

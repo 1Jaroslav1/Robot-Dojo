@@ -1,0 +1,145 @@
+{
+  "id": "rd.m4",
+  "slug": "m4-control",
+  "number": 4,
+  "kind": "standard",
+  "title": "Control of fixed-base robots",
+  "estimated_hours": 16,
+  "topics": [
+    "t4-1-joint-space-pd-and-gravity-compensation",
+    "t4-2-inverse-dynamics-computed-torque-control",
+    "t4-3-operational-space-task-space-control",
+    "t4-4-impedance-and-force-control",
+    "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro"
+  ],
+  "project": {
+    "id": "rd.m4.project",
+    "title": "Project 4: Wiping robot",
+    "statement": "A 7-DoF arm wipes a tilted table. It uses operational-space control with hybrid force control normal to the table and a null-space posture task. Graded on a planar 3-DoF arm with one redundant joint (see the statement for the simplification).",
+    "pass_criteria": [
+      {
+        "id": "pc1",
+        "text": "The contact force stays within ±2 N of the 10 N target for 90% of the time",
+        "metrics": [
+          {
+            "name": "contact_force",
+            "comparator": "within",
+            "value": 10,
+            "tolerance": 2,
+            "unit": "N",
+            "fraction_of_time": 0.9
+          }
+        ]
+      },
+      {
+        "id": "pc2",
+        "text": "Path error stays below 5 mm",
+        "metrics": [
+          {
+            "name": "path_error",
+            "comparator": "<",
+            "value": 5,
+            "unit": "mm"
+          }
+        ]
+      },
+      {
+        "id": "pc3",
+        "text": "It survives a ±30% payload change",
+        "metrics": [
+          {
+            "name": "payload_change",
+            "comparator": "within",
+            "value": 0,
+            "tolerance": 30,
+            "unit": "%"
+          }
+        ]
+      }
+    ],
+    "widget": {
+      "id": "control-lab",
+      "params": {
+        "mode": "wiping",
+        "robot": "7dof",
+        "controller": "osc",
+        "hybridForce": true,
+        "tiltedTable": true
+      },
+      "description": "Inferred from C.4 Control Lab: Arm + controller selector (PD, PD+g, CTC, OSC, impedance), gain sliders, step & tracking plots, wall contact, payload change"
+    },
+    "files": {
+      "statement_mdx": "project/statement.mdx",
+      "starters": [
+        "project/starter_wiping.py"
+      ],
+      "tests_hidden": "project/tests_hidden.py",
+      "solution": "project/solution.py"
+    },
+    "status": "ready"
+  },
+  "test": {
+    "id": "rd.m4.test",
+    "duration_minutes": 60,
+    "pass_threshold": 0.8,
+    "quick_questions": {
+      "count": 10,
+      "from_pools": [
+        "rd.m4.t4-1",
+        "rd.m4.t4-2",
+        "rd.m4.t4-3",
+        "rd.m4.t4-4",
+        "rd.m4.t4-5"
+      ],
+      "randomised": true
+    },
+    "graded_tasks": [
+      {
+        "id": "rd.m4.test.a",
+        "label": "a",
+        "statement": "Choose computed-torque gains for a given spec.",
+        "grading": "auto-numeric",
+        "files": {
+          "statement_mdx": "test/a.mdx",
+          "starter": "test/a_starter.py",
+          "tests_visible": "test/a_tests_visible.py",
+          "tests_hidden": "test/a_tests_hidden.py",
+          "solution": "test/a_solution.py"
+        },
+        "status": "ready"
+      },
+      {
+        "id": "rd.m4.test.b",
+        "label": "b",
+        "statement": "Implement gravity-compensated PD and pass hidden step-response tests.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": "test/b.mdx",
+          "starter": "test/b_starter.py",
+          "tests_visible": "test/b_tests_visible.py",
+          "tests_hidden": "test/b_tests_hidden.py",
+          "solution": "test/b_solution.py"
+        },
+        "status": "ready"
+      },
+      {
+        "id": "rd.m4.test.c",
+        "label": "c",
+        "statement": "Compute Λ and the operational-space control torque for a given state.",
+        "grading": "auto-numeric",
+        "files": {
+          "statement_mdx": "test/c.mdx",
+          "starter": "test/c_starter.py",
+          "tests_visible": "test/c_tests_visible.py",
+          "tests_hidden": "test/c_tests_hidden.py",
+          "solution": "test/c_solution.py"
+        },
+        "status": "ready"
+      }
+    ]
+  },
+  "diagnostic": null,
+  "notes": [
+    "plan heading: \"Control of fixed-base robots (≈16 h)\""
+  ]
+}

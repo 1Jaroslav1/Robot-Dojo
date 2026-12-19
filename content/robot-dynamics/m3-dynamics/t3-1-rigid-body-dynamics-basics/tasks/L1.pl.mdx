@@ -1,0 +1,11 @@
+# L1: Bezwładność pręta, prostopadłościanu i walca
+
+Napisz trzy funkcje, które zwracają momenty bezwładności względem środka masy (COM), a w przypadku pręta względem jego końca.
+
+- `rod_end(m, L)`: skalarny moment bezwładności cienkiego jednorodnego pręta o masie `m` i długości `L` względem osi przechodzącej przez jeden z jego końców, prostopadłej do pręta.
+- `box_com(m, a, b, c)`: tensor bezwładności 3×3 pełnego prostopadłościanu o krawędziach `a`, `b`, `c` wzdłuż osi x, y, z ciała, względem jego środka masy.
+- `cylinder_com(m, r, h)`: tensor bezwładności 3×3 pełnego walca o promieniu `r` i wysokości `h`, z osią wzdłuż osi z ciała, względem jego środka masy.
+
+Wszystkie dane wejściowe są w jednostkach SI (kg, m), a wyniki w kg·m². Tensory zwracaj jako tablice numpy.
+
+Sprawdzenie: pręt o masie 2 kg i długości 0.6 m daje `rod_end(2, 0.6) = 0.24`.

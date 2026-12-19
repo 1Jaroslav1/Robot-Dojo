@@ -1,0 +1,13 @@
+### Sterowanie metodą momentu obliczanego dla ramienia 3-DoF
+
+Symulator to pionowe, płaskie ramię 3R: $l = (0.5, 0.4, 0.3)$ m, masy punktowe $(2, 1.5, 1)$ kg na końcach członów, grawitacja wzdłuż $-y$.
+
+Napisz `ctc(q, dq, q_d, dq_d, ddq_d, model, Kp, Kd)`, która zwraca
+
+$$
+\tau = M(q)\big(\ddot q_d + K_d(\dot q_d - \dot q) + K_p(q_d - q)\big) + b(q,\dot q) + g(q),
+$$
+
+korzystając z `model["M"](q)`, `model["b"](q, dq)` i `model["g"](q)`. `Kp` i `Kd` mogą być skalarami albo macierzami $n\times n$.
+
+**Testy ukryte:** jeden moment sprawdzany z modelem przy macierzowych wzmocnieniach; następnie 1 s śledzenia sinusoidalnej trajektorii przegubowej, z uchybem początkowym (0.05, −0.05, 0.08) rad, przy $K_p = 100$, $K_d = 20$. Uchyb każdego przegubu musi podążać za $e_0(1 + 10t)e^{-10t}$ z dokładnością do 2 mrad (przewidywalne tłumienie) i na końcu być mniejszy niż 1 mrad.

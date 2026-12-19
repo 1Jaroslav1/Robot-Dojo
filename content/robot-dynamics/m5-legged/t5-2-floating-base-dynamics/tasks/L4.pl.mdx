@@ -1,0 +1,21 @@
+Mnożniki Lagrange'a $\lambda$ często tylko przeszkadzają. Wyeliminuj je rzutowaniem: przy $P = I - J_c^+ J_c$ mamy $P J_c^T = 0$, więc
+$$P\,(M\dot u + h) = P\,S^T\tau, \qquad h = b + g,$$
+a razem z więzem przyspieszeń kontaktu $J_c\dot u = -\dot J_c u$ wyznacza to $\dot u$ jednoznacznie. Siły kontaktu można następnie odzyskać z pełnego równania.
+
+### Twoja funkcja
+
+```python
+def contact_projector(Jc):
+    """P = I - pinv(Jc) Jc (n x n)."""
+
+def constrained_acceleration(M, h, S, tau, Jc, dJc_u):
+    """u_dot from the projected equations [P M; Jc] u_dot = [P (S^T tau - h); -dJc_u]."""
+
+def contact_forces(M, h, S, tau, Jc, u_dot):
+    """lambda (least squares) from J_c^T lambda = M u_dot + h - S^T tau."""
+```
+
+### Co sprawdzają testy
+
+- $P$ jest symetryczna, idempotentna oraz $J_c P = 0$, $P J_c^T = 0$ (losowe $J_c$, w tym o niepełnym rzędzie).
+- $\dot u$ i $\lambda$ zgadzają się z rozwiązaniem pełnego układu KKT dla losowej dynamiki oraz dla dwunoga z L2/L3 (funkcje pomocnicze dwunoga są w pliku startowym).

@@ -1,0 +1,21 @@
+A robot standing still on three feet is statically stable when the ground projection of its centre of mass lies inside the support triangle. Write the test, and also the stability margin: how far the CoM can move before it leaves the triangle.
+
+### Model
+
+- Positions may be given in 2D $(x, y)$ or 3D $(x, y, z)$; only $x$ and $y$ matter (flat ground, gravity $-z$).
+- The triangle vertices can be listed clockwise or counter-clockwise.
+- Margin: the signed distance from the CoM to the nearest edge line, positive inside, negative outside, zero on an edge.
+
+### Your function
+
+```python
+def stability_margin(com, tri):
+    """Signed distance (m) from the CoM projection to the nearest edge of the triangle."""
+
+def com_in_triangle(com, tri):
+    """True when the CoM projection is inside the triangle or on its border."""
+```
+
+### What the tests check
+
+Inside, outside and on-the-edge cases, both vertex orderings, 3D inputs, and margins against hand-computed distances.

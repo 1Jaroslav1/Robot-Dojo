@@ -1,0 +1,16 @@
+# Test (b): Invert a transform and move a point
+
+You are given
+
+`T_AB = [[0, 0, 1, 1], [0, 1, 0, 2], [−1, 0, 0, 3], [0, 0, 0, 1]]`
+
+(rotation 90° about y, origin of B at `(1, 2, 3)` in A) and a point `p_A = (2, 2, 2)` written in frame A.
+
+Implement:
+
+- `inv_T(T)`: the closed-form inverse `[[Cᵀ, −Cᵀ·r], [0, 1]]` of a 4×4 homogeneous transform (no `np.linalg.inv`).
+- `point_in_B(T_AB, p_A)`: the same point written in frame B, as a 3-vector.
+
+For the given numbers `p_B = (1, 0, 1)`.
+
+**Graded by hidden tests:** the given transform and point, the inverse's block layout, `T·T⁻¹ = I` on random transforms, and `point_in_B` against a reference on random data (numeric inversion is switched off).

@@ -1,0 +1,10 @@
+### One task as a least-squares problem
+
+A task asks for the end-effector acceleration $\ddot x^*$, and $\ddot x = J\ddot q + \dot J\dot q$.
+
+1. `task_to_ls(J, dJdq, xdd_des)` returns `(A, b)` so that the task is $\min_{\ddot q}\|A\ddot q - b\|^2$.
+2. `solve_ls(A, b)` returns the minimum-norm least-squares solution.
+
+Example: $J = [1\ 1\ 0]$, $\dot J\dot q = 0.5$, $\ddot x^* = 2.5$ gives $b = 2$ and $\ddot q = (1, 1, 0)$.
+
+**Hidden tests:** the example; a redundant task, where the task must be met exactly with minimum norm; an over-determined and a rank-deficient system.

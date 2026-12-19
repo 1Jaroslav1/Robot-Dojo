@@ -1,0 +1,67 @@
+## Why it matters
+
+Almost every formula in robot kinematics and dynamics is built from two vector operations. The **dot product** (iloczyn skalarny) measures how much of one vector points along another: joint torques from forces, power $F \cdot v$, angles between links. The **cross product** (iloczyn wektorowy) produces rotation effects: the velocity of a point on a rotating link $v = \omega \times r$, the torque of a force $\tau = r \times F$, and every column $n_i \times r_{iE}$ of a revolute-joint Jacobian. Code needs both as matrix products, so the cross product gets a matrix form, the **skew-symmetric matrix** (macierz antysymetryczna, also called skośnie symetryczna) $[a]_\times$. It appears again in angular velocity $\dot C = [\omega]_\times C$, in Rodrigues' rotation formula and in the Coriolis terms of the equations of motion.
+
+## Concept
+
+### Intuition
+
+Think of a **vector** (wektor) $a \in \mathbb{R}^3$ as an arrow: a direction and a length, the **norm** (norma) $\lVert a\rVert = \sqrt{a_1^2 + a_2^2 + a_3^2}$. Dividing by the norm gives a **unit vector** (wektor jednostkowy) $\hat a = a / \lVert a \rVert$, which keeps only the direction.
+
+- The dot product asks: *how much do these two arrows agree?* Drop a perpendicular from $a$ onto the line of $b$. The shadow has signed length $\lVert a\rVert\cos\theta$, and $a \cdot b$ is that shadow times $\lVert b\rVert$. Perpendicular arrows give 0, opposite arrows give a negative number.
+- The cross product asks: *what plane do they span, and how big is the patch?* $a \times b$ is perpendicular to both, its length is the **area of the parallelogram** spanned by $a$ and $b$, and its direction follows the **right-hand rule** (reguła prawej dłoni): curl the fingers of your right hand from $a$ to $b$ and the thumb points along $a \times b$.
+
+### Definition
+
+$$a \cdot b = a^\top b = a_1 b_1 + a_2 b_2 + a_3 b_3 = \lVert a\rVert\,\lVert b\rVert \cos\theta,$$
+
+$$a \times b = \begin{bmatrix} a_2 b_3 - a_3 b_2 \\ a_3 b_1 - a_1 b_3 \\ a_1 b_2 - a_2 b_1 \end{bmatrix}, \qquad \lVert a \times b\rVert = \lVert a\rVert\,\lVert b\rVert \sin\theta .$$
+
+The **projection** (rzut) of $a$ onto the direction of $b$ is $\operatorname{proj}_b a = \dfrac{a\cdot b}{b \cdot b}\, b$. The remainder $a - \operatorname{proj}_b a$ is perpendicular to $b$.
+
+Because $a \times b$ is linear in $b$, it can be written as a matrix times $b$:
+
+$$a \times b = [a]_\times\, b, \qquad [a]_\times = \begin{bmatrix} 0 & -a_3 & a_2 \\ a_3 & 0 & -a_1 \\ -a_2 & a_1 & 0 \end{bmatrix}.$$
+
+Its properties follow from the cross product itself:
+
+- $[a]_\times^\top = -[a]_\times$ (skew symmetry), because $a \times b = -\,b \times a$;
+- $[a]_\times a = a \times a = 0$, so the **null space** (przestrzeń zerowa, jądro) of $[a]_\times$ is the line spanned by $a$ and its rank is 2;
+- $[a]_\times [a]_\times = a a^\top - (a^\top a)\, I$, which follows from the **vector triple product** (podwójny iloczyn wektorowy) $a \times (b \times c) = b\,(a\cdot c) - c\,(a \cdot b)$;
+- the **scalar triple product** (iloczyn mieszany) $a \cdot (b \times c) = \det[a\; b\; c]$ is the signed volume of the box spanned by the three vectors.
+
+The inverse map $[a]_\times \mapsto a$ is often called *vee* or `unskew`.
+
+### In robotics
+
+- **Velocity of a point on a rotating body:** $v = \omega \times r = [\omega]_\times r$.
+- **Jacobian columns:** a revolute joint $i$ with axis $n_i$ through point $p_i$ moves the end effector at $n_i \times (r_E - p_i)$ per unit joint speed. That vector is column $i$ of $J_P$ (T2.1).
+- **Rotation derivative:** $\dot C_{IB} = [\omega]_\times C_{IB}$, and the rotation by angle $\theta$ about unit axis $u$ is $\exp(\theta [u]_\times) = I + \sin\theta\,[u]_\times + (1 - \cos\theta)\,[u]_\times^2$ (Rodrigues, T1.1, T1.3).
+- **Torque and moment:** $\tau = r \times F$; in the Newton–Euler equations the term $\omega \times I\omega$ is a cross product too.
+- **Geometry checks:** collision distances between capsules (links) are point–line and line–line distances, which you build in L4.
+
+### Common mistakes
+
+1. **Transposed skew matrix.** $[a]_\times^\top b = b \times a = -a \times b$. Always check one column: $[a]_\times e_1$ must equal $a \times e_1 = (0, a_3, -a_2)$.
+2. **Order of the cross product.** $a \times b = -\,b \times a$. In $v = \omega \times r$ swapping the factors reverses the velocity.
+3. **Angle with `arccos`.** $\arccos(a\cdot b / (\lVert a\rVert\lVert b\rVert))$ loses about half the digits near $0$ and $\pi$, and the argument can exceed 1 by rounding and return `nan`. Use `atan2(|a × b|, a · b)`.
+4. **Expecting $[a]_\times$ to be invertible.** It never is: its null space is the line spanned by $a$.
+5. **Associativity.** $(a \times b) \times c \neq a \times (b \times c)$ in general: $(e_1 \times e_1) \times e_2 = 0$ but $e_1 \times (e_1 \times e_2) = -e_2$.
+
+## Worked example
+
+Take $a = (1, 2, 2)$ and $b = (2, 0, 1)$ (task L1).
+
+1. **Dot product:** $a \cdot b = 1\cdot 2 + 2 \cdot 0 + 2 \cdot 1 = 4$.
+2. **Norms:** $\lVert a \rVert = \sqrt{1 + 4 + 4} = 3$, $\lVert b \rVert = \sqrt{4 + 0 + 1} = \sqrt 5 \approx 2.236$.
+3. **Cross product, component by component:**
+   - $x$: $a_2 b_3 - a_3 b_2 = 2 \cdot 1 - 2 \cdot 0 = 2$
+   - $y$: $a_3 b_1 - a_1 b_3 = 2 \cdot 2 - 1 \cdot 1 = 3$
+   - $z$: $a_1 b_2 - a_2 b_1 = 1 \cdot 0 - 2 \cdot 2 = -4$
+
+   so $a \times b = (2, 3, -4)$. Check perpendicularity: $(2, 3, -4)\cdot(1, 2, 2) = 2 + 6 - 8 = 0$ and $(2, 3, -4) \cdot (2, 0, 1) = 4 + 0 - 4 = 0$.
+4. **Same result with the skew matrix:**
+   $$[a]_\times b = \begin{bmatrix} 0 & -2 & 2 \\ 2 & 0 & -1 \\ -2 & 1 & 0 \end{bmatrix}\begin{bmatrix} 2 \\ 0 \\ 1\end{bmatrix} = \begin{bmatrix} 0 + 0 + 2 \\ 4 + 0 - 1 \\ -4 + 0 + 0 \end{bmatrix} = \begin{bmatrix} 2 \\ 3 \\ -4 \end{bmatrix}.$$
+5. **Angle, robustly:** $\lVert a\times b\rVert = \sqrt{4 + 9 + 16} = \sqrt{29} \approx 5.385$, so $\theta = \operatorname{atan2}(5.385, 4) \approx 0.932$ rad $\approx 53.4^\circ$. Check: $\cos\theta = 4/(3\sqrt5) \approx 0.596$ and $\sin\theta = \sqrt{29}/(3\sqrt5) \approx 0.803$, and $0.596^2 + 0.803^2 = 1$.
+6. **Area and projection:** the parallelogram spanned by $a$ and $b$ has area $\sqrt{29} \approx 5.39$; the projection of $a$ onto $b$ is $\frac{4}{5}\,(2, 0, 1) = (1.6, 0, 0.8)$.
+7. **Identity check:** $[a]_\times^2 = a a^\top - 9 I$. Its diagonal is $(1 - 9, 4 - 9, 4 - 9) = (-8, -5, -5)$, and the trace $-18 = -2\lVert a\rVert^2$, as the identity predicts.

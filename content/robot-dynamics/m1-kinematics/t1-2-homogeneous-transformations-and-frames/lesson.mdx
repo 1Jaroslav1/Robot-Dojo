@@ -1,0 +1,31 @@
+## Why it matters
+
+A Franka arm picking a part needs the part's pose from a camera, the camera's pose on the flange, and the flange pose from the joint angles, all chained into one frame. ANYmal does the same to place a foothold seen by its depth sensors into the world map. Homogeneous transforms are the bookkeeping that makes those chains correct.
+
+## Concept
+
+A rigid-body pose combines a rotation and a translation. The transform from frame B to frame A is
+
+$$T_{AB} = \begin{bmatrix} C_{AB} & {}_A r_{AB} \\ 0 & 1 \end{bmatrix},$$
+
+where ${}_A r_{AB}$ is the position of B's origin relative to A's origin, written in A coordinates. A point written in B is moved into A with
+
+$${}_A p = C_{AB}\,{}_B p + {}_A r_{AB}, \qquad \begin{bmatrix} {}_A p \\ 1 \end{bmatrix} = T_{AB} \begin{bmatrix} {}_B p \\ 1 \end{bmatrix}.$$
+
+**Composition.** Frame names cancel like fractions: $T_{AC} = T_{AB}\,T_{BC}$. If the inner names do not match, the product is wrong.
+
+**Inverse.** Because $C^{-1} = C^\top$, the inverse never needs a numeric matrix inversion:
+
+$$T_{AB}^{-1} = T_{BA} = \begin{bmatrix} C_{AB}^\top & -C_{AB}^\top\,{}_A r_{AB} \\ 0 & 1 \end{bmatrix}.$$
+
+**Active vs passive.** The same matrix can be read two ways: as *moving a point* inside one frame (active) or as *re-expressing* a fixed point in another frame (passive). This course reads $T_{AB}$ passively: it changes the frame a point is written in. Keep the subscripts and the reading stays unambiguous.
+
+## Worked example
+
+A camera frame K sits on a tool frame E. Given $T_{EK}$ with $C_{EK} = R_z(90^\circ)$ and ${}_E r_{EK} = (0.1, 0, 0.05)$ m, and a point ${}_K p = (0.2, 0, 0.3)$ m, find the point in the tool frame and then go back.
+
+1. **Rotate.** $R_z(90^\circ)\,(0.2, 0, 0.3) = (0, 0.2, 0.3)$, because x turns onto y.
+2. **Translate.** ${}_E p = (0, 0.2, 0.3) + (0.1, 0, 0.05) = (0.1, 0.2, 0.35)$.
+3. **Invert.** $C_{EK}^\top = R_z(-90^\circ)$ and $-C_{EK}^\top\,{}_E r_{EK} = -R_z(-90^\circ)(0.1, 0, 0.05) = -(0, -0.1, 0.05) = (0, 0.1, -0.05)$.
+4. **Check the round trip.** ${}_K p = R_z(-90^\circ)(0.1, 0.2, 0.35) + (0, 0.1, -0.05) = (0.2, -0.1, 0.35) + (0, 0.1, -0.05) = (0.2, 0, 0.3)$. The point comes back unchanged.
+5. **Chain.** If the tool is at $T_{IE}$ in the world, the camera's world pose is $T_{IK} = T_{IE}\,T_{EK}$: the inner E cancels.

@@ -1,0 +1,12 @@
+# L1: Macierz mas ramienia 2R jako suma jakobianów
+
+Użyj tego samego ramienia 2R co w T3.2 (płaszczyzna pionowa, nieważkie człony, masa punktowa `m1` w łokciu i `m2` na końcówce, $q_1$ mierzone od osi x, $q_2$ względne). Masy punktowe nie mają bezwładności obrotowej, więc suma z rzutowanych równań Newtona–Eulera upraszcza się do
+
+$$M(q) = J_1^\top m_1 J_1 + J_2^\top m_2 J_2,$$
+
+gdzie $J_i$ to jakobian położenia masy $i$ o wymiarze 2×2. Zaimplementuj:
+
+- `link_jacobians_2r(q, l1, l2)`: zwraca `(J1, J2)`. Masa 1 nie porusza się wraz z przegubem 2, więc druga kolumna `J1` jest zerowa.
+- `M_jacobian_sum(q, m1, m2, l1, l2)`: macierz mas 2×2 obliczona z tej sumy.
+
+Testy ukryte sprawdzają, czy Twój wynik jest równy, element po elemencie, macierzy z formalizmu Lagrange'a z T3.2.

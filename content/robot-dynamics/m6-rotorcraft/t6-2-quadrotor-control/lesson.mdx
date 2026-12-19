@@ -1,0 +1,41 @@
+## Why it matters
+
+The flight controller in every consumer drone, from a DJI Mini to a PX4 or Betaflight racing quad, is a cascade of simple loops running hundreds of times per second. When a drone has to hold a position over a windy rooftop, or a racing quad must thread a sequence of gates at speed, the same three ideas carry the load: tilt to accelerate, keep the attitude loop much faster than the position loop, and plan trajectories the motors can actually fly. Research platforms such as the ETH and UZH racing drones push those ideas to geometric control and minimum-snap planning.
+
+## Concept
+
+**Hover linearisation.** In the $x$–$z$ plane with pitch $\theta$ and thrust $T$:
+
+$$
+\ddot x = \frac{T}{m}\sin\theta,\qquad \ddot z = \frac{T}{m}\cos\theta - g,\qquad \ddot\theta = \frac{\tau}{J}.
+$$
+
+At hover $T = mg$, $\theta = 0$. To first order $\ddot x = g\,\theta$, $\ddot z = \delta T/m$ and $\ddot\theta = \tau/J$. The horizontal position is the end of a chain of four integrators from torque: torque → pitch rate → pitch → horizontal acceleration. That chain is why you cannot command horizontal motion directly.
+
+**Cascaded control.** Split the chain:
+
+1. Outer position loop (slow, about 1 to 3 Hz): $a_\text{des} = k_p e_p + k_i\!\int e_p + k_d(\dot p_\text{ref} - \dot p)$.
+2. Conversion: thrust direction $b_3 = (a_\text{des} + g e_z)/\lVert a_\text{des} + g e_z\rVert$, magnitude $T = m\,(a_\text{des} + g e_z)\cdot R e_z$. Near hover this is just $\theta_d = a_x/g$.
+3. Inner attitude loop (fast, 5 to 10 times the outer bandwidth): torque from the attitude error and the body rate.
+
+The integral term is what rejects a steady wind: a constant drag force needs a constant tilt, which a pure PD loop only produces with a steady position error.
+
+**Geometric control on SO(3).** Euler angles are singular at 90° pitch, and small-angle loops misbehave far from hover. The controller of Lee, Leok and McClamroch uses the rotation matrix directly:
+
+$$
+e_R = \tfrac12\,(R_d^\top R - R^\top R_d)^\vee,\qquad
+\tau = -k_R e_R - k_\Omega(\omega - \omega_d) + \omega\times J\omega .
+$$
+
+It is almost globally stable: it recovers from any attitude except exactly upside down, so it handles flips and recoveries that would break an Euler-angle cascade.
+
+**Differential flatness.** Position $p(t)$ and yaw $\psi(t)$ determine everything else: the thrust is $m\lVert\ddot p + g e_z\rVert$, the attitude follows from the thrust direction and yaw, body rates from the jerk $p^{(3)}$ and torques from the snap $p^{(4)}$. A trajectory with small snap therefore needs small, smooth torques. Minimum-snap planning finds the piecewise degree-7 polynomial through the waypoints that minimises $\int \lVert p^{(4)}\rVert^2 dt$, a linear problem once segment times are fixed.
+
+## Worked example
+
+A 1 kg drone hovers at $x = 0$ and is asked to move to $x = 1$ m. Outer gains $k_p = 4$ s⁻², $k_d = 4$ s⁻¹ (critically damped, natural frequency 2 rad/s).
+
+1. First instant: $a_x = 4\cdot 1 = 4$ m/s². Desired pitch $\theta_d = \operatorname{atan2}(4, 9.81) = 0.387$ rad (22°). The small-angle formula $a_x/g$ gives 0.408 rad, already about 5% off at this size.
+2. Thrust: $T = m\sqrt{4^2 + 9.81^2} = 10.59$ N, so each rotor carries 2.65 N instead of 2.45 N. The thrust must grow, or the drone sinks while it tilts.
+3. Inner loop: with $J = 0.01$ kg·m² and attitude gains $k_{p,\theta} = 400$ s⁻², $k_{d,\theta} = 40$ s⁻¹ (20 rad/s, ten times the outer loop), the initial torque is $\tau = J\,k_{p,\theta}\,\theta_d = 0.01\cdot400\cdot0.387 = 1.55$ N·m. That is too much for the motors. A real controller saturates it, which is one more reason to keep position gains modest or to use a smooth reference.
+4. Wind: a steady 3 m/s headwind with drag coefficient 0.3 N·s/m pushes with 0.9 N. Without an integral term the drone settles $0.9/(m k_p) = 0.225$ m downwind. With $k_i > 0$ that offset is integrated away, and the drone holds a steady tilt of $\operatorname{atan}(0.9/9.81) = 5.2°$ into the wind.

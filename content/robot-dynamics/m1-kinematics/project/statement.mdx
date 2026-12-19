@@ -1,0 +1,39 @@
+# Project 1: Kinematic model of a 6-DoF arm
+
+Build a small forward-kinematics library, `rd.kinematics`, that works for any 6-DoF arm of revolute joints described by a link table, and use it to draw every frame of the arm.
+
+## The link table
+
+A link table is a list of six rows `(a, alpha, d, theta_offset)` in the **classic DH** convention (metres and radians). Joint i turns about the z axis of frame i−1, and its DH angle is `θ_i = q_i + theta_offset_i`. The arm you will be graded on, "Dojo-6", is:
+
+| joint | a | α | d | offset |
+|---|---|---|---|---|
+| 1 | 0 | π/2 | 0.30 | 0 |
+| 2 | 0.40 | 0 | 0 | π/2 |
+| 3 | 0.05 | π/2 | 0 | 0 |
+| 4 | 0 | −π/2 | 0.35 | 0 |
+| 5 | 0 | π/2 | 0 | 0 |
+| 6 | 0 | 0 | 0.08 | 0 |
+
+It has a shoulder offset, an elbow offset and a spherical wrist. Your code must not hard-code it: the tests also run a UR5-like table and random tables.
+
+## What to implement
+
+Split the work over the two starter files (they run together, in order):
+
+- `starter_1_dh.py`
+  - `dh_transform(a, alpha, d, theta)`: `Rot_z(θ) · Trans_z(d) · Trans_x(a) · Rot_x(α)`.
+- `starter_2_kinematics.py`
+  - `fk_all(table, q)`: a list of 7 transforms `[T_00, T_01, …, T_06]`, all expressed in the base frame 0 (`T_00` is the identity). These are the frames the viewer draws.
+  - `fk(table, q)`: the end-effector pose `T_06`.
+  - `rotation_error(C, C_ref)`: the angle in radians of the relative rotation `C_refᵀ·C`. Use `atan2(‖v‖, trace − 1)` with `v` the vee of `R − Rᵀ`, not `arccos`: `arccos` loses precision near zero, and the grader measures errors around 1e-7.
+  - `pose_error(T, T_ref)`: the pair `(position error in m, rotation error in rad)`.
+
+## How it is graded
+
+The hidden tests compute reference poses with an independent method (the product of exponentials, built from the arm's home pose) and compare:
+
+- **pc1:** the end-effector pose on 20 random configurations of Dojo-6, with position error below 1e-6 m and rotation error below 1e-6 rad. The same is checked for a UR5-like arm and for a random table.
+- **pc2:** every intermediate frame `T_0i` from `fk_all`, so the frames render where they should. The frame origins of one configuration are sent to the viewer.
+
+`rotation_error` and `pose_error` are checked on known small and large angles.

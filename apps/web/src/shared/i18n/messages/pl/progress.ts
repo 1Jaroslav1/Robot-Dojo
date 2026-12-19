@@ -1,0 +1,60 @@
+import type en from "../en/progress";
+import type { Translation } from "../../types";
+
+/** Polish strings for namespace "progress". Must have every key of the English file (checked by a unit test). */
+const messages: Translation<typeof en> = {
+  title: "Twoje postępy",
+  storedLocally: "Zapisywane wyłącznie w tej przeglądarce.",
+  loading: "Wczytywanie postępów…",
+  beltsHeading: "{subject}: pasy",
+  belts: { white: "Biały", yellow: "Żółty", orange: "Pomarańczowy", green: "Zielony", blue: "Niebieski", brown: "Brązowy", black: "Czarny" },
+  currentBelt: "Obecny pas: {belt}",
+  requirements: { diagnostic: "Zaliczony test diagnostyczny", modules: "Ukończone: {list}", final: "Egzamin końcowy + wszystkie L4" },
+  earned: "zdobyty",
+  notEarned: "jeszcze niezdobyty",
+  badgesHeading: "Odznaki",
+  badges: {
+    "first-task": { title: "Pierwszy zielony test", description: "Zalicz dowolne zadanie" },
+    diagnostic: { title: "Gotowy do startu", description: "Zalicz test diagnostyczny" },
+    foundations: { title: "Podstawy", description: "Zalicz test modułu 0" },
+    "mastery-5": { title: "Pięć opanowanych", description: "Opanuj {count} tematów (zaliczone L3)" },
+    module: { title: "Moduł {number} ukończony", description: "{title}" },
+    "black-belt-l4": { title: "Czarny pas: wszystkie L4", description: "Zalicz każde zadanie {levels} (eksperckie)" },
+    "subject-done": { title: "{subject} – ukończono", description: "Wszystkie moduły ukończone i egzamin końcowy zaliczony" },
+  },
+  modulesHeading: "Moduły",
+  diagnosticLabel: "Test diagnostyczny:",
+  foundationsLabel: "Test modułu 0:",
+  finalExam: "Egzamin końcowy",
+  table: { module: "Moduł", topics: "Ukończone tematy", project: "Projekt", test: "Test (najlepszy)", status: "Status" },
+  moduleTopicsDone: "Ukończone tematy modułu {number}",
+  subjectTopicsDone: "{subject}: ukończone tematy",
+  best: "najlepszy {percent}",
+  status: {
+    done: "ukończony",
+    mastered: "opanowany",
+    inProgress: "w toku",
+    moduleDone: "moduł ukończony",
+    passed: "zaliczony",
+    attempted: "podjęty",
+    open: "otwarty",
+    notPassedYet: "jeszcze niezaliczony",
+  },
+  review: {
+    heading: "Powtórki w odstępach",
+    intro: "Pytania z błędną odpowiedzią wracają po {days} dniach. Dobra odpowiedź przesuwa pytanie do kolejnego odstępu.",
+    of: "Powtórka {n} z {total}",
+    next: "Dalej",
+    done: "Powtórka zakończona.",
+    close: "Zamknij",
+    status: "Do powtórki teraz: {due} · zaplanowane: {count}",
+    now: "Powtórz teraz",
+  },
+  reset: {
+    button: "Wyzeruj postępy…",
+    confirm: "Usunąć wszystkie postępy zapisane w tej przeglądarce? Tej operacji nie można cofnąć.",
+    delete: "Usuń postępy",
+    cancel: "Anuluj",
+  },
+};
+export default messages;

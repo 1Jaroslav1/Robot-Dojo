@@ -1,0 +1,13 @@
+# L1: 2R Jacobian at a configuration
+
+A planar 2R arm has links $l_1, l_2$. Its end-effector position is
+
+$$
+x = l_1 \cos q_1 + l_2 \cos(q_1 + q_2), \qquad y = l_1 \sin q_1 + l_2 \sin(q_1 + q_2).
+$$
+
+1. Derive the $2 \times 2$ position Jacobian $J = \partial(x, y)/\partial(q_1, q_2)$ by hand.
+2. Implement `jacobian_2r(q, l1=1.0, l2=1.0)` that returns it as a numpy array of shape `(2, 2)`.
+3. Set `J_GIVEN` to your Jacobian for $q = (0, 90°)$, $l_1 = l_2 = 1$.
+
+Write the formula out yourself; the tests compare it with finite differences at random configurations and link lengths.

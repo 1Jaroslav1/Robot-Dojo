@@ -1,0 +1,34 @@
+Zbuduj klasyczny regulator kaskadowy: zewnętrzna pętla położenia decyduje, w którą stronę się przechylić i jak mocno pchać, a znacznie szybsza wewnętrzna pętla orientacji sprawia, że korpus podąża za tym przechyleniem. Regulator musi utrzymywać punkty pośrednie przy porywistym wietrze.
+
+### Model
+
+Płaski kwadrokopter $x$–$z$ z L1 ($m = 1$ kg, moment bezwładności względem osi pochylenia $J = 0.01$ kg·m², $g = 9.81$) z oporem liniowym względem prędkości względem powietrza:
+
+$$
+\ddot x = \tfrac{T}{m}\sin\theta - \tfrac{c_d}{m}(\dot x - w_x),\qquad
+\ddot z = \tfrac{T}{m}\cos\theta - g - \tfrac{c_d}{m}(\dot z - w_z),\qquad
+\ddot\theta = \tau/J
+$$
+
+gdzie $c_d = 0.3$ N·s/m. Symulator testowy obcina $T$ do $[0, 2.5\,mg]$ i $|\tau|$ do 1 N·m oraz działa z krokiem $\Delta t = 5$ ms. Wiatr to suma sinusoid z ustalonym ziarnem losowania (seed), której prędkość nigdy nie przekracza 3 m/s.
+
+Proponowana struktura:
+
+1. Zewnętrzny regulator PID dla każdej osi: $a = k_p e + k_i \int e - k_d \dot p$. Ogranicz integrator (anti-windup).
+2. Zadane pochylenie i ciąg: $\theta_d = \operatorname{atan2}(a_x, g + a_z)$, $T = m\,\lVert (a_x, g + a_z) \rVert$. W pobliżu zawisu to $\theta_d \approx a_x/g$, odwrotność zależności $\ddot x = g\theta$ z L1.
+3. Wewnętrzny regulator PD: $\tau = J\,(k_{p,\theta}(\theta_d - \theta) - k_{d,\theta}\dot\theta)$, około 5–10 razy szybszy od pętli zewnętrznej.
+
+### Twoja funkcja
+
+```python
+class CascadedPID:
+    def __init__(self, m, J, g=9.81): ...
+    def control(self, state, target, dt):
+        """state = (x, z, theta, xd, zd, thetad); target = (x_ref, z_ref). Returns (T, tau)."""
+```
+
+### Co sprawdzają testy
+
+- W punkcie docelowym i w spoczynku wyjściem jest $T = mg$, $\tau = 0$; cel z przodu powoduje pochylenie drona do przodu.
+- Przy stałym wietrze 3 m/s uchyb ustalony jest mniejszy niż 2 cm (wymaga to członu całkującego).
+- Cztery punkty pośrednie utrzymywane po 4 s każdy w porywach do 3 m/s: uchyb w ostatniej sekundzie w każdym punkcie pozostaje mniejszy niż 10 cm (kryterium akceptacji T6.2). Trajektoria jest zwracana jako dane do wykresu.

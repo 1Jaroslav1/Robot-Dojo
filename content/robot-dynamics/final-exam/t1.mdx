@@ -1,0 +1,29 @@
+A robot you have not met before: a spherical-style **RRP** arm. Write its forward kinematics and its geometric Jacobian from the description alone.
+
+### Model
+
+All quantities are in the world frame $I$ (z up). The arm has a base yaw joint $q_1$, a shoulder pitch joint $q_2$ and a telescopic (prismatic) joint $q_3$. The shoulder sits at height $H = 0.5$ m on the base axis. The outer link has length $L_0 + q_3$ with $L_0 = 0.3$ m, and the tool tip is offset by $E = 0.1$ m along the negative local $z$ axis of the last link:
+
+$$
+T_{IE}(q) = \mathrm{Trans}(0, 0, H)\,\mathrm{Rot}_z(q_1)\,\mathrm{Rot}_y(q_2)\,\mathrm{Trans}(L_0 + q_3, 0, -E).
+$$
+
+So $C_{IE} = R_z(q_1) R_y(q_2)$. Note that a positive $q_2$ tips the arm downwards (a rotation about $+y$ takes $+x$ towards $-z$).
+
+### Your function
+
+```python
+def fk(q):        # q = (q1, q2, q3) -> 4x4 numpy array T_IE
+    ...
+
+def jacobian(q):  # -> 6x3 numpy array, J = [J_P; J_R] (linear rows first)
+    ...
+```
+
+Build the Jacobian column by column: a revolute joint with world axis $n_i$ through point $r_i$ gives $\begin{bmatrix} n_i \times (r_E - r_i) \\ n_i \end{bmatrix}$, a prismatic joint along $n_i$ gives $\begin{bmatrix} n_i \\ 0 \end{bmatrix}$.
+
+### What the tests check
+
+- $T_{IE}$ at the home pose, at a few special poses and at random configurations; $C_{IE}$ is a proper rotation.
+- Every column of $J_P$ equals the finite-difference derivative of the tip position, and every column of $J_R$ equals the angular velocity extracted from $\dot C C^\mathsf{T}$.
+- The stacking order is linear first, and the prismatic column has no angular part.

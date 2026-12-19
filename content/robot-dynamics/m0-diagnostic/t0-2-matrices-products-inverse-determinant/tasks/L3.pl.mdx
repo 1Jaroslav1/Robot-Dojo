@@ -1,0 +1,14 @@
+# L3: Eliminacja Gaussa–Jordana z częściowym wyborem elementu głównego
+
+Zaimplementuj `gauss_jordan(A)` dla dowolnej macierzy kwadratowej: eliminuj na macierzy rozszerzonej $[A \mid I]$; w kolumnie $k$ zamień w górę wiersz o największej wartości $|$elementu$|$ na przekątnej lub pod nią (**częściowy wybór elementu głównego**, partial pivoting), podziel wiersz główny przez element główny i wyzeruj kolumnę we **wszystkich** pozostałych wierszach. Zwróć `(det, inv)`, gdzie `det` to iloczyn elementów głównych ze zmianą znaku przy każdej zamianie wierszy. Jeśli element główny spełnia $|p| \le n\,\varepsilon\,\max|A_{ij}|$ ($\varepsilon$ = `np.finfo(float).eps`), zwróć `(0.0, None)`. `np.linalg.inv`, `det` i `solve` są zablokowane.
+
+Następnie pokaż, co robi **współczynnik uwarunkowania**, na macierzy Hilberta $H_{ij} = 1/(i + j + 1)$ (indeksy od 0), której dokładna odwrotność ma elementy całkowite (indeksy od 1):
+
+$$(H^{-1})_{ij} = (-1)^{i+j}(i+j-1)\binom{n+i-1}{n-j}\binom{n+j-1}{n-i}\binom{i+j-2}{i-1}^2 .$$
+
+- `hilbert(n)`, `hilbert_inverse_exact(n)` (użyj `math.comb` na liczbach całkowitych Pythona, a potem przekonwertuj).
+- `hilbert_study(ns)` → lista `(n, kappa, rel_err)`, gdzie `kappa = np.linalg.cond(H)`, a `rel_err` $= \lVert X - H^{-1}\rVert_F / \lVert H^{-1}\rVert_F$ dla twojej odwrotności $X$.
+
+Spodziewaj się, że błąd rośnie mniej więcej jak $\kappa\,\varepsilon$: bardzo mały dla $n = 4$ ($\kappa \approx 1{,}6\cdot10^4$), bezużyteczny wynik dla $n = 12$ ($\kappa \approx 1{,}7\cdot10^{16}$).
+
+**Co jest testowane:** 30 losowych macierzy od $1\times1$ do $12\times12$ porównanych z numpy przy zablokowanym `np.linalg`; macierz $[[10^{-20}, 1],[1, 1]]$, która bez wyboru elementu głównego daje śmieci, i macierz z zerowymi elementami na początku; znaki wyznacznika dla permutacji nieparzystej i parzystej; `(0.0, None)` dla czterech macierzy osobliwych (w tym jednej przeskalowanej o $10^{-30}$), ale nie dla $10^{-30} I$; dokładna odwrotność macierzy Hilberta (liczby całkowite, symetria, $(H_4^{-1})_{44} = 2800$); badanie: poprawne $\kappa$, `rel_err` zgodne z twoim własnym `gauss_jordan`, $\le 10^3\kappa\varepsilon$, rosnące z $n$, $< 10^{-11}$ dla $n = 4$ i $> 10^{-4}$ dla $n = 12$.

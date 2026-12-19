@@ -1,0 +1,206 @@
+{
+  "id": "rd.m3.t3-1",
+  "code": "T3.1",
+  "slug": "rigid-body-dynamics-basics",
+  "file_slug": "t3-1-rigid-body-dynamics-basics",
+  "module_id": "rd.m3",
+  "order": 1,
+  "title": "Rigid-body dynamics basics",
+  "minutes": 215,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "mass, centre of mass, inertia tensor and the parallel-axis theorem.",
+    "Linear and angular momentum, Newton–Euler for a single body, and the gyroscopic term ω × Iω."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can compute the inertia tensor of a box, cylinder and rod, and move it to another frame with I_A = C·I_B·Cᵀ plus a parallel-axis shift.",
+      "verified_by": [
+        "task:rd.m3.t3-1.L1",
+        "task:rd.m3.t3-1.L2",
+        "quiz:rd.m3.t3-1.q1",
+        "quiz:rd.m3.t3-1.q3"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "dynamics-lab",
+    "params": {
+      "mode": "free-body",
+      "body": "t-handle"
+    },
+    "description": "a free-floating rigid body (a \"T-handle\") that shows the intermediate-axis (Dzhanibekov) effect."
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m3.t3-1.q1",
+        "prompt": "A thin uniform rod has mass 3 kg and length 2 m. What is its moment of inertia about an axis through one end, perpendicular to the rod?",
+        "explanation": "I = mL²/3 = 3·4/3 = 4 kg·m².",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 4,
+        "tolerance": 0.001,
+        "unit": "kg·m²"
+      },
+      {
+        "id": "rd.m3.t3-1.q2",
+        "prompt": "A solid cylinder has mass 2 kg and radius 0.1 m. What is its moment of inertia about its own symmetry axis?",
+        "explanation": "I = mr²/2 = 2·0.01/2 = 0.01 kg·m².",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 0.01,
+        "tolerance": 0.00001,
+        "unit": "kg·m²"
+      },
+      {
+        "id": "rd.m3.t3-1.q3",
+        "prompt": "A body of mass 2 kg has I_zz = 0.05 kg·m² about its COM. The COM sits at r = (0.1, 0.2, 0) m from a point P. What is I_zz about P?",
+        "explanation": "Parallel axis: I_zz,P = I_zz + m(r_x² + r_y²) = 0.05 + 2·(0.01 + 0.04) = 0.15 kg·m².",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 0.15,
+        "tolerance": 0.0001,
+        "unit": "kg·m²"
+      },
+      {
+        "id": "rd.m3.t3-1.q4",
+        "prompt": "A free body with distinct principal moments I1 < I2 < I3 spins with no torque. Spin about which axis is unstable?",
+        "explanation": "The intermediate-axis (Dzhanibekov) effect: small perturbations grow exponentially only about I2, which produces the T-handle flip.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "The axis of the largest moment (I3)",
+          "The axis of the intermediate moment (I2)",
+          "The axis of the smallest moment (I1)",
+          "None: with no torque every spin is stable"
+        ],
+        "answer": [
+          1
+        ]
+      },
+      {
+        "id": "rd.m3.t3-1.q5",
+        "prompt": "Rotating an inertia tensor to another frame (I_A = C·I_B·Cᵀ) changes its trace.",
+        "explanation": "A similarity transform with a rotation keeps the eigenvalues, so the trace (their sum) does not change.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "truefalse",
+        "answer": false
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m3.t3-1.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Inertia of a rod about its end",
+      "statement": "Compute the inertia of a rod about its end.",
+      "reference_answer": "mL²/3",
+      "reference_value": 0.24,
+      "hints": [
+        "Integrate r² dm along the rod with dm = (m/L) dr from 0 to L.",
+        "For the box, each diagonal entry uses the two side lengths perpendicular to that axis.",
+        "A solid cylinder about its axis is a stack of discs: I_z = m r²/2. The two side entries are m(3r² + h²)/12."
+      ],
+      "files": {
+        "statement_mdx": "t3-1-rigid-body-dynamics-basics/tasks/L1.mdx",
+        "starter": "t3-1-rigid-body-dynamics-basics/tasks/L1_starter.py",
+        "tests_visible": "t3-1-rigid-body-dynamics-basics/tasks/L1_tests_visible.py",
+        "tests_hidden": "t3-1-rigid-body-dynamics-basics/tasks/L1_tests_hidden.py",
+        "solution": "t3-1-rigid-body-dynamics-basics/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m3.t3-1.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Inertia rotation and shift",
+      "statement": "Implement inertia transforms (rotation and shift).",
+      "hints": [
+        "Rotation: C @ I @ C.T. The trace and eigenvalues must not change.",
+        "Parallel axis in matrix form: I + m * (r @ r * np.eye(3) - np.outer(r, r)).",
+        "In inertia_about_point, rotate first so that r_A and the rotated inertia are in the same frame."
+      ],
+      "files": {
+        "statement_mdx": "t3-1-rigid-body-dynamics-basics/tasks/L2.mdx",
+        "starter": "t3-1-rigid-body-dynamics-basics/tasks/L2_starter.py",
+        "tests_visible": "t3-1-rigid-body-dynamics-basics/tasks/L2_tests_visible.py",
+        "tests_hidden": "t3-1-rigid-body-dynamics-basics/tasks/L2_tests_hidden.py",
+        "solution": "t3-1-rigid-body-dynamics-basics/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m3.t3-1.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "T-handle flip simulation",
+      "statement": "Simulate torque-free motion of a T-handle and reproduce the flip.",
+      "hints": [
+        "Euler's equations in the body frame: w_dot = -(w × (I*w)) / I with I the vector of principal moments.",
+        "Use RK4: explicit Euler drifts too much to keep energy within 1e-4.",
+        "The flip needs a small perturbation: start with w0 = (0.02, 6, 0.02) and look at omega_2 over about 5 s."
+      ],
+      "files": {
+        "statement_mdx": "t3-1-rigid-body-dynamics-basics/tasks/L3.mdx",
+        "starter": "t3-1-rigid-body-dynamics-basics/tasks/L3_starter.py",
+        "tests_visible": "t3-1-rigid-body-dynamics-basics/tasks/L3_tests_visible.py",
+        "tests_hidden": "t3-1-rigid-body-dynamics-basics/tasks/L3_tests_hidden.py",
+        "solution": "t3-1-rigid-body-dynamics-basics/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m3.t3-1.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Momentum and energy conservation check",
+      "statement": "Verify conservation of angular momentum and energy numerically. Explain the drift seen with each integrator.",
+      "hints": [
+        "Expand E(w + h f) = E + h wᵀIf + (h²/2) fᵀIf and show wᵀIf = 0 for f = I⁻¹(−w × Iw).",
+        "Each Euler step adds a positive O(h²) amount; over a fixed time that is O(h). Halving dt halves the drift.",
+        "RK4 has local error O(h⁵), so its drift is tiny and has no fixed sign."
+      ],
+      "files": {
+        "statement_mdx": "t3-1-rigid-body-dynamics-basics/tasks/L4.mdx",
+        "starter": "t3-1-rigid-body-dynamics-basics/tasks/L4_starter.py",
+        "tests_visible": "t3-1-rigid-body-dynamics-basics/tasks/L4_tests_visible.py",
+        "tests_hidden": "t3-1-rigid-body-dynamics-basics/tasks/L4_tests_hidden.py",
+        "solution": "t3-1-rigid-body-dynamics-basics/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Featherstone, Rigid Body Dynamics Algorithms (RNEA, CRBA, ABA)",
+      "url": "https://link.springer.com/book/10.1007/978-1-4899-7560-7"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈18 h / 5 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

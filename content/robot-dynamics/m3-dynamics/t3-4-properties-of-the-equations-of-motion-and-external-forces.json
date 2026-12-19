@@ -1,0 +1,219 @@
+{
+  "id": "rd.m3.t3-4",
+  "code": "T3.4",
+  "slug": "properties-of-the-equations-of-motion-and-external-forces",
+  "file_slug": "t3-4-properties-of-the-equations-of-motion-and-external-forces",
+  "module_id": "rd.m3",
+  "order": 4,
+  "title": "Properties of the equations of motion and external forces",
+  "minutes": 215,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "M is symmetric positive definite, Ṁ − 2C is skew-symmetric, energy balance, the effect of external wrenches via Jᵀ F, and contacts as constraints."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can verify all properties numerically.",
+      "verified_by": [
+        "task:rd.m3.t3-4.L2",
+        "task:rd.m3.t3-4.L3",
+        "quiz:rd.m3.t3-4.q2"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can compute the joint torques needed to hold a load at the end-effector: τ = g(q) − Jᵀ F.",
+      "verified_by": [
+        "task:rd.m3.t3-4.L1",
+        "quiz:rd.m3.t3-4.q1"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m3.t3-4.q1",
+        "prompt": "2R arm, l1 = l2 = 1 m, point masses m1 = m2 = 1 kg, stretched horizontally (q = 0), holding a 1 kg payload at the tip. Enter τ1 and τ2.",
+        "explanation": "g(q) = (29.43, 9.81), J = [[0,0],[2,1]], F_ext = (0, −9.81); τ = g − JᵀF_ext = (49.05, 19.62) N·m.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          49.05,
+          19.62
+        ],
+        "tolerance": 0.01,
+        "unit": "N·m",
+        "answer_labels": [
+          "τ1",
+          "τ2"
+        ]
+      },
+      {
+        "id": "rd.m3.t3-4.q2",
+        "prompt": "N = Ṁ − 2C is built with Christoffel symbols. For any vector z, what is zᵀ N z?",
+        "explanation": "N is skew-symmetric, so its quadratic form is zero for every z.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 0,
+        "tolerance": 1e-9
+      },
+      {
+        "id": "rd.m3.t3-4.q3",
+        "prompt": "Any matrix C with C(q, q̇)q̇ = b(q, q̇) makes Ṁ − 2C skew-symmetric.",
+        "explanation": "Many matrices C reproduce b, but only the Christoffel-symbol choice guarantees skew-symmetry.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "truefalse",
+        "answer": false
+      },
+      {
+        "id": "rd.m3.t3-4.q4",
+        "prompt": "At a configuration, the velocity ellipsoid has a semi-axis of length σ along direction u. What is the force ellipsoid's semi-axis along u?",
+        "explanation": "Both ellipsoids share the left singular vectors of J; velocity radii are σ_i and force radii are 1/σ_i (kinetostatic duality).",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "σ",
+          "1/σ",
+          "σ²",
+          "It points along a different direction"
+        ],
+        "answer": [
+          1
+        ]
+      },
+      {
+        "id": "rd.m3.t3-4.q5",
+        "prompt": "The robot must push on a wall with force F_d (the force the robot applies). At rest, which joint torque does that take? Convention: M q̈ + b + g = τ + Jᵀ F_ext.",
+        "explanation": "The wall pushes back on the robot with F_ext = −F_d, so τ = g − JᵀF_ext = g + JᵀF_d.",
+        "status": "ready",
+        "difficulty": "senior",
+        "type": "mcq",
+        "options": [
+          "τ = g(q) + Jᵀ F_d",
+          "τ = g(q) − Jᵀ F_d",
+          "τ = Jᵀ F_d",
+          "τ = g(q)"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m3.t3-4.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Static torques for a payload",
+      "statement": "Compute the static torques to hold a 1 kg payload with a 2R arm.",
+      "reference_value": [
+        49.05,
+        19.62
+      ],
+      "hints": [
+        "F_ext is the force on the robot: a hanging payload pulls down, F_ext = (0, −m_p g).",
+        "τ = g(q) − Jᵀ F_ext. Check: a payload of m_p at the tip equals an arm with tip mass m2 + m_p.",
+        "With the arm pointing straight up, gravity has no lever arm and every torque is zero."
+      ],
+      "files": {
+        "statement_mdx": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L1.mdx",
+        "starter": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L1_starter.py",
+        "tests_visible": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L1_tests_visible.py",
+        "tests_hidden": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L1_tests_hidden.py",
+        "solution": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m3.t3-4.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Skew-symmetry of Ṁ − 2C",
+      "statement": "Verify numerically that Ṁ − 2C is skew-symmetric.",
+      "hints": [
+        "Only M11 and M12 depend on q2: dM/dq2 = [[−2h, −h], [−h, 0]] with h = m2 l1 l2 sin q2.",
+        "Christoffel: C = [[−h q̇2, −h(q̇1 + q̇2)], [h q̇1, 0]].",
+        "Ṁ = (dM/dq2) q̇2. Check N + Nᵀ = 0 numerically on a few random states."
+      ],
+      "files": {
+        "statement_mdx": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L2.mdx",
+        "starter": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L2_starter.py",
+        "tests_visible": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L2_tests_visible.py",
+        "tests_hidden": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L2_tests_hidden.py",
+        "solution": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m3.t3-4.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Force ellipsoid",
+      "statement": "Compute the force ellipsoid (the duality with the velocity ellipsoid).",
+      "hints": [
+        "np.linalg.svd(J) returns U, s, Vt with s already sorted in descending order.",
+        "The force radii are 1/s; reverse both radii and axes so the radii stay in descending order.",
+        "Self-check: for each force axis, F = r·u must satisfy Fᵀ J Jᵀ F = 1."
+      ],
+      "files": {
+        "statement_mdx": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L3.mdx",
+        "starter": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L3_starter.py",
+        "tests_visible": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L3_tests_visible.py",
+        "tests_hidden": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L3_tests_hidden.py",
+        "solution": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m3.t3-4.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Constrained dynamics with contact",
+      "statement": "Add a contact constraint J_c·q̈ + J̇_c·q̇ = 0. Solve for the contact force (constrained dynamics).",
+      "hints": [
+        "Build K = [[M, −Jcᵀ], [Jc, 0]] with np.block and solve K x = [τ − h; −J̇c q̇].",
+        "λ is the force on the robot; with the sign convention above it enters as +Jcᵀλ.",
+        "For the pinned 2R arm at rest, b = 0 and J̇c q̇ = 0, so h = g(q)."
+      ],
+      "files": {
+        "statement_mdx": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L4.mdx",
+        "starter": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L4_starter.py",
+        "tests_visible": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L4_tests_visible.py",
+        "tests_hidden": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L4_tests_hidden.py",
+        "solution": "t3-4-properties-of-the-equations-of-motion-and-external-forces/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Featherstone, Rigid Body Dynamics Algorithms (RNEA, CRBA, ABA)",
+      "url": "https://link.springer.com/book/10.1007/978-1-4899-7560-7"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈18 h / 5 topics, rounded to 5 min",
+    "no widget: C.4 Dynamics Lab lists no external-force or contact feature, so no lab clearly applies"
+  ]
+}

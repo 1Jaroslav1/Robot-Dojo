@@ -1,0 +1,15 @@
+# L2: Skośna symetria Ṁ − 2C
+
+Zapisz $b(q,\dot q) = C(q,\dot q)\,\dot q$, gdzie $C$ jest zbudowana z symboli Christoffela:
+
+$$C_{ij} = \sum_k \tfrac12\left(\frac{\partial M_{ij}}{\partial q_k} + \frac{\partial M_{ik}}{\partial q_j} - \frac{\partial M_{jk}}{\partial q_i}\right)\dot q_k.$$
+
+Przy takim wyborze $N = \dot M - 2C$ jest skośnie symetryczna, więc $z^\top N z = 0$ dla każdego $z$. Na tej właściwości opiera się sterowanie oparte na pasywności oraz bilans energii $\dot E = \dot q^\top \tau$.
+
+Dla ramienia 2R z masami punktowymi (tego samego co w T3.2) zaimplementuj:
+
+- `C_2r(q, qd, m1, m2, l1, l2)`: macierz Christoffela 2×2.
+- `Mdot_2r(q, qd, m1, m2, l1, l2)`: $\dot M = \sum_k \frac{\partial M}{\partial q_k}\dot q_k$.
+- `skew_residual(q, qd, m1, m2, l1, l2)`: $\max_{ij} |N_{ij} + N_{ji}|$ (powinno wynosić około 0).
+
+Uwaga: wiele macierzy $C$ spełnia $C\dot q = b$, ale tylko macierz zbudowana z symboli Christoffela sprawia, że $N$ jest skośnie symetryczna. Testy ukryte sprawdzają oba warunki.

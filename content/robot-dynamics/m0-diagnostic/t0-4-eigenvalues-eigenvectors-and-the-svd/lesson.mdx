@@ -1,0 +1,71 @@
+## Why it matters
+
+Eigenvalues and singular values are how a matrix tells you its "strong" and "weak" directions. In robotics this is everywhere. The singular values of the Jacobian $J$ are the semi-axes of the **manipulability ellipse**: how fast the end effector can move in each direction. When the smallest one reaches 0 the arm is **singular**, and their ratio, the **condition number**, says how close you are. The eigenvalues of the mass matrix $M(q)$ are positive because kinetic energy is positive, and the eigenvalues of a closed-loop system decide whether a controller is stable. The diagnostic missed exactly this: the singular values of $\operatorname{diag}(-3, 1)$ are $3$ and $1$, not $-3$ and $1$, because singular values measure stretch, which is never negative.
+
+## Concept
+
+### Intuition
+
+Most vectors change direction when a matrix acts on them. An **eigenvector** (wektor własny) is special: $A$ only stretches it, by a factor $\lambda$, the **eigenvalue** (wartość własna). A negative $\lambda$ flips it; a complex pair means the map rotates in some plane and no real direction is kept (a 2D rotation has $\lambda = e^{\pm i\theta}$).
+
+The **SVD** (rozkład według wartości osobliwych) works for *every* matrix, even a rectangular one, and gives the cleanest picture: **every linear map is a rotation, then a stretch along the axes, then another rotation**. Feed in the unit circle (sphere): it comes out as an ellipse (ellipsoid). The lengths of its semi-axes are the **singular values** (wartości osobliwe) $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$; the directions of the semi-axes are the columns of $U$; the input directions that land on them are the columns of $V$.
+
+### Definition
+
+**Eigen-decomposition.** $Av = \lambda v$ with $v \neq 0$. The eigenvalues are the roots of the **characteristic polynomial** (wielomian charakterystyczny) $\det(A - \lambda I) = 0$. For $2\times2$:
+
+$$\lambda^2 - (\operatorname{tr}A)\,\lambda + \det A = 0, \qquad \lambda_1 + \lambda_2 = \operatorname{tr}A,\quad \lambda_1\lambda_2 = \det A .$$
+
+For a **symmetric** matrix ($A = A^\top$) the **spectral theorem** (twierdzenie spektralne) guarantees real eigenvalues and orthonormal eigenvectors: $A = Q\Lambda Q^\top$. For symmetric $2\times2$ $\begin{bmatrix}a&b\\b&d\end{bmatrix}$:
+
+$$\lambda_{1,2} = \frac{a+d}{2} \mp \sqrt{\left(\frac{a-d}{2}\right)^2 + b^2}.$$
+
+**Positive definiteness** (dodatnia określoność): a symmetric $A$ is positive definite when $x^\top A x > 0$ for all $x \neq 0$. Three equivalent tests:
+
+1. all eigenvalues $> 0$;
+2. the **Cholesky factorisation** (rozkład Choleskiego) $A = LL^\top$ exists with positive diagonal;
+3. all **leading principal minors** (wiodące minory główne) $\det A_{1:k,1:k} > 0$ (Sylvester's criterion).
+
+**SVD.** Every real $m\times n$ matrix factors as
+
+$$A = U\Sigma V^\top, \qquad U^\top U = I,\ V^\top V = I,\ \Sigma = \operatorname{diag}(\sigma_1, \dots, \sigma_p),\ \sigma_1 \ge \dots \ge \sigma_p \ge 0,$$
+
+column by column $A v_i = \sigma_i u_i$. The link to eigenvalues: $A^\top A = V\Sigma^2V^\top$, so $\sigma_i = \sqrt{\lambda_i(A^\top A)}$ and the $v_i$ are eigenvectors of $A^\top A$. For a symmetric matrix $\sigma_i = |\lambda_i|$; in general they differ.
+
+From the SVD you can read everything else:
+
+- **rank** = number of non-zero $\sigma_i$ (numerically: $\sigma_i > \text{tol}\cdot\sigma_1$);
+- **2-norm** $\lVert A\rVert_2 = \sigma_1$, **condition number** (współczynnik uwarunkowania) $\kappa(A) = \sigma_1/\sigma_p$;
+- **pseudo-inverse** $A^+ = V\Sigma^+U^\top$ (T0.3);
+- **best low-rank approximation** (Eckart–Young): $A_k = \sum_{i\le k}\sigma_i u_i v_i^\top$ is the closest rank-$k$ matrix, with $\lVert A - A_k\rVert_2 = \sigma_{k+1}$ and $\lVert A - A_k\rVert_F = \sqrt{\sigma_{k+1}^2 + \dots + \sigma_p^2}$.
+
+**Power iteration** (metoda potęgowa): repeat $v \leftarrow Av/\lVert Av\rVert$. The component along the dominant eigenvector grows fastest, by the factor $|\lambda_1/\lambda_2|$ per step; the **Rayleigh quotient** (iloraz Rayleigha) $v^\top A v$ estimates $\lambda_1$.
+
+### In robotics
+
+- **Manipulability ellipse:** $v = J\dot q$ maps the unit ball of joint speeds to an ellipsoid with semi-axes $\sigma_i u_i$. Yoshikawa's manipulability $w = \sqrt{\det JJ^\top} = \prod\sigma_i$ (for square $J$: $|\det J|$) is 0 exactly at singularities (T2.2). The widget on this page shows the ellipse of the 2R arm.
+- **Singularity distance:** $\sigma_{\min}(J)$ and $\kappa(J)$ are the standard measures; damped least squares adds $\lambda^2$ to $\sigma_i^2$ to keep $\sigma_i/(\sigma_i^2 + \lambda^2)$ bounded (T2.3).
+- **Mass and inertia:** $M(q)$ and every inertia tensor are symmetric positive definite; the eigenvectors of an inertia tensor are the principal axes of the body.
+- **Stability:** a linear system $\dot x = Ax$ is stable when all eigenvalues of $A$ have negative real parts; PD gains are tuned through the eigenvalues of the closed loop (T4.1).
+- **Estimation and calibration:** the SVD solves the rotation fit in hand–eye and point-cloud registration (Kabsch, T1.2) and tells you which parameters the data cannot identify (the small $\sigma_i$).
+
+### Common mistakes
+
+1. **Negative singular values.** $\sigma_i \ge 0$ always; the sign of $-3$ in $\operatorname{diag}(-3, 1)$ goes into $U$ (or $V$): $U = \operatorname{diag}(-1, 1)$, $\Sigma = \operatorname{diag}(3, 1)$, $V = I$.
+2. **Equating eigenvalues and singular values.** The shear $\begin{bmatrix}1&1\\0&1\end{bmatrix}$ has eigenvalues $1, 1$ and singular values $1.618, 0.618$.
+3. **Mixing up $U$ and $V$.** $V$ lives in the input space (joint space for $J$), $U$ in the output space (task space).
+4. **Computing $U$ and $V$ from two separate eigen-decompositions.** Each eigenvector has an arbitrary sign, so $U\Sigma V^\top$ may not reproduce $A$. Build $u_i = Av_i/\sigma_i$.
+5. **Getting the SVD from $A^\top A$ in production code.** Squaring loses the small singular values: $\sigma = 10^{-10}$ becomes $\lambda = 10^{-20}$, below the rounding error of $\sigma_1^2$. Use `np.linalg.svd`.
+6. **`np.linalg.eig` for symmetric matrices.** Use `eigh`: guaranteed real, sorted eigenvalues and orthonormal eigenvectors.
+7. **Positive diagonal ⇒ positive definite.** False: $\begin{bmatrix}1&2\\2&1\end{bmatrix}$ has eigenvalues $3$ and $-1$.
+
+## Worked example
+
+$A = \begin{bmatrix}2&1\\1&2\end{bmatrix}$ (task L1), then the 2R Jacobian.
+
+1. **Characteristic polynomial.** $\operatorname{tr}A = 4$, $\det A = 3$: $\lambda^2 - 4\lambda + 3 = (\lambda - 1)(\lambda - 3)$, so $\lambda_1 = 1$, $\lambda_2 = 3$.
+2. **Eigenvectors.** For $\lambda = 3$: $(A - 3I)v = \begin{bmatrix}-1&1\\1&-1\end{bmatrix}v = 0$ gives $v = (1, 1)/\sqrt2$. For $\lambda = 1$: $\begin{bmatrix}1&1\\1&1\end{bmatrix}v = 0$ gives $v = (1, -1)/\sqrt2$. They are orthogonal, as the spectral theorem promises.
+3. **Positive definite?** Eigenvalues $1, 3 > 0$; leading minors $2 > 0$ and $3 > 0$; Cholesky: $L_{11} = \sqrt2$, $L_{21} = 1/\sqrt2$, $L_{22} = \sqrt{2 - 1/2} = \sqrt{1.5}$. All three tests agree.
+4. **SVD of a symmetric PD matrix** is its eigen-decomposition: $\sigma = (3, 1)$, $U = V = [(1,1), (1,-1)]/\sqrt2$, $\kappa = 3$. The unit circle becomes an ellipse with semi-axis 3 along $(1, 1)$ and 1 along $(1, -1)$.
+5. **2R arm, $l_1 = l_2 = 1$, $q = (0, 90^\circ)$.** $J = \begin{bmatrix}-1&-1\\1&0\end{bmatrix}$ is not symmetric. $J^\top J = \begin{bmatrix}2&1\\1&1\end{bmatrix}$ has $\operatorname{tr} = 3$, $\det = 1$, so $\lambda = (3 \pm \sqrt5)/2 = 2.618, 0.382$ and $\sigma = 1.618, 0.618$. Manipulability $w = \sigma_1\sigma_2 = 1 = |\det J|$, condition number $\kappa = 2.618$. The eigenvalues of $J$ itself are complex ($\lambda^2 + \lambda + 1 = 0$): they say nothing about how fast the hand can move; the singular values do.
+6. **Towards the singularity.** At $q_2 = 0$ (arm stretched) $J = \begin{bmatrix}-2s_1 & -s_1\\ 2c_1 & c_1\end{bmatrix}$ has proportional columns: $\sigma_2 = 0$, the ellipse collapses to a segment of half-length $\sigma_1 = \sqrt5$, and no joint speed can move the hand along the arm.

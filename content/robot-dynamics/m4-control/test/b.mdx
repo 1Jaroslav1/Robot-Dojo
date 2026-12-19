@@ -1,0 +1,8 @@
+### (b) Gravity-compensated PD with hidden step-response tests
+
+A vertical 2R arm: $l_1 = l_2 = 0.5$ m, point masses $m_1 = 1.5$ kg and $m_2 = 1$ kg at the link tips, angles from $+x$, gravity $-y$. The motors saturate at ±40 N m.
+
+1. `gravity(q)` returns $g(q)$.
+2. `controller(q, dq, q_d)` returns $\tau = K_p(q_d - q) - K_d\dot q + g(q)$ with gains you choose.
+
+**Graded (hidden tests):** `gravity` at random poses; holding still at a set-point; three steps of 2 s each. Every step must end within 1 mrad of the target, overshoot less than 5 % on each joint, and stay within 2 % of the step after 1.5 s.

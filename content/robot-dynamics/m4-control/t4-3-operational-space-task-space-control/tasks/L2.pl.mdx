@@ -1,0 +1,17 @@
+### Sterowanie w przestrzeni operacyjnej tylko dla pozycji
+
+Spraw, aby końcówka ramienia 3R ($l = (0.5, 0.4, 0.3)$ m, masy na końcach członów (2, 1.5, 1) kg, grawitacja wzdłuż $-y$) rysowała okrąg: środek (0.6, 0.3) m, promień 0.1 m, okres 2 s. Zadaniem jest tylko pozycja końcówki, więc ramię ma jeden przegub nadmiarowy.
+
+Napisz `osc_controller(q, dq, x_d, dx_d, ddx_d, model, Kp, Kd, Kn)`:
+
+$$
+\ddot x^* = \ddot x_d + K_d(\dot x_d - J\dot q) + K_p(x_d - x),\quad
+F = \Lambda(\ddot x^* - \dot J\dot q) + \Lambda J M^{-1} b,
+$$
+$$
+\tau = J^\top F + g(q) - N^\top K_n\dot q,\qquad N^\top = I - J^\top\bar J^\top .
+$$
+
+Dodanie pełnego $g(q)$ kompensuje grawitację zarówno w zadaniu, jak i w przestrzeni zerowej; człon $-K_n\dot q$ tłumi ruch własny ramienia (self-motion). Model dostarcza `M`, `b`, `g`, `J` (2×3), `Jdot_dq` (2-wektor $\dot J\dot q$) oraz `fk`.
+
+**Testy ukryte:** jeden moment musi dawać odsprzężoną dynamikę zadania $\ddot x = \ddot x^*$; następnie 2 s śledzenia okręgu przy $K_p = 400$, $K_d = 40$, $K_n = 2$, ze startem ze spoczynku na okręgu. Uchyb końcówki musi pozostawać **poniżej 5 mm** po 0.5 s.

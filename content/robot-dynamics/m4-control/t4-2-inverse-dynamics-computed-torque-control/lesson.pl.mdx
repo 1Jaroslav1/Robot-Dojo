@@ -1,0 +1,45 @@
+## Dlaczego to ważne
+
+Szybkie ramiona typu pick-and-place i pętle przegubowe robotów kroczących, takich jak ANYmal, wykorzystują model, aby skompensować własną dynamikę ramienia. Wtedy każdy przegub zachowuje się jak masa jednostkowa, a jedna para wzmocnień daje ten sam stopień tłumienia w każdej konfiguracji. Ceną jest zależność od modelu: błędnie oszacowany ładunek (payload) od razu pojawia się jako uchyb śledzenia.
+
+## Koncepcja
+
+Sterowanie metodą momentu obliczanego (computed torque, czyli sterowanie oparte na dynamice odwrotnej) wybiera
+
+$$
+\tau = M(q)\,\big(\ddot q_d + K_d\,\dot e + K_p\, e\big) + b(q,\dot q) + g(q),
+\qquad e = q_d - q .
+$$
+
+Po podstawieniu do $M\ddot q + b + g = \tau$ i skróceniu $M$ (jest odwracalna) dla idealnego modelu otrzymujesz
+
+$$
+\ddot e + K_d\,\dot e + K_p\, e = 0 .
+$$
+
+Dynamika uchybu jest liniowa, odsprzężona i taka sama w każdej konfiguracji. Dla skalarnych wzmocnień porównanie z $\ddot e + 2\zeta\omega_n\dot e + \omega_n^2 e = 0$ daje
+
+$$
+K_p = \omega_n^2, \qquad K_d = 2\zeta\omega_n .
+$$
+
+Zwróć uwagę na jednostki: te wzmocnienia mają wymiar s⁻² i s⁻¹, bo działają na przyspieszenia, a nie na momenty.
+
+**Błąd modelu.** Jeśli regulator używa $\hat M, \hat b, \hat g$, uchyb spełnia
+
+$$
+\ddot e + K_d\dot e + K_p e = M^{-1}\Big[(M - \hat M)\,v + (b - \hat b) + (g - \hat g)\Big],\quad v = \ddot q_d + K_d\dot e + K_p e .
+$$
+
+Prawa strona działa jak zakłócenie. Rośnie wraz z błędem mas i z zadanym przyspieszeniem, a wzmocnienia sprzężenia zwrotnego decydują, jaka jego część dociera do $e$: w przybliżeniu $\|e\| \sim \|\text{zakłócenie}\|/\omega_n^2$.
+
+**Sterowanie adaptacyjne (Slotine–Li).** Dynamika jest liniowa względem parametrów bezwładnościowych: $M\ddot q_r + C\dot q_r + g = Y(q,\dot q,\dot q_r,\ddot q_r)\,a$, gdzie $Y$ to macierz regresji. Użyj prędkości referencyjnej $\dot q_r = \dot q_d - \Lambda (q - q_d)$, zmiennej ślizgowej $s = \dot q - \dot q_r$, prawa sterowania $\tau = Y\hat a - K_D s$ i prawa adaptacji $\dot{\hat a} = -\Gamma Y^\top s$. Funkcja Lapunowa $\tfrac12 s^\top M s + \tfrac12\tilde a^\top\Gamma^{-1}\tilde a$ pokazuje, że $s \to 0$, a przy dostatecznie bogatej trajektorii $\hat a$ zbiega do prawdziwych parametrów.
+
+## Przykład obliczeniowy
+
+Specyfikacja: krytycznie tłumione uchyby w przegubach przy $\omega_n = 10$ rad/s.
+
+1. $K_p = \omega_n^2 = 100$ s⁻² oraz $K_d = 2 \cdot 1 \cdot 10 = 20$ s⁻¹.
+2. Początkowy uchyb 0.05 rad zanika jak $e(t) = 0.05\,(1 + 10t)\,e^{-10t}$: 0.0203 rad dla $t = 0.2$ s i 0.0020 rad dla $t = 0.5$ s, w każdej konfiguracji ramienia.
+3. Czas ustalania do 2 %: rozwiąż $(1 + x)e^{-x} = 0.02$, co daje $x = \omega_n t_s = 5.83$, więc $t_s = 0.58$ s.
+4. Odporność: jeśli masy w modelu są zaniżone o 20 %, sama grawitacja daje zakłócenie $0.2\,M^{-1}g$. Dla momentu podtrzymującego 20 N m w przegubie o efektywnym momencie bezwładności 1 kg m² to 4 rad/s², a uchyb statyczny wynosi $4/\omega_n^2 = 0.04$ rad. Podwojenie $\omega_n$ zmniejsza go czterokrotnie, kosztem większego szumu i większych momentów.

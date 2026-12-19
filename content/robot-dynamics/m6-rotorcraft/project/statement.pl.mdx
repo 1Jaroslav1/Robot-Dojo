@@ -1,0 +1,31 @@
+Zbuduj kontroler lotu małego wyścigowego kwadrokoptera, który pokonuje trasę z sześcioma bramkami w hali z porywistym wiatrem. Wszystko z Modułu 6 łączy się tutaj w całość: mikser konfiguracji X, model o 6 stopniach swobody, struktura kaskadowa i geometryczny regulator orientacji.
+
+### Trasa
+
+- Dron: $m = 1$ kg, $J = \operatorname{diag}(0.01, 0.01, 0.02)$ kg·m², długość ramienia $L = 0.2$ m, współczynnik odchylenia $c = 0.02$ m, konfiguracja X jak w T6.1 (wirnik 1 przedni prawy przeciwnie do ruchu wskazówek zegara, 2 przedni lewy zgodnie z ruchem wskazówek zegara, 3 tylny lewy przeciwnie do ruchu wskazówek zegara, 4 tylny prawy zgodnie z ruchem wskazówek zegara). Każdy wirnik daje od 0 do 5 N; symulator obcina twoje polecenia do tego zakresu.
+- Start: zawis w spoczynku w $(0, -1, 1)$ m, w poziomie.
+- Sześć środków bramek do pokonania po kolei: $(2, 0, 1.5)$, $(4, 2, 2)$, $(2.5, 4, 1.2)$, $(0, 4, 2.5)$, $(-2, 2, 1.5)$, $(0, 0, 1)$ m.
+- Powietrze: opór liniowy $F_d = -0.3\,(v - v_\text{wind})$ N. Wiatr jest albo stały, 3 m/s wzdłuż $+x$, albo losowy z ustalonym ziarnem (średnio od 1.5 do 2.5 m/s w losowym kierunku poziomym plus porywy), a jego prędkość nigdy nie przekracza 3 m/s.
+- Symulator całkuje metodą RK4 z krokiem $\Delta t = 20$ ms i wywołuje twój regulator raz na krok (ekstrapolator zerowego rzędu).
+
+### Ocena (uproszczona w stosunku do prawdziwego wyścigu)
+
+- **Błąd w bramce:** dopóki bramka $i$ jest aktywna, system oceniający zapisuje twoje najmniejsze zbliżenie do jej środka. Bramka zostaje zaliczona, gdy zbliżysz się do niej na mniej niż 1 m, a następnie oddalisz o 0.5 m od tego najbliższego punktu; ostatnia bramka jest oceniana w ciągu sekundy po tym, jak po raz pierwszy zbliżysz się do niej na 30 cm. Błąd w każdej bramce musi być mniejszy niż 15 cm.
+- **Brak kolizji:** dron nigdy nie może dotknąć podłoża ($z \ge 0$) i musi pozostać wewnątrz hali ($|x|, |y| \le 8$ m, $z \le 5$ m). Ramy bramek nie są modelowane jako przeszkody; ograniczenie błędu do 15 cm zastępuje przelot przez otwór.
+- **Limit czasu:** 25 s symulowanego lotu. Czas okrążenia nie jest oceniany.
+
+### Co piszesz
+
+```python
+class RacingController:
+    def __init__(self, params, gates): ...
+    def update(self, t, state, dt):
+        """state = [p, v, q (w, x, y, z), omega_body]; returns 4 rotor thrusts (N)."""
+```
+
+Plik startowy daje ci funkcję zamieniającą kwaternion na macierz obrotu oraz mikser. Rozwiązanie, które działa: punkt zadany przesuwający się w stronę aktywnej bramki z prędkością około 1.5 m/s, regulator PID położenia ze sprzężeniem w przód od prędkości (feed-forward) i zabezpieczeniem anti-windup, zadana orientacja wyznaczona z $a + g e_z$ oraz prawo sterowania orientacją na SO(3) z T6.2 L3.
+
+### Ukryte testy
+
+1. Wszystkie sześć bramek z błędem poniżej 15 cm, bez kolizji, przy stałym wietrze 3 m/s.
+2. To samo przy wietrze losowym z ustalonym ziarnem. Ten przebieg zwraca też przebyty tor, położenia bramek i błędy w poszczególnych bramkach do wykresu.

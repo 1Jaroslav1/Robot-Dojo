@@ -1,0 +1,14 @@
+# L2: Dopasowanie prostej na trzy sposoby i z wagami
+
+Dopasuj prostą $y = a\,x + b$ do 50 zaszumionych punktów. Niewiadome to $p = (a, b)$, a **macierz układu** (design matrix) ma wiersze $(x_i, 1)$.
+
+- `design_matrix(x)` → kształt $(N, 2)$.
+- `fit_normal(x, y)`: rozwiąż równania normalne $A^\top A\,p = A^\top y$ za pomocą `np.linalg.solve`. Zgłoś `ValueError`, gdy $A^\top A$ jest osobliwa (wszystkie $x_i$ równe).
+- `fit_lstsq(x, y)`: `np.linalg.lstsq`.
+- `fit_pinv(x, y)`: `np.linalg.pinv(A) @ y`. Dla $A$ o niepełnym rzędzie to rozwiązanie o **minimalnej normie**.
+- `fit_weighted(x, y, w)`: minimalizuj $\sum_i w_i (a x_i + b - y_i)^2$ dla $w_i \ge 0$; `ValueError` dla wag ujemnych. Waga 0 usuwa punkt, i tak właśnie odrzuca się wartości odstające (outliers) oznaczone przez czujnik.
+- `residual(x, y, p)` $= y - A p$.
+
+Porównaj trzy zwykłe dopasowania i wyjaśnij, dlaczego residuum jest ortogonalne do obu kolumn $A$.
+
+**Co jest testowane:** macierz układu; trzy dopasowania zgadzają się z dokładnością $10^{-10}$ na dziesięciu zaszumionych zbiorach danych i odtwarzają $(1{,}7;\ -0{,}4)$; $A^\top r = 0$, $\sum r_i = 0$, a każde zaburzone $p$ daje większe residuum; wszystkie $x$ równe: `fit_normal` zgłasza błąd, `fit_pinv` zwraca rozwiązanie o minimalnej normie $(2, 1)\,\bar y / 5$; dopasowanie ważone porównane z ważonymi równaniami normalnymi, wagi jednostkowe = zwykłe dopasowanie, niezależność od przeskalowania wszystkich wag; trzy duże wartości odstające z wagą 0 są dokładnie pomijane (dopasowanie bez wag jest wyraźnie zepsute); `ValueError` dla ujemnej wagi.

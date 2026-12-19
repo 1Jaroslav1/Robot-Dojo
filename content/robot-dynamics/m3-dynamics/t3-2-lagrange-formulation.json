@@ -1,0 +1,227 @@
+{
+  "id": "rd.m3.t3-2",
+  "code": "T3.2",
+  "slug": "lagrange-formulation",
+  "file_slug": "t3-2-lagrange-formulation",
+  "module_id": "rd.m3",
+  "order": 2,
+  "title": "Lagrange formulation",
+  "minutes": 215,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "L = T − U and d/dt(∂L/∂q̇) − ∂L/∂q = τ.",
+    "The structure M(q)q̈ + b(q,q̇) + g(q) = τ + Jᵀ F_ext."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can derive the full equations of motion of a 2R arm by hand. With point masses m1 and m2 at the link ends: M11 = (m1 + m2)l1² + m2·l2² + 2m2·l1·l2·cos q2; M12 = m2·l2² + m2·l1·l2·cos q2; M22 = m2·l2²",
+      "verified_by": [
+        "task:rd.m3.t3-2.L2",
+        "quiz:rd.m3.t3-2.q1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement the equations of motion symbolically (sympy) and numerically.",
+      "verified_by": [
+        "task:rd.m3.t3-2.L2",
+        "task:rd.m3.t3-2.L3"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "dynamics-lab",
+    "params": {
+      "mode": "double-pendulum",
+      "editMassesAndLengths": true,
+      "showMassMatrix": true,
+      "energyPlot": true
+    },
+    "description": "a double pendulum. Edit masses and lengths, toggle \"show M(q)\" as a live matrix, and view an energy plot."
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m3.t3-2.q1",
+        "prompt": "2R arm, point masses m1 = m2 = 1 kg at the elbow and tip, l1 = l2 = 1 m, at q2 = π/2. Enter M11, M12 and M22.",
+        "explanation": "cos q2 = 0, so M11 = (m1+m2)l1² + m2l2² = 3, M12 = m2l2² = 1 and M22 = m2l2² = 1.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          3,
+          1,
+          1
+        ],
+        "tolerance": 0.001,
+        "unit": "kg·m²",
+        "answer_labels": [
+          "M11",
+          "M12",
+          "M22"
+        ]
+      },
+      {
+        "id": "rd.m3.t3-2.q2",
+        "prompt": "A pendulum (m = 1 kg, l = 0.5 m, q from the downward vertical) is held still at q = π/2. What motor torque does that take?",
+        "explanation": "At rest ml²q̈ = 0, so τ = mgl·sin q = 1·9.81·0.5·1 = 4.905 N·m.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 4.905,
+        "tolerance": 0.001,
+        "unit": "N·m"
+      },
+      {
+        "id": "rd.m3.t3-2.q3",
+        "prompt": "In M(q)q̈ + b(q,q̇) + g(q) = τ, which term is quadratic in the joint velocities?",
+        "explanation": "b holds the Coriolis and centrifugal terms, which are products of joint velocities.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "M(q)q̈",
+          "b(q, q̇)",
+          "g(q)",
+          "τ"
+        ],
+        "answer": [
+          1
+        ]
+      },
+      {
+        "id": "rd.m3.t3-2.q4",
+        "prompt": "Which expression is the gravity term g(q)?",
+        "explanation": "−∂L/∂q contains +∂U/∂q, which moves to the left-hand side as g(q).",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "∂U/∂q",
+          "∂T/∂q",
+          "d/dt(∂L/∂q̇)",
+          "−∂U/∂q"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m3.t3-2.q5",
+        "prompt": "The mass matrix of a planar 2R arm depends on the shoulder angle q1.",
+        "explanation": "Kinetic energy depends only on the relative geometry of the links, so M depends on q2 but not on q1. Gravity does depend on q1.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "truefalse",
+        "answer": false
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m3.t3-2.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Single pendulum equation of motion",
+      "statement": "Derive the equation of motion of a single pendulum: ml²q̈ + mgl·sin q = τ.",
+      "reference_answer": "ml²q̈ + mgl·sin q = τ",
+      "hints": [
+        "The mass is at (l sin q, −l cos q), so T = ½ m l² q̇² and U = −m g l cos q.",
+        "Forward dynamics divides by m l²; inverse dynamics multiplies by it.",
+        "Check the power balance: dE/dt must equal q̇·τ."
+      ],
+      "files": {
+        "statement_mdx": "t3-2-lagrange-formulation/tasks/L1.mdx",
+        "starter": "t3-2-lagrange-formulation/tasks/L1_starter.py",
+        "tests_visible": "t3-2-lagrange-formulation/tasks/L1_tests_visible.py",
+        "tests_hidden": "t3-2-lagrange-formulation/tasks/L1_tests_hidden.py",
+        "solution": "t3-2-lagrange-formulation/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m3.t3-2.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "2R equations of motion vs sympy",
+      "statement": "Derive the 2R equations of motion by hand and check them against sympy.",
+      "hints": [
+        "Write the elbow and tip velocities, square them, and collect terms in q̇1², q̇1q̇2 and q̇2² to read off M.",
+        "With h = m2 l1 l2 sin q2: b = (−h(2q̇1q̇2 + q̇2²), h q̇1²).",
+        "Gravity is along −y: U = g(m1 y1 + m2 y2), so g(q) has cos q1 and cos(q1 + q2) terms."
+      ],
+      "files": {
+        "statement_mdx": "t3-2-lagrange-formulation/tasks/L2.mdx",
+        "starter": "t3-2-lagrange-formulation/tasks/L2_starter.py",
+        "tests_visible": "t3-2-lagrange-formulation/tasks/L2_tests_visible.py",
+        "tests_hidden": "t3-2-lagrange-formulation/tasks/L2_tests_hidden.py",
+        "solution": "t3-2-lagrange-formulation/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m3.t3-2.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Cart-pole with sympy",
+      "statement": "Derive a cart-pole with sympy and simulate it.",
+      "hints": [
+        "The pole mass is at (x + l sin θ, −l cos θ). Differentiate and square to get T.",
+        "M = [[mc + mp, mp l cos θ], [mp l cos θ, mp l²]]; only the cart row has a velocity term: −mp l sin θ θ̇².",
+        "The horizontal momentum p_x = ∂L/∂ẋ changes only through F, so dp_x/dt = F. That is a good self-check."
+      ],
+      "files": {
+        "statement_mdx": "t3-2-lagrange-formulation/tasks/L3.mdx",
+        "starter": "t3-2-lagrange-formulation/tasks/L3_starter.py",
+        "tests_visible": "t3-2-lagrange-formulation/tasks/L3_tests_visible.py",
+        "tests_hidden": "t3-2-lagrange-formulation/tasks/L3_tests_hidden.py",
+        "solution": "t3-2-lagrange-formulation/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m3.t3-2.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "3R spatial arm from a link table",
+      "statement": "Derive a 3R spatial arm with distributed link inertias automatically from a link table.",
+      "hints": [
+        "Run forward kinematics once and keep, per joint, the world origin o_j, the axis z_j and each link's rotation R_i and COM c_i.",
+        "COM Jacobian column j (j ≤ i): linear part z_j × (c_i − o_j), angular part z_j. Use the world-frame inertia R I Rᵀ.",
+        "For b, build dM/dq_k by central differences, then b = (Σ_k dM/dq_k q̇_k) q̇ − ½ [q̇ᵀ dM/dq_k q̇]_k."
+      ],
+      "files": {
+        "statement_mdx": "t3-2-lagrange-formulation/tasks/L4.mdx",
+        "starter": "t3-2-lagrange-formulation/tasks/L4_starter.py",
+        "tests_visible": "t3-2-lagrange-formulation/tasks/L4_tests_visible.py",
+        "tests_hidden": "t3-2-lagrange-formulation/tasks/L4_tests_hidden.py",
+        "solution": "t3-2-lagrange-formulation/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Featherstone, Rigid Body Dynamics Algorithms (RNEA, CRBA, ABA)",
+      "url": "https://link.springer.com/book/10.1007/978-1-4899-7560-7"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈18 h / 5 topics, rounded to 5 min"
+  ]
+}

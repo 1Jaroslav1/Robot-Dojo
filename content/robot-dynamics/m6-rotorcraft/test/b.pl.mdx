@@ -1,0 +1,21 @@
+Zaimplementuj kaskadowy regulator orientacji używany w większości kontrolerów lotu: pętla zewnętrzna zamienia błąd kąta na zadaną prędkość kątową korpusu, a pętla wewnętrzna zamienia błąd prędkości kątowej na moment.
+
+### Model
+
+- Orientacja w postaci kątów Eulera ZYX $\eta = (\phi, \theta, \psi)$ (przechylenie, pochylenie, odchylenie — roll, pitch, yaw), prędkości kątowe korpusu $\omega$, tensor bezwładności $J$ (3×3).
+- Pętla zewnętrzna (P): $\omega_d = k_\eta \odot \operatorname{wrap}(\eta_d - \eta)$, gdzie $\operatorname{wrap}$ sprowadza każdy kąt do przedziału $[-\pi, \pi)$, a $\odot$ oznacza mnożenie element po elemencie.
+- Pętla wewnętrzna (P z kompensacją żyroskopową): $\tau = J\,\big(k_\omega \odot (\omega_d - \omega)\big) + \omega \times J\omega$.
+- Uproszczenie: pochodne kątów Eulera są traktowane jako prędkości kątowe korpusu, co jest dokładne w pobliżu zawisu (małe przechylenie i pochylenie).
+
+### Twoja funkcja
+
+```python
+def attitude_torque(rpy, omega, rpy_des, J, k_angle, k_rate):
+    """rpy, omega, rpy_des, k_angle, k_rate: 3-vectors; J: 3x3. Returns the body torque (3,)."""
+```
+
+### Co sprawdzają testy
+
+- Dokładny moment dla zadanych wejść, łącznie ze składnikiem $\omega \times J\omega$.
+- Zawijanie kątów: cel odchylenia 350° widziany z 0° to błąd −10°.
+- Symulacja 3D z kwaternionem startująca z $(0.3, -0.2, 0.5)$ rad przy wzmocnieniach $k_\eta = 6$, $k_\omega = 25$ ustala się poniżej 1° w ciągu 1.5 s, z przeregulowaniem mniejszym niż 10%.

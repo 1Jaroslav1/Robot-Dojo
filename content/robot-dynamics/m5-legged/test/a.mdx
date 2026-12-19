@@ -1,0 +1,19 @@
+Build the contact Jacobian of a planar legged robot at a given pose. Unlike T5.1, the legs here have any number of links (the tests use three: hip, knee, ankle, with the foot point at the end of the last link) and any number of legs.
+
+### Model
+
+- $q = (x, z, \theta, \text{joints of leg 0}, \text{joints of leg 1}, \dots)$, with $n_\ell$ joints per leg.
+- Leg $i$ starts at body point $h_i$ (`model["hips"][i]`); `model["links"]` lists the link lengths $l_1, \dots, l_{n_\ell}$ (the same for every leg).
+- Link $j$ of leg $i$ points along $d(\varphi_j) = (\sin\varphi_j, -\cos\varphi_j)$ with $\varphi_j = \theta + q_{i,1} + \dots + q_{i,j}$ (relative joint angles, 0 = straight down, counter-clockwise positive, as in T5.1).
+- Foot $i$: $p_i = (x, z) + R(\theta) h_i + \sum_j l_j\, d(\varphi_j)$.
+
+### Your function
+
+```python
+def contact_jacobian(q, model):
+    """(2 * n_legs, 3 + n_legs * n_links): rows [x, z] of every foot, legs in order."""
+```
+
+### What the tests check
+
+The full matrix at a given pose of a two-legged robot with 3-link legs and of a four-legged robot with 2-link legs, against a reference (tolerance 1e-6).

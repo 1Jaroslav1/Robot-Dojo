@@ -1,0 +1,215 @@
+{
+  "id": "rd.m3.t3-5",
+  "code": "T3.5",
+  "slug": "simulation-and-integrators",
+  "file_slug": "t3-5-simulation-and-integrators",
+  "module_id": "rd.m3",
+  "order": 5,
+  "title": "Simulation and integrators",
+  "minutes": 215,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "forward dynamics q̈ = M⁻¹(τ − b − g).",
+    "Explicit Euler, semi-implicit (symplectic) Euler, and RK4.",
+    "Step size, stability and energy drift."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain and demonstrate why explicit Euler gains energy on a pendulum and why symplectic Euler does not drift.",
+      "verified_by": [
+        "task:rd.m3.t3-5.L2",
+        "widget:rd.m3.t3-5",
+        "quiz:rd.m3.t3-5.q1"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "dynamics-lab",
+    "params": {
+      "mode": "integrator-compare",
+      "system": "double-pendulum",
+      "integrators": [
+        "explicit-euler",
+        "semi-implicit-euler",
+        "rk4"
+      ],
+      "dtSlider": true,
+      "energyPlot": true
+    },
+    "description": "the same double pendulum run with 3 integrators side by side. Sliders control dt, and an energy plot is shown."
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m3.t3-5.q1",
+        "prompt": "A frictionless pendulum is simulated for a long time with a fixed step. Which integrator makes its energy grow steadily?",
+        "explanation": "Explicit Euler pumps energy into oscillators; symplectic Euler keeps it bounded; RK4 slowly loses a tiny amount.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "Explicit Euler",
+          "Semi-implicit (symplectic) Euler",
+          "RK4",
+          "None of them"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m3.t3-5.q2",
+        "prompt": "For a linear oscillator with ω = 10 rad/s and step h = 0.01 s, explicit Euler multiplies the energy by what factor every step?",
+        "explanation": "The factor is 1 + ω²h² = 1 + 100·0.0001 = 1.01: 1% growth per step.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 1.01,
+        "tolerance": 0.000001
+      },
+      {
+        "id": "rd.m3.t3-5.q3",
+        "prompt": "Semi-implicit Euler on an undamped oscillator is stable while ω·h is below 2. With ω = 100 rad/s, what is the largest stable step?",
+        "explanation": "h_max = 2/ω = 0.02 s.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": 0.02,
+        "tolerance": 0.000001,
+        "unit": "s"
+      },
+      {
+        "id": "rd.m3.t3-5.q4",
+        "prompt": "Classic RK4 is a symplectic integrator.",
+        "explanation": "RK4 is not symplectic; its energy error is tiny per step but drifts slowly over long runs.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "truefalse",
+        "answer": false
+      },
+      {
+        "id": "rd.m3.t3-5.q5",
+        "prompt": "Which update is semi-implicit (symplectic) Euler?",
+        "explanation": "Velocity first, then position with the new velocity. Option 2 is explicit Euler.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "q̇⁺ = q̇ + h q̈(q), then q⁺ = q + h q̇⁺",
+          "q⁺ = q + h q̇, then q̇⁺ = q̇ + h q̈(q)",
+          "q⁺ = q + h q̇⁺ with q̇⁺ found by solving an implicit equation in q⁺",
+          "Average of the explicit Euler slopes at the start and the end"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m3.t3-5.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Explicit Euler pendulum",
+      "statement": "Simulate a single pendulum with explicit Euler.",
+      "hints": [
+        "Both updates use the old state: compute q̈ from Q[k] before you overwrite anything.",
+        "Energy per unit mass: ½ l² q̇² − g l cos q. Make it work on numpy arrays.",
+        "After 10 s at dt = 0.01 from q0 = 1 rad, the energy above the bottom roughly doubles."
+      ],
+      "files": {
+        "statement_mdx": "t3-5-simulation-and-integrators/tasks/L1.mdx",
+        "starter": "t3-5-simulation-and-integrators/tasks/L1_starter.py",
+        "tests_visible": "t3-5-simulation-and-integrators/tasks/L1_tests_visible.py",
+        "tests_hidden": "t3-5-simulation-and-integrators/tasks/L1_tests_hidden.py",
+        "solution": "t3-5-simulation-and-integrators/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m3.t3-5.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Compare three integrators",
+      "statement": "Compare the 3 integrators and plot the energy.",
+      "hints": [
+        "Symplectic Euler: update q̇ first, then use the new q̇ for q.",
+        "RK4 on the state (q, q̇): four slope evaluations, weights 1, 2, 2, 1 over 6.",
+        "Plot E(t) for all three: Euler rises, symplectic wiggles around E0, RK4 looks flat."
+      ],
+      "files": {
+        "statement_mdx": "t3-5-simulation-and-integrators/tasks/L2.mdx",
+        "starter": "t3-5-simulation-and-integrators/tasks/L2_starter.py",
+        "tests_visible": "t3-5-simulation-and-integrators/tasks/L2_tests_visible.py",
+        "tests_hidden": "t3-5-simulation-and-integrators/tasks/L2_tests_hidden.py",
+        "solution": "t3-5-simulation-and-integrators/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m3.t3-5.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Joint friction and limits",
+      "statement": "Add joint friction and limits (penalty-based).",
+      "hints": [
+        "Use np.tanh(qd / eps) exactly as in the statement; a hard sign() gives different numbers.",
+        "The limit damping only acts while the joint is past the limit.",
+        "Sum gravity, friction and limit torques, divide by m l², then take a semi-implicit Euler step."
+      ],
+      "files": {
+        "statement_mdx": "t3-5-simulation-and-integrators/tasks/L3.mdx",
+        "starter": "t3-5-simulation-and-integrators/tasks/L3_starter.py",
+        "tests_visible": "t3-5-simulation-and-integrators/tasks/L3_tests_visible.py",
+        "tests_hidden": "t3-5-simulation-and-integrators/tasks/L3_tests_hidden.py",
+        "solution": "t3-5-simulation-and-integrators/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m3.t3-5.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Bouncing ball with contacts",
+      "statement": "Implement time-stepping with contacts (LCP or soft contact) for a ball bouncing on a plane.",
+      "hints": [
+        "Penetration δ = r − y. No force when δ ≤ 0; clamp k δ − c v at zero so the ground never pulls.",
+        "The contact period is π√(m/k), about 16 ms for m = 0.5 kg and k = 2e4 N/m. dt = 5e-4 s gives about 30 steps per contact.",
+        "Detect apexes where the velocity changes sign from positive to non-positive."
+      ],
+      "files": {
+        "statement_mdx": "t3-5-simulation-and-integrators/tasks/L4.mdx",
+        "starter": "t3-5-simulation-and-integrators/tasks/L4_starter.py",
+        "tests_visible": "t3-5-simulation-and-integrators/tasks/L4_tests_visible.py",
+        "tests_hidden": "t3-5-simulation-and-integrators/tasks/L4_tests_hidden.py",
+        "solution": "t3-5-simulation-and-integrators/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Featherstone, Rigid Body Dynamics Algorithms (RNEA, CRBA, ABA)",
+      "url": "https://link.springer.com/book/10.1007/978-1-4899-7560-7"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈18 h / 5 topics, rounded to 5 min"
+  ]
+}

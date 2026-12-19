@@ -1,0 +1,10 @@
+# L1: Transform a point
+
+Implement:
+
+- `make_T(C, r)`: build the 4×4 homogeneous transform `T_AB = [[C_AB, r_AB], [0, 0, 0, 1]]` from a 3×3 rotation `C_AB` and a 3-vector `r_AB` (the origin of B written in A).
+- `transform_point(T, p)`: given `T_AB` and a point `p` written in frame B, return the same point written in frame A as a 3-vector (not a 4-vector): `p_A = C_AB · p_B + r_AB`.
+
+Check with numbers: `C_AB = Rz(90°)`, `r_AB = (1, 2, 3)`, `p_B = (1, 0, 0)` gives `p_A = (0, 1, 0) + (1, 2, 3) = (1, 3, 3)`.
+
+**What is tested:** the example above, the bottom row and block layout of `make_T`, a pure translation, a rotation that is not symmetric (a transposed `C` fails), and random transforms against `C·p + r`. The output of `transform_point` must have shape `(3,)`.

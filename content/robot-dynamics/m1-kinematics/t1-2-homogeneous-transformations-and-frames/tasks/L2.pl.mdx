@@ -1,0 +1,9 @@
+# L2: Odwrotność przekształcenia w postaci jawnej
+
+Zaimplementuj `inv_T(T)` dla przekształcenia jednorodnego 4×4 `T_AB = [[C, r], [0, 1]]` **bez numerycznego odwracania**. Wykorzystaj strukturę:
+
+`T_AB⁻¹ = T_BA = [[Cᵀ, −Cᵀ·r], [0, 0, 0, 1]]`
+
+Odwrotność macierzy obrotu jest jej transpozycją, więc ten wzór jest dokładny i tani. Podczas testów ukrytych funkcje `np.linalg.inv`, `np.linalg.pinv` i `np.linalg.solve` są wyłączone.
+
+**Co jest testowane:** `T·T⁻¹ = I` oraz `T⁻¹·T = I` na losowych przekształceniach (z dokładnością 1e-12), dokładny układ bloków (`Cᵀ` w lewym górnym rogu, dolny wiersz `[0, 0, 0, 1]`), `inv_T(inv_T(T)) = T`, przykład policzony ręcznie oraz to, że nie jest wywoływane żadne numeryczne odwracanie.

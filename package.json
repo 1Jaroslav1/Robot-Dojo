@@ -1,0 +1,15 @@
+{
+  "name": "robot-dojo",
+  "private": true,
+  "packageManager": "pnpm@12.3.4",
+  "scripts": {
+    "dev": "pnpm --filter @robot-dojo/web dev",
+    "build": "pnpm --filter @robot-dojo/web build",
+    "test": "pnpm --filter @robot-dojo/rd-core test && pnpm --filter @robot-dojo/rd-grader test && pnpm --filter @robot-dojo/web test",
+    "e2e": "pnpm --filter @robot-dojo/web e2e",
+    "content:validate": "pnpm --filter @robot-dojo/content validate",
+    "tasks:check": "python tools/task-check/check.py",
+    "typecheck": "pnpm --filter @robot-dojo/web typecheck",
+    "check": "pnpm content:validate && pnpm tasks:check && pnpm typecheck && pnpm test && pnpm build && pnpm e2e"
+  }
+}

@@ -1,0 +1,33 @@
+Mikser (macierz alokacji) zamienia cztery siły ciągu wirników na wielkości, w których faktycznie „myśli” regulator: jeden ciąg całkowity (kolektywny) i trzy momenty działające na korpus. Zbuduj ją dla kwadrokoptera w konfiguracji X i odwróć, aby regulator mógł zażądać wektora siła–moment (wrench) i otrzymać z powrotem siły ciągu wirników.
+
+### Model
+
+Układ korpusu: $x$ do przodu, $y$ w lewo, $z$ w górę. Cztery ramiona mają długość $L$ (od środka do piasty wirnika) i są ustawione pod kątem 45° do osi korpusu, więc każda piasta leży w odległości $d = L/\sqrt{2}$ wzdłuż $x$ i $y$:
+
+| wirnik | położenie $(x, y)$ | kierunek obrotu (widok z góry) | moment reakcji odchylenia na korpus |
+|---|---|---|---|
+| 1 przedni prawy | $(+d, -d)$ | przeciwnie do ruchu wskazówek zegara | $-c\,f_1$ |
+| 2 przedni lewy | $(+d, +d)$ | zgodnie z ruchem wskazówek zegara | $+c\,f_2$ |
+| 3 tylny lewy | $(-d, +d)$ | przeciwnie do ruchu wskazówek zegara | $-c\,f_3$ |
+| 4 tylny prawy | $(-d, -d)$ | zgodnie z ruchem wskazówek zegara | $+c\,f_4$ |
+
+Każdy wirnik pcha wzdłuż osi $+z$ korpusu z siłą $f_i = k\,\omega_i^2$, więc jego moment to $r_i \times f_i e_z = (y_i f_i,\ -x_i f_i,\ 0)$. Moment oporu aerodynamicznego wynosi $b\,\omega_i^2 = c\,f_i$, gdzie $c = b/k$ (w metrach), i działa przeciwnie do kierunku obrotu.
+
+$$
+\begin{bmatrix} T \\ \tau_x \\ \tau_y \\ \tau_z \end{bmatrix} = A \begin{bmatrix} f_1 \\ f_2 \\ f_3 \\ f_4 \end{bmatrix}
+$$
+
+### Twoja funkcja
+
+```python
+def allocation_matrix(L, c):
+    """4x4 matrix A with [T, tau_x, tau_y, tau_z] = A @ [f1, f2, f3, f4]."""
+
+def rotor_forces(wrench, L, c):
+    """Rotor thrusts [f1..f4] that produce wrench = [T, tau_x, tau_y, tau_z]."""
+```
+
+### Co sprawdzają testy
+
+- Macierz zgadza się z powyższą tabelą dla kilku wartości $L$ i $c$.
+- `rotor_forces` odwraca macierz (przejście w obie strony), czysty ciąg daje cztery równe siły, a czysty moment odchylenia daje naprzemienny wzór $(-,+,-,+)$.

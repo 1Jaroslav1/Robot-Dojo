@@ -1,0 +1,71 @@
+## Dlaczego to ważne
+
+Wartości własne i wartości osobliwe to sposób, w jaki macierz pokazuje swoje „mocne” i „słabe” kierunki. W robotyce są wszędzie. Wartości osobliwe jakobianu $J$ to półosie **elipsy manipulowalności**: jak szybko efektor końcowy może poruszać się w każdym kierunku. Gdy najmniejsza z nich spada do 0, ramię jest w **osobliwości**, a ich stosunek, **współczynnik uwarunkowania**, mówi, jak blisko osobliwości jesteś. Wartości własne macierzy mas $M(q)$ są dodatnie, bo energia kinetyczna jest dodatnia, a wartości własne układu zamkniętego decydują, czy regulator jest stabilny. Test diagnostyczny pominął właśnie to: wartości osobliwe $\operatorname{diag}(-3, 1)$ to $3$ i $1$, a nie $-3$ i $1$, bo wartości osobliwe mierzą rozciągnięcie, które nigdy nie jest ujemne.
+
+## Koncepcja
+
+### Intuicja
+
+Większość wektorów zmienia kierunek, gdy działa na nie macierz. **Wektor własny** (eigenvector) jest wyjątkowy: $A$ tylko go rozciąga, o czynnik $\lambda$, czyli **wartość własną** (eigenvalue). Ujemne $\lambda$ odwraca zwrot; para zespolona oznacza, że odwzorowanie obraca w pewnej płaszczyźnie i żaden rzeczywisty kierunek nie zostaje zachowany (obrót w 2D ma $\lambda = e^{\pm i\theta}$).
+
+**Rozkład według wartości osobliwych** (SVD, singular value decomposition) działa dla *każdej* macierzy, także prostokątnej, i daje najczystszy obraz: **każde odwzorowanie liniowe to obrót, potem rozciągnięcie wzdłuż osi, potem kolejny obrót**. Podaj na wejściu okrąg (sferę) jednostkowy: na wyjściu dostaniesz elipsę (elipsoidę). Długości jej półosi to **wartości osobliwe** (singular values) $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$; kierunki półosi to kolumny $U$; kierunki wejściowe, które na nie trafiają, to kolumny $V$.
+
+### Definicja
+
+**Rozkład własny** (eigen-decomposition). $Av = \lambda v$, gdzie $v \neq 0$. Wartości własne to pierwiastki **wielomianu charakterystycznego** (characteristic polynomial) $\det(A - \lambda I) = 0$. Dla $2\times2$:
+
+$$\lambda^2 - (\operatorname{tr}A)\,\lambda + \det A = 0, \qquad \lambda_1 + \lambda_2 = \operatorname{tr}A,\quad \lambda_1\lambda_2 = \det A .$$
+
+Dla macierzy **symetrycznej** ($A = A^\top$) **twierdzenie spektralne** (spectral theorem) gwarantuje rzeczywiste wartości własne i ortonormalne wektory własne: $A = Q\Lambda Q^\top$. Dla symetrycznej macierzy $2\times2$ $\begin{bmatrix}a&b\\b&d\end{bmatrix}$:
+
+$$\lambda_{1,2} = \frac{a+d}{2} \mp \sqrt{\left(\frac{a-d}{2}\right)^2 + b^2}.$$
+
+**Dodatnia określoność** (positive definiteness): symetryczna macierz $A$ jest dodatnio określona, gdy $x^\top A x > 0$ dla każdego $x \neq 0$. Trzy równoważne testy:
+
+1. wszystkie wartości własne $> 0$;
+2. istnieje **rozkład Choleskiego** (Cholesky factorisation) $A = LL^\top$ z dodatnią przekątną;
+3. wszystkie **wiodące minory główne** (leading principal minors) $\det A_{1:k,1:k} > 0$ (kryterium Sylvestera).
+
+**SVD.** Każdą rzeczywistą macierz $m\times n$ można zapisać jako
+
+$$A = U\Sigma V^\top, \qquad U^\top U = I,\ V^\top V = I,\ \Sigma = \operatorname{diag}(\sigma_1, \dots, \sigma_p),\ \sigma_1 \ge \dots \ge \sigma_p \ge 0,$$
+
+kolumna po kolumnie $A v_i = \sigma_i u_i$. Związek z wartościami własnymi: $A^\top A = V\Sigma^2V^\top$, więc $\sigma_i = \sqrt{\lambda_i(A^\top A)}$, a $v_i$ to wektory własne $A^\top A$. Dla macierzy symetrycznej $\sigma_i = |\lambda_i|$; w ogólności te wielkości się różnią.
+
+Z SVD można odczytać wszystko inne:
+
+- **rząd** = liczba niezerowych $\sigma_i$ (numerycznie: $\sigma_i > \text{tol}\cdot\sigma_1$);
+- **norma spektralna** $\lVert A\rVert_2 = \sigma_1$, **współczynnik uwarunkowania** (condition number) $\kappa(A) = \sigma_1/\sigma_p$;
+- **pseudoodwrotność** $A^+ = V\Sigma^+U^\top$ (T0.3);
+- **najlepsze przybliżenie niskiego rzędu** (twierdzenie Eckarta–Younga): $A_k = \sum_{i\le k}\sigma_i u_i v_i^\top$ to najbliższa macierz rzędu $k$, przy czym $\lVert A - A_k\rVert_2 = \sigma_{k+1}$ i $\lVert A - A_k\rVert_F = \sqrt{\sigma_{k+1}^2 + \dots + \sigma_p^2}$.
+
+**Metoda potęgowa** (power iteration): powtarzaj $v \leftarrow Av/\lVert Av\rVert$. Składowa wzdłuż dominującego wektora własnego rośnie najszybciej, o czynnik $|\lambda_1/\lambda_2|$ na krok; **iloraz Rayleigha** (Rayleigh quotient) $v^\top A v$ przybliża $\lambda_1$.
+
+### W robotyce
+
+- **Elipsa manipulowalności:** $v = J\dot q$ przekształca kulę jednostkową prędkości przegubów w elipsoidę o półosiach $\sigma_i u_i$. Miara manipulowalności Yoshikawy $w = \sqrt{\det JJ^\top} = \prod\sigma_i$ (dla kwadratowego $J$: $|\det J|$) jest równa 0 dokładnie w osobliwościach (T2.2). Widżet na tej stronie pokazuje elipsę ramienia 2R.
+- **Odległość od osobliwości:** standardowe miary to $\sigma_{\min}(J)$ i $\kappa(J)$; metoda tłumionych najmniejszych kwadratów (damped least squares) dodaje $\lambda^2$ do $\sigma_i^2$, aby $\sigma_i/(\sigma_i^2 + \lambda^2)$ pozostało ograniczone (T2.3).
+- **Masa i bezwładność:** $M(q)$ i każdy tensor bezwładności są symetryczne i dodatnio określone; wektory własne tensora bezwładności to główne osie bezwładności ciała.
+- **Stabilność:** układ liniowy $\dot x = Ax$ jest stabilny, gdy wszystkie wartości własne $A$ mają ujemne części rzeczywiste; wzmocnienia regulatora PD dobiera się przez wartości własne układu zamkniętego (T4.1).
+- **Estymacja i kalibracja:** SVD rozwiązuje dopasowanie obrotu w kalibracji hand–eye i w rejestracji chmur punktów (algorytm Kabscha, T1.2) oraz pokazuje, których parametrów dane nie pozwalają zidentyfikować (małe $\sigma_i$).
+
+### Typowe błędy
+
+1. **Ujemne wartości osobliwe.** Zawsze $\sigma_i \ge 0$; znak liczby $-3$ w $\operatorname{diag}(-3, 1)$ trafia do $U$ (lub $V$): $U = \operatorname{diag}(-1, 1)$, $\Sigma = \operatorname{diag}(3, 1)$, $V = I$.
+2. **Utożsamianie wartości własnych z wartościami osobliwymi.** Ścinanie $\begin{bmatrix}1&1\\0&1\end{bmatrix}$ ma wartości własne $1, 1$ i wartości osobliwe $1{,}618$ i $0{,}618$.
+3. **Mylenie $U$ i $V$.** $V$ żyje w przestrzeni wejściowej (dla $J$: przestrzeń przegubów), $U$ w przestrzeni wyjściowej (przestrzeń zadania).
+4. **Liczenie $U$ i $V$ z dwóch osobnych rozkładów własnych.** Każdy wektor własny ma dowolny znak, więc $U\Sigma V^\top$ może nie odtworzyć $A$. Buduj $u_i = Av_i/\sigma_i$.
+5. **Liczenie SVD przez $A^\top A$ w kodzie produkcyjnym.** Podnoszenie do kwadratu gubi małe wartości osobliwe: $\sigma = 10^{-10}$ staje się $\lambda = 10^{-20}$, poniżej błędu zaokrągleń $\sigma_1^2$. Używaj `np.linalg.svd`.
+6. **`np.linalg.eig` dla macierzy symetrycznych.** Używaj `eigh`: gwarantuje rzeczywiste, posortowane wartości własne i ortonormalne wektory własne.
+7. **Dodatnia przekątna ⇒ dodatnia określoność.** Fałsz: $\begin{bmatrix}1&2\\2&1\end{bmatrix}$ ma wartości własne $3$ i $-1$.
+
+## Przykład obliczeniowy
+
+$A = \begin{bmatrix}2&1\\1&2\end{bmatrix}$ (zadanie L1), a potem jakobian ramienia 2R.
+
+1. **Wielomian charakterystyczny.** $\operatorname{tr}A = 4$, $\det A = 3$: $\lambda^2 - 4\lambda + 3 = (\lambda - 1)(\lambda - 3)$, więc $\lambda_1 = 1$, $\lambda_2 = 3$.
+2. **Wektory własne.** Dla $\lambda = 3$: $(A - 3I)v = \begin{bmatrix}-1&1\\1&-1\end{bmatrix}v = 0$ daje $v = (1, 1)/\sqrt2$. Dla $\lambda = 1$: $\begin{bmatrix}1&1\\1&1\end{bmatrix}v = 0$ daje $v = (1, -1)/\sqrt2$. Są ortogonalne, tak jak obiecuje twierdzenie spektralne.
+3. **Czy dodatnio określona?** Wartości własne $1, 3 > 0$; wiodące minory $2 > 0$ i $3 > 0$; Cholesky: $L_{11} = \sqrt2$, $L_{21} = 1/\sqrt2$, $L_{22} = \sqrt{2 - 1/2} = \sqrt{1{,}5}$. Wszystkie trzy testy się zgadzają.
+4. **SVD symetrycznej macierzy dodatnio określonej** to jej rozkład własny: $\sigma = (3, 1)$, $U = V = [(1,1), (1,-1)]/\sqrt2$, $\kappa = 3$. Okrąg jednostkowy staje się elipsą z półosią 3 wzdłuż $(1, 1)$ i 1 wzdłuż $(1, -1)$.
+5. **Ramię 2R, $l_1 = l_2 = 1$, $q = (0, 90^\circ)$.** $J = \begin{bmatrix}-1&-1\\1&0\end{bmatrix}$ nie jest symetryczny. $J^\top J = \begin{bmatrix}2&1\\1&1\end{bmatrix}$ ma $\operatorname{tr} = 3$, $\det = 1$, więc $\lambda = (3 \pm \sqrt5)/2 = 2{,}618;\ 0{,}382$ i $\sigma = 1{,}618;\ 0{,}618$. Manipulowalność $w = \sigma_1\sigma_2 = 1 = |\det J|$, współczynnik uwarunkowania $\kappa = 2{,}618$. Wartości własne samego $J$ są zespolone ($\lambda^2 + \lambda + 1 = 0$): nic nie mówią o tym, jak szybko może poruszać się chwytak; mówią o tym wartości osobliwe.
+6. **W stronę osobliwości.** Dla $q_2 = 0$ (ramię wyprostowane) $J = \begin{bmatrix}-2s_1 & -s_1\\ 2c_1 & c_1\end{bmatrix}$ ma proporcjonalne kolumny: $\sigma_2 = 0$, elipsa zapada się do odcinka o połowie długości $\sigma_1 = \sqrt5$, a żadna prędkość przegubów nie przesunie chwytaka wzdłuż ramienia.

@@ -1,0 +1,537 @@
+{
+  "locale": "pl",
+  "entries": {
+    "rd.m2": {
+      "title": "Kinematyka różniczkowa i kinematyka odwrotna",
+      "notes": [
+        "nagłówek w planie: „Kinematyka różniczkowa i kinematyka odwrotna (≈16 h)”"
+      ]
+    },
+    "rd.m2.project": {
+      "title": "Projekt 2: Sterownik kinematyki odwrotnej dla ramienia redundantnego",
+      "statement": "Zbuduj sterownik dla ramienia o 7 stopniach swobody (7-DoF), które śledzi trajektorię pozy w kształcie ósemki. Wykorzystuje on DLS, unikanie ograniczeń przegubów w przestrzeni zerowej oraz bieżący odczyt manipulowalności.",
+      "pass_criteria": [
+        {
+          "id": "pc1",
+          "text": "maksymalny błąd śledzenia < 2 mm i < 1°"
+        },
+        {
+          "id": "pc2",
+          "text": "brak przekroczeń ograniczeń przegubów"
+        },
+        {
+          "id": "pc3",
+          "text": "brak gwałtownego wzrostu prędkości przy przejściu w pobliżu osobliwości"
+        }
+      ],
+      "widget": {
+        "description": "Wywnioskowane z C.4 Laboratorium manipulatora: wybierz robota (2R, 3R, podobny do UR5, 7-DoF), przeciągaj przeguby lub cel, oglądaj FK/IK/jakobian/elipsoidy/przestrzeń roboczą"
+      }
+    },
+    "rd.m2.test.a": {
+      "statement": "Jakobian wyznaczony ręcznie dla nowego ramienia.",
+      "rubric": [
+        "Kolumny J_P: (−l1 s1 − l2 s12, l1 c1 + l2 c12, 0), (−l2 s12, l2 c12, 0), (0, 0, −1)",
+        "Kolumny J_R: e_z, e_z, 0",
+        "Skręt (twist) = J q̇ oraz rząd 3"
+      ]
+    },
+    "rd.m2.test.b": {
+      "statement": "Zaimplementuj DLS i zalicz ukryte testy śledzenia.",
+      "rubric": [
+        "dls zgadza się z Jᵀ(JJᵀ + λ²I)⁻¹v dla dowolnego J",
+        "Okrąg śledzony z błędem poniżej 2 mm",
+        "Ograniczone prędkości przegubów przy przejściu przez linię osobliwą, powrót do błędu poniżej 2 mm"
+      ]
+    },
+    "rd.m2.test.c": {
+      "statement": "Znajdź błąd w niedziałającym solverze kinematyki odwrotnej. Strona udostępnia kod, który się rozbiega, a ty musisz znaleźć błąd znaku lub układu współrzędnych.",
+      "rubric": [
+        "Zlokalizowany błąd: błąd orientacji rotvec(Cᵀ C_d) jest wyrażony w układzie efektora końcowego, a J_R w układzie świata",
+        "Poprawka: rotvec(C_d Cᵀ)",
+        "Solver jest zbieżny dla co najmniej 95% losowych celów"
+      ]
+    },
+    "rd.m2.t2-1": {
+      "title": "Jakobian geometryczny i analityczny",
+      "objectives": [
+        "v_E = J_P(q)q̇ oraz ω_E = J_R(q)q̇.",
+        "Budowanie J kolumna po kolumnie: dla przegubu obrotowego J_P,i = n_i × r_iE oraz J_R,i = n_i.",
+        "Jakobian analityczny a jakobian geometryczny."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz ręcznie wyprowadzić jakobian ramienia 2R."
+        },
+        {
+          "id": "ac2",
+          "text": "Twoja implementacja jakobianu geometrycznego zgadza się z różnicami skończonymi kinematyki prostej z dokładnością do 1e-6."
+        }
+      ],
+      "widget": {
+        "description": "Ramię z bieżącymi strzałkami prędkości. Przeciągaj prędkości przegubów i obserwuj prędkość efektora końcowego; kolumny jakobianu są rysowane jako wektory."
+      },
+      "further_reading": [
+        {
+          "title": "Strona kursu ETH Robot Dynamics (151-0851-00L) i notatki z wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Robotic Manipulation (notatki do MIT 6.4210)"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈16 h / 5 tematów, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m2.t2-1.q1": {
+      "prompt": "Jakie wymiary (wiersze, kolumny) ma jakobian geometryczny ramienia o 6 stopniach swobody (prędkość liniowa i kątowa ułożone jedna pod drugą)?",
+      "explanation": "Jeden wiersz na każdą składową prędkości efektora końcowego (3 liniowe + 3 kątowe) i jedna kolumna na każdy przegub, więc 6 x 6.",
+      "answer_labels": [
+        "wiersze",
+        "kolumny"
+      ]
+    },
+    "rd.m2.t2-1.q2": {
+      "prompt": "Co przedstawia kolumna i jakobianu geometrycznego?",
+      "options": [
+        "Skręt (twist) efektora końcowego wywołany jednostkową prędkością przegubu i, gdy pozostałe przeguby stoją",
+        "Położenie przegubu i w układzie bazowym",
+        "Moment siły potrzebny w przegubie i, aby utrzymać efektor końcowy",
+        "Współrzędną i efektora końcowego jako funkcję wszystkich kątów przegubów"
+      ],
+      "explanation": "J q̇ = Σ J_i q̇_i, więc podstawienie q̇ = e_i zostawia dokładnie kolumnę i: prędkość liniową i kątową wywołaną samym przegubem i."
+    },
+    "rd.m2.t2-1.q3": {
+      "prompt": "Jaka jest kolumna jakobianu (J_P,i ; J_R,i) dla przegubu pryzmatycznego i o osi n_i?",
+      "explanation": "Przesuw wzdłuż n_i przesuwa wszystko za przegubem wzdłuż n_i i niczego nie obraca, więc J_P,i = n_i oraz J_R,i = 0. (n_i × r_iE ; n_i) to kolumna przegubu obrotowego."
+    },
+    "rd.m2.t2-1.q4": {
+      "prompt": "Płaskie ramię 2R o l1 = 1 m i l2 = 0.5 m jest w q = (90°, 0). Przegub 1 obraca się z prędkością 1 rad/s, a przegub 2 stoi. Jaka jest prędkość efektora końcowego (vx, vy) w m/s?",
+      "explanation": "Chwytak jest w punkcie (0, 1.5). Kolumna 1 to (−l1 sin q1 − l2 sin(q1+q2), l1 cos q1 + l2 cos(q1+q2)) = (−1.5, 0), a q̇ = (1, 0) wybiera dokładnie tę kolumnę."
+    },
+    "rd.m2.t2-1.L1": {
+      "title": "Jakobian ramienia 2R w danej konfiguracji",
+      "statement": "Dla ramienia 2R w q = (0, 90°) przy l1 = l2 = 1 oblicz J.",
+      "hints": [
+        "Najpierw zróżniczkuj x i y względem q1 (oba wyrazy zależą od q1), potem względem q2 (zależy od niego tylko drugi wyraz).",
+        "W q = (0, 90°): sin q1 = 0, cos q1 = 1, sin(q1+q2) = 1, cos(q1+q2) = 0.",
+        "Sprawdź każdą kolumnę iloczynem wektorowym n_i × r_iE, gdzie n_i = e_z."
+      ]
+    },
+    "rd.m2.t2-1.L2": {
+      "title": "Jakobian geometryczny ze sprawdzeniem różnicami skończonymi",
+      "statement": "Zaimplementuj jakobian geometryczny dla dowolnego łańcucha kinematycznego i zweryfikuj go różnicami skończonymi.",
+      "hints": [
+        "Podczas liczenia kinematyki prostej przechowuj listę wszystkich układów T_0.0 = I, T_0.1, ..., T_0,n: kolumna i potrzebuje osi z i początku układu i−1.",
+        "Dla kątowej różnicy skończonej (C(q+h e_i) − C(q−h e_i))/(2h) · C(q)^T jest macierzą skośnie symetryczną [ω]×; odczytaj ω z elementów (2,1), (0,2), (1,0).",
+        "Przegub pryzmatyczny dodaje q_i do d_i, a nie do θ_i, i nic nie wnosi do J_R."
+      ]
+    },
+    "rd.m2.t2-1.L3": {
+      "title": "Jakobian analityczny dla kątów ZYX",
+      "statement": "Zaimplementuj jakobian analityczny dla parametryzacji orientacji ZYX, J_A = E⁻¹·J_R. Znajdź, gdzie zawodzi.",
+      "hints": [
+        "Zapisz ω jako ż e_z + ẏ (R_z(z) e_y) + ẋ (R_z(z) R_y(y) e_x); te trzy wektory są kolumnami E.",
+        "det E = −cos y, więc zeruje się przy pochyleniu ±90°.",
+        "J_A pozostawia J_P bez zmian i zastępuje J_R przez E⁻¹ J_R (użyj np.linalg.solve)."
+      ]
+    },
+    "rd.m2.t2-1.L4": {
+      "title": "Pochodna jakobianu względem czasu",
+      "statement": "Oblicz analitycznie pochodną jakobianu względem czasu J̇ i zweryfikuj ją numerycznie.",
+      "hints": [
+        "Każdy element J jest sumą wyrazów l_k sin φ_k lub l_k cos φ_k; zróżniczkuj każdy z nich regułą łańcuchową, d/dt sin φ_k = cos φ_k · φ̇_k.",
+        "φ̇_k to suma skumulowana prędkości przegubów: np.cumsum(qd).",
+        "Do sprawdzenia: J̇ q̇ to ta część przyspieszenia chwytaka, która zostaje, gdy q̈ = 0."
+      ]
+    },
+    "rd.m2.t2-2": {
+      "title": "Osobliwości i manipulowalność",
+      "objectives": [
+        "utrata rzędu, det J (dla kwadratowego J), rozkład SVD macierzy J, elipsoida manipulowalności oraz wskaźnik manipulowalności w = √det(JJᵀ)."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz znaleźć wszystkie konfiguracje osobliwe ramienia 2R: q2 = 0 lub π, ponieważ det J = l1·l2·sin q2."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz wyjaśnić kierunki osobliwe za pomocą rozkładu SVD."
+        }
+      ],
+      "widget": {
+        "description": "Elipsoida prędkości rysowana w efektorze końcowym oraz mapa cieplna manipulowalności w przestrzeni przegubów."
+      },
+      "further_reading": [
+        {
+          "title": "Strona kursu ETH Robot Dynamics (151-0851-00L) i notatki z wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Robotic Manipulation (notatki do MIT 6.4210)"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈16 h / 5 tematów, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m2.t2-2.q1": {
+      "prompt": "Płaskie ramię 2R ma l1 = 1 m i l2 = 0.5 m. Ile wynosi det J w q = (40°, 30°)?",
+      "explanation": "det J = l1 l2 sin q2 = 1 · 0.5 · sin 30° = 0.25. Nie zależy od q1."
+    },
+    "rd.m2.t2-2.q2": {
+      "prompt": "Które konfiguracje płaskiego ramienia 2R są osobliwe?",
+      "options": [
+        "q2 = 0 lub q2 = π, dla dowolnego q1",
+        "q1 = 0, dla dowolnego q2",
+        "q1 = q2",
+        "Żadne: ramię 2R nie ma osobliwości"
+      ],
+      "explanation": "det J = l1 l2 sin q2 zeruje się dokładnie wtedy, gdy ramię jest całkowicie wyprostowane (q2 = 0) lub całkowicie złożone (q2 = π); q1 tylko obraca całe ramię."
+    },
+    "rd.m2.t2-2.q3": {
+      "prompt": "Zapisz J = U Σ Vᵀ. W konfiguracji osobliwej z σ_min = 0, czym jest lewy wektor osobliwy u_min (kolumna U odpowiadająca σ_min)?",
+      "options": [
+        "Kierunkiem ruchu efektora końcowego, którego nie da żadna prędkość przegubów",
+        "Ruchem przegubów, który nie porusza efektorem końcowym",
+        "Kierunkiem, w którym efektor końcowy porusza się najszybciej",
+        "Osią przegubu, który osiągnął swoje ograniczenie"
+      ],
+      "explanation": "Jᵀ u_min = 0, więc u_min jest ortogonalny do każdej kolumny J: prędkość wzdłuż niego jest nieosiągalna. Ruch przegubów, który nie porusza efektorem końcowym, to prawy wektor osobliwy v_min."
+    },
+    "rd.m2.t2-2.q4": {
+      "prompt": "Ile wynosi wskaźnik manipulowalności w = √det(J Jᵀ) dla J = [[1, 0, 0], [0, 2, 0]]?",
+      "explanation": "J Jᵀ = diag(1, 4), det = 4, √4 = 2. Równoważnie w jest iloczynem wartości osobliwych 1 · 2."
+    },
+    "rd.m2.t2-2.L1": {
+      "title": "Symboliczne det J dla ramienia 2R",
+      "statement": "Oblicz symbolicznie det J dla ramienia 2R.",
+      "reference_answer": "det J = l1·l2·sin q2; osobliwość przy q2 = 0 i q2 = π",
+      "hints": [
+        "Wymnóż (−l1 s1 − l2 s12)(l2 c12) − (−l2 s12)(l1 c1 + l2 c12); wyrazy z l2² się redukują.",
+        "Użyj sin(a − b) = sin a cos b − cos a sin b z a = q1 + q2, b = q1.",
+        "det J = 0, gdy sin q2 = 0."
+      ]
+    },
+    "rd.m2.t2-2.L2": {
+      "title": "Mapa manipulowalności w przestrzeni przegubów",
+      "statement": "Narysuj w(q) na siatce. Zaznacz osobliwości.",
+      "hints": [
+        "Dla kwadratowego J √det(J Jᵀ) = |det J|; dla niekwadratowego J użyj iloczynu wartości osobliwych albo √det(J Jᵀ).",
+        "Przed pierwiastkowaniem obetnij det(J Jᵀ) od dołu do 0: błędy zaokrągleń mogą sprawić, że będzie lekko ujemny.",
+        "Zbuduj W podwójną pętlą lub zwektoryzuj obliczenia; W[i, j] odpowiada q1s[i] i q2s[j]."
+      ]
+    },
+    "rd.m2.t2-2.L3": {
+      "title": "Osobliwości ramienia typu UR5 przez SVD",
+      "statement": "Znajdź numerycznie osobliwości nadgarstka, łokcia i barku ramienia typu UR5, korzystając z SVD i najmniejszej wartości osobliwej.",
+      "hints": [
+        "σ_min(J) = np.linalg.svd(J, compute_uv=False)[-1].",
+        "W pobliżu zera σ_min zachowuje się jak |kąt − pierwiastek|: przeskanuj, weź minima lokalne poniżej małego progu, a następnie doprecyzuj każde z nich metodą złotego podziału w obrębie jednego kroku siatki po każdej stronie.",
+        "Utracony kierunek to ostatnia kolumna U w J = U Σ Vᵀ: w osobliwości Jᵀ u = 0."
+      ]
+    },
+    "rd.m2.t2-2.L4": {
+      "title": "Rozmieszczenie zadania dla najlepszej manipulowalności",
+      "statement": "Zoptymalizuj położenie zadania w przestrzeni roboczej tak, aby zmaksymalizować minimalną manipulowalność wzdłuż ścieżki.",
+      "hints": [
+        "Dla ramienia 2R w zależy tylko od odległości r punktu od bazy: cos q2 = (r² − l1² − l2²)/(2 l1 l2), w = l1 l2 √(1 − cos² q2).",
+        "w jest największe dla r² = l1² + l2²; najlepszy odcinek trzyma każdy punkt blisko tego okręgu.",
+        "Zgrubna siatka po środkach, a po niej lokalne doprecyzowanie wystarczą, aby osiągnąć 98% optimum."
+      ]
+    },
+    "rd.m2.t2-3": {
+      "title": "Odwrotna kinematyka różniczkowa",
+      "objectives": [
+        "q̇ = J⁺ẋ.",
+        "Pseudoodwrotność, metoda najmniejszych kwadratów z tłumieniem q̇ = Jᵀ(JJᵀ + λ²I)⁻¹ẋ oraz kompromis między dokładnością a gwałtownym wzrostem prędkości przegubów w pobliżu osobliwości."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz zaimplementować DLS i pokazać na wykresie wpływ λ w pobliżu osobliwości."
+        }
+      ],
+      "widget": {
+        "description": "Przeciągasz cel wzdłuż prostej, która przecina osobliwość. Porównujesz pseudoodwrotność z DLS, suwak λ zmienia wynik, a wykres prędkości przegubów aktualizuje się na bieżąco."
+      },
+      "further_reading": [
+        {
+          "title": "Strona kursu ETH Robot Dynamics (151-0851-00L) i notatki z wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Robotic Manipulation (notatki do MIT 6.4210)"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈16 h / 5 tematów, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m2.t2-3.q1": {
+      "prompt": "Ramię 2R o l1 = l2 = 1 m jest w q = (0, 90°), gdzie J = [[−1, −1], [1, 0]]. Jakie prędkości przegubów (q̇1, q̇2) w rad/s poruszają chwytakiem z prędkością ẋ = (0.1, 0) m/s?",
+      "explanation": "J⁻¹ = [[0, 1], [−1, −1]], więc q̇ = J⁻¹ ẋ = (0, −0.1). Sprawdzenie: J (0, −0.1) = (0.1, 0)."
+    },
+    "rd.m2.t2-3.q2": {
+      "prompt": "Metoda najmniejszych kwadratów z tłumieniem skaluje składową wzdłuż kierunku osobliwego przez σ/(σ² + λ²). Ile wynosi to wzmocnienie dla σ = 0.01 i λ = 0.1?",
+      "explanation": "0.01/(0.0001 + 0.01) ≈ 0.99 zamiast 1/σ = 100 dla pseudoodwrotności."
+    },
+    "rd.m2.t2-3.q3": {
+      "prompt": "Przy tłumieniu λ = 0.05, jakie jest największe możliwe wzmocnienie σ/(σ² + λ²) metody DLS po wszystkich σ ≥ 0?",
+      "explanation": "Wzmocnienie osiąga maksimum dla σ = λ i wynosi 1/(2λ) = 10. To ograniczenie sprawia, że prędkości przegubów w DLS nie mogą gwałtownie rosnąć."
+    },
+    "rd.m2.t2-3.q4": {
+      "prompt": "Prawda czy fałsz: dla ramienia redundantnego, którego J ma pełny rząd wierszowy, J⁺ẋ jest wektorem prędkości przegubów o najmniejszej normie, który dokładnie realizuje ẋ.",
+      "explanation": "J⁺ = Jᵀ(J Jᵀ)⁻¹ rozwiązuje min ‖q̇‖ przy ograniczeniu J q̇ = ẋ; każde inne rozwiązanie dodaje składową z przestrzeni zerowej i jest dłuższe."
+    },
+    "rd.m2.t2-3.q5": {
+      "prompt": "Co się dzieje, gdy zwiększasz stałe tłumienie λ w DLS?",
+      "options": [
+        "Prędkości przegubów w pobliżu osobliwości maleją, ale błąd śledzenia rośnie wszędzie",
+        "Śledzenie staje się wszędzie dokładne",
+        "Prędkości przegubów w pobliżu osobliwości rosną",
+        "Z dala od osobliwości nic się nie zmienia"
+      ],
+      "explanation": "λ wymienia dokładność na ograniczone prędkości. Stałe λ lekko zaburza też dobrze uwarunkowane kierunki, dlatego tłumienie adaptacyjne włącza je tylko w pobliżu osobliwości."
+    },
+    "rd.m2.t2-3.L1": {
+      "title": "Ręczne odwrócenie jakobianu 2R",
+      "statement": "Odwróć ręcznie jakobian z T2.1.",
+      "reference_answer": "J⁻¹ = 1/(l1 l2 sin q2) · [[l2 c12, l2 s12], [−l1 c1 − l2 c12, −l1 s1 − l2 s12]]; w q = (0, 90°): [[0, 1], [−1, −1]]",
+      "hints": [
+        "Użyj wyznacznika z T2.2: det J = l1 l2 sin q2.",
+        "Zamień miejscami elementy diagonalne, zmień znak elementów pozadiagonalnych, podziel przez det J.",
+        "Sprawdzenie: w q = (0, 90°) macierz odwrotna to [[0, 1], [−1, −1]]."
+      ]
+    },
+    "rd.m2.t2-3.L2": {
+      "title": "Pseudoodwrotność i DLS: śledzenie odcinka prostej",
+      "statement": "Zaimplementuj pseudoodwrotność i DLS. Śledź odcinek prostej.",
+      "hints": [
+        "Użyj np.linalg.solve(J @ J.T + lam**2 * np.eye(m), xdot) zamiast jawnej odwrotności.",
+        "Prędkość wyprzedzająca (feed-forward) na odcinku jest stała: (p_end − p_start)/T.",
+        "Zapisz q przed jego aktualizacją, tak aby q[0] było równe q0."
+      ]
+    },
+    "rd.m2.t2-3.L3": {
+      "title": "Tłumienie adaptacyjne",
+      "statement": "Zaimplementuj tłumienie adaptacyjne (λ jako funkcja najmniejszej wartości osobliwej).",
+      "hints": [
+        "Oblicz SVD raz i zastosuj wzmocnienia σ_i/(σ_i² + λ²) dla każdego kierunku osobliwego.",
+        "Gdy λ = 0 i pewne σ_i = 0, użyj dla tego kierunku wzmocnienia 0 zamiast dzielić przez zero.",
+        "λ musi być równe 0 dla σ_min ≥ ε i dążyć do λ_max, gdy σ_min → 0."
+      ]
+    },
+    "rd.m2.t2-3.L4": {
+      "title": "Ograniczenia prędkości przegubów przez przeskalowanie",
+      "statement": "Dodaj ograniczenia prędkości przegubów przez obcinanie i przeskalowanie. Udowodnij, że kierunek zadania zostaje zachowany.",
+      "hints": [
+        "Skalowanie: s = min(1, min_i q̇_max,i / |q̇_i|), następnie zwróć s · q̇.",
+        "Obcinanie zmienia każdą składową o inny czynnik, więc J q̇ może wskazywać w inną stronę.",
+        "Dla kąta użyj arccos znormalizowanego iloczynu skalarnego, obciętego do [−1, 1]."
+      ]
+    },
+    "rd.m2.t2-4": {
+      "title": "Kinematyka odwrotna, redundancja i priorytet zadań",
+      "objectives": [
+        "iteracyjna kinematyka odwrotna (Newton / Gauss–Newton z DLS), analityczna kinematyka odwrotna ramienia 2R (rozwiązania „łokieć w górę” i „łokieć w dół”), rzutowanie na przestrzeń zerową q̇ = J⁺ẋ + (I − J⁺J)q̇₀ oraz priorytetyzacja wielu zadań (Siciliano–Slotine)."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Twoja iteracyjna kinematyka odwrotna jest zbieżna dla 95% losowych osiągalnych celów ramienia o 6 stopniach swobody w mniej niż 100 iteracjach."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz wykorzystać przestrzeń zerową do unikania ograniczeń przegubów bez zaburzania efektora końcowego."
+        }
+      ],
+      "widget": {
+        "description": "Ramię o 7 stopniach swobody (redundantne). Przeciągaj cel i obserwuj „ruch własny” łokcia sterowany suwakiem przestrzeni zerowej. Edytor stosu priorytetów zadań pozwala zmieniać kolejność zadań."
+      },
+      "further_reading": [
+        {
+          "title": "Strona kursu ETH Robot Dynamics (151-0851-00L) i notatki z wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Robotic Manipulation (notatki do MIT 6.4210)"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈16 h / 5 tematów, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m2.t2-4.q1": {
+      "prompt": "Ramię 2R o l1 = l2 = 1 m ma osiągnąć punkt (1, 1). Podaj rozwiązanie z q2 > 0 jako (q1, q2) w radianach.",
+      "explanation": "cos q2 = (2 − 2)/2 = 0, więc q2 = π/2; q1 = atan2(1, 1) − atan2(1, 1 + 0) = 0. Drugie rozwiązanie to (π/2, −π/2)."
+    },
+    "rd.m2.t2-4.q2": {
+      "prompt": "Ramię o 7 stopniach swobody śledzi pełną pozę 6D efektora końcowego przy jakobianie pełnego rzędu. Ile wymiarów ma przestrzeń zerowa J?",
+      "explanation": "dim null(J) = n − rząd J = 7 − 6 = 1: ruch własny łokcia."
+    },
+    "rd.m2.t2-4.q3": {
+      "prompt": "Iteracyjna kinematyka odwrotna korzysta z jakobianu geometrycznego w układzie świata. Który błąd orientacji do niego pasuje?",
+      "options": [
+        "rotvec(C_d Cᵀ), obrót błędu wyrażony w układzie świata",
+        "rotvec(Cᵀ C_d), obrót błędu wyrażony w układzie efektora końcowego",
+        "Różnica kątów Eulera ZYX",
+        "Dowolny z nich: zawsze są równe"
+      ],
+      "explanation": "J_R odwzorowuje q̇ na ω w układzie świata, więc błąd podawany do niego też musi być w układzie świata. rotvec(Cᵀ C_d) to ten sam obrót wyrażony w układzie efektora końcowego; mieszanie układów sprawia, że solver się rozbiega."
+    },
+    "rd.m2.t2-4.q4": {
+      "prompt": "Prawda czy fałsz: dodanie składnika z przestrzeni zerowej (I − J⁺J) q̇0 do q̇ = J⁺ẋ zmienia prędkość efektora końcowego.",
+      "explanation": "J (I − J⁺J) = J − J J⁺ J = 0, więc dodatkowy składnik porusza przegubami, nie poruszając efektorem końcowym."
+    },
+    "rd.m2.t2-4.q5": {
+      "prompt": "Jak działa zadanie o niższym priorytecie w rekurencyjnym schemacie priorytetów zadań (Siciliano–Slotine)?",
+      "options": [
+        "Tylko wewnątrz przestrzeni zerowej wszystkich zadań o wyższym priorytecie",
+        "Jest uśredniane z zadaniami wyższymi według wag",
+        "Nadpisuje zadanie wyższe, gdy jego błąd jest większy",
+        "Jest rozwiązywane jako pierwsze, a zadania wyższe są rzutowane na jego przestrzeń zerową"
+      ],
+      "explanation": "Każde zadanie k jest rozwiązywane za pomocą (J_k N_{k−1})⁺, gdzie N_{k−1} rzutuje na wspólną przestrzeń zerową zadań 1..k−1, więc nie może ich zaburzyć."
+    },
+    "rd.m2.t2-4.L1": {
+      "title": "Analityczna kinematyka odwrotna 2R, oba rozwiązania",
+      "statement": "Znajdź oba analityczne rozwiązania kinematyki odwrotnej dla ramienia 2R i danego celu.",
+      "hints": [
+        "cos q2 = (x² + y² − l1² − l2²)/(2 l1 l2); cel jest nieosiągalny, jeśli ta wartość leży poza [−1, 1].",
+        "q1 = atan2(y, x) − atan2(l2 sin q2, l1 + l2 cos q2) dla każdego znaku q2.",
+        "Zawijaj kąty wzorem (a + π) % (2π) − π i zamieniaj −π na π."
+      ]
+    },
+    "rd.m2.t2-4.L2": {
+      "title": "Iteracyjna kinematyka odwrotna: najpierw położenie, potem orientacja",
+      "statement": "Zaimplementuj iteracyjną kinematykę odwrotną (tylko położenie), a następnie dodaj orientację.",
+      "hints": [
+        "Kinematyka odwrotna położenia używa tylko pierwszych trzech wierszy J.",
+        "Tłum krok (λ ≈ 1e-3) i ogranicz największą zmianę przegubu do około 0.5 rad; większe λ spowalnia zbieżność w pobliżu póz osobliwych.",
+        "Błąd orientacji musi być w układzie świata: rotvec(C_d Cᵀ), a nie rotvec(Cᵀ C_d)."
+      ]
+    },
+    "rd.m2.t2-4.L3": {
+      "title": "Unikanie ograniczeń przegubów w przestrzeni zerowej",
+      "statement": "Zaimplementuj unikanie ograniczeń przegubów w przestrzeni zerowej dla ramienia o 7 stopniach swobody.",
+      "hints": [
+        "∇H_i = (q_i − q̄_i)/(q_max,i − q_min,i)².",
+        "N = I − J⁺J; sprawdź, że J N ≈ 0 i N N ≈ N.",
+        "Prędkość drugorzędna to q̇0 = −k0 ∇H; projektor sprawia, że nie porusza ona chwytakiem."
+      ]
+    },
+    "rd.m2.t2-4.L4": {
+      "title": "Trzypoziomowa hierarchia zadań",
+      "statement": "Zaimplementuj trzypoziomową hierarchię zadań: poza efektora końcowego > położenie łokcia > postawa. Pokaż numerycznie ścisły priorytet.",
+      "hints": [
+        "Przenoś przez pętlę dwie rzeczy: dotychczasową prędkość przegubów i projektor N na pozostałą przestrzeń zerową.",
+        "Pseudoodwracaj J_k N z własnym progiem odcięcia SVD: odrzucaj wartości osobliwe poniżej rcond · σ_max(J_k).",
+        "Po każdym zadaniu aktualizuj N ← N − (J_k N)⁺ (J_k N)."
+      ]
+    },
+    "rd.m2.t2-5": {
+      "title": "Kinematyczne sterowanie ruchem po trajektorii",
+      "objectives": [
+        "śledzenie trajektorii w przestrzeni zadania ze sprzężeniem zwrotnym, q̇ = J⁺(ẋ_d + K(x_d − x)), oraz błąd orientacji wyrażony kwaternionem lub wektorem obrotu."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz śledzić okrąg z błędem poniżej 1 mm w symulacji kinematycznej."
+        }
+      ],
+      "widget": {
+        "description": "Wywnioskowane z C.4 Laboratorium manipulatora: wybierz robota (2R, 3R, podobny do UR5, 7-DoF), przeciągaj przeguby lub cel, oglądaj FK/IK/jakobian/elipsoidy/przestrzeń roboczą"
+      },
+      "further_reading": [
+        {
+          "title": "Strona kursu ETH Robot Dynamics (151-0851-00L) i notatki z wykładów"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)"
+        },
+        {
+          "title": "R. Tedrake, Robotic Manipulation (notatki do MIT 6.4210)"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈16 h / 5 tematów, zaokrąglone do 5 min",
+        "widżet wywnioskowany z C.4 (arm-lab, używany w T1.4 i module 2)"
+      ]
+    },
+    "rd.m2.t2-5.q1": {
+      "prompt": "Kwaterniony Hamiltona (w, x, y, z): bieżąca orientacja to (1, 0, 0, 0), a zadana to (cos 45°, 0, 0, sin 45°). Ile wynosi błąd w postaci wektora obrotu φ dla q_d ⊗ q⁻¹ (w rad)?",
+      "explanation": "Kwaternion błędu to samo q_d: obrót o 2 · 45° = 90° wokół z, więc φ = (0, 0, π/2)."
+    },
+    "rd.m2.t2-5.q2": {
+      "prompt": "Prawda czy fałsz: ponieważ q i −q opisują ten sam obrót, kwaternion błędu należy przed zamianą na wektor obrotu odwrócić tak, by w ≥ 0.",
+      "explanation": "Bez odwrócenia błąd może opisywać obrót „dłuższą drogą” (kąt powyżej 180°), a sterownik obróci ramię w złą stronę."
+    },
+    "rd.m2.t2-5.q3": {
+      "prompt": "Przy q̇ = J⁺(ẋ_d + K(x_d − x)) i K = 20 1/s uchyb spełnia ė = −K e. Po ilu sekundach początkowy uchyb spada do 1/e swojej wartości?",
+      "explanation": "e(t) = e(0) exp(−K t), więc stała czasowa wynosi 1/K = 0.05 s."
+    },
+    "rd.m2.t2-5.q4": {
+      "prompt": "Co wnosi składnik wyprzedzający (feed-forward) ẋ_d do q̇ = J⁺(ẋ_d + K(x_d − x))?",
+      "options": [
+        "Prowadzi ramię za ruchomą trajektorią zadaną, więc sprzężenie zwrotne musi korygować tylko niewielki dryf",
+        "Usuwa potrzebę korzystania z jakobianu",
+        "Trzyma ramię z dala od osobliwości",
+        "Jest potrzebny tylko dla orientacji, nie dla położenia"
+      ],
+      "explanation": "Bez ẋ_d ramię reaguje tylko na uchyb, więc opóźnia się za ruchomym celem o około ‖ẋ_d‖/K."
+    },
+    "rd.m2.t2-5.q5": {
+      "prompt": "Ruch korzysta ze skalowania czasu wielomianem piątego stopnia s(u) = 10u³ − 15u⁴ + 6u⁵, gdzie u = t/T i T = 2 s. Ile wynosi maksymalna wartość ṡ w 1/s?",
+      "explanation": "ṡ = (30u² − 60u³ + 30u⁴)/T osiąga maksimum przy u = 0.5 i wynosi 1.875/T = 0.9375 1/s."
+    },
+    "rd.m2.t2-5.L1": {
+      "title": "Błąd orientacji w kwaternionach",
+      "statement": "Oblicz błąd orientacji między dwoma kwaternionami.",
+      "hints": [
+        "Iloczyn Hamiltona: w = w1w2 − v1·v2, v = w1 v2 + w2 v1 + v1 × v2.",
+        "Przed obliczeniem kąta odwróć kwaternion błędu tak, by w ≥ 0, aby błąd szedł krótszą drogą.",
+        "θ = 2 atan2(‖v‖, w) jest dokładne zarówno dla małych, jak i dużych kątów."
+      ]
+    },
+    "rd.m2.t2-5.L2": {
+      "title": "Śledzenie okręgu (położenie)",
+      "statement": "Śledź okrąg (tylko położenie).",
+      "hints": [
+        "p_d to okrąg opisany cosinusem i sinusem; v_d to jego pochodna względem czasu, promień · ω · (−sin, cos).",
+        "q̇ = solve(J(q), v_d + K (p_d − fk(q))).",
+        "Bez składnika wyprzedzającego v_d ramię opóźnia się za trajektorią zadaną o około |v_d|/K."
+      ]
+    },
+    "rd.m2.t2-5.L3": {
+      "title": "Śledzenie pełnej pozy",
+      "statement": "Śledź pełną pozę (położenie i orientację).",
+      "hints": [
+        "Ułóż jeden pod drugim [v_d + Kp e_p; ω_d + Ko e_o] i rozwiąż układ z jakobianem 6×6.",
+        "e_o = rotvec(C_d Cᵀ), błąd w układzie świata zgodny z J_R.",
+        "Dla C_d(t) = R_z(θ(t)) C0 wyprzedzająca prędkość kątowa to θ̇ e_z."
+      ]
+    },
+    "rd.m2.t2-5.L4": {
+      "title": "Śledzenie trajektorii bezpieczne w czasie rzeczywistym",
+      "statement": "Spraw, aby było bezpieczne w czasie rzeczywistym: ograniczone przyspieszenia przegubów, płynny start i zatrzymanie.",
+      "hints": [
+        "ṡ = (30u² − 60u³ + 30u⁴)/T przy u = t/T.",
+        "Przeskaluj zmianę Δ = q̇_cmd − q̇_prev jednym wspólnym czynnikiem tak, aby max_i |Δ_i| = a_max Δt.",
+        "Pozostaw składnik sprzężenia zwrotnego po zakończeniu ruchu, aby ramię dokładnie ustaliło się w p_b."
+      ]
+    }
+  }
+}

@@ -1,0 +1,307 @@
+{
+  "$comment": "Module 1 authoring: quick checks (per-question entries, the base file already owns some ids), task hints, verified_by, test grading.",
+  "entries": {
+    "rd.m1.t1-1": {
+      "verified_by": {
+        "ac1": ["task:L2", "task:L4"],
+        "ac2": ["task:L1", "quiz:q2"],
+        "ac3": ["widget", "quiz:q1", "quiz:q3", "task:L4"]
+      }
+    },
+    "rd.m1.t1-1.q1": {
+      "type": "numeric",
+      "prompt": "Give the unit quaternion (w, x, y, z) for a rotation of 90° about z (Hamilton, scalar first).",
+      "answer": [0.70710678, 0, 0, 0.70710678],
+      "answer_labels": ["w", "x", "y", "z"],
+      "tolerance": 0.001,
+      "alternatives": [[-0.70710678, 0, 0, -0.70710678]],
+      "explanation": "q = (cos(θ/2), u·sin(θ/2)) with θ = 90° and u = (0, 0, 1) gives (√2/2, 0, 0, √2/2). Because of the half angle, q and −q describe the same rotation (double cover), so (−√2/2, 0, 0, −√2/2) is also accepted.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m1.t1-1.q2": {
+      "type": "numeric",
+      "prompt": "A matrix C is a rotation matrix only if CᵀC = I and det C equals which value?",
+      "answer": 1,
+      "tolerance": 0,
+      "explanation": "CᵀC = I alone allows det C = −1, which is a reflection (it turns a right-handed frame into a left-handed one). Proper rotations have det C = +1.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m1.t1-1.q3": {
+      "type": "truefalse",
+      "prompt": "True or false: Euler-angle rates equal the angular velocity.",
+      "answer": false,
+      "explanation": "The rates are taken about axes that move with the previous rotations, so ω = E(χ)·χ̇ with a configuration-dependent E. E is singular at pitch ±90°, where no Euler rates can produce some angular velocities.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m1.t1-1.q4": {
+      "type": "numeric",
+      "prompt": "A unit quaternion stores how many numbers, and how many constraints do they satisfy?",
+      "answer": [4, 1],
+      "answer_labels": ["numbers", "constraints"],
+      "tolerance": 0,
+      "explanation": "Four numbers (w, x, y, z) with one constraint, w² + x² + y² + z² = 1, leave 3 degrees of freedom, the same as any rotation. A rotation matrix has 9 numbers and 6 constraints.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+
+    "rd.m1.t1-1.L1": { "hints": [
+      "Each matrix keeps its own axis fixed: rot_x has a 1 in the top-left corner and zeros in the rest of that row and column.",
+      "The columns of rot_z(psi) are the images of the x, y, z axes: x goes to (cos ψ, sin ψ, 0) and y goes to (−sin ψ, cos ψ, 0).",
+      "rot_y is the odd one: the right-hand rule about y turns z towards x, so the +sin θ sits in row 0, column 2 and −sin θ in row 2, column 0."
+    ] },
+    "rd.m1.t1-1.L2": { "hints": [
+      "euler_zyx_to_rotmat is a product of three elementary matrices in the order Rz · Ry · Rx; reuse your L1 functions.",
+      "quat_to_rotmat: the off-diagonal entries are sums and differences like 2(xy − wz) and 2(xy + wz). Test it on 90° about z before anything else.",
+      "rotmat_to_quat: w = ½√(1 + trace C) works for most samples, but choosing the largest of trace, C00, C11, C22 first (Shepperd) avoids dividing by a tiny w. Flip the sign at the end if w is negative."
+    ] },
+    "rd.m1.t1-1.L3": { "hints": [
+      "Write p ⊗ q with scalar and vector parts: (pw·qw − pv·qv, pw·qv + qw·pv + pv × qv). The cross product order is what makes it Hamilton.",
+      "SLERP: θ = arccos(q0·q1), then q(t) = (sin((1−t)θ)·q0 + sin(tθ)·q1) / sin θ. Flip q1 first if the dot product is negative.",
+      "For max_path_deviation build the Euler quaternion as quat_mul(quat_mul(qz, qy), qx), loop over t = linspace(0, 1, n) and keep the largest 2·arccos(|p·q|)."
+    ] },
+    "rd.m1.t1-1.L4": { "hints": [
+      "4w² = 1 + trace, 4x² = 1 + 2·C00 − trace, 4y² = 1 + 2·C11 − trace, 4z² = 1 + 2·C22 − trace. The largest of these is at least 1.",
+      "Once you know the largest component, the others come from C21 − C12, C02 − C20, C10 − C01 (involving w) and C01 + C10, C02 + C20, C12 + C21 (between x, y, z), each divided by 4 times the known component.",
+      "Normalise at the end and flip the whole quaternion if w is negative."
+    ] },
+
+    "rd.m1.t1-2": {
+      "verified_by": {
+        "ac1": ["task:L2", "quiz:q2"],
+        "ac2": ["task:L1", "task:L3", "quiz:q1", "quiz:q3"]
+      }
+    },
+    "rd.m1.t1-2.q1": {
+      "type": "numeric",
+      "prompt": "T_AB has C_AB = Rz(90°) and r_AB = (1, 0, 0). A point has coordinates p_B = (1, 0, 0) in frame B. What are its coordinates p_A in frame A?",
+      "answer": [1, 1, 0],
+      "answer_labels": ["x", "y", "z"],
+      "tolerance": 0.001,
+      "unit": "m",
+      "explanation": "p_A = C_AB·p_B + r_AB = (0, 1, 0) + (1, 0, 0) = (1, 1, 0). Rz(90°) turns the x axis onto y.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m1.t1-2.q2": {
+      "type": "numeric",
+      "prompt": "For the same T_AB (C_AB = Rz(90°), r_AB = (1, 0, 0)), what is the translation part of T_BA = T_AB⁻¹?",
+      "answer": [0, 1, 0],
+      "answer_labels": ["x", "y", "z"],
+      "tolerance": 0.001,
+      "unit": "m",
+      "explanation": "The translation of the inverse is −C_ABᵀ·r_AB = −Rz(−90°)·(1, 0, 0) = −(0, −1, 0) = (0, 1, 0). It is the origin of A written in B, not simply −r_AB.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m1.t1-2.q3": {
+      "type": "numeric",
+      "prompt": "T_AB is a pure translation by (1, 0, 0). T_BC has C_BC = Rz(90°) and r_BC = (0, 2, 0). Where is the point p_C = (1, 0, 0) in frame A?",
+      "answer": [1, 3, 0],
+      "answer_labels": ["x", "y", "z"],
+      "tolerance": 0.001,
+      "unit": "m",
+      "explanation": "First into B: p_B = Rz(90°)·(1, 0, 0) + (0, 2, 0) = (0, 3, 0). Then into A: p_A = p_B + (1, 0, 0) = (1, 3, 0). Equivalently p_A = T_AB·T_BC·p_C.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m1.t1-2.q4": {
+      "type": "mcq",
+      "prompt": "In the notation _A r_AB used in this course, what does the vector describe?",
+      "options": [
+        "The position of the origin of B relative to the origin of A, with coordinates written in frame A",
+        "The position of the origin of A relative to the origin of B, with coordinates written in frame A",
+        "The position of the origin of B relative to the origin of A, with coordinates written in frame B",
+        "The rotation that maps frame A onto frame B"
+      ],
+      "answer": [0],
+      "explanation": "The subscripts after r say from where to where (A to B); the left subscript says in which frame the numbers are written (A). This is exactly the translation column of T_AB.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+
+    "rd.m1.t1-2.L1": { "hints": [
+      "Start from np.eye(4) and fill the top-left 3×3 block with C and the first three entries of the last column with r.",
+      "transform_point does not need the 4×4 product: C @ p + r gives the 3-vector directly.",
+      "If you prefer the homogeneous form, append a 1 to p, multiply by T and drop the last entry."
+    ] },
+    "rd.m1.t1-2.L2": { "hints": [
+      "Split T into C = T[:3, :3] and r = T[:3, 3].",
+      "The inverse rotation is C.T, and the inverse translation must undo r after rotating: −C.T @ r.",
+      "Check yourself with T @ inv_T(T), which must be the 4×4 identity."
+    ] },
+    "rd.m1.t1-2.L3": { "hints": [
+      "Write the frame names next to each matrix: T_world_base · T_base_tool · T_tool_cam = T_world_cam, the inner names cancel.",
+      "You need the opposite direction (world into camera), so invert T_world_cam with the closed form.",
+      "Then apply the result to p_world: rotation times point plus translation."
+    ] },
+    "rd.m1.t1-2.L4": { "hints": [
+      "Rotation vector of a rotation matrix: θ = arccos((trace − 1)/2) and axis from the vee of (C − Cᵀ)/(2 sin θ).",
+      "Kabsch: with H = Σ β_i α_iᵀ and H = U·S·Vᵀ, the rotation is V·diag(1, 1, det(V·Uᵀ))·Uᵀ.",
+      "Stack the 3×3 blocks (C_Ai − I) into a 3N×3 matrix and the vectors C_X·r_Bi − r_Ai into a 3N vector, then np.linalg.lstsq."
+    ] },
+
+    "rd.m1.t1-3": {
+      "verified_by": {
+        "ac1": ["task:L3", "quiz:q3"],
+        "ac2": ["task:L2", "task:L4", "widget", "quiz:q4"]
+      }
+    },
+    "rd.m1.t1-3.q1": {
+      "type": "numeric",
+      "prompt": "For ω = (1, 2, 3), what is the entry in row 1, column 2 (1-based) of the skew matrix [ω]×?",
+      "answer": -3,
+      "tolerance": 0,
+      "explanation": "[ω]× = [[0, −ω3, ω2], [ω3, 0, −ω1], [−ω2, ω1, 0]], so the (1, 2) entry is −ω3 = −3. A transposed matrix would give +3 and compute b × ω instead of ω × b.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m1.t1-3.q2": {
+      "type": "numeric",
+      "prompt": "For ω = (1, 2, 3), compute [ω]× · ω.",
+      "answer": [0, 0, 0],
+      "answer_labels": ["x", "y", "z"],
+      "tolerance": 0.001,
+      "explanation": "[ω]×·ω = ω × ω = 0 for every ω: the rotation axis is the one direction a rotation leaves unchanged. Skew matrices are also antisymmetric, [ω]×ᵀ = −[ω]×.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m1.t1-3.q3": {
+      "type": "mcq",
+      "prompt": "For ZYX Euler angles χ = (z, y, x), where is the mapping matrix E(χ) in ω = E(χ)·χ̇ singular?",
+      "options": [
+        "At pitch y = ±90°, whatever the yaw and roll",
+        "At yaw z = ±90°",
+        "At roll x = 0",
+        "Never; E is always invertible"
+      ],
+      "answer": [0],
+      "explanation": "det E = −cos y. At y = ±90° the roll axis lines up with the yaw axis (gimbal lock), two columns of E become parallel and some angular velocities need infinite Euler rates.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m1.t1-3.q4": {
+      "type": "mcq",
+      "prompt": "Why do you renormalise a quaternion after integrating q̇ = ½·q ⊗ (0, ω) with explicit Euler steps?",
+      "options": [
+        "Each Euler step leaves the unit sphere and the norm grows, but only unit quaternions represent rotations",
+        "Normalising converts the quaternion from body to world frame",
+        "It removes the double cover so that q and −q differ",
+        "It is needed only when ω is zero"
+      ],
+      "answer": [0],
+      "explanation": "q̇ is tangent to the unit sphere, so a straight-line step ends outside it: ‖q + Δt·q̇‖² = ‖q‖²(1 + Δt²|ω|²/4). A non-unit q gives a scaled, non-orthonormal matrix, so you divide by the norm after each step (or use the exponential map).",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+
+    "rd.m1.t1-3.L1": { "hints": [
+      "Row 0 of [w]× must produce the first component of w × v, which is w2·v3 − w3·v2.",
+      "The diagonal is zero and the matrix is antisymmetric, so you only need three distinct numbers.",
+      "vee reads them back: w1 = S[2, 1], w2 = S[0, 2], w3 = S[1, 0]."
+    ] },
+    "rd.m1.t1-3.L2": { "hints": [
+      "Body-frame ω multiplies on the right: C + dt · C @ skew(ω). Left multiplication is for world-frame ω.",
+      "For the quaternion step build the pure quaternion (0, ω) and use your Hamilton product; do not normalise.",
+      "In drift_histories set element 0 of both arrays to 0 (the identity is exact) and append one value after each step."
+    ] },
+    "rd.m1.t1-3.L3": { "hints": [
+      "The yaw rate turns about the world z axis: the first column of E is (0, 0, 1).",
+      "The pitch rate turns about the y axis after yaw, i.e. Rz(z)·e_y. The roll rate turns about Rz(z)·Ry(y)·e_x.",
+      "det E = −cos y, so is_singular_zyx only needs |cos y| below tol."
+    ] },
+    "rd.m1.t1-3.L4": { "hints": [
+      "θ = |ω|·dt and K = skew(ω/|ω|); then exp = I + sin θ·K + (1 − cos θ)·K @ K.",
+      "Guard the division: below θ = 1e-8 return I + S + ½·S @ S with S = skew(ω)·dt.",
+      "For constant ω the step matrix is the same every time; compute it once and multiply C on the right n times."
+    ] },
+
+    "rd.m1.t1-4": {
+      "verified_by": {
+        "ac1": ["task:L1", "task:L2", "quiz:q1", "quiz:q2"],
+        "ac2": ["task:L3", "task:L4", "project", "quiz:q3"],
+        "ac3": ["widget", "quiz:q4"]
+      }
+    },
+    "rd.m1.t1-4.q1": {
+      "type": "numeric",
+      "prompt": "A planar 2R arm has l1 = 1 m and l2 = 0.5 m, with q = (90°, −90°) (q2 relative to link 1). Where is the end effector?",
+      "answer": [0.5, 1],
+      "answer_labels": ["x", "y"],
+      "tolerance": 0.001,
+      "unit": "m",
+      "explanation": "Link 1 points along +y: elbow at (0, 1). The absolute angle of link 2 is q1 + q2 = 0°, so it adds (0.5, 0): tool at (0.5, 1).",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+    "rd.m1.t1-4.q2": {
+      "type": "numeric",
+      "prompt": "A planar 3R arm has l1 = l2 = l3 = 1 m and q = (0°, 90°, 90°). Give the end-effector position and orientation φ = q1 + q2 + q3 in radians.",
+      "answer": [0, 1, 3.14159265],
+      "answer_labels": ["x", "y", "phi"],
+      "tolerance": 0.001,
+      "alternatives": [[0, 1, -3.14159265]],
+      "explanation": "Cumulative angles are 0°, 90° and 180°, so the links add (1, 0), (0, 1) and (−1, 0): position (0, 1), and the last link points along −x, φ = π.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m1.t1-4.q3": {
+      "type": "mcq",
+      "prompt": "In the classic (standard) DH convention, what is the link length a_i?",
+      "options": [
+        "The distance along x_i between the axes z_(i−1) and z_i (their common normal)",
+        "The distance along z_(i−1) between x_(i−1) and x_i",
+        "The angle about x_i between z_(i−1) and z_i",
+        "The joint angle about z_(i−1)"
+      ],
+      "answer": [0],
+      "explanation": "T_(i−1,i) = Rot_z(θ_i)·Trans_z(d_i)·Trans_x(a_i)·Rot_x(α_i). The second option is d_i, the third is the twist α_i and the last is θ_i.",
+      "difficulty": "mid",
+      "status": "ready"
+    },
+    "rd.m1.t1-4.q4": {
+      "type": "mcq",
+      "prompt": "What is the shape of the reachable workspace of a planar 2R arm with link lengths l1 and l2 and unlimited joints?",
+      "options": [
+        "An annulus with inner radius |l1 − l2| and outer radius l1 + l2",
+        "A full disc of radius l1 + l2",
+        "A circle (curve) of radius l1 + l2",
+        "A square of side l1 + l2"
+      ],
+      "answer": [0],
+      "explanation": "The elbow angle sets the distance from the base, which ranges from |l1 − l2| (folded) to l1 + l2 (stretched); the shoulder angle sweeps that ring around. It is a full disc only when l1 = l2.",
+      "difficulty": "junior",
+      "status": "ready"
+    },
+
+    "rd.m1.t1-4.L1": { "hints": [
+      "The elbow is at (l1 cos q1, l1 sin q1).",
+      "Link 2's absolute angle is q1 + q2, not q2.",
+      "Return np.array([x, y])."
+    ] },
+    "rd.m1.t1-4.L2": { "hints": [
+      "np.cumsum(q) gives the absolute angle of each link.",
+      "x is the sum of l_i·cos(cumulative angle i), and y the same with sin.",
+      "φ is the last cumulative angle; no wrapping is needed."
+    ] },
+    "rd.m1.t1-4.L3": { "hints": [
+      "Build dh_transform as the product of four 4×4 matrices first; expand it into a closed form only once the tests pass.",
+      "Remember θ_i = q_i + theta_offset_i.",
+      "If the UR5 home position is off, check the order: classic DH is Rot_z, Trans_z, Trans_x, Rot_x."
+    ] },
+    "rd.m1.t1-4.L4": { "hints": [
+      "Store each joint by its parent link name; the root is the link that never appears as a child.",
+      "Origin transform: translation xyz with rotation Rz(yaw)·Ry(pitch)·Rx(roll) from the rpy attribute.",
+      "Only revolute and continuous joints consume an entry of q; fixed joints contribute the origin transform alone."
+    ] },
+
+    "rd.m1.project": {
+      "notes": ["graded by project/tests_hidden.py: pc1 on 20 Dojo-6 configurations plus UR5 and a random table; pc2 checks every frame of fk_all and sends frame origins via __viz__"]
+    },
+    "rd.m1.test.a": { "grading": "hidden-tests" },
+    "rd.m1.test.b": { "grading": "hidden-tests" },
+    "rd.m1.test.c": { "grading": "hidden-tests" }
+  }
+}

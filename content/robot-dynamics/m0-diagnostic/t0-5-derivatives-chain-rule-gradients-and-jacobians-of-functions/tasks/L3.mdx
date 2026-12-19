@@ -1,0 +1,18 @@
+# L3: Finite-difference step study
+
+Every analytic Jacobian you write later in the course will be checked numerically. Here you build that checker and learn **which step $h$ to trust**.
+
+Implement:
+
+- `fd_jacobian(f, x, h, method="central")` for any $f:\mathbb{R}^n \to \mathbb{R}^m$, shape `(m, n)`:
+  - `"forward"`: column $j$ is $\big(f(x + h e_j) - f(x)\big)/h$, with exactly $n + 1$ calls of `f`;
+  - `"central"`: column $j$ is $\big(f(x + h e_j) - f(x - h e_j)\big)/(2h)$, with exactly $2n$ calls;
+  - any other method raises `ValueError`.
+- `fd_error_curve(f, jac, x, hs, method)`: for each $h$ in `hs`, the largest absolute difference between your finite-difference Jacobian and the exact `jac(x)`.
+- `fitted_slope(hs, errors)`: the least-squares slope of $\log_{10}(\text{error})$ against $\log_{10} h$.
+- `best_step(f, jac, x, hs, method)`: the $h$ in `hs` with the smallest error.
+- `directional_check(f, grad, x, v, h=1e-5)`: a **Hessian-free gradient check** for a scalar $f$. Compare the central directional difference $\big(f(x + hv) - f(x - hv)\big)/(2h)$ with $\nabla f(x)^\top v$ and return the relative difference $\lvert a - b\rvert / \max(\lvert a\rvert, \lvert b\rvert)$. It must use exactly **two** evaluations of $f$, whatever the dimension: this is how large models are checked when a full Jacobian is too expensive.
+
+The test function is the 2R arm with $l_1 = 1$, $l_2 = 0.7$ at $q = (0.3, 1.1)$. If you plot $\log_{10}$ error against $\log_{10} h$ you will see a **V**: on the right the truncation error falls with slope 1 (forward) or 2 (central); on the left the round-off error $\approx \varepsilon/h$ rises again. The tests send this plot to the page.
+
+**What is tested:** both formulas on $x^3$, the 2R Jacobian, the number of calls of `f`, `ValueError` for an unknown method, slopes $1 \pm 0.15$ and $2 \pm 0.2$ for $h \in [10^{-3}, 10^{-1}]$, the best steps (forward between $10^{-10}$ and $10^{-6}$, central between $10^{-7}$ and $10^{-3}$), the rising left arm at $h = 10^{-14}$, and the directional check: it accepts a correct gradient of a 6-D function, catches a gradient with a missing term and calls `f` only twice for a 50-D input.

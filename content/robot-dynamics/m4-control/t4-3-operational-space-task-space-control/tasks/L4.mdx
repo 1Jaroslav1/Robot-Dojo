@@ -1,0 +1,12 @@
+### Operational-space versus kinematic control (optional)
+
+Compare two ways to track the circle of L2 on the same 3R arm.
+
+1. `osc_controller(...)`: your L2 controller.
+2. `kinematic_controller(q, dq, x_d, dx_d, model, Kp, Kd)`: resolved-rate control with a joint PD inner loop and no dynamic model except gravity:
+   $J^+ = $ `np.linalg.pinv(J)`, $\dot q_{ref} = J^+\dot x_d$, $\Delta q = J^+(x_d - x)$,
+   $\tau = K_p\,\Delta q + K_d(\dot q_{ref} - \dot q) + g(q)$ with scalar joint gains.
+
+**Hidden tests:** on a slow circle (period 4 s) the kinematic controller with $K_p = 200$, $K_d = 20$ must stay within 10 mm after 1 s. On a fast circle (period 1 s) your OSC ($K_p = 400$, $K_d = 40$) must stay below 5 mm RMS and beat the kinematic loop by at least a factor of 3. The plot shows both errors.
+
+Think about when each one wins: OSC uses the model to cancel the arm's inertia, so it shines on fast, dynamic motion and in contact; the kinematic loop needs no model, is easy to tune and is robust when the model is poor or the motion is slow.

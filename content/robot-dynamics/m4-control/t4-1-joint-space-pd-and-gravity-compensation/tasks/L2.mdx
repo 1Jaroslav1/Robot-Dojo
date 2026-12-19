@@ -1,0 +1,9 @@
+### Gravity compensation on a 2R arm
+
+A vertical 2R arm: link lengths $l_1 = 0.6$ m and $l_2 = 0.4$ m, point masses $m_1 = 2$ kg and $m_2 = 1$ kg at the link tips, relative joint angles measured from $+x$, gravity $-y$.
+
+1. `gravity(q)` returns $g(q)$ (2 values, N m).
+2. `pd_controller(q, dq, q_d, Kp, Kd, compensate)` returns $K_p(q_d - q) - K_d\dot q$, plus $g(q)$ when `compensate` is true. `Kp` and `Kd` are 2×2 matrices.
+3. `pd_offset(q_d, Kp)` predicts the steady-state error $e = q_d - q_{ss}$ of **plain** PD by solving $K_p e = g(q_d - e)$, e.g. with the fixed-point iteration $e \leftarrow K_p^{-1}g(q_d - e)$.
+
+**Hidden tests:** `gravity` against the true model at random poses; a 4 s step to $q_d = (0.3, 0.5)$ with $K_p = \mathrm{diag}(80, 40)$, $K_d = \mathrm{diag}(16, 4)$. Plain PD must show an error larger than 0.05 rad that matches your prediction within 2 mrad; PD + g must end within 1 mrad of the target.

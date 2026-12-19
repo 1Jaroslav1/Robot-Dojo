@@ -1,0 +1,9 @@
+# L4: Odporna funkcja rotmat_to_quat (metoda Shepperda)
+
+Podręcznikowa konwersja oblicza `w = ½·√(1 + trace C)`, a potem dzieli różnice elementów pozadiagonalnych przez `4w`. W pobliżu obrotu o 180° ślad zbliża się do −1, więc `w` dąży do zera i dzielenie eksploduje (albo `√` z bardzo małej liczby ujemnej daje `nan`).
+
+Zaimplementuj `rotmat_to_quat_robust(C)` **metodą Shepperda**: oblicz cztery kandydatury `trace C`, `C[0,0]`, `C[1,1]`, `C[2,2]`, wybierz największą i najpierw odtwórz należącą do niej składową kwaternionu (ma ona gwarantowaną wartość co najmniej ½, więc dzielenia są bezpieczne). Następnie wyznacz trzy pozostałe składowe z sum i różnic elementów pozadiagonalnych.
+
+Zwróć kwaternion jednostkowy `(w, x, y, z)` z `w ≥ 0` (Hamilton, skalar na początku). Gdy `w` jest dokładnie równe 0, akceptowany jest dowolny znak części wektorowej.
+
+**Co jest testowane:** dokładne obroty o 180° wokół osi układu i wokół osi ukośnych, obroty różniące się od 180° o mniej niż 1e-10 rad, 500 losowych obrotów (macierz odtworzona z twojego kwaternionu musi zgadzać się z `C` z dokładnością 1e-10), norma jednostkowa, reguła `w ≥ 0` oraz brak `nan` w wyniku. Szablon kodu (starter) zawiera metodę naiwną: uruchom testy ukryte, żeby zobaczyć, jak zawodzi.

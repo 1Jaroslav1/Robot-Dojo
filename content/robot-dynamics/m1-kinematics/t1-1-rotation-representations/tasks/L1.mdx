@@ -1,0 +1,13 @@
+# L1: Elementary rotation matrices
+
+Write the three elementary rotation matrices:
+
+- `rot_x(phi)`: rotation by `phi` about the x axis
+- `rot_y(theta)`: rotation by `theta` about the y axis
+- `rot_z(psi)`: rotation by `psi` about the z axis
+
+Each takes an angle in **radians** and returns a 3×3 numpy array. Use the convention of this course: a rotation matrix `C_AB` maps coordinates from frame B to frame A, so `rot_z(psi)` is the matrix whose columns are the rotated x, y, z axes written in the original frame. A positive angle turns counter-clockwise when you look down the axis towards the origin (right-hand rule).
+
+Sanity check: `rot_z(np.pi / 2) @ [1, 0, 0]` must give `[0, 1, 0]`.
+
+**What is tested:** the 90° images of the unit axes for all three matrices (this catches a transposed matrix or a sign slip in `rot_y`), exact entries for a few angles, orthonormality `CᵀC = I` and `det C = +1` on random angles, and composition `rot_z(a) @ rot_z(b) = rot_z(a + b)`.

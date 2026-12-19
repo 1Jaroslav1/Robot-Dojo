@@ -1,0 +1,191 @@
+{
+  "locale": "pl",
+  "entries": {
+    "curriculum": {
+      "title": "Program nauki robotyki i plan nauki dynamiki robotów",
+      "priorities": [
+        {
+          "id": "P0",
+          "meaning": "Podstawy. Wszystko inne od nich zależy. Zacznij od nich."
+        },
+        {
+          "id": "P1",
+          "meaning": "Kluczowe kompetencje robotyczne, jakich oczekuje się od inżyniera robotyki w obszarze stosowanej AI / FDE."
+        },
+        {
+          "id": "P2",
+          "meaning": "Pogłębienie i specjalizacja. Wybieraj według zainteresowań lub potrzeb pracy."
+        }
+      ],
+      "global_success_criterion": "potrafisz samodzielnie wziąć robota (ramię, platformę mobilną, robota kroczącego lub drona) i zrobić z nim cztery rzeczy: zbudować jego model, estymować jego stan, planować jego ruch i nim sterować oraz sprawić, by postrzegał otoczenie — zarówno w symulacji, jak i na prawdziwym sprzęcie z ROS 2.",
+      "subjects": [
+        {
+          "id": "robot-dynamics",
+          "title": "Dynamika robotów",
+          "success_criteria": "Potrafisz wyprowadzić i zaimplementować kinematykę prostą, jakobiany, kinematykę odwrotną i równania ruchu dowolnego robota szeregowego lub robota o pływającej bazie oraz sterować nim w przestrzeni przegubów i w przestrzeni zadania w symulacji."
+        },
+        {
+          "id": "linear-system-theory",
+          "title": "Teoria układów liniowych",
+          "success_criteria": "Potrafisz analizować stabilność, sterowalność i obserwowalność oraz projektować sprzężenie zwrotne od stanu i obserwatory dla układu LTI."
+        },
+        {
+          "id": "recursive-estimation",
+          "title": "Estymacja rekurencyjna",
+          "success_criteria": "Potrafisz zaimplementować KF, EKF, UKF i filtr cząsteczkowy, dostroić modele szumu oraz połączyć dane z IMU i odometrii."
+        },
+        {
+          "id": "autonomous-mobile-robots",
+          "title": "Autonomiczne roboty mobilne",
+          "success_criteria": "Potrafisz zbudować w ROS 2 system lokalizacji, mapowania i planowania dla robota kołowego."
+        },
+        {
+          "id": "model-predictive-control",
+          "title": "Sterowanie predykcyjne (MPC)",
+          "success_criteria": "Potrafisz sformułować i rozwiązać zadanie MPC z ograniczeniami oraz udowodnić lub sprawdzić na przykładach rekurencyjną wykonalność."
+        },
+        {
+          "id": "planning-and-decision-making-for-autonomous-robots",
+          "title": "Planowanie i podejmowanie decyzji dla robotów autonomicznych",
+          "success_criteria": "Potrafisz zaimplementować przeszukiwanie grafów, planery oparte na próbkowaniu (RRT*) i optymalizację trajektorii oraz dobrać właściwą metodę do zadania."
+        },
+        {
+          "id": "3d-vision",
+          "title": "Widzenie 3D",
+          "success_criteria": "Potrafisz skalibrować kamerę, uruchomić odometrię wizyjną i SLAM oraz wyjaśnić geometrię epipolarną."
+        },
+        {
+          "id": "probabilistic-artificial-intelligence",
+          "title": "Probabilistyczna sztuczna inteligencja",
+          "success_criteria": "Potrafisz zastosować uczenie bayesowskie, procesy gaussowskie i uczenie ze wzmocnieniem (RL) do problemów decyzyjnych robotów."
+        },
+        {
+          "id": "perception-and-learning-for-robotics",
+          "title": "Percepcja i uczenie w robotyce",
+          "success_criteria": "Potrafisz wdrożyć na robocie wyuczony potok percepcji."
+        },
+        {
+          "id": "nonlinear-systems-and-control",
+          "title": "Układy nieliniowe i sterowanie",
+          "success_criteria": "Potrafisz stosować analizę Lapunowa, linearyzację przez sprzężenie zwrotne i sterowanie ślizgowe."
+        },
+        {
+          "id": "dynamic-programming-and-optimal-control",
+          "title": "Programowanie dynamiczne i sterowanie optymalne",
+          "success_criteria": "Potrafisz rozwiązywać zadania LQR, iLQR/DDP oraz iteracji wartości."
+        },
+        {
+          "id": "embedded-control-systems",
+          "title": "Wbudowane systemy sterowania",
+          "success_criteria": "Potrafisz zaimplementować sterowanie w czasie rzeczywistym na mikrokontrolerze (próbkowanie, kwantyzacja, PWM, enkodery)."
+        },
+        {
+          "id": "real-world-robotics",
+          "title": "Robotyka w praktyce (projekt)",
+          "success_criteria": "Zbudowałeś i zaprezentowałeś sprzętowego robota, który rozwiązuje zadanie manipulacji."
+        },
+        {
+          "id": "computational-models-of-motion",
+          "title": "Obliczeniowe modele ruchu",
+          "success_criteria": "Potrafisz przeprowadzić opartą na fizyce optymalizację ruchu postaci przegubowych i robotów."
+        }
+      ],
+      "order_notes": [
+        "Następnie przedmioty P2 według zainteresowań.",
+        "Przedmioty 1 i 2 można realizować równolegle."
+      ]
+    },
+    "labs": {
+      "labs": [
+        {
+          "id": "frame-lab",
+          "title": "Laboratorium układów (Laboratorium układów współrzędnych)",
+          "description": "Obracaj układy współrzędnych w dowolnej reprezentacji, oglądaj konwersje, blokadę przegubu Cardana (gimbal lock) i SLERP"
+        },
+        {
+          "id": "arm-lab",
+          "title": "Laboratorium ramienia (Laboratorium manipulatora)",
+          "description": "Wybierz robota (2R, 3R, podobny do UR5, 7-DoF), przeciągaj przeguby lub cel, oglądaj kinematykę prostą i odwrotną, jakobian, elipsoidy i przestrzeń roboczą"
+        },
+        {
+          "id": "dynamics-lab",
+          "title": "Laboratorium dynamiki (Laboratorium dynamiki)",
+          "description": "Wahadło, wahadło podwójne, wózek z wahadłem, ramię; edytuj masy; wybierz metodę całkowania i krok dt; wykres energii; bieżąca macierz mas M(q)"
+        },
+        {
+          "id": "control-lab",
+          "title": "Laboratorium sterowania (Laboratorium sterowania)",
+          "description": "Ramię i wybór regulatora (PD, PD+g, CTC, OSC, impedancyjny), suwaki wzmocnień, wykresy odpowiedzi skokowej i śledzenia, kontakt ze ścianą, zmiana ładunku"
+        },
+        {
+          "id": "legged-lab",
+          "title": "Laboratorium robotów kroczących (Laboratorium robotów kroczących)",
+          "description": "Płaski czworonóg/dwunóg, przeciąganie środka masy, wielokąt podparcia, stożki tarcia, QP sił, chód kłusem"
+        },
+        {
+          "id": "drone-lab",
+          "title": "Laboratorium drona (Laboratorium drona)",
+          "description": "Kwadrokopter, suwaki wirników, wzmocnienia regulatora, punkty trasy, wiatr"
+        }
+      ],
+      "shared_features": [
+        "reset, udostępnianie (stan zapisany w adresie URL) i eksport wykreślonych danych do CSV",
+        "panel „pokaż matematykę” z bieżącymi macierzami",
+        "ustawienie ziarna losowania, dzięki któremu przebiegi są powtarzalne"
+      ]
+    },
+    "subject:robot-dynamics": {
+      "title": "Dynamika robotów",
+      "source_course": {
+        "title": "Robot Dynamics (Dynamika robotów)",
+        "summary": "Obejmuje kinematykę i dynamikę ramion robotów, robotów kroczących oraz statków powietrznych z wirnikami nośnymi i ze skrzydłami stałymi."
+      },
+      "prerequisites": [
+        "algebra liniowa (macierze, SVD, wartości własne)",
+        "równania różniczkowe zwyczajne",
+        "podstawy mechaniki",
+        "Python z numpy"
+      ],
+      "notation": [
+        {
+          "meaning": "macierz obrotu z układu B do układu A"
+        },
+        {
+          "meaning": "wektor współrzędnych przegubowych"
+        },
+        {
+          "meaning": "jakobian"
+        },
+        {
+          "meaning": "macierz mas"
+        },
+        {
+          "meaning": "człony Coriolisa i odśrodkowe"
+        },
+        {
+          "meaning": "grawitacja"
+        },
+        {
+          "meaning": "moment siły w przegubie"
+        }
+      ],
+      "references": [
+        {
+          "title": "Notatki do wykładu ETH Robot Dynamics (Hutter i in.), na stronie kursu 151-0851-00L."
+        },
+        {
+          "title": "Lynch i Park, Modern Robotics (darmowy PDF oraz kurs na Coursera)."
+        },
+        {
+          "title": "Siciliano i in., Robotics: Modelling, Planning and Control."
+        },
+        {
+          "title": "Featherstone, Rigid Body Dynamics Algorithms (RNEA, CRBA, ABA)."
+        },
+        {
+          "title": "R. Tedrake, Robotic Manipulation i Underactuated Robotics (notatki online do MIT 6.4210 / 6.8210)."
+        }
+      ]
+    }
+  }
+}

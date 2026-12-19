@@ -1,0 +1,17 @@
+# L2: Compare three integrators
+
+Same pendulum as L1 ($\ddot q = -\frac{g}{l}\sin q$, energy per unit mass $E = \tfrac12 l^2\dot q^2 - g l\cos q$). Implement one step of each integrator for the state $(q, \dot q)$:
+
+- `"euler"` (explicit): $q^+ = q + h\dot q$, $\dot q^+ = \dot q + h\ddot q(q)$.
+- `"symplectic"` (semi-implicit Euler): velocity first, then position with the **new** velocity: $\dot q^+ = \dot q + h\ddot q(q)$, $q^+ = q + h\dot q^+$.
+- `"rk4"`: classic 4th-order Runge–Kutta on $(q, \dot q)$.
+
+Functions:
+
+- `step(method, q, qd, dt, l=1.0, g=9.81)`: returns `(q_new, qd_new)`.
+- `simulate(method, q0, qd0, dt, n_steps, l=1.0, g=9.81)`: returns `(Q, QD)` of length `n_steps + 1`.
+- `energy(q, qd, l=1.0, g=9.81)`: works on arrays.
+
+The hidden tests run 20 s at `dt = 0.01` from $q_0 = 1$ rad and plot the three energy curves. Explicit Euler must gain energy, symplectic Euler must oscillate around the true energy with no trend, and RK4 must stay very close but slowly lose energy.
+
+**Why.** Symplectic Euler exactly conserves a slightly perturbed "shadow" energy, so its error stays bounded. Explicit Euler multiplies the energy of a linear oscillator by $(1 + \omega^2 h^2)$ every step, so the error compounds.

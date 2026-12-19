@@ -1,0 +1,11 @@
+# L3: Unikanie ograniczeń przegubów w przestrzeni zerowej ramienia 7-DoF
+
+Szablon kodu daje ramię o 7 stopniach swobody wzorowane na KUKA iiwa (`iiwa_fk_jac(q)`, ograniczenia przegubów `Q_MIN`, `Q_MAX`). Poza jego chwytaka ma 6 liczb, więc zostaje jeden stopień swobody: łokieć może się wychylać, nie poruszając chwytakiem.
+
+Użyj funkcji kosztu $H(q) = \tfrac12 \sum_i \left(\dfrac{q_i - \bar q_i}{q_{\max,i} - q_{\min,i}}\right)^2$, $\bar q_i = \tfrac12(q_{\min,i} + q_{\max,i})$ i zaimplementuj:
+
+- `joint_limit_gradient(q, q_min, q_max)`: $\nabla H(q)$.
+- `nullspace_projector(J)`: $N = I - J^{+}J$.
+- `redundant_step(J, xdot, q, q_min, q_max, k0=50.0)`: $\dot q = J^{+}\dot x + N\,(-k_0 \nabla H(q))$.
+
+Testy sprawdzają, że składnik z przestrzeni zerowej nigdy nie zaburza chwytaka ($J\dot q = \dot x$), a następnie utrzymują nieruchomą pozę chwytaka z konfiguracji, w której przegub 5 jest 15° od swojego ograniczenia, i sprawdzają, że twój sterownik odsuwa przegub 5 od ograniczenia, podczas gdy chwytak pozostaje w miejscu z dokładnością do 1 mm i 1 mrad.

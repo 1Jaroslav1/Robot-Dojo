@@ -1,0 +1,472 @@
+{
+  "locale": "pl",
+  "entries": {
+    "rd.m0.t0-1": {
+      "title": "Wektory, iloczyn skalarny i wektorowy, macierze antysymetryczne",
+      "objectives": [
+        "wektory w ℝ³, normy i wektory jednostkowe, iloczyn skalarny i rzut, iloczyn wektorowy i reguła prawej dłoni oraz macierz antysymetryczna [a]×, dla której a × b = [a]×b.",
+        "Jej własności: [a]×ᵀ = −[a]×, iloczyn mieszany i podwójny iloczyn wektorowy."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz ręcznie obliczyć iloczyn skalarny i wektorowy oraz wyjaśnić je geometrycznie (rzut, pole, kierunek prostopadły)."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz zbudować [a]× z wektora a, odzyskać a z tej macierzy i numerycznie sprawdzić, że a × b = [a]×b."
+        },
+        {
+          "id": "ac3",
+          "text": "Potrafisz udowodnić, że [a]×ᵀ = −[a]× oraz [a]×a = 0."
+        }
+      ],
+      "further_reading": [
+        {
+          "title": "3Blue1Brown, Essence of linear algebra (seria filmów)",
+          "note": "odcinki o iloczynie skalarnym i wektorowym dają obraz geometryczny"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)",
+          "note": "podrozdział 3.2: macierze antysymetryczne, prędkość kątowa i wykładnik macierzy"
+        },
+        {
+          "title": "Strona kursu ETH Robot Dynamics (151-0851-00L) i notatki z wykładów"
+        },
+        {
+          "title": "MIT 18.06SC Linear Algebra (OCW)"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈12 h / 8 tematów, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m0.t0-1.q1": {
+      "prompt": "Oblicz (1, 0, 0) × (0, 1, 0).",
+      "answer_labels": [
+        "x",
+        "y",
+        "z"
+      ],
+      "explanation": "x × y = z: to jest reguła prawej dłoni, która definiuje prawoskrętny układ współrzędnych. Wynik jest prostopadły do obu czynników, a jego długość to pole kwadratu jednostkowego, który rozpinają, czyli 1."
+    },
+    "rd.m0.t0-1.q2": {
+      "prompt": "Podaj macierz antysymetryczną [a]× dla a = (1, 2, 3), tak aby a × b = [a]×b. Wpisz 9 elementów wiersz po wierszu.",
+      "answer_labels": [
+        "(1,1)",
+        "(1,2)",
+        "(1,3)",
+        "(2,1)",
+        "(2,2)",
+        "(2,3)",
+        "(3,1)",
+        "(3,2)",
+        "(3,3)"
+      ],
+      "explanation": "[a]× = [[0, −a3, a2], [a3, 0, −a1], [−a2, a1, 0]] = [[0, −3, 2], [3, 0, −1], [−2, 1, 0]]. Sprawdzenie dla b = e1: [a]× e1 to pierwsza kolumna (0, 3, −2), a a × e1 = (0, 3, −2). Transpozycja daje b × a zamiast a × b; to najczęstszy błąd znaku."
+    },
+    "rd.m0.t0-1.q3": {
+      "prompt": "Przegub obrotowy znajduje się w punkcie p = (1, 0, 0) i obraca się wokół osi n = (0, 0, 1) z prędkością q̇ = 2 rad/s. Jaką prędkość liniową nadaje sam ten przegub punktowi efektora końcowego r_E = (1; 3; 0,5)?",
+      "answer_labels": [
+        "vx",
+        "vy",
+        "vz"
+      ],
+      "explanation": "v = q̇ · n × (r_E − p) = 2 · (0, 0, 1) × (0; 3; 0,5). Z [n]× = [[0, −1, 0], [1, 0, 0], [0, 0, 0]] daje to 2 · (−3, 0, 0) = (−6, 0, 0). Przesunięcie 0,5 wzdłuż z leży na osi i nic nie wnosi. n × (r_E − p) to dokładnie kolumna prędkości liniowej jakobianu geometrycznego dla tego przegubu (T2.1)."
+    },
+    "rd.m0.t0-1.q4": {
+      "prompt": "Dla a ≠ 0: które wektory x spełniają [a]× x = 0 (przestrzeń zerowa macierzy [a]×)?",
+      "options": [
+        "Tylko wektor zerowy, bo [a]× jest odwracalna",
+        "Wszystkie wielokrotności a",
+        "Płaszczyzna prostopadła do a",
+        "Całe ℝ³"
+      ],
+      "explanation": "[a]× x = a × x, a iloczyn wektorowy jest zerowy dokładnie wtedy, gdy wektory są równoległe. Przestrzeń zerowa to więc prosta rozpięta przez a, [a]× ma rząd 2 i nigdy nie jest odwracalna. Dlatego prędkości kątowej ω nie da się odzyskać z [ω]× r dla jednego punktu r: składowa r wzdłuż ω ginie."
+    },
+    "rd.m0.t0-1.q5": {
+      "prompt": "Dla a = (0, 3, 4) podaj wartości własne macierzy [a]×[a]×, od najmniejszej.",
+      "answer_labels": [
+        "λ1",
+        "λ2",
+        "λ3"
+      ],
+      "explanation": "Skorzystaj z [a]×[a]× = a aᵀ − |a|² I, gdzie |a|² = 25. Wzdłuż a: a aᵀ a − 25 a = 25 a − 25 a = 0, więc λ = 0. Dla każdego x ⊥ a: a aᵀ x = 0, więc [a]×² x = −25 x, czyli podwójna wartość własna −25. Macierz jest symetryczna i ujemnie półokreślona; to ten człon wzoru Rodriguesa, który stoi przy (1 − cos θ)."
+    },
+    "rd.m0.t0-1.L1": {
+      "title": "Iloczyn skalarny, wektorowy i kąt",
+      "statement": "Oblicz a·b, a × b oraz kąt między a = (1, 2, 2) i b = (2, 0, 1).",
+      "hints": [
+        "Zapisz każdą składową jako wyznacznik 2×2: (a × b)_x = a_y b_z − a_z b_y, a pozostałe dwie dostaniesz, przesuwając cyklicznie x → y → z → x.",
+        "arccos(a·b / (|a||b|)) jest niedokładny w pobliżu 0 i π, bo cosinus jest tam płaski. Użyj atan2(|a × b|, a·b): części sinusowa i cosinusowa razem wyznaczają kąt z pełną precyzją.",
+        "Rzut a na b to (a·b / b·b) b; dzielenie przez b·b (a nie przez |b|) sprawia, że b nie musi być wektorem jednostkowym."
+      ]
+    },
+    "rd.m0.t0-1.L2": {
+      "title": "Funkcje pomocnicze skew i unskew",
+      "statement": "Zaimplementuj `skew(a)` i `unskew(S)`. Sprawdź a × b = skew(a) @ b na 1000 losowych parach.",
+      "hints": [
+        "Odczytaj wiersze z a × b: pierwsza składowa to −a3 b2 + a2 b3, więc wiersz 0 to (0, −a3, a2).",
+        "W wersji dla paczek indeksuj przez a[..., 0], a[..., 1], a[..., 2] i buduj macierz przez np.stack(..., axis=-1) dla wierszy oraz axis=-2 przy ich łączeniu: ten sam kod zadziała wtedy dla kształtu (3,) i (N, 3).",
+        "unskew najpierw bierze K = (S − Sᵀ)/2 (np.swapaxes(S, -1, -2) to transpozycja dla paczek), a potem odczytuje (K[2,1], K[0,2], K[1,0])."
+      ]
+    },
+    "rd.m0.t0-1.L3": {
+      "title": "Tożsamości macierzy antysymetrycznej",
+      "statement": "Udowodnij tożsamość [a]×[a]× = a·aᵀ − (aᵀa)·I i sprawdź ją numerycznie. Wykorzystaj ją, aby pokazać, że [a]×³ = −|a|²·[a]×.",
+      "hints": [
+        "Udowodnij tożsamość kolumna po kolumnie: [a]×[a]× b = a × (a × b) = a (a·b) − b (a·a) z podwójnego iloczynu wektorowego (reguła „BAC−CAB”).",
+        "Pomnóż tożsamość jeszcze raz przez [a]× i skorzystaj z [a]× a = 0: [a]×³ = [a]× a aᵀ − |a|² [a]× = −|a|² [a]×. Potęgi powtarzają się więc z okresem 2 z dokładnością do czynnika −|a|²: zapisz n = 1 + 2k + r.",
+        "W szeregu wykładniczym pogrupuj potęgi nieparzyste i parzyste: sumują się do sin θ / θ · [φ]× oraz (1 − cos θ) / θ² · [φ]×². Licz 1 − cos θ jako 2 sin²(θ/2) albo użyj szeregu Taylora poniżej θ ≈ 1e-4."
+      ]
+    },
+    "rd.m0.t0-1.L4": {
+      "title": "Odległości punkt–prosta i prosta–prosta",
+      "statement": "Wyprowadź za pomocą iloczynów wektorowych odległość punktu od prostej w 3D oraz najmniejszą odległość między dwiema prostymi skośnymi. Zaimplementuj obie w sposób odporny numerycznie (łącznie z prostymi równoległymi) i porównaj z minimalizatorem siłowym (brute force).",
+      "hints": [
+        "|(p − a) × d| to pole równoległoboku rozpiętego na p − a i d; podziel je przez długość podstawy |d|, a dostaniesz wysokość, czyli odległość.",
+        "Dla dwóch prostych wspólna prostopadła ma kierunek n = d1 × d2, a odległość wynosi |(a2 − a1)·n| / |n|. Najbliższe punkty wyznaczysz z warunku (a1 + s d1) − (a2 + t d2) ∥ n; wzory Cramera dają s = ((a2 − a1) × d2)·n / |n|² oraz t = ((a2 − a1) × d1)·n / |n|².",
+        "Zanim podzielisz, porównaj |n| z tol·|d1||d2|. Poniżej progu proste są równoległe, a odległość to odległość punktu a1 od prostej 2."
+      ]
+    },
+    "rd.m0.t0-2": {
+      "title": "Macierze, iloczyny, macierz odwrotna, wyznacznik",
+      "objectives": [
+        "iloczyny macierz–wektor i macierz–macierz jako odwzorowania liniowe i ich złożenie, transpozycja i (AB)ᵀ = BᵀAᵀ, macierz odwrotna i warunek jej istnienia, wyznacznik jako skala objętości oraz macierze ortogonalne (QᵀQ = I)."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz ręcznie mnożyć macierze i na przykładzie obrotu wyjaśnić, dlaczego AB ≠ BA."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz obliczyć odwrotności i wyznaczniki macierzy 2×2 i 3×3 oraz podać warunek odwracalności macierzy."
+        },
+        {
+          "id": "ac3",
+          "text": "Potrafisz wyjaśnić, dlaczego det(AB) = det A · det B i dlaczego macierz ortogonalna ma det = ±1."
+        }
+      ],
+      "further_reading": [
+        {
+          "title": "3Blue1Brown, Essence of linear algebra (seria filmów)",
+          "note": "mnożenie macierzy jako złożenie odwzorowań, wyznacznik jako skala pola"
+        },
+        {
+          "title": "MIT 18.06SC Linear Algebra (OCW)",
+          "note": "eliminacja, macierze odwrotne, wyznaczniki, ortogonalizacja Grama–Schmidta"
+        },
+        {
+          "title": "Dokumentacja algebry liniowej NumPy (numpy.linalg)"
+        },
+        {
+          "title": "Strona kursu ETH Robot Dynamics (151-0851-00L) i notatki z wykładów"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈12 h / 8 tematów, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m0.t0-2.q1": {
+      "prompt": "Oblicz det [[2, 1, 0], [0, 3, 0], [1, 0, 1]].",
+      "explanation": "Rozwiń względem drugiego wiersza, który ma tylko jeden niezerowy element: 3 · (−1)^(2+2) · det [[2, 0], [1, 1]] = 3 · 2 = 6. Wybór wiersza lub kolumny z największą liczbą zer oszczędza pracę."
+    },
+    "rd.m0.t0-2.q2": {
+      "prompt": "A jest macierzą 3×3 i det A = 3. Oblicz det(2 A⁻¹ Aᵀ).",
+      "explanation": "det(cM) = cⁿ det M dla macierzy n×n, więc czynnik 2 daje 2³ = 8. det A⁻¹ = 1/3 oraz det Aᵀ = det A = 3. Razem: 8 · (1/3) · 3 = 8."
+    },
+    "rd.m0.t0-2.q3": {
+      "prompt": "Podaj odwrotność macierzy [[2, 1], [1, 1]]. Wpisz 4 elementy wiersz po wierszu.",
+      "answer_labels": [
+        "(1,1)",
+        "(1,2)",
+        "(2,1)",
+        "(2,2)"
+      ],
+      "explanation": "Dla [[a, b], [c, d]] odwrotność to [[d, −b], [−c, a]] / (ad − bc). Tutaj ad − bc = 2 − 1 = 1, więc odwrotność to [[1, −1], [−1, 2]]. Sprawdzenie: [[2, 1], [1, 1]] · [[1, −1], [−1, 2]] = I."
+    },
+    "rd.m0.t0-2.q4": {
+      "prompt": "C jest macierzą obrotu 3×3, a A = C · diag(1, 2, 3) · Cᵀ (tensor bezwładności zapisany w obróconym układzie). Podaj det A oraz det(A − 2I).",
+      "answer_labels": [
+        "det A",
+        "det(A − 2I)"
+      ],
+      "explanation": "det A = det C · 6 · det Cᵀ = 6, bo det C = det Cᵀ = 1. Ponieważ CCᵀ = I, A − 2I = C (diag(1, 2, 3) − 2I) Cᵀ = C diag(−1, 0, 1) Cᵀ, a jej wyznacznik wynosi 0: liczba 2 jest wartością własną A. Takie „obrócenie” macierzy (przekształcenie przez podobieństwo) nigdy nie zmienia jej wyznacznika ani wartości własnych."
+    },
+    "rd.m0.t0-2.q5": {
+      "prompt": "Która z tych macierzy jest ortogonalna (QᵀQ = I)?",
+      "options": [
+        "[[0, 1], [1, 0]]",
+        "[[1, 1], [0, 1]]",
+        "[[2, 0], [0, 0.5]]",
+        "[[0.6, 0.8], [0.8, 0.6]]"
+      ],
+      "explanation": "[[0, 1], [1, 0]] ma ortonormalne kolumny; to odbicie (det = −1), a nie obrót. [[2, 0], [0, 0.5]] ma det = 1, ale zmienia długości, więc det = ±1 jest warunkiem koniecznym, lecz nie wystarczającym. W [[0.6, 0.8], [0.8, 0.6]] każda kolumna ma długość 1, ale kolumny nie są prostopadłe (0,6·0,8 + 0,8·0,6 = 0,96)."
+    },
+    "rd.m0.t0-2.L1": {
+      "title": "Iloczyny, które nie są przemienne",
+      "statement": "Oblicz A·B i B·A dla A = [[0, −1],[1, 0]] i B = [[1, 0],[0, 2]] oraz wyjaśnij różnicę geometrycznie.",
+      "hints": [
+        "Element (i, j) iloczynu AB to iloczyn skalarny wiersza i macierzy A i kolumny j macierzy B: trzy zagnieżdżone pętle po i, j i wewnętrznym indeksie k.",
+        "(AB)p = A(Bp): macierz po prawej działa pierwsza. AB oznacza: najpierw rozciągnij y dwukrotnie, potem obróć o 90°; BA: najpierw obróć, potem rozciągnij nową oś y.",
+        "Obraz kwadratu jednostkowego w odwzorowaniu M ma wierzchołki M·(0,0), M·(1,0), M·(1,1), M·(0,1). Gdy wierzchołki są wierszami, to corners @ Mᵀ, a wzór sznurowadłowy daje pole ze znakiem, równe det M."
+      ]
+    },
+    "rd.m0.t0-2.L2": {
+      "title": "Wyznacznik przez dopełnienia i odwrotność przez macierz dołączoną",
+      "statement": "Zaimplementuj wyznacznik 3×3 przez rozwinięcie Laplace'a i odwrotność 3×3 wzorem z macierzą dołączoną. Porównaj obie z numpy na losowych macierzach.",
+      "hints": [
+        "Minor M_ij to wyznacznik 2×2, który zostaje po skreśleniu wiersza i i kolumny j; dopełnienie algebraiczne to (−1)^(i+j) M_ij. det A = Σ_j A_0j C_0j.",
+        "Macierz dołączona to TRANSPOZYCJA macierzy dopełnień. A·adj(A) = det(A)·I zachodzi nawet dla osobliwej A, co daje dobry test kontrolny.",
+        "Test osobliwości musi być względny: |det A| skaluje się jak ‖A‖³ dla macierzy 3×3, więc porównuj z rtol·max|A|³, a nie ze stałą 1e-12."
+      ]
+    },
+    "rd.m0.t0-2.L3": {
+      "title": "Eliminacja Gaussa z wyborem elementu głównego",
+      "statement": "Zaimplementuj eliminację Gaussa z częściowym wyborem elementu głównego, która zwraca wyznacznik i macierz odwrotną. Pokaż na macierzy Hilberta, jak współczynnik uwarunkowania psuje dokładność wyniku.",
+      "hints": [
+        "Pracuj na macierzy rozszerzonej [A | I]. W kolumnie k wybierz wiersz o największym |elemencie| na przekątnej lub pod nią, zamień go w górę, podziel wiersz przez element główny i odejmij jego wielokrotności od WSZYSTKICH pozostałych wierszy (Gauss–Jordan).",
+        "Wyznacznik to iloczyn elementów głównych (przed dzieleniem) razy −1 za każdą zamianę wierszy.",
+        "W badaniu użyj np.linalg.cond(H) jako κ i dokładnej, całkowitoliczbowej odwrotności do obliczenia błędu. Reguła praktyczna: tracisz około log10 κ cyfr; przy n = 12, κ ≈ 1,7e16 praktycznie nie zostaje żadna poprawna cyfra."
+      ]
+    },
+    "rd.m0.t0-2.L4": {
+      "title": "Klasyczny i zmodyfikowany Gram–Schmidt",
+      "statement": "Zaimplementuj rozkład QR klasyczną i zmodyfikowaną metodą Grama–Schmidta. Zmierz utratę ortogonalności ‖QᵀQ − I‖ na źle uwarunkowanych macierzach i wyjaśnij, dlaczego wersja zmodyfikowana jest lepsza.",
+      "hints": [
+        "Wersja klasyczna: r_ij = q_i · a_j używa ORYGINALNEJ kolumny a_j dla wszystkich i < j, a potem odejmuje wszystkie rzuty naraz.",
+        "Wersja zmodyfikowana: gdy tylko znasz q_j, usuń jego składową z każdej pozostałej kolumny. Późniejsze rzuty widzą wtedy zaktualizowane kolumny, więc wcześniejsze błędy zaokrągleń są ponownie odrzutowywane.",
+        "W badaniu losuj U i V przez np.linalg.qr(rng.normal(size=...))[0] w kolejności podanej w docstringu, aby test mógł odtworzyć te same macierze. Utrata dla CGS rośnie jak κ²·eps, dla MGS jak κ·eps."
+      ]
+    },
+    "rd.m0.t0-3": {
+      "title": "Układy równań liniowych, rząd, przestrzeń zerowa, metoda najmniejszych kwadratów",
+      "objectives": [
+        "Ax = b i jego trzy przypadki (jedno, zero lub nieskończenie wiele rozwiązań), rząd macierzy i twierdzenie o rzędzie i defekcie, przestrzeń kolumn i przestrzeń zerowa, równania normalne i metoda najmniejszych kwadratów, pseudoodwrotność oraz miejsca, gdzie robotyka ich potrzebuje (ramiona redundantne, nadokreślona kalibracja)."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz ręcznie wyznaczyć rząd i bazę przestrzeni zerowej małej macierzy."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz rozwiązać układ nadokreślony metodą najmniejszych kwadratów i wyjaśnić residuum geometrycznie (jest ortogonalne do przestrzeni kolumn)."
+        },
+        {
+          "id": "ac3",
+          "text": "Potrafisz wyjaśnić, kiedy używać `np.linalg.solve`, `lstsq` i `pinv` oraz dlaczego tworzenie (AᵀA)⁻¹ jest numerycznie gorsze."
+        }
+      ],
+      "further_reading": [
+        {
+          "title": "MIT 18.06SC Linear Algebra (OCW)",
+          "note": "cztery podstawowe podprzestrzenie, metoda najmniejszych kwadratów, pseudoodwrotność"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)",
+          "note": "rozdział 6: numeryczna kinematyka odwrotna z pseudoodwrotnością"
+        },
+        {
+          "title": "Dokumentacja algebry liniowej NumPy (numpy.linalg)",
+          "note": "solve, lstsq, pinv, matrix_rank i ich parametry rcond / tol"
+        },
+        {
+          "title": "Strona kursu ETH Robot Dynamics (151-0851-00L) i notatki z wykładów"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈12 h / 8 tematów, zaokrąglone do 5 min",
+        "L1: odpowiedź przeniesiona z treści zadania do reference_answer"
+      ]
+    },
+    "rd.m0.t0-3.q1": {
+      "prompt": "Jaki jest rząd macierzy [[1, 0, 2], [0, 1, 3], [1, 1, 5]]?",
+      "explanation": "Wiersz 3 = wiersz 1 + wiersz 2, a wiersze 1 i 2 są niezależne, więc rząd wynosi 2. Z twierdzenia o rzędzie i defekcie przestrzeń zerowa ma wymiar 3 − 2 = 1 i jest rozpięta przez (−2, −3, 1)."
+    },
+    "rd.m0.t0-3.q2": {
+      "prompt": "Jakobian geometryczny 6×7 ramienia o 7 stopniach swobody ma w pewnej konfiguracji rząd 5. Podaj wymiar jego przestrzeni zerowej (ruchy przegubów, które nie poruszają efektora końcowego) oraz liczbę niezależnych kierunków skrętu (twist) efektora, których ramię nie może tam wytworzyć.",
+      "answer_labels": [
+        "przestrzeń zerowa",
+        "utracone kierunki skrętu"
+      ],
+      "explanation": "Twierdzenie o rzędzie i defekcie dla 7 kolumn: 7 − 5 = 2 niezależne ruchy własne. Osiągalne skręty tworzą przestrzeń kolumn (wymiar 5) w ℝ⁶, więc tracimy 6 − 5 = 1 kierunek (lewa przestrzeń zerowa). Ramię jest redundantne (przestrzeń zerowa ma wymiar ≥ 1 wszędzie), a w tej konfiguracji także osobliwe (rząd < 6)."
+    },
+    "rd.m0.t0-3.q3": {
+      "prompt": "Prawda czy fałsz: residuum najmniejszych kwadratów b − Ax* jest ortogonalne do każdej kolumny A.",
+      "explanation": "To są równania normalne: Aᵀ(b − Ax*) = 0. Geometrycznie Ax* jest rzutem ortogonalnym b na przestrzeń kolumn, a residuum to to, co zostaje, prostopadłe do tej przestrzeni."
+    },
+    "rd.m0.t0-3.q4": {
+      "prompt": "Dopasuj metodą najmniejszych kwadratów y = c0 + c1·t do punktów (t, y) = (0, 1), (1, 2), (2, 4). Podaj c0 i c1.",
+      "answer_labels": [
+        "c0",
+        "c1"
+      ],
+      "explanation": "A = [[1, 0], [1, 1], [1, 2]], AᵀA = [[3, 3], [3, 5]] i Aᵀy = (7, 10). det AᵀA = 6, więc (c0, c1) = [[5, −3], [−3, 3]]·(7, 10) / 6 = (5/6, 9/6) = (0,833; 1,5). Residua (1 − 0,833; 2 − 2,333; 4 − 3,833) = (0,167; −0,333; 0,167) sumują się do zera i są ortogonalne do t = (0, 1, 2)."
+    },
+    "rd.m0.t0-3.q5": {
+      "prompt": "J jest jakobianem 2×3 rzędu 2, a v zadaną prędkością zadania. Które wyrażenie numpy daje prędkość przegubów q̇, która realizuje v dokładnie i ma najmniejszą normę?",
+      "options": [
+        "np.linalg.solve(J, v)",
+        "np.linalg.pinv(J) @ v",
+        "np.linalg.inv(J.T @ J) @ J.T @ v",
+        "J.T @ v"
+      ],
+      "explanation": "J⁺ = Jᵀ(JJᵀ)⁻¹ dla J o pełnym rzędzie wierszowym daje dokładne rozwiązanie o minimalnej normie. solve wymaga macierzy kwadratowej. JᵀJ ma wymiar 3×3 i rząd 2, więc jest osobliwa: ten wzór jest dla zadania nadokreślonego. Jᵀv (transpozycja jakobianu) wskazuje użyteczny kierunek, ale w ogólności nie spełnia Jq̇ = v."
+    },
+    "rd.m0.t0-3.L1": {
+      "title": "Rząd i przestrzeń zerowa ręcznie",
+      "statement": "Znajdź rząd i bazę przestrzeni zerowej macierzy [[1, 2, 3],[2, 4, 6],[1, 0, 1]].",
+      "reference_answer": "rząd 2, przestrzeń zerowa rozpięta przez (−1, −1, 1)",
+      "hints": [
+        "Sprowadź macierz do zredukowanej postaci schodkowej: wybierz element główny, przeskaluj jego wiersz do 1, wyzeruj kolumnę POWYŻEJ i PONIŻEJ. Kolumny bez elementu głównego to zmienne swobodne.",
+        "Dla każdej zmiennej swobodnej f: ustaw x_f = 1, pozostałe zmienne swobodne na 0 i odczytaj zmienne główne z R: x_p = −R[wiersz elementu p, f].",
+        "Przy decyzji, czy element główny jest zerem, używaj tolerancji względnej do max|A|; w przeciwnym razie szum zaokrągleń rzędu 1e-17 liczy się jako element główny i rząd wychodzi za duży."
+      ]
+    },
+    "rd.m0.t0-3.L2": {
+      "title": "Dopasowanie prostej na trzy sposoby",
+      "statement": "Dopasuj prostą y = a·x + b do 50 zaszumionych punktów za pomocą równań normalnych, `lstsq` i `pinv` oraz porównaj wyniki.",
+      "hints": [
+        "Macierz układu ma jeden wiersz (x_i, 1) na każdy punkt; niewiadome to (a, b).",
+        "Ważona metoda najmniejszych kwadratów to zwykła metoda najmniejszych kwadratów po pomnożeniu wiersza i macierzy A oraz y_i przez √w_i.",
+        "Jeśli wszystkie x są równe, obie kolumny A są równoległe, AᵀA jest osobliwa, a prosta nie jest wyznaczona. pinv wybiera wtedy najkrótsze (a, b) spośród wszystkich minimalizatorów."
+      ]
+    },
+    "rd.m0.t0-3.L3": {
+      "title": "Równania normalne a QR",
+      "statement": "Pokaż numerycznie, że równania normalne tracą około dwa razy więcej cyfr niż QR dla źle uwarunkowanego zadania (dopasowanie wielomianu stopnia 10), i wyjaśnij to zależnością κ(AᵀA) = κ(A)².",
+      "hints": [
+        "Householder: dla kolumny k weź x = R[k:, k], ustaw v = x + sign(x0)·|x|·e1, znormalizuj i zastosuj R[k:, k:] −= 2 v (vᵀ R[k:, k:]). Taki wybór znaku unika znoszenia się wyrazów.",
+        "Macierz Q składaj, stosując te same odbicia od prawej strony do macierzy jednostkowej: Q[:, k:] −= 2 (Q[:, k:] v) vᵀ. Zachowaj pierwsze n kolumn.",
+        "κ(AᵀA) = κ(A)²: równania normalne tracą około 2·log10 κ(A) cyfr, QR około log10 κ(A). Przy κ(A) ≈ 2e7 to mniej więcej 13 wobec 6–7 cyfr."
+      ]
+    },
+    "rd.m0.t0-3.L4": {
+      "title": "Minimalna norma plus cel w przestrzeni zerowej",
+      "statement": "Znajdź rozwiązanie o minimalnej normie układu niedookreślonego (3 równania, 7 niewiadomych), a następnie dodaj cel drugorzędny w przestrzeni zerowej: x = A⁺b + (I − A⁺A)z. Sprawdź, że Ax = b nadal zachodzi, a cel drugorzędny się poprawia. To zapowiedź tematu T2.4.",
+      "hints": [
+        "Przy A = U Σ Vᵀ pseudoodwrotność to V Σ⁺ Uᵀ, gdzie Σ⁺ odwraca tylko σ_i > rtol·σ_1, a w pozostałych miejscach ma 0. Ten próg odcięcia utrzymuje x w granicach w pobliżu osobliwości.",
+        "I − A⁺A rzutuje na przestrzeń zerową: A(I − A⁺A) = 0, więc dodanie (I − A⁺A)z nigdy nie psuje Ax = b.",
+        "Dla celu ważonego weź bazę przestrzeni zerowej Z = wiersze Vᵀ poza rzędem, zapisz x = x0 + Z y i przyrównaj gradient względem y do zera: (ZᵀWZ) y = ZᵀW (c − x0)."
+      ]
+    },
+    "rd.m0.t0-4": {
+      "title": "Wartości i wektory własne oraz rozkład SVD",
+      "objectives": [
+        "Av = λv i wielomian charakterystyczny, rozkład własny macierzy symetrycznych (rzeczywiste wartości własne, ortogonalne wektory własne), dodatnia określoność, rozkład według wartości osobliwych A = UΣVᵀ i jego sens geometryczny (obrót, rozciągnięcie, obrót), współczynnik uwarunkowania oraz przybliżenie niskiego rzędu."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz ręcznie obliczyć wartości i wektory własne macierzy 2×2."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz wyjaśnić SVD geometrycznie: okrąg jednostkowy przechodzi w elipsę, której półosie mają długości σᵢ i leżą wzdłuż kolumn U."
+        },
+        {
+          "id": "ac3",
+          "text": "Potrafisz sprawdzić dodatnią określoność na trzy sposoby (wartości własne, rozkład Choleskiego, wiodące minory)."
+        }
+      ],
+      "widget": {
+        "description": "Ramię 2R z Laboratorium manipulatora z włączoną elipsą prędkości. Przeciągaj przeguby i obserwuj, jak osie elipsy podążają za wektorami osobliwymi i wartościami osobliwymi J."
+      },
+      "further_reading": [
+        {
+          "title": "3Blue1Brown, Essence of linear algebra (seria filmów)",
+          "note": "wektory i wartości własne jako kierunki, które odwzorowanie tylko rozciąga"
+        },
+        {
+          "title": "MIT 18.06SC Linear Algebra (OCW)",
+          "note": "macierze symetryczne i dodatnio określone, rozkład SVD"
+        },
+        {
+          "title": "Halko, Martinsson i Tropp, Finding structure with randomness (arXiv:0909.4061)",
+          "note": "randomizowane przybliżenie niskiego rzędu, używane w L4"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)",
+          "note": "podrozdział 5.4: elipsoidy manipulowalności z wartości osobliwych J"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈12 h / 8 tematów, zaokrąglone do 5 min",
+        "L1: odpowiedź przeniesiona z treści zadania do reference_answer"
+      ]
+    },
+    "rd.m0.t0-4.q1": {
+      "prompt": "Podaj wartości własne macierzy [[4, 1], [2, 3]], od najmniejszej.",
+      "answer_labels": [
+        "λ1",
+        "λ2"
+      ],
+      "explanation": "Wielomian charakterystyczny to λ² − (tr A)λ + det A = λ² − 7λ + 10 = (λ − 2)(λ − 5). Sprawdzenie: suma wartości własnych równa się śladowi 7, a iloczyn wyznacznikowi 10."
+    },
+    "rd.m0.t0-4.q2": {
+      "prompt": "Podaj wartości osobliwe macierzy ścinania [[1, 1], [0, 1]], od największej.",
+      "answer_labels": [
+        "σ1",
+        "σ2"
+      ],
+      "explanation": "Wartości osobliwe to pierwiastki z wartości własnych AᵀA = [[1, 1], [1, 2]]: λ = (3 ± √5)/2, więc σ = (1 ± √5)/2 co do wartości bezwzględnej, czyli 1,618 i 0,618. Obie wartości własne A są równe 1, ale ścinanie rozciąga jeden kierunek i ściska inny, co widzi tylko SVD. σ1·σ2 = |det A| = 1."
+    },
+    "rd.m0.t0-4.q3": {
+      "prompt": "Prawda czy fałsz: symetryczna macierz 3×3, której wszystkie elementy na przekątnej są dodatnie i której wyznacznik jest dodatni, musi być dodatnio określona.",
+      "explanation": "Kontrprzykład: A = [[1, 2, 2], [2, 1, 2], [2, 2, 1]] ma dodatnią przekątną i det A = 5, ale jej wartości własne to 5, −1, −1 (dwie ujemne wartości własne dają dodatni iloczyn). Kryterium Sylvestera wymaga dodatnich WSZYSTKICH wiodących minorów, a tutaj minor 2×2 wynosi 1 − 4 = −3. Rozkład Choleskiego też się nie udaje."
+    },
+    "rd.m0.t0-4.q4": {
+      "prompt": "Płaskie ramię 2R z l1 = l2 = 1 ma w q = (0, 90°) jakobian J = [[−1, −1], [1, 0]]. Podaj jego współczynnik uwarunkowania w normie 2, σ_max/σ_min.",
+      "explanation": "JᵀJ = [[2, 1], [1, 1]] ma wartości własne (3 ± √5)/2 = 2,618 i 0,382, więc σ = 1,618 i 0,618, a κ = 1,618/0,618 = 2,618. Elipsa prędkości ma półosie 1,618 i 0,618; manipulowalność w = σ1·σ2 = |det J| = 1. Gdy ramię się prostuje (q2 → 0), σ_min → 0 i κ → ∞."
+    },
+    "rd.m0.t0-4.q5": {
+      "prompt": "W rozkładzie SVD A = UΣVᵀ (σ1 ≥ σ2 ≥ …): który wektor jest kierunkiem wejściowym najbardziej rozciąganym przez A?",
+      "options": [
+        "Pierwsza kolumna V",
+        "Pierwsza kolumna U",
+        "Pierwszy wiersz U",
+        "Wektor własny A o największej wartości własnej"
+      ],
+      "explanation": "A v1 = σ1 u1: v1 należy do przestrzeni wejściowej (dla jakobianu: przestrzeni przegubów) i przechodzi w u1 w przestrzeni wyjściowej (przestrzeni zadania) ze wzmocnieniem σ1. U zawiera kierunki wyjściowe. Dla niesymetrycznej A dominujący wektor własny to w ogólności inny kierunek."
+    },
+    "rd.m0.t0-4.L1": {
+      "title": "Rozkład własny macierzy 2×2",
+      "statement": "Znajdź wartości i wektory własne macierzy [[2, 1],[1, 2]].",
+      "reference_answer": "λ = 1 z wektorem (1, −1) oraz λ = 3 z wektorem (1, 1)",
+      "hints": [
+        "Dla [[a, b], [b, d]] zapisz m = (a + d)/2 i r = √(((a − d)/2)² + b²); wartości własne to m ± r. Licz r przez np.hypot, a nie jako √(tr²/4 − det), które mocno traci dokładność, gdy wartości własne są bliskie.",
+        "Wektor własny dla m + r to (cos θ, sin θ), gdzie θ = ½·atan2(2b, a − d); drugi jest do niego prostopadły. Gdy r = 0, każdy kierunek jest wektorem własnym: zwróć macierz jednostkową.",
+        "W is_pos_def: opakuj np.linalg.cholesky w try / except np.linalg.LinAlgError, a wiodące minory licz przez np.linalg.det(A[:k, :k]) dla k = 1 … n."
+      ]
+    },
+    "rd.m0.t0-4.L2": {
+      "title": "Metoda potęgowa",
+      "statement": "Zaimplementuj metodę potęgową z ilorazem Rayleigha dla największej wartości własnej i porównaj ją z `np.linalg.eigh`.",
+      "hints": [
+        "Każdy krok: w = A v, λ = v·w (iloraz Rayleigha), sprawdź ‖w − λv‖, potem v = w/‖w‖. Sprawdzaj residuum PRZED normalizacją, z tym samym v, które zwracasz.",
+        "Czynnik zbieżności na krok to |λ2/λ1|. Jeśli |λ2| = |λ1| (np. +3 i −3), wektor wciąż przeskakuje między dwoma wektorami własnymi i nigdy się nie ustala: ten przypadek musi zakończyć się RuntimeError.",
+        "Deflacja: po znalezieniu (λ, v) macierz A − λ v vᵀ ma te same wektory własne, a λ zastąpione przez 0. Dla sigma_max uruchom iterację na JᵀJ i weź pierwiastek."
+      ]
+    },
+    "rd.m0.t0-4.L3": {
+      "title": "SVD z AᵀA",
+      "statement": "Oblicz SVD macierzy 2×3 z rozkładu własnego AᵀA, ustal znaki tak, aby zachodziło A = UΣVᵀ, i wyjaśnij, dlaczego ta droga jest numerycznie gorsza niż `np.linalg.svd`.",
+      "hints": [
+        "np.linalg.eigh(A.T @ A) zwraca wartości własne rosnąco: odwróć kolejność wartości i kolumn V, a potem zachowaj pierwsze p = min(m, n).",
+        "Nie licz U z osobnego eigh(A @ A.T): jego wektory własne mają przypadkowe znaki. Ustaw u_i = A v_i / σ_i, aby A v_i = σ_i u_i zachodziło z definicji.",
+        "Gdy σ_i jest (numerycznie) zerem, nie ma przez co dzielić A v_i: uzupełnij te kolumny U metodą Grama–Schmidta względem kolumn, które już masz, zaczynając od wersorów e1, e2, …"
+      ]
+    },
+    "rd.m0.t0-4.L4": {
+      "title": "Kompresja obrazu przybliżeniem niskiego rzędu",
+      "statement": "Skompresuj obraz w skali szarości rozkładem SVD rzędu k. Narysuj błąd względny w funkcji k i porównaj go z twierdzeniem Eckarta–Younga ‖A − A_k‖₂ = σ_{k+1}.",
+      "hints": [
+        "A_k = U[:, :k] · diag(s[:k]) · Vt[:k]; z broadcastingiem to (U[:, :k] * s[:k]) @ Vt[:k].",
+        "Eckart–Young: ‖A − A_k‖₂ = σ_{k+1} oraz ‖A − A_k‖_F = √(σ_{k+1}² + … + σ_r²). smallest_rank potrzebuje tylko wartości osobliwych.",
+        "Wersja randomizowana: Y = A Ω chwyta dominującą przestrzeń kolumn; każdy krok potęgowy Q ← qr(A · qr(Aᵀ Q)) wyostrza ją o czynnik (σ_{k+1}/σ_k)². Potem B = QᵀA jest mała, a jej SVD tanie."
+      ]
+    }
+  }
+}

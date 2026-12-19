@@ -1,0 +1,39 @@
+# Projekt 1: Model kinematyczny ramienia o 6 stopniach swobody
+
+Zbuduj małą bibliotekę kinematyki prostej, `rd.kinematics`, która działa dla dowolnego ramienia o 6 stopniach swobody (6-DoF) z przegubami obrotowymi, opisanego tabelą członów, i użyj jej do narysowania wszystkich układów współrzędnych ramienia.
+
+## Tabela członów
+
+Tabela członów to lista sześciu wierszy `(a, alpha, d, theta_offset)` w **klasycznej konwencji DH** (metry i radiany). Przegub i obraca się wokół osi z układu i−1, a jego kąt DH to `θ_i = q_i + theta_offset_i`. Ramię, na którym jesteś oceniany, „Dojo-6”, to:
+
+| przegub | a | α | d | przesunięcie kąta |
+|---|---|---|---|---|
+| 1 | 0 | π/2 | 0.30 | 0 |
+| 2 | 0.40 | 0 | 0 | π/2 |
+| 3 | 0.05 | π/2 | 0 | 0 |
+| 4 | 0 | −π/2 | 0.35 | 0 |
+| 5 | 0 | π/2 | 0 | 0 |
+| 6 | 0 | 0 | 0.08 | 0 |
+
+Ma ono przesunięcie barku, przesunięcie łokcia i nadgarstek sferyczny. Twój kod nie może mieć go zakodowanego na sztywno: testy uruchamiają też tabelę ramienia podobnego do UR5 i tabele losowe.
+
+## Co zaimplementować
+
+Podziel pracę na dwa pliki szablonu (uruchamiane razem, po kolei):
+
+- `starter_1_dh.py`
+  - `dh_transform(a, alpha, d, theta)`: `Rot_z(θ) · Trans_z(d) · Trans_x(a) · Rot_x(α)`.
+- `starter_2_kinematics.py`
+  - `fk_all(table, q)`: lista 7 przekształceń `[T_00, T_01, …, T_06]`, wszystkie wyrażone w układzie podstawy 0 (`T_00` to macierz jednostkowa). To te układy rysuje przeglądarka.
+  - `fk(table, q)`: poza efektora końcowego `T_06`.
+  - `rotation_error(C, C_ref)`: kąt w radianach obrotu względnego `C_refᵀ·C`. Użyj `atan2(‖v‖, trace − 1)`, gdzie `v` to vee z `R − Rᵀ`, a nie `arccos`: `arccos` traci dokładność w pobliżu zera, a oceniający mierzy błędy rzędu 1e-7.
+  - `pose_error(T, T_ref)`: para `(błąd położenia w m, błąd obrotu w rad)`.
+
+## Jak to jest oceniane
+
+Testy ukryte obliczają pozy referencyjne niezależną metodą (iloczyn eksponent, zbudowany z pozy bazowej ramienia) i porównują:
+
+- **pc1:** pozę efektora końcowego w 20 losowych konfiguracjach Dojo-6, z błędem położenia poniżej 1e-6 m i błędem obrotu poniżej 1e-6 rad. To samo jest sprawdzane dla ramienia podobnego do UR5 i dla tabeli losowej.
+- **pc2:** każdy pośredni układ `T_0i` z `fk_all`, tak żeby układy były rysowane tam, gdzie powinny. Początki układów jednej konfiguracji są wysyłane do przeglądarki.
+
+`rotation_error` i `pose_error` są sprawdzane na znanych małych i dużych kątach.

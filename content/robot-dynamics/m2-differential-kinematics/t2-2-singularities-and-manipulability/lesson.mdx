@@ -1,0 +1,31 @@
+## Why it matters
+
+A UR5 that is asked to move its tool straight through a point where its wrist axes line up will suddenly spin joints 4 and 6 at enormous rates. These are singular configurations: the Jacobian loses rank and some end-effector directions cannot be produced at all. Knowing where they are, and how close you are to one, is what lets a controller slow down or steer around them.
+
+## Concept
+
+At a singular configuration the Jacobian loses rank. For a square $J$ that means $\det J = 0$. In general, use the singular value decomposition
+
+$$
+J = U \Sigma V^\top, \qquad \Sigma = \operatorname{diag}(\sigma_1 \ge \dots \ge \sigma_m \ge 0).
+$$
+
+The columns $u_i$ of $U$ are end-effector directions, and $\sigma_i$ says how much end-effector velocity a unit joint rate buys along $u_i$. When $\sigma_m \to 0$, the direction $u_m$ is lost: no joint rate moves the end-effector that way.
+
+The image of the unit ball $\lVert\dot q\rVert \le 1$ is the **manipulability ellipsoid**, with semi-axes $\sigma_i u_i$. Its volume is proportional to the **manipulability index**
+
+$$
+w(q) = \sqrt{\det\left(J J^\top\right)} = \sigma_1 \sigma_2 \cdots \sigma_m .
+$$
+
+For the planar 2R arm, $\det J = l_1 l_2 \sin q_2$, so it is singular exactly when $q_2 = 0$ (stretched) or $q_2 = \pi$ (folded), whatever $q_1$ is. A UR5 has three kinds: the **elbow** ($\sin q_3 = 0$), the **wrist** ($\sin q_5 = 0$, axes 4 and 6 aligned) and the **shoulder** (the wrist point lies on the axis of joint 1).
+
+## Worked example
+
+2R arm, $l_1 = 1$, $l_2 = 0.5$.
+
+At $q = (0, 90°)$: $J = \begin{bmatrix} -0.5 & -0.5 \\ 1 & 0 \end{bmatrix}$, $\det J = 0.5 = l_1 l_2 \sin 90°$, so $w = 0.5$.
+
+At $q = (0, 10°)$: $\det J = 0.5 \sin 10° \approx 0.087$. The singular values of $J$ are about $1.49$ and $0.058$. The small one belongs to $u_2 \approx (1, 0.05)$, which is almost the radial direction: the nearly stretched arm can barely move its hand further out or back in, while it can still sweep sideways at about $1.49$ m/s per rad/s.
+
+At $q = (0, 0)$: $\sigma_2 = 0$ and $w = 0$. The radial direction $u_2 = (1, 0)$ is lost completely.

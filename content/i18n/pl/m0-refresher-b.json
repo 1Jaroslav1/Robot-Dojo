@@ -1,0 +1,463 @@
+{
+  "locale": "pl",
+  "entries": {
+    "rd.m0": {
+      "title": "Diagnostyka i powtórka z matematyki",
+      "notes": [
+        "nagłówek w planie: „Diagnostyka i powtórka z matematyki (≈12 h)”",
+        "q1: plan nie podaje macierzy; trzeba je ułożyć",
+        "q3: plan nie podaje macierzy; trzeba ją ułożyć",
+        "q4: plan nie podaje macierzy; trzeba ją ułożyć",
+        "q5: plan nie podaje macierzy; trzeba ją ułożyć",
+        "q12: odpowiedź mL²/3 jest w planie; treść przeredagowano, aby jej nie zdradzała; dystraktory ułożone przez autora"
+      ]
+    },
+    "rd.m0.project": {
+      "title": "Projekt 0: Zestaw narzędzi NumPy dla robotyki (opcjonalny)",
+      "statement": "Zbuduj mały moduł `rd.toolkit` z przetestowanymi funkcjami pomocniczymi, z których korzystają kolejne moduły: `skew` i `unskew` (także dla stosów), `is_rotation(C, tol)`, `rank`, `null_space` i `condition_number` oparte na SVD, `lstsq_fit` (najmniejsze kwadraty o minimalnej normie) oraz `integrate(f, x0, t, method)` z jawną metodą Eulera i RK4 na dowolnej siatce czasu. Oceniają go ukryte testy; podczas działania funkcji opartych na SVD funkcje numpy matrix_rank, pinv, lstsq, cond i inv są wyłączone.",
+      "pass_criteria": [
+        {
+          "id": "pc1",
+          "text": "Wszystkie ukryte testy przechodzą, łącznie z przypadkami brzegowymi: macierzami niepełnego rzędu i prawie osobliwymi oraz odbiciem z det = −1, które `is_rotation` musi odrzucić"
+        },
+        {
+          "id": "pc2",
+          "text": "RK4 wykazuje zbieżność rzędu 4 na ẋ = −x: stosunek błędów wynosi około 16 przy zmniejszeniu dt o połowę"
+        },
+        {
+          "id": "pc3",
+          "text": "`skew`, `is_rotation` i funkcje oparte na SVD nie zawierają pętli Pythona po elementach tablic"
+        }
+      ]
+    },
+    "rd.m0.test": {},
+    "rd.m0.test.a": {
+      "statement": "Zaimplementuj null_space(A, tol) z użyciem SVD, wyprowadź ręcznie jakobian 2×3 płaskiego ramienia 3R i zwróć kierunki jego ruchu własnego. Oceniają to ukryte testy na macierzach niepełnego rzędu i prawie osobliwych, na macierzy skośnie symetrycznej [w]× oraz na osobliwym, wyprostowanym ramieniu.",
+      "rubric": [
+        "Baza jądra jest ortonormalna, ma n − rząd kolumn i spełnia A·N = 0 dla macierzy niepełnego rzędu, pełnego rzędu i zerowej",
+        "Reguła tolerancji: wartości osobliwe ≤ tol liczą się jako zero, domyślnie max(m, n)·ε·σ_max",
+        "Ręcznie wyprowadzony jakobian 3R zgadza się z różnicami centralnymi",
+        "Ruch wzdłuż kierunku ruchu własnego zmienia położenie chwytaka dopiero w drugim rzędzie; wyprostowane ramię ma jądro 2-wymiarowe"
+      ]
+    },
+    "rd.m0.test.b": {
+      "statement": "Scałkuj wahadło tłumione metodą RK4 (θ₀ = 2,5 rad), zwróć energię w chwili t = 5 s, sprawdź bilans energii z pracą rozproszoną i pokaż rząd błędu. Oceniają to ukryte testy.",
+      "rubric": [
+        "Poprawna energia i prawa strona równania, tempo zmian energii równe −cω² z reguły łańcuchowej",
+        "E(5 s) poprawne z dokładnością 1e-8 J przy 2000 krokach RK4",
+        "E(0) − E(T) − W(T) = 0 z dokładnością 1e-8, energia zachowana bez tłumienia",
+        "Zmierzony rząd z E_n, E_2n, E_4n między 3,6 a 4,4"
+      ]
+    },
+    "rd.m0.test.c": {
+      "statement": "Oblicz tensor bezwładności złożonego członu robota (pochylony prostopadłościan, dwa walce, ładunek punktowy) względem jego środka masy, jego główne momenty i osie bezwładności oraz energię kinetyczną. Oceniają to ukryte testy.",
+      "rubric": [
+        "Każda część obrócona przez C·I·Cᵀ i przesunięta trójwymiarowym twierdzeniem Steinera do wspólnego środka masy",
+        "Zgodność z chmurą 200 punktów oraz transformacja R·I·Rᵀ przy obrocie całego członu",
+        "Główne momenty rosnąco i dodatnie, osie ortonormalne i prawoskrętne",
+        "Energia kinetyczna ½m|v|² + ½ωᵀIω zgodna z sumą po chmurze punktów"
+      ]
+    },
+    "rd.m0.t0-5": {
+      "title": "Pochodne, reguła łańcuchowa, gradienty i jakobiany funkcji",
+      "objectives": [
+        "Pochodne i reguła łańcuchowa dla wielkości zależnych od czasu (d/dt f(q(t)) = f′(q)·q̇), pochodne cząstkowe, gradient, jakobian funkcji wektorowej i jego użycie do linearyzacji, hesjan oraz sprawdzanie pochodnych różnicami skończonymi."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz zróżniczkować wyrażenia takie jak sin(q₁(t) + q₂(t)) wzdłuż trajektorii za pomocą reguły łańcuchowej."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz ręcznie zapisać jakobian funkcji wektorowej f: ℝⁿ → ℝᵐ i sprawdzić go różnicami centralnymi z dokładnością 1e-6."
+        },
+        {
+          "id": "ac3",
+          "text": "Potrafisz zlinearyzować funkcję nieliniową wokół punktu i oszacować błąd."
+        }
+      ],
+      "further_reading": [
+        {
+          "title": "3Blue1Brown, Essence of calculus (filmy)",
+          "note": "pochodne i reguła łańcuchowa w obrazach"
+        },
+        {
+          "title": "Baydin i in., Automatic differentiation in machine learning: a survey",
+          "note": "tryb w przód z liczbami dualnymi, tryb wsteczny"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)",
+          "note": "Rozdz. 5: kinematyka prędkości, jakobian kinematyki prostej"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈12 h / 8 tematów, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m0.t0-5.q1": {
+      "prompt": "Wzdłuż trajektorii w pewnej chwili q₁ = q₂ = π/6 rad oraz q̇₁ = 1 rad/s i q̇₂ = 2 rad/s. Ile wynosi w tej chwili d/dt sin(q₁(t) + q₂(t))?",
+      "explanation": "Reguła łańcuchowa: d/dt sin(q₁ + q₂) = cos(q₁ + q₂)·(q̇₁ + q̇₂) = cos(π/3)·3 = 0,5·3 = 1,5. Pominięcie pochodnej wewnętrznej daje cos(π/3) = 0,5."
+    },
+    "rd.m0.t0-5.q2": {
+      "prompt": "Podaj gradient ∇f = (∂f/∂x, ∂f/∂y) funkcji f(x, y) = x²y + sin y w punkcie (1, 0).",
+      "explanation": "Zamroź y: ∂f/∂x = 2xy = 0 w (1, 0). Zamroź x: ∂f/∂y = x² + cos y = 1 + 1 = 2."
+    },
+    "rd.m0.t0-5.q3": {
+      "prompt": "Płaskie ramię 2R z l₁ = l₂ = 1 m ma x = cos q₁ + cos(q₁+q₂), y = sin q₁ + sin(q₁+q₂). Podaj jego jakobian 2×2 ∂(x, y)/∂(q₁, q₂) w q = (0, π/2), wiersz po wierszu.",
+      "explanation": "Wiersz 1 (x): (−sin q₁ − sin(q₁+q₂), −sin(q₁+q₂)) = (−1, −1). Wiersz 2 (y): (cos q₁ + cos(q₁+q₂), cos(q₁+q₂)) = (1, 0). Wiersze to wyjścia, kolumny to przeguby."
+    },
+    "rd.m0.t0-5.q4": {
+      "prompt": "Liczysz pochodną różnicą centralną (f(x+h) − f(x−h))/(2h) i zmniejszasz h o połowę. Krok jest wciąż daleko od zakresu, w którym dominują zaokrąglenia. Co dzieje się z błędem?",
+      "options": [
+        "Maleje mniej więcej o połowę",
+        "Spada mniej więcej do jednej czwartej",
+        "Spada mniej więcej do jednej ósmej",
+        "Pozostaje taki sam"
+      ],
+      "explanation": "Różnica centralna ma błąd obcięcia ≈ (h²/6)·f‴(x), czyli O(h²): połowa h dzieli go przez 4. Różnica w przód jest O(h) i zmniejszyłaby błąd tylko o połowę. Poniżej h ≈ 1e-5 rośnie błąd zaokrągleń ε/h i reguła przestaje działać."
+    },
+    "rd.m0.t0-5.q5": {
+      "prompt": "Zlinearyzuj f(x) = √x wokół x = 4 i użyj tego do oszacowania √4,1. Następnie podaj błąd linearyzacji √4,1 − oszacowanie.",
+      "explanation": "f(4) = 2 i f′(4) = 1/(2√4) = 0,25, więc √4,1 ≈ 2 + 0,25·0,1 = 2,025. Prawdziwa wartość to 2,0248457, więc błąd wynosi −0,000154. Zgadza się to z ½f″(4)·0,1² = ½·(−1/32)·0,01 ≈ −0,000156: błąd jest drugiego rzędu względem kroku i ujemny, bo √x zakrzywia się w dół."
+    },
+    "rd.m0.t0-5.L1": {
+      "title": "Reguła łańcuchowa i pochodne cząstkowe",
+      "statement": "Oblicz d/dt [cos²(q(t))] oraz ∂f/∂x dla f(x, y) = x²y + sin y.",
+      "hints": [
+        "cos²(q) = (cos q)²: pochodna zewnętrzna 2·cos q, potem −sin q, potem q̇. Wynik upraszcza się do −sin(2q)·q̇.",
+        "d/dt [cos(q)·q̇] wymaga reguły iloczynu: (d/dt cos q)·q̇ + cos q·q̈ = −sin q·q̇² + cos q·q̈.",
+        "Przy ∂f/∂x traktuj y jak stałą liczbę; przy ∂f/∂y traktuj x jak stałą."
+      ]
+    },
+    "rd.m0.t0-5.L2": {
+      "title": "Jakobian zamiany współrzędnych biegunowych na kartezjańskie",
+      "statement": "Zapisz ręcznie jakobian f(r, φ) = (r·cos φ, r·sin φ) i sprawdź go różnicami centralnymi.",
+      "hints": [
+        "Kolumna 1 to ∂(x, y)/∂r = (cos φ, sin φ); kolumna 2 to ∂(x, y)/∂φ = (−r sin φ, r cos φ).",
+        "Zbuduj kolumnę j z f(x + h·e_j) i f(x − h·e_j), gdzie e_j = np.eye(n)[j]; złóż kolumny przez np.column_stack.",
+        "Najpierw zamień x na tablicę liczb zmiennoprzecinkowych, inaczej x + h·e_j zawiedzie albo zaokrągli dane całkowite."
+      ]
+    },
+    "rd.m0.t0-5.L3": {
+      "title": "Badanie kroku różnic skończonych",
+      "statement": "Zaimplementuj ogólny jakobian z różnic skończonych (w przód i centralnych). Narysuj błąd względem kroku h w skali log–log i wyjaśnij kształt litery V (błąd obcięcia a błąd zaokrągleń).",
+      "hints": [
+        "Różnice w przód używają ponownie f(x): oblicz je raz przed pętlą po n kolumnach, co daje n + 1 wywołań.",
+        "np.polyfit(np.log10(hs), np.log10(errors), 1)[0] to dopasowane nachylenie; best_step to hs[np.argmin(errors)].",
+        "directional_check: num = (f(x + h·v) − f(x − h·v))/(2h), ana = grad(x) @ v; nigdy nie buduj pełnego jakobianu ani hesjanu."
+      ]
+    },
+    "rd.m0.t0-5.L4": {
+      "title": "Różniczkowanie automatyczne liczbami dualnymi",
+      "statement": "Zaimplementuj różniczkowanie automatyczne w przód z liczbami dualnymi (przeciążenie operatorów +, −, ×, / oraz funkcji sin, cos i exp). Porównaj je ze swoimi różnicami skończonymi na kinematyce prostej ramienia 2R.",
+      "hints": [
+        "Napisz funkcję pomocniczą zamieniającą zwykłą liczbę na Dual(liczba, 0); wtedy każdy operator działa na dwóch liczbach Dual. __radd__ i __rmul__ mogą użyć __add__ i __mul__, ale __rsub__ i __rtruediv__ nie (kolejność ma znaczenie).",
+        "Reguła łańcuchowa w każdej funkcji: sin(Dual(a, b)) = Dual(sin a, cos a · b), exp(Dual(a, b)) = Dual(eᵃ, eᵃ · b).",
+        "jacobian_ad: dla kolumny j zbuduj xs = [Dual(x_i, 1.0 if i == j else 0.0)], wywołaj f(xs) i odczytaj .der każdego wyjścia (0.0 dla zwykłej liczby)."
+      ]
+    },
+    "rd.m0.t0-6": {
+      "title": "Równania różniczkowe zwyczajne i całkowanie numeryczne",
+      "objectives": [
+        "Równania różniczkowe pierwszego i drugiego rzędu, zapis równania drugiego rzędu jako układu pierwszego rzędu, równanie liniowe ẋ = ax i jego rozwiązanie wykładnicze, stabilność ẋ = Ax z wartości własnych A oraz metody całkowania: jawna metoda Eulera, półniejawna metoda Eulera i RK4 wraz z ich rzędem błędu i stabilnością."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz rozwiązać analitycznie ẋ = ax oraz ẍ + 2ζωẋ + ω²x = 0 i odczytać stabilność oraz tłumienie."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz zamienić równanie drugiego rzędu na układ pierwszego rzędu i scałkować go metodą Eulera i RK4."
+        },
+        {
+          "id": "ac3",
+          "text": "Potrafisz zmierzyć rząd metody całkowania z wykresu zbieżności."
+        }
+      ],
+      "widget": {
+        "description": "Pojedyncze wahadło w Laboratorium dynamiki z wyborem metody całkowania i suwakiem dt, aby zobaczyć, jak jawna metoda Eulera zyskuje energię."
+      },
+      "further_reading": [
+        {
+          "title": "MIT 18.03 Równania różniczkowe (OCW)",
+          "note": "równania liniowe, tłumienie, układy i stabilność"
+        },
+        {
+          "title": "Hairer, Nørsett i Wanner, Solving Ordinary Differential Equations I",
+          "note": "metody Rungego–Kutty, rząd, sterowanie krokiem"
+        },
+        {
+          "title": "Dormand i Prince (1980), A family of embedded Runge–Kutta formulae",
+          "note": "para RK45 stojąca za ode45"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈12 h / 8 tematów, zaokrąglone do 5 min",
+        "L1: odpowiedź przeniesiona z treści zadania do reference_answer"
+      ]
+    },
+    "rd.m0.t0-6.q1": {
+      "prompt": "Dla ẋ = Ax z A = [[0, 1], [−4, −1]] podaj część rzeczywistą wartości własnych oraz dodatnią część urojoną (częstość tłumionych oscylacji w rad/s).",
+      "explanation": "det(λI − A) = λ² + λ + 4 = 0 daje λ = −0,5 ± i·√15/2 = −0,5 ± 1,936i. Ujemna część rzeczywista oznacza, że układ jest stabilny (oscylacje gasną jak e^(−0,5t))."
+    },
+    "rd.m0.t0-6.q2": {
+      "prompt": "Dla ẍ + 2ẋ + 16x = 0 podaj częstość własną ω (rad/s) i współczynnik tłumienia ζ.",
+      "explanation": "Porównaj z ẍ + 2ζωẋ + ω²x = 0: ω² = 16 daje ω = 4, a 2ζω = 2 daje ζ = 2/8 = 0,25 (niedotłumienie, układ oscyluje). ζ to nie współczynnik 2 podzielony przez 2."
+    },
+    "rd.m0.t0-6.q3": {
+      "prompt": "Zmniejszasz o połowę krok symulacji RK4 (stała chwila końcowa, błąd zdominowany przez błąd obcięcia). Mniej więcej ile razy maleje błąd globalny?",
+      "explanation": "RK4 ma globalny rząd błędu 4: E ≈ C·Δt⁴, więc połowa Δt dzieli błąd przez 2⁴ = 16. Jawna metoda Eulera (rząd 1) zmniejszyłaby go tylko o połowę."
+    },
+    "rd.m0.t0-6.q4": {
+      "prompt": "Wykonaj jeden krok półniejawnej (symplektycznej) metody Eulera dla ẍ = −x z x = 1, v = 0 i Δt = 0,1: najpierw zaktualizuj v, potem x z nowym v. Podaj nowe (x, v).",
+      "explanation": "v₁ = v₀ + Δt·(−x₀) = −0,1, potem x₁ = x₀ + Δt·v₁ = 1 − 0,01 = 0,99. Jawna metoda Eulera użyłaby starego v i zostawiłaby x = 1,0; aktualizacja nową prędkością utrzymuje energię w ograniczonym zakresie."
+    },
+    "rd.m0.t0-6.q5": {
+      "prompt": "Jaki jest największy krok czasu (w s), przy którym jawna metoda Eulera pozostaje stabilna dla ẋ = −50x?",
+      "explanation": "Każdy krok mnoży x przez (1 − 50Δt). Stabilność wymaga |1 − 50Δt| ≤ 1, czyli Δt ≤ 2/50 = 0,04 s. Przy Δt = 0,05 czynnik wynosi −1,5 i liczby oscylują i rosną, choć prawdziwe rozwiązanie zanika."
+    },
+    "rd.m0.t0-6.L1": {
+      "title": "Rozwiąż ẋ = −2x",
+      "statement": "Rozwiąż ẋ = −2x z x(0) = 3 i oblicz x(1).",
+      "reference_answer": "3e⁻² ≈ 0,406",
+      "hints": [
+        "Rozdziel zmienne: dx/x = a·dt, więc ln x = a·t + C oraz x(t) = x₀·e^(at).",
+        "Rozwiąż x₀·e^(at) = frac·x₀ względem t: t = ln(frac)/a (dodatnie, bo obie wielkości są ujemne).",
+        "Jeden krok Eulera mnoży x przez (1 + a·Δt); wystarczy pętla n kroków."
+      ]
+    },
+    "rd.m0.t0-6.L2": {
+      "title": "Euler a RK4 na oscylatorze",
+      "statement": "Scałkuj oscylator tłumiony jawną metodą Eulera i RK4 i porównaj obie z rozwiązaniem analitycznym.",
+      "hints": [
+        "oscillator_rhs zwraca funkcję wewnętrzną f(t, s), która rozpakowuje x, v = s i zwraca np.array([v, −2ζωv − ω²x]).",
+        "Utwórz s = np.zeros((n + 1, len(s0))), ustaw s[0] = s0 i wypełniaj wiersz k + 1 na podstawie wiersza k; RK4 oblicza f w t, t + Δt/2 (dwa razy) i t + Δt.",
+        "Przypadek przetłumiony: r₁,₂ = −ζω ± ω√(ζ² − 1); z c₁ + c₂ = x₀ i r₁c₁ + r₂c₂ = v₀ dostajesz c₁ = (v₀ − r₂x₀)/(r₁ − r₂)."
+      ]
+    },
+    "rd.m0.t0-6.L3": {
+      "title": "Rząd zbieżności i stabilność",
+      "statement": "Narysuj wykres zbieżności (błąd w t = 1 względem dt) dla metody Eulera i RK4 i dopasuj nachylenia 1 i 4. Znajdź największy stabilny dt jawnej metody Eulera dla ẋ = −50x i wyjaśnij go obszarem stabilności.",
+      "hints": [
+        "errors_at_T: n = int(round(T/dt)) kroków dla każdego dt; nachylenie log(błąd) względem log(dt) z np.polyfit to rząd.",
+        "Dla zespolonej wartości własnej λ = a + ib z a < 0: |1 + λΔt|² = (1 + aΔt)² + (bΔt)² ≤ 1 daje Δt ≤ −2a/(a² + b²). Weź minimum po wszystkich wartościach własnych.",
+        "Bisekcja po x z [0, 10]: trzymaj lo tam, gdzie |R(−x)| ≤ 1, a hi tam, gdzie > 1; wynik to lo/|λ| (około 2,785/|λ|)."
+      ]
+    },
+    "rd.m0.t0-6.L4": {
+      "title": "Adaptacyjna metoda RK45 dla sztywnego równania",
+      "statement": "Zaimplementuj adaptacyjną metodę RK45 (Dormanda–Prince'a) ze sterowaniem długością kroku. Porównaj jej liczbę kroków z RK4 o stałym kroku na sztywnym oscylatorze van der Pola (μ = 100) i wyjaśnij, dlaczego potrzebna jest tam metoda niejawna.",
+      "hints": [
+        "Etap i używa x + h·Σ_j A[i][j]·k_j po już obliczonych etapach; trzymaj k w liście i zakończ x5 = x + h·(B5 @ K) oraz err = h·((B5 − B4) @ K).",
+        "Przed każdą próbą przytnij h = min(h, t1 − t); przy odrzuceniu zachowaj t i x i tylko zmniejsz h.",
+        "Przypadek sztywny: zaakceptowany krok pozostaje blisko 3,3/|λ| niezależnie od rtol; ta granica wynika ze stabilności, dlatego przy sztywnych kontaktach stosuje się metody niejawne (stabilne dla każdego Δt, gdy Re λ < 0)."
+      ]
+    },
+    "rd.m0.t0-7": {
+      "title": "Mechanika: energia, pęd, środek masy, moment bezwładności",
+      "objectives": [
+        "Zasady dynamiki Newtona, energia kinetyczna i potencjalna, praca i moc, pęd i moment pędu, środek masy mas punktowych i prostych brył, moment bezwładności prętów, krążków i prostopadłościanów, twierdzenie Steinera oraz moment siły τ = r × F."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz obliczyć środek masy i moment bezwładności prostych brył, korzystając z twierdzenia Steinera."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz użyć zasady zachowania energii do wyznaczania prędkości, np. wahadła w najniższym punkcie wahnięcia."
+        },
+        {
+          "id": "ac3",
+          "text": "Potrafisz obliczyć moment siły względem punktu oraz statyczny moment w przegubie, który utrzymuje obciążenie."
+        }
+      ],
+      "further_reading": [
+        {
+          "title": "MIT 8.01SC Mechanika klasyczna (OCW)",
+          "note": "energia, pęd, ruch obrotowy i moment bezwładności z rozwiązanymi zadaniami"
+        },
+        {
+          "title": "Wikipedia: lista momentów bezwładności (List of moments of inertia)",
+          "note": "pręty, krążki, pierścienie, prostopadłościany i walce, także tensory 3D"
+        },
+        {
+          "title": "Lynch & Park, Modern Robotics (darmowa książka i filmy)",
+          "note": "Rozdz. 8.2: dynamika bryły sztywnej, macierz bezwładności"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈12 h / 8 tematów, zaokrąglone do 5 min",
+        "L1: odpowiedź przeniesiona z treści zadania do reference_answer"
+      ]
+    },
+    "rd.m0.t0-7.q1": {
+      "prompt": "Jednorodny pręt o masie 2 kg i długości 1 m obraca się wokół jednego ze swoich końców z prędkością 3 rad/s. Jaka jest jego energia kinetyczna w J?",
+      "explanation": "Względem końca pręt ma I = mL²/3 = 2/3 kg·m² (a nie mL²/12, które dotyczy środka). T = ½·I·ω² = ½·(2/3)·9 = 3 J."
+    },
+    "rd.m0.t0-7.q2": {
+      "prompt": "Pełny krążek (m = 2 kg, r = 0,5 m) obraca się wokół osi prostopadłej do krążka, przechodzącej przez punkt na jego brzegu. Jaki jest jego moment bezwładności w kg·m²?",
+      "explanation": "Względem środka I_C = ½mr² = 0,25 kg·m². Brzeg leży w odległości d = r = 0,5 m, więc z twierdzenia Steinera I = I_C + md² = 0,25 + 2·0,25 = 0,75 kg·m²."
+    },
+    "rd.m0.t0-7.q3": {
+      "prompt": "Siła F = (0, 0, −20) N działa w punkcie r = (0,3; 0,4; 0) m. Jaki jest jej moment siły τ = r × F względem początku układu?",
+      "explanation": "τ = (r_y F_z − r_z F_y, r_z F_x − r_x F_z, r_x F_y − r_y F_x) = (0,4·(−20) − 0, 0 − 0,3·(−20), 0 − 0) = (−8, 6, 0) N·m. Ciężar zawieszony na poziomym ramieniu obciąża obie poziome osie przegubów."
+    },
+    "rd.m0.t0-7.q4": {
+      "prompt": "Wahadło matematyczne o długości 1 m puszczono bez prędkości początkowej z wychylenia 60° od pionu (g = 9,81 m/s²). Jaka jest jego prędkość w najniższym punkcie?",
+      "explanation": "Masa opada o h = l(1 − cos 60°) = 0,5 m. Z zasady zachowania energii ½mv² = mgh dostajemy v = √(2·9,81·0,5) = √9,81 ≈ 3,132 m/s; masa m się skraca."
+    },
+    "rd.m0.t0-7.q5": {
+      "prompt": "Prawda czy fałsz: gdy kręcąca się łyżwiarka przyciąga ręce do ciała, zarówno jej moment pędu, jak i energia kinetyczna ruchu obrotowego pozostają stałe.",
+      "explanation": "Bez zewnętrznego momentu siły L = Iω jest stałe, więc mniejsze I oznacza większe ω. Energia kinetyczna ½Iω² = L²/(2I) wtedy rośnie: pracę przy przyciąganiu rąk wykonują mięśnie."
+    },
+    "rd.m0.t0-7.L1": {
+      "title": "Środek masy dwóch mas",
+      "statement": "Oblicz środek masy układu: masa 2 kg w punkcie (1, 0) m i masa 1 kg w punkcie (0, 3) m.",
+      "reference_answer": "(2/3, 1)",
+      "hints": [
+        "Dla mas m o kształcie (N,) i położeń r o kształcie (N, d) iloczyn m @ r to ważona masą suma położeń, kształt (d,).",
+        "Sprawdź całkowitą masę przed dzieleniem i zgłoś ValueError, gdy nie jest dodatnia.",
+        "Prędkość środka masy to całkowity pęd podzielony przez całkowitą masę."
+      ]
+    },
+    "rd.m0.t0-7.L2": {
+      "title": "Bezwładność pręta na dwa sposoby",
+      "statement": "Oblicz moment bezwładności jednorodnego pręta względem jego środka i względem jego końca, zarówno przez całkowanie, jak i z twierdzenia Steinera.",
+      "hints": [
+        "Środki kawałków: x = (np.arange(n) + 0.5) * L / n; każdy kawałek ma masę m / n.",
+        "Dla n = 1 cały pręt to jeden punkt w L/2, więc względem końca wychodzi mL²/4, a nie mL²/3. Tego właśnie oczekuje test.",
+        "Steiner od środka do końca: d = L/2, więc mL²/12 + m(L/2)² = mL²/3."
+      ]
+    },
+    "rd.m0.t0-7.L3": {
+      "title": "Prędkość i naciąg wahadła",
+      "statement": "Wahadło (masa punktowa m, długość l) zostaje puszczone z wychylenia 60°. Wyznacz prędkość i naciąg pręta w najniższym punkcie, a następnie sprawdź obie wartości symulacją.",
+      "hints": [
+        "Zapisz stan jako s = (θ, ω), gdzie ṡ = (ω, −(g/l) sin θ), i wykonuj kroki RK4 na s.",
+        "W kroku, w którym θ zmienia znak, a = θ_k / (θ_k − θ_k+1) to ułamek kroku do θ = 0; interpoluj ω z tym samym a.",
+        "Wahadło podwójne: p2 = p1 + l2(sin θ2, −cos θ2), więc v2 = v1 + l2 ω2 (cos θ2, sin θ2); rozwinięcie |v2|² daje człon sprzężenia z cos(θ1 − θ2)."
+      ]
+    },
+    "rd.m0.t0-7.L4": {
+      "title": "Tensor bezwładności ciała złożonego",
+      "statement": "Oblicz pełny tensor bezwładności 3×3 ciała złożonego (prostopadłościan i dwa walce) względem jego środka masy, łącząc części za pomocą twierdzenia Steinera, i sprawdź wynik całkowaniem Monte Carlo.",
+      "hints": [
+        "Najpierw obróć (C I Cᵀ), potem przesuń o d = p − com, gdzie com to środek masy całego ciała, a nie początek układu.",
+        "parallel_axis_3d: m * ((d @ d) * np.eye(3) − np.outer(d, d)).",
+        "Monte Carlo: u = (rng.random((n, 3)) − 0.5) * dims, x = p + u @ C.T, następnie (m/n) * (suma |x|² · E − x.T @ x)."
+      ]
+    },
+    "rd.m0.t0-8": {
+      "title": "NumPy w robotyce (tablice, rozgłaszanie, linalg, wektoryzacja, ziarna generatora losowego)",
+      "objectives": [
+        "Kształty i typy danych ndarray, widoki a kopie, indeksowanie i wycinanie, reguły rozgłaszania (broadcasting), wektoryzacja zamiast pętli Pythona, `np.linalg` (solve, lstsq, svd, eigh, norm), partie macierzy 3×3 z `@` i `einsum`, powtarzalne liczby losowe z `np.random.default_rng(seed)` oraz tolerancje zmiennoprzecinkowe (`np.allclose`)."
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "ac1",
+          "text": "Potrafisz przewidzieć kształt wyniku wyrażenia z rozgłaszaniem, zanim je uruchomisz."
+        },
+        {
+          "id": "ac2",
+          "text": "Potrafisz zastąpić podwójną pętlę Pythona wyrażeniem wektoryzowanym, które jest co najmniej 50× szybsze."
+        },
+        {
+          "id": "ac3",
+          "text": "Potrafisz uczynić eksperyment powtarzalnym dzięki generatorowi z ziarnem i porównywać liczby zmiennoprzecinkowe z tolerancją."
+        }
+      ],
+      "further_reading": [
+        {
+          "title": "Podręcznik NumPy: rozgłaszanie (Broadcasting)",
+          "note": "reguła wyrównywania z rysunkami"
+        },
+        {
+          "title": "Podręcznik NumPy: kopie i widoki (Copies and views)",
+          "note": "które indeksowanie zwraca widok, a które kopię"
+        },
+        {
+          "title": "Dokumentacja NumPy: generator losowy (Random Generator)",
+          "note": "default_rng i ziarno generatora"
+        },
+        {
+          "title": "Dokumentacja NumPy: numpy.einsum",
+          "note": "iloczyny w partiach z nazwanymi osiami"
+        }
+      ],
+      "notes": [
+        "minuty wyliczone: ≈12 h / 8 tematów, zaokrąglone do 5 min"
+      ]
+    },
+    "rd.m0.t0-8.q1": {
+      "prompt": "Jaki kształt ma np.zeros((5, 1, 3)) + np.zeros((4, 1))? Podaj rozmiary oś po osi.",
+      "explanation": "Wyrównaj od prawej i uzupełnij krótszy kształt jedynkami: (5, 1, 3) i (1, 4, 1). Pozycja po pozycji: 5 i 1 → 5, 1 i 4 → 4, 3 i 1 → 3, więc wynik to (5, 4, 3)."
+    },
+    "rd.m0.t0-8.q2": {
+      "prompt": "Prawda czy fałsz: po a = np.arange(12).reshape(3, 4); b = a[[0, 2]]; b[0, 0] = 99 element a[0, 0] jest równy 99.",
+      "explanation": "a[[0, 2]] to indeksowanie zaawansowane listą, które zawsze tworzy kopię, więc a[0, 0] pozostaje 0. Zwykły wycinek, np. a[0:3:2], byłby widokiem i zapis dotarłby do a."
+    },
+    "rd.m0.t0-8.q3": {
+      "prompt": "A ma kształt (1000, 3, 3), a b kształt (1000, 3). Które wywołanie zwraca wszystkie 1000 rozwiązań A[k] x[k] = b[k] jako tablicę o kształcie (1000, 3) (NumPy 2.x)?",
+      "options": [
+        "np.linalg.inv(A) @ b",
+        "np.linalg.solve(A, b[..., None])[..., 0]",
+        "np.linalg.solve(A, b)",
+        "np.einsum('nij,nj->ni', A, b)"
+      ],
+      "explanation": "W NumPy 2.x solve traktuje dwuwymiarowe b jako jedną macierz, więc solve(A, b) kończy się błędem niezgodności wymiarów (1000 i 3). Dodanie końcowej osi zamienia b w stos kolumn (3, 1), a [..., 0] ją usuwa. einsum oblicza A·b, a nie rozwiązanie, a inv(A) @ b wyznacza 1000 odwrotności (wolniej, mniej dokładnie) i ma ten sam problem z kształtem."
+    },
+    "rd.m0.t0-8.q4": {
+      "prompt": "Prawda czy fałsz: po rng = np.random.default_rng(42); a = rng.normal(size=3); b = rng.normal(size=3) tablice a i b są równe.",
+      "explanation": "Każde wywołanie przesuwa generator, więc b jest dalszym ciągiem po a. Równe tablice dałyby dwa osobne generatory utworzone z tym samym ziarnem (dwa razy default_rng(42))."
+    },
+    "rd.m0.t0-8.q5": {
+      "prompt": "Który test poprawnie rozstrzyga, że obliczona macierz 3×3 C jest macierzą obrotu?",
+      "options": [
+        "np.all(C.T @ C == np.eye(3))",
+        "np.allclose(C.T @ C, np.eye(3), atol=1e-9) and np.linalg.det(C) > 0",
+        "np.isclose(np.linalg.det(C), 1)",
+        "C.T @ C is np.eye(3)"
+      ],
+      "explanation": "Przez zaokrąglenia dokładne == zawodzi dla prawdziwych obrotów, więc porównuj z tolerancją; atol jest ważne, bo większość elementów CᵀC − I jest bliska 0. Sama ortogonalność dopuszcza odbicia (det = −1), stąd znak wyznacznika. Samo det = 1 przepuszcza ścinania, a `is` porównuje tożsamość obiektów, nie wartości."
+    },
+    "rd.m0.t0-8.L1": {
+      "title": "Widoki, kopie i wycinanie",
+      "statement": "Utwórz tablicę 4×3 z liczbami 0–11, weź jej drugą kolumnę i transponuj tablicę, a następnie powiedz, które z tych operacji tworzą kopię.",
+      "hints": [
+        "np.arange(12).reshape(4, 3) tworzy siatkę; a[:, 1] to druga kolumna.",
+        "Zwykłe wycinanie i .T zwracają widoki; lista lub tablica logiczna jako indeks zwraca kopię. Sprawdź każdy przypadek przez np.shares_memory(a, wynik).",
+        "flatten() zawsze kopiuje; ravel() kopiuje tylko wtedy, gdy tablica nie jest ciągła w pamięci."
+      ]
+    },
+    "rd.m0.t0-8.L2": {
+      "title": "Odległości między parami przez rozgłaszanie",
+      "statement": "Oblicz wszystkie odległości między parami 1000 punktów w 3D przez rozgłaszanie (bez pętli) i sprawdź wynik z wersją z pętlą na 50 punktach.",
+      "hints": [
+        "P[:, None, :] ma kształt (N, 1, d), a Q[None, :, :] kształt (1, M, d); ich różnica ma kształt (N, M, d).",
+        "Zsumuj kwadraty po axis=-1 i weź np.sqrt. Nie używaj tutaj sztuczki |p|² + |q|² − 2p·q: nie daje dokładnie zerowej przekątnej.",
+        "W nearest_neighbour skopiuj macierz odległości, wykonaj np.fill_diagonal(D, np.inf), a potem np.argmin(D, axis=1)."
+      ]
+    },
+    "rd.m0.t0-8.L3": {
+      "title": "Partie obrotów",
+      "statement": "Zastosuj 10 000 macierzy obrotu (kształt (10000, 3, 3)) do 10 000 wektorów jednym wywołaniem `@` lub `einsum`, sprawdź ortogonalność wszystkich macierzy naraz i porównaj czas z pętlą Pythona.",
+      "hints": [
+        "np.linalg.qr działa na stosie (n, 3, 3). s = np.sign przekątnej R (np.diagonal(R, axis1=-2, axis2=-1)); Q * s[:, None, :] skaluje kolumny.",
+        "einsum('nij,nj->ni', C, v) obraca każdy wektor; einsum('nki,nkj->nij', C, C) to CᵀC dla każdej macierzy. Zredukuj przez np.max(np.abs(...), axis=(-2, -1)).",
+        "solve_batch: np.linalg.solve(A, b[..., None])[..., 0]. Oba warunki are_rotations połącz przez &."
+      ]
+    },
+    "rd.m0.t0-8.L4": {
+      "title": "Wektoryzowana kinematyka prosta dla partii",
+      "statement": "Zwektoryzuj kinematykę prostą płaskiego ramienia 3R dla N konfiguracji. Zmierz czas (profilowanie), usuń tablice tymczasowe, które się da (operacje w miejscu, `out=`), i podaj uzyskane przyspieszenie.",
+      "hints": [
+        "th = np.cumsum(Q, axis=1) daje kąty bezwzględne; np.cos(th) @ L to od razu współrzędna x końca ramienia dla wszystkich konfiguracji.",
+        "Wektory członów L * cos(th) i L * sin(th) mają kształt (N, 3); np.cumsum po osi 1 daje łokieć, nadgarstek i koniec. Jakobian wymaga sum po i ≥ j: odwróć, cumsum, odwróć ([:, ::-1]).",
+        "W fd_jacobian_batch zbuduj E = h·e_j o kształcie (3,) i użyj Q + E oraz Q − E: rozgłaszanie przesuwa od razu każdy wiersz."
+      ]
+    }
+  }
+}

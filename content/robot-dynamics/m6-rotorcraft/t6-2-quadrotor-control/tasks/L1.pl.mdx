@@ -1,0 +1,24 @@
+Każdy kaskadowy regulator kwadrokoptera opiera się na jednym fakcie: w pobliżu zawisu przechylenie wektora ciągu o mały kąt $\theta$ sprawia, że dron przyspiesza w bok z przyspieszeniem $g\,\theta$. Wyprowadź linearyzację wokół zawisu, która to pokazuje.
+
+### Model
+
+Płaski kwadrokopter w płaszczyźnie $x$–$z$ (z w górę, grawitacja $-z$). Pochylenie $\theta$ to obrót wokół osi $+y$; dodatnie $\theta$ przechyla oś $z$ korpusu w stronę $+x$. Wejściami są odchyłka ciągu $\delta T = T - mg$ oraz moment pochylający $\tau$; $J$ to moment bezwładności względem osi pochylenia.
+
+$$
+\ddot x = \frac{T}{m}\sin\theta,\qquad \ddot z = \frac{T}{m}\cos\theta - g,\qquad \ddot\theta = \frac{\tau}{J}
+$$
+
+Kolejność stanu $s = (x, z, \theta, \dot x, \dot z, \dot\theta)$, kolejność wejść $u = (\delta T, \tau)$. Zlinearyzuj $\dot s = f(s, u)$ w punkcie zawisu ($s = 0$, $u = 0$): $\dot s \approx A s + B u$.
+
+### Twoja funkcja
+
+```python
+def hover_linearisation(m, J, g=9.81):
+    """Return (A, B): A is 6x6, B is 6x2, the Jacobians of f at hover."""
+```
+
+### Co sprawdzają testy
+
+- $A$ i $B$ zgadzają się z numerycznym jakobianem modelu nieliniowego dla kilku wartości $m$, $J$.
+- Element, który sprzęga pochylenie z przyspieszeniem do przodu, jest równy $g$ (czyli $\ddot x = g\theta$), niezależnie od masy.
+- Wszystkie wartości własne $A$ są zerowe: model liniowy jest łańcuchem integratorów (sprawdzane jako $A^4 = 0$).

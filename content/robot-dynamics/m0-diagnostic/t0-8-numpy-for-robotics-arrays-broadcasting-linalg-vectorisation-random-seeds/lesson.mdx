@@ -1,0 +1,88 @@
+## Why it matters
+
+A robot program rarely works on one number. A lidar scan is a point cloud of 10 000 points, a motion planner checks 100 000 arm configurations for collisions, and a learning-based controller runs thousands of simulated robots in parallel. Python loops over such data are 50–500× slower than the same arithmetic done by NumPy on whole arrays. Every later module of this course (forward kinematics, Jacobians, dynamics, simulation) is graded with NumPy code, so the shape rules here are the grammar you will write in.
+
+On the diagnostic, broadcasting and `np.linalg.solve` were the weak spots. This lesson fixes both and adds batches of matrices, views and copies, and reproducible random numbers.
+
+## Concept
+
+### Intuition: think in shapes, not in loops
+
+An array is a block of numbers plus a **shape** (kształt), e.g. `(1000, 3)` for 1000 points in 3D. Instead of "for every point, for every coordinate", you write one expression on whole blocks and let NumPy run the loop in C. This is **vectorisation** (wektoryzacja). Before you write the expression, write the shape of every operand next to it. If you can predict the result shape, the code is usually right.
+
+### Arrays, dtypes and indexing
+
+- `a.shape`, `a.ndim`, `a.dtype` (`float64`, `int64`, `bool`). Integer arrays stay integer: `np.arange(12)` has dtype `int64`, and `a / 2` makes a new float array.
+- Axis $k$ is the $k$-th entry of the shape. `P.mean(axis=0)` on a `(1000, 3)` cloud averages over the 1000 points and returns shape `(3,)`.
+- `a[i, j]`, slices `a[1:3, :]`, a new axis `a[:, None]` (same as `a[:, np.newaxis]`), and the ellipsis `a[..., 0]` ("all leading axes, last index 0").
+
+### Views and copies
+
+A **view** (widok) is a new array object that looks at the **same memory**. Writing through a view changes the original. A **copy** (kopia) has its own memory.
+
+| operation | result |
+|---|---|
+| basic slicing `a[1:3]`, `a[:, 1]`, `a[::2]` | view |
+| `a.T`, `a.reshape(...)` of a contiguous array, `a.ravel()` of a contiguous array | view |
+| fancy indexing `a[[0, 2]]`, boolean masks `a[a > 3]` | copy |
+| `a.flatten()`, `a.copy()`, arithmetic `a + 1` | copy |
+
+`np.shares_memory(a, b)` tells you which case you have.
+
+### Broadcasting rules
+
+**Broadcasting** (rozgłaszanie) lets arrays of different shapes meet in one elementwise operation without copying data:
+
+1. Align the two shapes **from the right**. If one has fewer axes, pad it with 1s on the left.
+2. In every position the sizes must be **equal**, or one of them must be **1**.
+3. A size-1 axis is stretched (virtually, without copying) to the other size. The result takes the larger size in every position.
+
+Example: `(5, 1, 3) + (4, 1)`. Pad: `(5, 1, 3)` and `(1, 4, 1)`. Compare column by column: 5 vs 1 → 5, 1 vs 4 → 4, 3 vs 1 → 3. Result `(5, 4, 3)`. And `(3,) + (4,)` fails: 3 vs 4, neither is 1.
+
+### Linear algebra: solve, never invert
+
+To solve $A x = b$ use `np.linalg.solve(A, b)`. It uses an LU factorisation: about 3× fewer operations than forming $A^{-1}$ and more accurate when $A$ is badly conditioned. Other tools: `np.linalg.lstsq` (least squares), `svd`, `eigh` (symmetric matrices, sorted real eigenvalues) and `norm(x, axis=...)`.
+
+**Batches.** Every `np.linalg` function and the `@` operator treat the **last two axes** as the matrix and the leading axes as a batch. For $N$ systems, `A` has shape `(N, 3, 3)`. In NumPy 2.x the right-hand side `b` of shape `(N, 3)` is read as a single `(N, 3)` matrix, which does not fit, so `np.linalg.solve(A, b)` raises an error. Add a column axis and remove it again:
+
+```python
+x = np.linalg.solve(A, b[..., None])[..., 0]   # (N,3,3), (N,3,1) -> (N,3,1) -> (N,3)
+```
+
+`np.einsum` names the axes explicitly: `np.einsum("nij,nj->ni", C, v)` is "for every n, $C_n v_n$", and `np.einsum("nki,nkj->nij", C, C)` is $C_n^\top C_n$ for every n.
+
+### Reproducible random numbers and tolerances
+
+`rng = np.random.default_rng(seed)` creates a generator from a **random seed** (ziarno generatora losowego). The same seed gives the same sequence (with the same NumPy version). Each call advances the generator, so two calls on one `rng` give different numbers. Pass `rng` into your functions instead of using global state, so every experiment can be repeated exactly.
+
+Floats are rounded in binary: `0.1 + 0.2 == 0.3` is `False`. Compare with `np.isclose(a, b)` / `np.allclose(a, b, rtol=..., atol=...)`, which test $|a - b| \le \text{atol} + \text{rtol}\,|b|$. Near zero only `atol` helps, so set it explicitly for quantities like $C^\top C - I$.
+
+### In robotics
+
+- **Vectorised FK:** `Q` of shape `(N, 3)` holds N configurations of a 3R arm; `np.cumsum(Q, axis=1)` gives all absolute link angles at once, and `L * np.cos(...)` broadcasts the link lengths `(3,)` over the batch.
+- **Point clouds:** `P[:, None, :] - Q[None, :, :]` has shape `(N, M, 3)`: every difference between two clouds, the start of collision checks and nearest-neighbour search.
+- **Batches of rotations:** an IMU log or a sampled orientation set is `(N, 3, 3)`; `C @ v[..., None]` or `einsum` rotates all vectors in one call.
+- **Experiments:** seeded generators make a failing random test reproducible, which is how the hidden tests of this course work.
+
+### Common mistakes
+
+- Mixing `(N,)` and `(N, 1)`: `x - y` with shapes `(N,)` and `(N, 1)` silently gives an `(N, N)` matrix.
+- Expecting a fancy-indexed array to write back into the original (it is a copy), or being surprised that a slice does (it is a view).
+- `np.linalg.inv(A) @ b` instead of `solve`; `solve(A, b)` with a batched `b` of shape `(N, 3)`.
+- `==` on floats; `np.allclose` without `atol` for values near zero.
+- Calling `np.random.seed` globally, or creating a new generator with the same seed inside a loop (every iteration then gets the same numbers).
+
+## Worked example
+
+Compute all pairwise distances between the 3 points $P = \{(0,0,0), (3,4,0), (0,0,1)\}$ without loops, and predict every shape.
+
+1. **Shapes.** `P` has shape `(3, 3)`: 3 points, 3 coordinates.
+2. **Add axes.** `P[:, None, :]` has shape `(3, 1, 3)` and `P[None, :, :]` has shape `(1, 3, 3)`.
+3. **Broadcast.** Align from the right: 3 vs 3 → 3, 1 vs 3 → 3, 3 vs 1 → 3. The difference `D = P[:, None, :] - P[None, :, :]` has shape `(3, 3, 3)`; `D[i, j]` $= p_i - p_j$. For example `D[1, 0]` $= (3, 4, 0)$ and `D[1, 2]` $= (3, 4, -1)$.
+4. **Reduce.** `np.sqrt((D**2).sum(axis=-1))` sums over the last axis and gives shape `(3, 3)`:
+
+$$\begin{bmatrix} 0 & 5 & 1 \\ 5 & 0 & \sqrt{26} \\ 1 & \sqrt{26} & 0 \end{bmatrix}, \qquad \sqrt{26} \approx 5.099.$$
+
+5. **Check.** The matrix is symmetric with an exact zero diagonal (each $p_i - p_i$ is exactly 0). A double loop over `i, j` gives the same numbers; for 1000 points the broadcast version is typically more than 100× faster. Memory: the `(N, N, 3)` temporary has $3N^2$ floats, 24 MB for N = 1000, so very large clouds are processed in chunks.
+
+6. **Batched solve.** With `A = np.stack([2*np.eye(3), 4*np.eye(3)])` (shape `(2, 3, 3)`) and `b = np.array([[2, 4, 6], [4, 4, 4]])` (shape `(2, 3)`), `np.linalg.solve(A, b[..., None])[..., 0]` returns `[[1, 2, 3], [1, 1, 1]]` with shape `(2, 3)`.

@@ -1,0 +1,11 @@
+# (a) Równania ruchu układu z przegubem przesuwnym i obrotowym
+
+Suwak o masie $m_1$ porusza się w **pionowym** przegubie przesuwnym (pryzmatycznym); jego wysokość to $q_1$. Na suwaku znajduje się przegub obrotowy, do którego przymocowany jest nieważki pręt o długości $l$ z masą punktową $m_2$ na końcu. Kąt pręta $q_2$ mierzymy od poziomej osi x, więc masa punktowa znajduje się w punkcie $(l\cos q_2,\ q_1 + l\sin q_2)$. Grawitacja działa wzdłuż $-y$. Siły uogólnione w przegubach to $\tau = (F, \tau_2)$: siła działająca na suwak i moment w osi obrotu.
+
+1. Wyprowadź ręcznie, korzystając z $L = T - U$, równania ruchu $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$.
+2. Zaimplementuj swój wynik:
+   - `M_pr(q, m1, m2, l)`: 2×2
+   - `b_pr(q, qd, m1, m2, l)`: długość 2
+   - `g_pr(q, m1, m2, l, g=9.81)`: długość 2
+
+Testy ukryte porównują Twoje człony z modelem referencyjnym dla losowych stanów. Następnie porównaj swoje wyprowadzenie na papierze z kryteriami oceny.

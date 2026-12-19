@@ -1,0 +1,103 @@
+{
+  "id": "rd.final",
+  "duration_minutes": 120,
+  "pass_threshold": 0.75,
+  "quick_questions": {
+    "count": 25,
+    "from_pools": "all",
+    "randomised": true,
+    "weighting": {
+      "rd.m1": 1,
+      "rd.m2": 2,
+      "rd.m3": 2,
+      "rd.m4": 2,
+      "rd.m5": 1,
+      "rd.m6": 1
+    },
+    "weighting_note": "Plan: \"25 questions from all modules, randomised and weighted toward Modules 2–4.\" The 2:1 weights are a converter choice."
+  },
+  "graded_tasks": [
+    {
+      "id": "rd.final.t1",
+      "label": "1",
+      "statement": "FK + Jacobian of a new robot: forward kinematics T_IE(q) and the world-frame geometric Jacobian [J_P; J_R] of an RRP arm (base yaw, shoulder pitch, telescopic link with a tool offset).",
+      "grading": "hidden-tests",
+      "files": {
+        "statement_mdx": "final-exam/t1.mdx",
+        "starter": "final-exam/t1_starter.py",
+        "tests_visible": "final-exam/t1_tests_visible.py",
+        "tests_hidden": "final-exam/t1_tests_hidden.py",
+        "solution": "final-exam/t1_solution.py"
+      },
+      "status": "ready"
+    },
+    {
+      "id": "rd.final.t2",
+      "label": "2",
+      "statement": "The 2-DoF equations of motion: M(q), b(q, q̇) and g(q) of a vertical two-link arm with distributed link inertia (gravity −y).",
+      "grading": "hidden-tests",
+      "files": {
+        "statement_mdx": "final-exam/t2.mdx",
+        "starter": "final-exam/t2_starter.py",
+        "tests_visible": "final-exam/t2_tests_visible.py",
+        "tests_hidden": "final-exam/t2_tests_hidden.py",
+        "solution": "final-exam/t2_solution.py"
+      },
+      "status": "ready"
+    },
+    {
+      "id": "rd.final.t3",
+      "label": "3",
+      "statement": "Computed-torque tracking: implement the inverse-dynamics plus PD controller for the vertical 2R arm and track a sinusoidal joint trajectory, also with ±10 % model error.",
+      "grading": "hidden-tests",
+      "files": {
+        "statement_mdx": "final-exam/t3.mdx",
+        "starter": "final-exam/t3_starter.py",
+        "tests_visible": "final-exam/t3_tests_visible.py",
+        "tests_hidden": "final-exam/t3_tests_hidden.py",
+        "solution": "final-exam/t3_solution.py"
+      },
+      "status": "ready"
+    },
+    {
+      "id": "rd.final.t4",
+      "label": "4",
+      "statement": "Contact-force QP: distribute a required wrench over point contacts with friction pyramids, minimising the sum of squared forces, and detect infeasible stances.",
+      "grading": "hidden-tests",
+      "files": {
+        "statement_mdx": "final-exam/t4.mdx",
+        "starter": "final-exam/t4_starter.py",
+        "tests_visible": "final-exam/t4_tests_visible.py",
+        "tests_hidden": "final-exam/t4_tests_hidden.py",
+        "solution": "final-exam/t4_solution.py"
+      },
+      "status": "ready"
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "rd.final.open1",
+      "label": "open1",
+      "statement": "Design the controller for a 7-DoF arm opening a door.",
+      "grading": "self-rubric",
+      "rubric": [
+        "Models the door as a kinematic constraint: the handle moves on a circle about the hinge axis, so only one direction is free and the radial and axial directions are constrained.",
+        "Chooses a controller structure in task space (operational-space or impedance control on the handle frame) on top of gravity and dynamics compensation, not stiff joint-position control.",
+        "Makes the constrained directions compliant (low stiffness, or force control with a small desired force) and drives motion only along the free tangential direction, so internal forces stay bounded.",
+        "Handles the unknown hinge: estimates the hinge axis and radius online from the measured handle path, or updates the tangent direction from the measured velocity or force.",
+        "Uses the 7th DoF in the null space for a secondary task (posture, joint limits, elbow away from the door) without disturbing the handle task.",
+        "Gives concrete numbers and safety measures: gains or stiffness values, force and torque limits, saturation, and a stop or retreat on excessive force.",
+        "Argues stability in contact: passivity of the impedance controller, damping choice, or a check of the closed loop against a stiff environment."
+      ],
+      "files": {
+        "statement_mdx": "final-exam/open1.mdx",
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "status": "ready"
+    }
+  ],
+  "optional_capstone": "port the Project 4 controller to ROS 2 with `ros2_control` on a simulated Franka in Gazebo or MuJoCo."
+}

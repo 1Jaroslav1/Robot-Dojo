@@ -1,0 +1,7 @@
+### Gains for a given natural frequency and damping ratio
+
+With a perfect model, computed-torque control leaves the error dynamics $\ddot e + K_d\dot e + K_p e = 0$ on every joint.
+
+Write `ctc_gains(omega_n, zeta)` that returns `(Kp, Kd)` for the requested natural frequency (rad/s) and damping ratio.
+
+**Hidden tests:** $\omega_n = 10$ rad/s, $\zeta = 1$ must give $K_p = 100$, $K_d = 20$; other specs; and the resulting error dynamics must decay like $e_0(1 + \omega_n t)e^{-\omega_n t}$ without crossing zero.

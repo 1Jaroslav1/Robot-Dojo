@@ -1,0 +1,16 @@
+# L3: Tożsamości macierzy antysymetrycznej i odwzorowanie wykładnicze
+
+**Udowodnij** (na papierze, korzystając z podwójnego iloczynu wektorowego $a \times (b \times c) = b\,(a\cdot c) - c\,(a\cdot b)$):
+
+1. $[a]_\times[a]_\times = a a^\top - (a^\top a)\,I$;
+2. $[a]_\times^3 = -\lVert a\rVert^2\,[a]_\times$;
+3. a stąd $\exp([\phi]_\times) = I + \dfrac{\sin\theta}{\theta}[\phi]_\times + \dfrac{1 - \cos\theta}{\theta^2}[\phi]_\times^2$, gdzie $\theta = \lVert\phi\rVert$ (pogrupuj wyrazy nieparzyste i parzyste szeregu potęgowego).
+
+Następnie **zaimplementuj** (szablon zawiera już `skew`):
+
+- `skew_sq(a)`: $[a]_\times^2$ z tożsamości 1, bez mnożenia macierzy.
+- `skew_power(a, n)`: $[a]_\times^n$ dla dowolnej liczby całkowitej $n \ge 0$ w postaci zamkniętej z tożsamości 2. `np.linalg.matrix_power` jest zablokowane.
+- `rodrigues_coeffs(theta)`: $(A, B) = (\sin\theta/\theta,\ (1-\cos\theta)/\theta^2)$, dokładne dla każdego $\theta \ge 0$: granice w $\theta = 0$ to $(1, \tfrac12)$, a dla bardzo małych $\theta$ różnica $1 - \cos\theta$ znosi się do 0, więc potrzebujesz $2\sin^2(\theta/2)$ albo szeregu Taylora.
+- `expm_skew(phi)`: macierz obrotu $\exp([\phi]_\times)$.
+
+**Co jest testowane:** `skew_sq` porównane z iloczynem na 300 wektorach (symetria, ślad $-2\lVert a\rVert^2$); `skew_power` dla $n = 0 \dots 25$ porównane z kolejnymi iloczynami przy zablokowanym `matrix_power`; wzór o okresie 2 dla osi jednostkowej; `rodrigues_coeffs` w $\theta = 0$ i aż do $10^{-12}$ z dokładnością względną $10^{-12}$; `expm_skew` porównane z 60 wyrazami szeregu potęgowego, ortogonalność, $\det = 1$, nieruchoma oś $C\phi = \phi$, brak NaN dla bardzo małych kątów oraz składanie obrotów wokół jednej osi.

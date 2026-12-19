@@ -1,0 +1,19 @@
+# L4: Forward-mode automatic differentiation with dual numbers
+
+Finite differences always trade truncation against round-off. **Automatic differentiation** (różniczkowanie automatyczne) has no step at all and is exact to rounding. Forward mode uses **dual numbers** $a + b\,\varepsilon$ with the rule $\varepsilon^2 = 0$. Then
+
+$$f(a + b\varepsilon) = f(a) + f'(a)\,b\,\varepsilon ,$$
+
+so if you carry a value `val` and a derivative `der` through every operation, the derivative comes out for free. Libraries such as JAX and the autodiff in Drake and Pinocchio do exactly this (and the reverse mode).
+
+Implement in the starter:
+
+- The operators of `Dual`: `+`, `-`, `*`, `/` between two `Dual`s and between a `Dual` and a plain number, **in both orders** (`2 * d` and `d * 2`, `1 / d` and `d / 4`), and unary `-`. Product rule: $(a + b\varepsilon)(c + d\varepsilon) = ac + (ad + bc)\varepsilon$. Quotient rule for `/`.
+- `sin(x)`, `cos(x)`, `exp(x)`: for a `Dual` return a `Dual` (chain rule), for a plain number the ordinary value.
+- `jacobian_ad(f, x)`: `f` takes a list of $n$ inputs and returns a list of $m$ outputs (numbers or `Dual`s). Make one pass per input $j$: seed input $j$ with `der = 1` and all others with `der = 0`; the `der` of the outputs is column $j$. A constant output has derivative 0.
+
+`fk_2r` is given and is written with your `sin`/`cos`, so `jacobian_ad(fk_2r, q)` is the 2R Jacobian.
+
+Do not use finite differences: the tests need a relative accuracy of $10^{-13}$ on $e^{10x_0}/x_1$, which no step $h$ can reach.
+
+**What is tested:** every operator with numbers on either side, the quotient rule, `sin`/`cos`/`exp` on floats and duals, a nested composition, the 2R Jacobian on 20 random arms to $10^{-14}$, the $e^{10x_0}/x_1$ case, and a non-square Jacobian with a constant output.

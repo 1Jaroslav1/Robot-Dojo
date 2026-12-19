@@ -1,0 +1,160 @@
+{
+  "id": "rd.m2",
+  "slug": "m2-differential-kinematics",
+  "number": 2,
+  "kind": "standard",
+  "title": "Differential kinematics and inverse kinematics",
+  "estimated_hours": 16,
+  "topics": [
+    "t2-1-geometric-and-analytic-jacobians",
+    "t2-2-singularities-and-manipulability",
+    "t2-3-inverse-differential-kinematics",
+    "t2-4-inverse-kinematics-redundancy-and-task-priority",
+    "t2-5-kinematic-trajectory-control"
+  ],
+  "project": {
+    "id": "rd.m2.project",
+    "title": "Project 2: Redundant-arm IK controller",
+    "statement": "Build a 7-DoF arm that tracks a figure-8 pose trajectory. It uses DLS, null-space joint-limit avoidance, and a live manipulability readout.",
+    "pass_criteria": [
+      {
+        "id": "pc1",
+        "text": "maximum tracking error < 2 mm and < 1°",
+        "metrics": [
+          {
+            "name": "max_position_tracking_error",
+            "comparator": "<",
+            "value": 2,
+            "unit": "mm"
+          },
+          {
+            "name": "max_orientation_tracking_error",
+            "comparator": "<",
+            "value": 1,
+            "unit": "deg"
+          }
+        ]
+      },
+      {
+        "id": "pc2",
+        "text": "no joint-limit violations",
+        "metrics": [
+          {
+            "name": "joint_limit_violations",
+            "comparator": "==",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "pc3",
+        "text": "no blow-up when passing near a singularity",
+        "metrics": [
+          {
+            "name": "peak_joint_rate_fraction_of_limit_near_singularity",
+            "comparator": "<",
+            "value": 0.6
+          }
+        ]
+      }
+    ],
+    "widget": {
+      "id": "arm-lab",
+      "params": {
+        "mode": "redundancy",
+        "robot": "7dof",
+        "trajectory": "figure-8",
+        "manipulabilityReadout": true
+      },
+      "description": "Inferred from C.4 Arm Lab: Pick a robot (2R, 3R, UR5-like, 7-DoF), drag joints or target, see FK/IK/Jacobian/ellipsoids/workspace"
+    },
+    "files": {
+      "statement_mdx": "project/statement.mdx",
+      "starters": [
+        "project/starter_main.py"
+      ],
+      "tests_hidden": "project/tests_hidden.py",
+      "solution": "project/solution.py"
+    },
+    "status": "ready"
+  },
+  "test": {
+    "id": "rd.m2.test",
+    "duration_minutes": 60,
+    "pass_threshold": 0.8,
+    "quick_questions": {
+      "count": 10,
+      "from_pools": [
+        "rd.m2.t2-1",
+        "rd.m2.t2-2",
+        "rd.m2.t2-3",
+        "rd.m2.t2-4",
+        "rd.m2.t2-5"
+      ],
+      "randomised": true
+    },
+    "graded_tasks": [
+      {
+        "id": "rd.m2.test.a",
+        "label": "a",
+        "statement": "A Jacobian by hand for a new arm.",
+        "grading": "auto-numeric",
+        "rubric": [
+          "J_P columns: (−l1 s1 − l2 s12, l1 c1 + l2 c12, 0), (−l2 s12, l2 c12, 0), (0, 0, −1)",
+          "J_R columns: e_z, e_z, 0",
+          "Twist = J q̇ and rank 3"
+        ],
+        "files": {
+          "statement_mdx": "test/a.mdx",
+          "starter": "test/a_starter.py",
+          "tests_visible": null,
+          "tests_hidden": "test/a_tests_hidden.py",
+          "solution": "test/a_solution.py"
+        },
+        "status": "ready"
+      },
+      {
+        "id": "rd.m2.test.b",
+        "label": "b",
+        "statement": "Implement DLS and pass hidden tracking tests.",
+        "grading": "hidden-tests",
+        "rubric": [
+          "dls matches Jᵀ(JJᵀ + λ²I)⁻¹v for any J",
+          "Circle tracked with error below 2 mm",
+          "Bounded joint rates through the singular line, recovery below 2 mm"
+        ],
+        "files": {
+          "statement_mdx": "test/b.mdx",
+          "starter": "test/b_starter.py",
+          "tests_visible": null,
+          "tests_hidden": "test/b_tests_hidden.py",
+          "solution": "test/b_solution.py"
+        },
+        "status": "ready"
+      },
+      {
+        "id": "rd.m2.test.c",
+        "label": "c",
+        "statement": "Debug a broken IK solver. The site provides code that diverges, and you must find the sign or frame bug.",
+        "grading": "hidden-tests",
+        "rubric": [
+          "Bug located: orientation error rotvec(Cᵀ C_d) is in the end-effector frame while J_R is world-frame",
+          "Fix: rotvec(C_d Cᵀ)",
+          "Solver converges on at least 95% of random targets"
+        ],
+        "files": {
+          "statement_mdx": "test/c.mdx",
+          "starter": "test/c_starter.py",
+          "tests_visible": null,
+          "tests_hidden": "test/c_tests_hidden.py",
+          "solution": "test/c_solution.py"
+        },
+        "status": "ready"
+      }
+    ]
+  },
+  "diagnostic": null,
+  "notes": [
+    "plan heading: \"Differential kinematics and inverse kinematics (≈16 h)\""
+  ]
+}

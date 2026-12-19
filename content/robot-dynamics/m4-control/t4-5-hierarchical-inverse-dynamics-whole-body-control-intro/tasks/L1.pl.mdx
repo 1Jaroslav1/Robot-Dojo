@@ -1,0 +1,10 @@
+### Jedno zadanie jako problem najmniejszych kwadratów
+
+Zadanie żąda przyspieszenia efektora końcowego $\ddot x^*$, a $\ddot x = J\ddot q + \dot J\dot q$.
+
+1. `task_to_ls(J, dJdq, xdd_des)` zwraca `(A, b)` tak, aby zadanie miało postać $\min_{\ddot q}\|A\ddot q - b\|^2$.
+2. `solve_ls(A, b)` zwraca rozwiązanie najmniejszych kwadratów o minimalnej normie.
+
+Przykład: $J = [1\ 1\ 0]$, $\dot J\dot q = 0.5$, $\ddot x^* = 2.5$ daje $b = 2$ oraz $\ddot q = (1, 1, 0)$.
+
+**Testy ukryte:** przykład; zadanie redundantne, które musi być spełnione dokładnie z minimalną normą; układ nadokreślony i układ o niepełnym rzędzie.

@@ -1,0 +1,29 @@
+Robot, którego wcześniej nie znałeś: ramię typu **RRP** o budowie zbliżonej do sferycznej. Napisz jego kinematykę prostą i jakobian geometryczny wyłącznie na podstawie opisu.
+
+### Model
+
+Wszystkie wielkości są wyrażone w układzie świata $I$ (z w górę). Ramię ma przegub obrotu bazy wokół osi pionowej (yaw) $q_1$, przegub pochylenia barku (pitch) $q_2$ oraz przegub teleskopowy (pryzmatyczny) $q_3$. Bark znajduje się na wysokości $H = 0.5$ m na osi bazy. Zewnętrzny człon ma długość $L_0 + q_3$, gdzie $L_0 = 0.3$ m, a końcówka narzędzia jest przesunięta o $E = 0.1$ m wzdłuż ujemnej lokalnej osi $z$ ostatniego członu:
+
+$$
+T_{IE}(q) = \mathrm{Trans}(0, 0, H)\,\mathrm{Rot}_z(q_1)\,\mathrm{Rot}_y(q_2)\,\mathrm{Trans}(L_0 + q_3, 0, -E).
+$$
+
+Zatem $C_{IE} = R_z(q_1) R_y(q_2)$. Zauważ, że dodatnie $q_2$ pochyla ramię w dół (obrót wokół $+y$ przenosi $+x$ w stronę $-z$).
+
+### Twoja funkcja
+
+```python
+def fk(q):        # q = (q1, q2, q3) -> 4x4 numpy array T_IE
+    ...
+
+def jacobian(q):  # -> 6x3 numpy array, J = [J_P; J_R] (linear rows first)
+    ...
+```
+
+Buduj jakobian kolumna po kolumnie: przegub obrotowy o osi $n_i$ (w układzie świata) przechodzącej przez punkt $r_i$ daje $\begin{bmatrix} n_i \times (r_E - r_i) \\ n_i \end{bmatrix}$, a przegub pryzmatyczny wzdłuż $n_i$ daje $\begin{bmatrix} n_i \\ 0 \end{bmatrix}$.
+
+### Co sprawdzają testy
+
+- $T_{IE}$ w pozycji początkowej (home), w kilku pozach szczególnych i w losowych konfiguracjach; $C_{IE}$ jest właściwą macierzą obrotu.
+- Każda kolumna $J_P$ jest równa pochodnej położenia końcówki obliczonej różnicami skończonymi, a każda kolumna $J_R$ jest równa prędkości kątowej wyznaczonej z $\dot C C^\mathsf{T}$.
+- Kolejność zestawienia: najpierw część liniowa, a kolumna przegubu pryzmatycznego nie ma części kątowej.

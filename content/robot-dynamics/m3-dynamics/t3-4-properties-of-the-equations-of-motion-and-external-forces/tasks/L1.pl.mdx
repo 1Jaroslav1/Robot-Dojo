@@ -1,0 +1,16 @@
+# L1: Momenty statyczne przy ładunku
+
+Ramię 2R z T3.2 (pionowa płaszczyzna x–y, grawitacja wzdłuż $-y$, masy punktowe `m1` w łokciu i `m2` na końcówce) trzyma na końcówce ładunek o masie `m_p`. W spoczynku $\ddot q = \dot q = 0$, więc równania ruchu $M\ddot q + b + g = \tau + J^\top F_{ext}$ upraszczają się do
+
+$$\tau = g(q) - J^\top F_{ext},$$
+
+gdzie $F_{ext}$ to siła, którą otoczenie (tutaj ładunek) wywiera na końcówkę robota: $F_{ext} = (0,\ -m_p g)$.
+
+Zaimplementuj:
+
+- `jacobian_2r(q, l1, l2)`: jakobian położenia końcówki, 2×2.
+- `gravity_2r(q, m1, m2, l1, l2, g=9.81)`: $g(q)$ samego ramienia.
+- `static_torques(q, F_ext, m1, m2, l1, l2, g=9.81)`: $\tau = g(q) - J^\top F_{ext}$.
+- `holding_torques(q, m1, m2, l1, l2, m_payload, g=9.81)`: momenty, które utrzymują ładunek w bezruchu.
+
+Przykład: $l_1 = l_2 = 1$ m, $m_1 = m_2 = 1$ kg, ramię wyprostowane poziomo ($q = 0$), ładunek 1 kg: $\tau = (49.05,\ 19.62)$ N·m.

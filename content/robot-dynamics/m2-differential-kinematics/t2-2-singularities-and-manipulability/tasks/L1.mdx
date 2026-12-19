@@ -1,0 +1,9 @@
+# L1: Symbolic det J for the 2R arm
+
+Using the 2R Jacobian from T2.1,
+
+1. compute $\det J$ symbolically and simplify it as far as you can,
+2. implement `det_jacobian_2r(q, l1, l2)` with your simplified formula,
+3. set `SINGULAR_Q2` to the list of all $q_2 \in [0, 2\pi)$ where the arm is singular.
+
+The tests compare your formula with a numeric determinant and check that it does not depend on $q_1$.

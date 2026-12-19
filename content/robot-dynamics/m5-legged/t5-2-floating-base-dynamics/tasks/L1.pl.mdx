@@ -1,0 +1,22 @@
+Zanim napiszesz choćby jedną linijkę symulatora robota o swobodnej bazie, sprawdź, czy każdy składnik równania
+$$M(q)\,\dot u + b(q, u) + g(q) = S^T \tau + J_c^T \lambda$$
+ma oczekiwany wymiar. Zwróć wymiary jako słownik.
+
+### Model
+
+- Baza 3D z kwaternionem: $n_q = 7 + n_j$, $n_u = 6 + n_j$, gdzie $n_j$ = liczba nóg × liczba przegubów na nogę.
+- Każdy przegub jest napędzany, więc $\tau \in \mathbb{R}^{n_j}$, a macierz selekcji $S$ wybiera wiersze przegubów z $u$.
+- Każdy kontakt jest kontaktem punktowym z siłą 3D, więc $\lambda$ zawiera po `contact_dim` liczb na kontakt.
+
+### Twoja funkcja
+
+```python
+def eom_dimensions(n_legs=4, joints_per_leg=3, n_contacts=4, contact_dim=3):
+    """dict with keys "q", "u", "M", "b", "g", "S", "tau", "Jc", "lambda", values = shape tuples."""
+```
+
+Wektory mają wymiary jednowymiarowe, np. `(18,)`, macierze dwuwymiarowe, np. `(18, 18)`.
+
+### Co sprawdzają testy
+
+Czworonóg z 4, 2 i 0 stopami na ziemi oraz dwunóg podobny do humanoida, z 6 przegubami na nogę i kontaktami płaskiej stopy (`contact_dim=6`).

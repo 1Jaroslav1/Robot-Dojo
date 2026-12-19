@@ -1,0 +1,15 @@
+# L2: Polar-to-Cartesian Jacobian
+
+The map $f(r, \varphi) = (r\cos\varphi,\ r\sin\varphi)$ turns polar coordinates into a point in the plane. It is the forward kinematics of a robot with one rotary joint ($\varphi$) and one telescopic joint ($r$).
+
+1. **By hand.** Write the $2\times 2$ Jacobian $J = \frac{\partial(x, y)}{\partial(r, \varphi)}$: the first column is the derivative with respect to $r$, the second with respect to $\varphi$.
+2. **Numerically.** Write a generic central-difference Jacobian for any $f:\mathbb{R}^n \to \mathbb{R}^m$. Column $j$ is $\big(f(x + h e_j) - f(x - h e_j)\big)/(2h)$, where $e_j$ is the $j$-th unit vector.
+
+Implement:
+
+- `jac_polar(r, phi)`: the analytic Jacobian.
+- `central_diff_jacobian(f, x, h=1e-6)`: shape `(m, n)` for any input size `n` and output size `m`.
+
+`polar_to_cartesian` is given.
+
+**What is tested:** known values, 20 random points, $\det J = r$ (why does the area scale with $r$?), the numeric Jacobian against the analytic one to $10^{-6}$, a non-square $\mathbb{R}^3 \to \mathbb{R}^2$ function (shape $2 \times 3$), that you really use the **central** formula, and that you call `f` exactly $2n$ times.

@@ -1,0 +1,13 @@
+# L4: Rozwiązanie o minimalnej normie i cel w przestrzeni zerowej
+
+Układ $3\times7$ $Ax = b$ (3 równania zadania, 7 przegubów) ma nieskończenie wiele rozwiązań. Zbuduj narzędzia, których używa sterownik ramienia redundantnego (T2.4), a pseudoodwrotność utwórz sam z rozkładu SVD: `np.linalg.pinv` i `lstsq` są zablokowane; `np.linalg.svd` jest dozwolone.
+
+- `pinv_svd(A, rtol=1e-10)`: $A^+ = V\Sigma^+U^\top$, odwracając tylko $\sigma_i > $ `rtol`$\cdot\sigma_1$. Próg odcięcia ma znaczenie: w pobliżu osobliwości $1/\sigma_{\min}$ jest ogromne.
+- `min_norm_solution(A, b, rtol)`: $x = A^+b$.
+- `null_projector(A, rtol)`: $P = I - A^+A$.
+- `closest_solution(A, b, x_pref, rtol)`: $x = A^+b + (I - A^+A)\,x_{\text{pref}}$, czyli rozwiązanie $Ax = b$ najbliższe preferowanej postawie.
+- `weighted_secondary(A, b, c, w, rtol)`: minimalizuj $\sum_i w_i (x_i - c_i)^2$ przy warunku $Ax = b$ (na przykład: trzymaj się blisko środków zakresów przegubów $c$, z większym $w_i$ dla przegubów bliskich ograniczeń). Użyj ortonormalnej bazy przestrzeni zerowej $Z$ z SVD, zapisz $x = A^+b + Zy$ i rozwiąż $(Z^\top W Z)\,y = Z^\top W (c - A^+b)$.
+
+Sprawdź, że $Ax = b$ nadal zachodzi, a cel drugorzędny się poprawia.
+
+**Co jest testowane:** 20 losowych układów $3\times7$: $Ax = b$, zgodność z `np.linalg.pinv`, $Px = 0$; własności rzutnika (symetryczny, idempotentny, $AP = 0$, ślad $= n - r$), także dla macierzy $4\times4$ o niepełnym rzędzie; niesprzeczny układ rzędu 2 (gdzie $A^\top(AA^\top)^{-1}$ zawodzi); numerycznie zależny wiersz ze sprzeczną prawą stroną: przy `rtol=1e-8` $\lVert x\rVert < 10$ i residuum $\le 10^{-3}$, przy `rtol=1e-20` $\lVert x\rVert > 10^6$ (czyli `rtol` musi być naprawdę używane); `closest_solution` zachowuje $Ax = b$, zmniejsza $\lVert x - x_{\text{pref}}\rVert$ i równa się optimum z układu KKT; `weighted_secondary` porównane z układem KKT na 20 przypadkach oraz przypadek kwadratowej macierzy pełnego rzędu; macierz zerowa.

@@ -1,0 +1,27 @@
+With all four feet on the ground the robot can still move its base: the legs fold and unfold underneath it. Find that motion. Any $u$ in the null space of $J_c$ keeps the feet still; you want the one whose base part is a requested base velocity.
+
+### Model
+
+A planar quadruped seen from the side, moving in the x–z plane (x forward, z up, gravity $-z$).
+
+- Generalised coordinates (11): $q = (x, z, \theta, \alpha_0, \beta_0, \alpha_1, \beta_1, \alpha_2, \beta_2, \alpha_3, \beta_3)$, legs ordered LF, RF, LH, RH. Velocities $u = \dot q$.
+- $\theta$ is the base angle, counter-clockwise in the drawing (x right, z up), so a positive $\theta$ lifts the nose. $R(\theta) = \begin{bmatrix}\cos\theta & -\sin\theta\\ \sin\theta & \cos\theta\end{bmatrix}$ acts on $(x, z)$ vectors.
+- Leg $i$ has its hip at body-frame point $h_i$ (`model["hips"][i]`), a thigh of length $l_1$ and a shank of length $l_2$. Joint angles are relative: thigh at absolute angle $\varphi_1 = \theta + \alpha_i$, shank at $\varphi_2 = \theta + \alpha_i + \beta_i$, where angle 0 points straight down and $d(\varphi) = (\sin\varphi, -\cos\varphi)$.
+- Foot position: $p_i = (x, z) + R(\theta)\,h_i + l_1\, d(\varphi_1) + l_2\, d(\varphi_2)$.
+
+### Your function
+
+```python
+def nullspace_basis(J, tol=1e-9):
+    """Orthonormal basis N (n, n - rank J) of the null space of J."""
+
+def joint_rates_for_base_motion(q, model, v_base):
+    """Full velocity u (11,) with u[:3] = v_base and J_c(q) u = 0 for all four feet."""
+```
+
+You may copy your `contact_jacobian` from L2 into this task; the tests only call the two functions above. Hint: write $J_c = [J_b \; J_j]$ and solve $J_j \dot q_j = -J_b v_b$ in the least-squares sense.
+
+### What the tests check
+
+- $J N = 0$, $N^T N = I$ and the null-space dimension (3 for four feet, 7 for two feet, for random matrices too).
+- For several base velocities and poses: $J_c u = 0$ and $u_{0:3} = v_b$.

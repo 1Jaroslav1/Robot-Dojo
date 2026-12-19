@@ -1,0 +1,230 @@
+{
+  "id": "rd.m3.t3-3",
+  "code": "T3.3",
+  "slug": "projected-newton-euler-and-recursive-algorithms",
+  "file_slug": "t3-3-projected-newton-euler-and-recursive-algorithms",
+  "module_id": "rd.m3",
+  "order": 3,
+  "title": "Projected Newton–Euler and recursive algorithms",
+  "minutes": 215,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "M = Σ(J_Sᵢᵀ·m·J_Sᵢ + J_Rᵢᵀ·I·J_Rᵢ) (the projected Newton–Euler used at ETH), the recursive Newton–Euler algorithm (RNEA) for inverse dynamics, and the composite rigid-body algorithm (CRBA) for M(q)."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "Your RNEA output matches the Lagrange equations of motion to 1e-9 on random states.",
+      "verified_by": [
+        "task:rd.m3.t3-3.L2",
+        "task:rd.m3.t3-3.L3"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "Your CRBA produces a symmetric, positive-definite M.",
+      "verified_by": [
+        "task:rd.m3.t3-3.L3",
+        "quiz:rd.m3.t3-3.q3"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "dynamics-lab",
+    "params": {
+      "mode": "arm",
+      "showMassMatrix": true
+    },
+    "description": "Inferred from C.4 Dynamics Lab: Pendulum, double pendulum, cart-pole, arm; edit masses; pick integrator & dt; energy plot; live M(q)"
+  },
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m3.t3-3.q1",
+        "prompt": "What is the computational complexity of RNEA (inverse dynamics) for an n-joint serial chain?",
+        "explanation": "One outward pass and one inward pass, each touching every link once.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "O(n)",
+          "O(n²)",
+          "O(n³)",
+          "O(2ⁿ)"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m3.t3-3.q2",
+        "prompt": "Use the Jacobian sum for a 2R arm with point masses m1 = m2 = 1 kg, l1 = l2 = 1 m at q = (0, π/2). Enter M11, M12 and M22.",
+        "explanation": "J1ᵀJ1 = [[1,0],[0,0]], J2ᵀJ2 = [[2,1],[1,1]]; their sum is [[3,1],[1,1]], matching Lagrange.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          3,
+          1,
+          1
+        ],
+        "tolerance": 0.001,
+        "unit": "kg·m²",
+        "answer_labels": [
+          "M11",
+          "M12",
+          "M22"
+        ]
+      },
+      {
+        "id": "rd.m3.t3-3.q3",
+        "prompt": "You call RNEA with q̇ = 0, q̈ = e_i (unit vector) and gravity switched off. What does it return?",
+        "explanation": "With no velocity and no gravity, τ = M(q)e_i, which is column i of M. Calling it n times builds M (CRBA is the faster way).",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "Column i of M(q)",
+          "Row i of the Coriolis matrix",
+          "The gravity vector",
+          "Zero"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m3.t3-3.q4",
+        "prompt": "How does RNEA usually include gravity?",
+        "explanation": "Accelerating the base upward by g is equivalent to gravity acting on every link, at no extra cost.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "It gives the base a fictitious acceleration −g_vec (upward), which propagates to every link",
+          "It adds m_i·g_vec to each joint torque at the end",
+          "It runs a separate pass for gravity only",
+          "It cannot include gravity"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m3.t3-3.q5",
+        "prompt": "CRBA computes forward dynamics q̈ without ever forming the mass matrix.",
+        "explanation": "CRBA builds M(q); forward dynamics then needs a solve. The articulated-body algorithm (ABA) is the one that skips M.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "truefalse",
+        "answer": false
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m3.t3-3.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "2R mass matrix via Jacobian sum",
+      "statement": "Compute M for the 2R arm via the Jacobian sum. Show that it equals the Lagrange result.",
+      "hints": [
+        "Mass 1 is at (l1 c1, l1 s1): its Jacobian has a zero second column.",
+        "Mass 2 is at the tip: J2 = [[−l1 s1 − l2 s12, −l2 s12], [l1 c1 + l2 c12, l2 c12]].",
+        "M = m1 J1ᵀJ1 + m2 J2ᵀJ2. Point masses have no rotational term."
+      ],
+      "files": {
+        "statement_mdx": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L1.mdx",
+        "starter": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L1_starter.py",
+        "tests_visible": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L1_tests_visible.py",
+        "tests_hidden": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L1_tests_hidden.py",
+        "solution": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m3.t3-3.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Planar RNEA",
+      "statement": "Implement RNEA for planar chains.",
+      "hints": [
+        "Keep absolute angle θ, rate ω and angular acceleration α as running sums of q, q̇ and q̈.",
+        "Acceleration of a point at distance d along the link: a_joint + α d (−sin θ, cos θ) − ω² d (cos θ, sin θ).",
+        "Start with a_base = (0, g). In the backward pass, take moments about the link's own joint: τ_i is that moment."
+      ],
+      "files": {
+        "statement_mdx": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L2.mdx",
+        "starter": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L2_starter.py",
+        "tests_visible": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L2_tests_visible.py",
+        "tests_hidden": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L2_tests_hidden.py",
+        "solution": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m3.t3-3.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Spatial RNEA and CRBA",
+      "statement": "Implement RNEA and CRBA for spatial chains, validated against a reference library (Pinocchio) on hidden cases.",
+      "hints": [
+        "Propagate the joint-origin acceleration with the previous link's ω and ω̇: a_o,i = a_o,i−1 + ω̇ × d + ω × (ω × d).",
+        "ω̇_i = ω̇_i−1 + z_i q̈_i + ω_i−1 × z_i q̇_i. The last term is easy to forget.",
+        "CRBA: grow the composite (mass, COM, inertia about the COM) from the tip. For unit q̈_i: F = m_C z_i × (c_C − o_i), N = I_C z_i, M_ji = z_j·(N + (c_C − o_j) × F)."
+      ],
+      "files": {
+        "statement_mdx": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L3.mdx",
+        "starter": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L3_starter.py",
+        "tests_visible": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L3_tests_visible.py",
+        "tests_hidden": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L3_tests_hidden.py",
+        "solution": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m3.t3-3.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Articulated-body algorithm benchmark",
+      "statement": "Implement the articulated-body algorithm (ABA, O(n)) for forward dynamics and benchmark it against the O(n³) solve.",
+      "hints": [
+        "Pass 1: v_i = v_i−1 + S_i q̇_i, c_i = v_i × S_i q̇_i, p_i = v_i ×* I_i v_i.",
+        "Pass 2 (tip to base): U = I^A S, D = Sᵀ U, u = τ − Sᵀ p^A; the parent receives I^A − U Uᵀ/D and p^A + I^a c + U u/D.",
+        "Pass 3 (base to tip): a_0 = (0, 0, g), q̈_i = (u_i − U_iᵀ(a_i−1 + c_i))/D_i, a_i = a_i−1 + c_i + S_i q̈_i."
+      ],
+      "files": {
+        "statement_mdx": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L4.mdx",
+        "starter": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L4_starter.py",
+        "tests_visible": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L4_tests_visible.py",
+        "tests_hidden": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L4_tests_hidden.py",
+        "solution": "t3-3-projected-newton-euler-and-recursive-algorithms/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Featherstone, Rigid Body Dynamics Algorithms (RNEA, CRBA, ABA)",
+      "url": "https://link.springer.com/book/10.1007/978-1-4899-7560-7"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈18 h / 5 topics, rounded to 5 min",
+    "widget inferred from C.4 (dynamics-lab, used in T0.6, Module 3)"
+  ]
+}

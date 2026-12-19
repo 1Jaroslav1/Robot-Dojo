@@ -1,0 +1,45 @@
+## Why it matters
+
+A humanoid or a quadruped with an arm has to keep its balance, place its feet, reach with the hand and respect motor limits, all at once. Whole-body controllers on robots like ANYmal and Atlas solve this every millisecond as a stack of prioritised tasks. This topic builds the two-task version on a fixed-base arm, which carries over directly to Module 5.
+
+## Concept
+
+**One task as least squares.** A task asks for an end-effector acceleration $\ddot x^*$. Since $\ddot x = J\ddot q + \dot J\dot q$, it is the linear equation
+
+$$
+J\,\ddot q = \ddot x^* - \dot J\dot q \quad\Longrightarrow\quad \min_{\ddot q}\ \|A\ddot q - b\|^2,\ \ A = J,\ b = \ddot x^* - \dot J\dot q .
+$$
+
+The minimum-norm solution is $\ddot q = A^+ b$. Then inverse dynamics gives the torque: $\tau = M\ddot q + h$, $h = b(q,\dot q) + g(q)$.
+
+**Two tasks with strict priority (null-space projection).** Solve task 1, then use only the motions that do not disturb it:
+
+$$
+\ddot q_1 = J_1^+ b_1, \quad N_1 = I - J_1^+J_1, \quad
+\ddot q = \ddot q_1 + N_1\,(J_2N_1)^+\,(b_2 - J_2\ddot q_1).
+$$
+
+Task 1 is met exactly if possible; task 2 is met as well as the null space allows. $J_2 N_1$ is rank deficient by construction, so cut tiny singular values in the pseudo-inverse.
+
+**Adding inequalities: a hierarchy of QPs.** Projection cannot handle limits such as $\tau_{min} \le \tau \le \tau_{max}$. Substitute $\tau = M\ddot q + h$ and solve one QP per priority level:
+
+$$
+\begin{aligned}
+\text{level 1:}\quad & \ddot q_1^* = \arg\min \tfrac12\|J_1\ddot q - b_1\|^2 + \tfrac{\varepsilon}{2}\|\ddot q\|^2 \ \ \text{s.t.}\ \ \tau_{min} \le M\ddot q + h \le \tau_{max},\\
+\text{level 2:}\quad & \min \tfrac12\|J_2\ddot q - b_2\|^2 + \tfrac{\varepsilon}{2}\|\ddot q\|^2 \ \ \text{s.t. the limits and}\ \ J_1\ddot q = J_1\ddot q_1^* .
+\end{aligned}
+$$
+
+The equality keeps whatever level 1 achieved, so priority is preserved even when the limits make task 1 impossible to meet exactly. The small $\varepsilon$ makes every QP strictly convex, so its solution is unique.
+
+**Trade-off.** The projection is a few pseudo-inverses (microseconds) but can command torques the motors cannot deliver. The QP hierarchy respects the limits and degrades gracefully, at the price of an iterative solver. Real controllers use fast active-set or interior-point solvers and handle 30+ variables at 1 kHz.
+
+## Worked example
+
+A 3-joint robot, task 1: $J_1 = [1\ 0\ 0]$, $b_1 = 1$; task 2: $J_2 = \begin{bmatrix}1 & 1 & 0\\ 0 & 0 & 1\end{bmatrix}$, $b_2 = (3,\ -1)$.
+
+1. $\ddot q_1 = J_1^+ b_1 = (1, 0, 0)$.
+2. $N_1 = \mathrm{diag}(0, 1, 1)$, so $J_2N_1 = \begin{bmatrix}0 & 1 & 0\\ 0 & 0 & 1\end{bmatrix}$.
+3. Residual of task 2: $b_2 - J_2\ddot q_1 = (3 - 1,\ -1) = (2,\ -1)$.
+4. $(J_2N_1)^+(2, -1) = (0, 2, -1)$, so $\ddot q = (1, 2, -1)$. Both tasks are met: $J_1\ddot q = 1$ and $J_2\ddot q = (3, -1)$.
+5. Now suppose $M = I$, $h = 0$ and $|\tau_i| \le 1.5$ N m. Then $\tau = \ddot q$ violates the limit on joint 2. The QP keeps $\ddot q_1 = 1$ (task 1 is still feasible), and level 2 gives $\ddot q = (1,\ 1.5,\ -1)$: task 2 is met only partly, but no motor is overloaded.

@@ -1,0 +1,15 @@
+# L2: Skew-symmetry of Ṁ − 2C
+
+Write $b(q,\dot q) = C(q,\dot q)\,\dot q$ with $C$ built from Christoffel symbols:
+
+$$C_{ij} = \sum_k \tfrac12\left(\frac{\partial M_{ij}}{\partial q_k} + \frac{\partial M_{ik}}{\partial q_j} - \frac{\partial M_{jk}}{\partial q_i}\right)\dot q_k.$$
+
+With this choice $N = \dot M - 2C$ is skew-symmetric, so $z^\top N z = 0$ for every $z$. This is the property behind passivity-based control and the energy balance $\dot E = \dot q^\top \tau$.
+
+For the 2R point-mass arm (same as T3.2), implement:
+
+- `C_2r(q, qd, m1, m2, l1, l2)`: the 2×2 Christoffel matrix.
+- `Mdot_2r(q, qd, m1, m2, l1, l2)`: $\dot M = \sum_k \frac{\partial M}{\partial q_k}\dot q_k$.
+- `skew_residual(q, qd, m1, m2, l1, l2)`: $\max_{ij} |N_{ij} + N_{ji}|$ (should be about 0).
+
+Careful: many matrices $C$ satisfy $C\dot q = b$, but only the Christoffel one makes $N$ skew. The hidden tests check both.

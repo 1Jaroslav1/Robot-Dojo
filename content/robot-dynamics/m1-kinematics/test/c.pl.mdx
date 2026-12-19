@@ -1,0 +1,13 @@
+# Test (c): Kinematyka prosta przestrzennego ramienia 3R
+
+Nowe ramię ma trzy przeguby obrotowe i **nie** porusza się w jednej płaszczyźnie. Jego kinematyka prosta, zapisana jako łańcuch przekształceń elementarnych (wszystkie długości w metrach), to
+
+`T_0E(q) = Rz(q1) · Tz(0.4) · Ry(q2) · Tx(0.5) · Ty(0.1) · Ry(q3) · Tx(0.3)`
+
+gdzie `Rz`, `Ry` to obroty 4×4 wokół bieżących osi z i y, a `Tx`, `Ty`, `Tz` to przesunięcia 4×4 wzdłuż bieżących osi. Przegub 1 to odchylenie podstawy, przeguby 2 i 3 to pochylenie barku i łokcia, a łokieć jest przesunięty o 0.1 m w bok od ramienia.
+
+Zaimplementuj `fk_spatial_3r(q)`, która zwraca `T_0E` jako tablicę numpy 4×4.
+
+Sprawdzenie: dla `q = 0` narzędzie jest w punkcie `(0.8, 0.1, 0.4)` z orientacją jednostkową.
+
+**Oceniane testami ukrytymi:** poza bazowa, czyste odchylenie podstawy o 90°, ramię skierowane pionowo w górę (`q2 = −90°`) oraz losowe konfiguracje względem rozwiązania referencyjnego (położenie i obrót z dokładnością 1e-12). Sprawdzane są zarówno położenie, jak i orientacja.

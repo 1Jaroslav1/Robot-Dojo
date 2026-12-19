@@ -1,0 +1,206 @@
+{
+  "id": "rd.m4.t4-5",
+  "code": "T4.5",
+  "slug": "hierarchical-inverse-dynamics-whole-body-control-intro",
+  "file_slug": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro",
+  "module_id": "rd.m4",
+  "order": 5,
+  "title": "Hierarchical inverse dynamics (whole-body control intro)",
+  "minutes": 190,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "multiple tasks with priorities solved as a sequence of QPs, torque limits, and the link to Module 5."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can solve a 2-task prioritised inverse-dynamics problem with torque limits using a QP solver.",
+      "verified_by": [
+        "task:rd.m4.t4-5.L3",
+        "quiz:rd.m4.t4-5.q3"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 5,
+    "questions": [
+      {
+        "id": "rd.m4.t4-5.q1",
+        "prompt": "J1 = [0 1 0], b1 = 2; J2 = [1 1 1], b2 = 5. Compute the null-space projection solution ddq = ddq1 + N1 (J2 N1)⁺ (b2 − J2 ddq1).",
+        "explanation": "ddq1 = (0, 2, 0); N1 = diag(1, 0, 1); J2 N1 = [1 0 1]; residual 5 − 2 = 3; (J2 N1)⁺ · 3 = (1.5, 0, 1.5). Sum: (1.5, 2, 1.5).",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          1.5,
+          2,
+          1.5
+        ],
+        "tolerance": 0.000001,
+        "answer_labels": [
+          "ddq1",
+          "ddq2",
+          "ddq3"
+        ]
+      },
+      {
+        "id": "rd.m4.t4-5.q2",
+        "prompt": "Task 1 has a 2×3 full-rank Jacobian. How many dimensions does its null space leave for task 2?",
+        "explanation": "3 joints − rank 2 = 1.",
+        "status": "ready",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": 1,
+        "tolerance": 0
+      },
+      {
+        "id": "rd.m4.t4-5.q3",
+        "prompt": "Why can't plain null-space projection enforce torque limits?",
+        "explanation": "Projection gives a closed-form solution of equality tasks. Limits are inequalities, which need a QP (or a hierarchy of QPs).",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "It only handles equalities; inequality limits need an optimiser such as a QP",
+          "Pseudo-inverses cannot be computed when limits exist",
+          "It ignores task 1",
+          "Torque limits only matter for floating-base robots"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m4.t4-5.q4",
+        "prompt": "In the level-2 QP, the constraint J1 ddq = J1 ddq1* keeps whatever level 1 achieved, so task 2 cannot degrade task 1.",
+        "explanation": "It freezes task 1's achieved acceleration (including its residual when limits made it infeasible), which is what strict priority means.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "truefalse",
+        "answer": true
+      },
+      {
+        "id": "rd.m4.t4-5.q5",
+        "prompt": "Why add a small ε‖ddq‖² to each level's cost?",
+        "explanation": "JᵀJ is singular for redundant tasks; ε I makes the Hessian positive definite and picks the smallest acceleration among equally good ones.",
+        "status": "ready",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "It makes each QP strictly convex, so the solution is unique and the solver well-posed",
+          "It makes the robot move faster",
+          "It enforces the torque limits",
+          "It is needed for the dynamics equation"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m4.t4-5.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "One task as least squares",
+      "statement": "Formulate one task as a least-squares problem.",
+      "hints": [
+        "A is simply J; b moves the known part to the right: b = ẍ* − J̇q̇.",
+        "np.linalg.pinv(A) @ b gives the minimum-norm least-squares solution in all cases."
+      ],
+      "files": {
+        "statement_mdx": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L1.mdx",
+        "starter": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L1_starter.py",
+        "tests_visible": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L1_tests_visible.py",
+        "tests_hidden": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L1_tests_hidden.py",
+        "solution": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m4.t4-5.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Two tasks with null-space projection",
+      "statement": "Solve 2 tasks with null-space projection.",
+      "hints": [
+        "N1 = I − pinv(J1) @ J1 is the projector onto the null space of J1.",
+        "Pass rcond: np.linalg.pinv(J2 @ N1, 1e-10). The default keeps a near-zero singular value and the answer explodes.",
+        "Check: J1 @ ddq must equal b1 exactly."
+      ],
+      "files": {
+        "statement_mdx": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L2.mdx",
+        "starter": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L2_starter.py",
+        "tests_visible": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L2_tests_visible.py",
+        "tests_hidden": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L2_tests_hidden.py",
+        "solution": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m4.t4-5.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Hierarchical QP with limits",
+      "statement": "Solve the same problem as a hierarchical QP with inequality limits.",
+      "hints": [
+        "Limits: M ddq ≤ tau_max − h and −M ddq ≤ h − tau_min, so A_in = vstack([M, −M]).",
+        "Level 1: qp_solve(J1.T @ J1 + EPS I, −J1.T @ b1, A_in=..., b_in=...).",
+        "Level 2: same limits plus A_eq = J1, b_eq = J1 @ ddq1. Return (ddq, M @ ddq + h)."
+      ],
+      "files": {
+        "statement_mdx": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L3.mdx",
+        "starter": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L3_starter.py",
+        "tests_visible": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L3_tests_visible.py",
+        "tests_hidden": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L3_tests_hidden.py",
+        "solution": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m4.t4-5.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Compare timing and quality",
+      "statement": "Compare the timing and solution quality of the two methods.",
+      "hints": [
+        "Time each method separately with time.perf_counter() around the call and add up over problems.",
+        "Violation of one torque vector: max(0, max(tau − tau_max), max(tau_min − tau)).",
+        "Do not clip the projection torques: the point is to see how far they exceed the limits."
+      ],
+      "files": {
+        "statement_mdx": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L4.mdx",
+        "starter": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L4_starter.py",
+        "tests_visible": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L4_tests_visible.py",
+        "tests_hidden": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L4_tests_hidden.py",
+        "solution": "t4-5-hierarchical-inverse-dynamics-whole-body-control-intro/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    },
+    {
+      "title": "R. Tedrake, Robotic Manipulation (MIT 6.4210 notes)",
+      "url": "https://manipulation.csail.mit.edu/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈16 h / 5 topics, rounded to 5 min",
+    "no widget: C.4 Control Lab lists no multi-task / QP feature, so no lab clearly applies"
+  ]
+}

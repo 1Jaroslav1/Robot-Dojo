@@ -1,0 +1,9 @@
+# L3: Tarcie w przegubie i ograniczenia ruchu
+
+Prawdziwe przeguby mają tarcie i sztywne ograniczniki. Dodaj oba zjawiska do wahadła ($m l^2\ddot q = -m g l\sin q + \tau_f + \tau_{lim}$, $q$ mierzone od pionu skierowanego w dół) jako momenty karne:
+
+- `friction_torque(qd, viscous, coulomb, eps=0.01)`: tarcie wiskotyczne (lepkie) plus wygładzone tarcie Coulomba, dokładnie $\tau_f = -d\,\dot q - \mu\tanh(\dot q/\varepsilon)$. Funkcja `tanh` zapobiega drganiom (chattering), które twarda funkcja `sign` wywołuje w pobliżu $\dot q = 0$.
+- `limit_torque(q, qd, q_min, q_max, k, c)`: sprężyna z tłumikiem działająca tylko wtedy, gdy przegub przekroczył ograniczenie: $-k(q - q_{max}) - c\,\dot q$, jeśli $q > q_{max}$, $-k(q - q_{min}) - c\,\dot q$, jeśli $q < q_{min}$, w przeciwnym razie 0.
+- `simulate(q0, qd0, dt, n_steps, p)`: półniejawna metoda Eulera; `p` to słownik z kluczami `m, l, viscous, coulomb, q_min, q_max, k, c` (grawitacja 9.81). Zwraca `(Q, QD)` o długości `n_steps + 1`.
+
+Testy ukryte sprawdzają, czy tarcie wyłącznie odbiera energię i czy sztywne ograniczenie zatrzymuje przegub blisko `q_max`.

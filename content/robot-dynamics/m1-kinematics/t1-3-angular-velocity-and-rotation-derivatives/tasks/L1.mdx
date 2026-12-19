@@ -1,0 +1,15 @@
+# L1: Skew-symmetric matrix of ω
+
+Implement `skew(w)`, which returns the 3×3 matrix `[w]×` with the property `[w]× · v = w × v` for every vector `v`:
+
+```
+[w]× = [[  0,  -w3,  w2],
+        [ w3,    0, -w1],
+        [-w2,   w1,   0]]
+```
+
+Also implement the inverse map `vee(S)`, which takes a skew-symmetric 3×3 matrix and returns the 3-vector `w` with `skew(w) = S`.
+
+Check: `skew((1, 2, 3))` is `[[0, -3, 2], [3, 0, -1], [-2, 1, 0]]`.
+
+**What is tested:** the example above, `skew(a) @ b == np.cross(a, b)` on random vectors (a transposed matrix flips the sign and fails), `[w]×ᵀ = −[w]×`, `[w]× · w = 0`, and `vee(skew(w)) = w`.

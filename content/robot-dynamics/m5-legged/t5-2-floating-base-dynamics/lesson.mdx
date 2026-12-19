@@ -1,0 +1,25 @@
+## Why it matters
+
+When ANYmal stands, falls or jumps, the same equation of motion governs every phase; only the set of active contacts changes. Its key feature is that six of the equations have no motor torque in them: the base cannot be pushed directly, only through the feet. Every legged controller is built around this underactuation.
+
+## Concept
+
+**Floating-base equations of motion.**
+$$M(q)\,\dot u + b(q, u) + g(q) = S^T\tau + J_c^T\lambda$$
+with $M \in \mathbb{R}^{n_u \times n_u}$, $\tau \in \mathbb{R}^{n_j}$ and $\lambda$ the stacked contact forces that the ground applies on the robot. The **selection matrix** $S = [\,0_{n_j \times 6}\;\; I_{n_j}\,]$ puts the joint torques into the joint rows only. The first six rows read
+$$M_{bb}\dot u_b + M_{bj}\ddot q_j + h_b = J_{c,b}^T\lambda,$$
+the Newton–Euler equations of the whole robot: only external forces change its total momentum. With $\lambda = 0$ (flight) the centre of mass falls with $-g$, whatever the joints do.
+
+**Contacts.** A foot that stays put satisfies $J_c u = 0$ and therefore $J_c\dot u + \dot J_c u = 0$. Together with the EOM this gives the KKT system
+$$\begin{bmatrix} M & -J_c^T \\ J_c & 0\end{bmatrix}\begin{bmatrix}\dot u\\ \lambda\end{bmatrix} = \begin{bmatrix}S^T\tau - b - g\\ -\dot J_c u\end{bmatrix}.$$
+A real foot can only push ($\lambda_n \ge 0$) and must stay inside its friction cone; simulators and controllers have to check this.
+
+**Projected dynamics.** The projector $P = I - J_c^+ J_c$ satisfies $P J_c^T = 0$, so it removes $\lambda$:
+$$P\,(M\dot u + b + g) = P\,S^T\tau.$$
+These are the "constraint-consistent" dynamics used in whole-body control; $\lambda$ can be recovered afterwards from the full equation.
+
+## Worked example
+
+A quadruped with 12 joints and four point feet on the ground: $q \in \mathbb{R}^{19}$, $u \in \mathbb{R}^{18}$, $M$ is $18 \times 18$, $S$ is $12 \times 18$, $J_c$ is $12 \times 18$ and $\lambda \in \mathbb{R}^{12}$.
+
+Standing still ($u = 0$, $\dot u = 0$) the equation becomes $S^T\tau + J_c^T\lambda = g(q)$: 18 equations, $12 + 12 = 24$ unknowns. Look at the vertical base row: $g_z = m_{tot}\,g$ appears there, $S^T\tau$ contributes nothing, so $\sum_i \lambda_{i,z} = m_{tot}\,g$. For a 30 kg robot the feet carry 294.3 N together, about 73.6 N each in a symmetric stance. The 6 remaining degrees of freedom of $(\tau, \lambda)$ are internal forces: the legs can squeeze the ground without moving the robot, which is exactly what a friction-aware controller exploits.

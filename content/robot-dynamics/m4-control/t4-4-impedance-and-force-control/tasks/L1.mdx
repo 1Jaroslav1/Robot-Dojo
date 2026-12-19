@@ -1,0 +1,9 @@
+### Steady-state contact force
+
+An impedance-controlled end-effector has stiffness $k_r$ (N/m). Its set-point lies a depth $d$ behind the surface of a wall with stiffness $k_e$ (N/m). The two springs act in series.
+
+Write `contact_force(k_robot, k_env, depth)` returning `(F, penetration)`: the steady contact force in N and how far the end-effector sinks into the wall in m.
+
+Check with the lesson example: $k_r = 500$, $k_e = 5000$, $d = 0.022$ gives $F = 10$ N and 2 mm penetration.
+
+**Hidden tests:** the example; several stiffness pairs, where the force balance $k_r(d - \delta) = k_e\delta$ must hold; a nearly rigid wall, where $F \to k_r d$.

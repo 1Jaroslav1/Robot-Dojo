@@ -1,0 +1,20 @@
+Robot o swobodnej (pływającej) bazie nie jest przykręcony do podłoża, więc jego współrzędne uogólnione zaczynają się od pozy bazy, a dopiero potem wymieniają przeguby. Napisz funkcję, która je policzy.
+
+### Model
+
+- Współrzędne położenia $q$: położenie bazy (3) plus orientacja bazy, plus jeden kąt na każdy przegub.
+- Współrzędne prędkości $u$: twist bazy (prędkość liniowa i kątowa, 6) plus jedna prędkość na każdy przegub.
+- Parametryzacje orientacji: `"quaternion"` używa 4 liczb $(w, x, y, z)$, `"euler"` używa 3 kątów (ZYX). Baza `"planar"` poruszająca się w płaszczyźnie x–z ma pozę $(x, z, \theta)$ i twist $(\dot x, \dot z, \dot\theta)$.
+
+### Twoja funkcja
+
+```python
+def generalized_dims(n_legs, joints_per_leg, base="quaternion"):
+    """Return (n_q, n_u): number of position and velocity coordinates."""
+```
+
+### Co sprawdzają testy
+
+- Czworonóg w 3D z 3 przegubami na nogę daje $(19, 18)$ z kwaternionem i $(18, 18)$ z kątami Eulera.
+- Inne liczby nóg (dwunóg, sześcionóg) oraz bazę płaską.
+- Nieznany napis `base` zgłasza `ValueError`.

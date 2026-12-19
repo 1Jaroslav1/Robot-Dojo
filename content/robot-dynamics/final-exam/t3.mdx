@@ -1,0 +1,26 @@
+Track a fast joint trajectory with **computed-torque control** (inverse dynamics plus PD) on the vertical 2R arm.
+
+### Model
+
+The starter provides the arm model: `model_M(q)`, `model_b(q, dq)` and `model_g(q)` with nominal parameters (the same arm as in task 2: $m_1 = 2$, $m_2 = 1.5$ kg, $l_1 = 0.6$ m, gravity $-y$). The plant in the tests is simulated with RK4 at $\Delta t = 2$ ms, torque held constant over each step. The reference is $q_d(t) = (0.3, 0.6) + (0.5 \sin 2t,\ 0.4 \sin 3t)$ rad.
+
+### Your function
+
+```python
+def computed_torque(q, dq, q_d, dq_d, ddq_d, kp=100.0, kd=20.0):  # -> (2,)
+```
+
+It must return
+
+$$
+\tau = \hat M(q)\big(\ddot q_d + k_d(\dot q_d - \dot q) + k_p(q_d - q)\big) + \hat b(q,\dot q) + \hat g(q),
+$$
+
+so that, with an exact model, the error $e = q_d - q$ obeys $\ddot e + k_d \dot e + k_p e = 0$ (critically damped for the default gains).
+
+### What the tests check
+
+- The torque at random states and gains.
+- Exact model, start 0.2 rad and −0.15 rad off the reference: the error at $t = 0.5$ s follows $(1 + 10t)e^{-10t} e_0$, and after 1 s it stays below 2 mrad.
+- The true arm has ±10 % mass and inertia errors that your controller does not know: with $k_p = 400$, $k_d = 40$ the error stays below 0.025 rad for 2 s.
+- The error plot is returned for display.

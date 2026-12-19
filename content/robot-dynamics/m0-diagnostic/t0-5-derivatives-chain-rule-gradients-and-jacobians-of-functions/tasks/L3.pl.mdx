@@ -1,0 +1,18 @@
+# L3: Badanie kroku różnic skończonych
+
+Każdy analityczny jakobian, który napiszesz w dalszej części kursu, zostanie sprawdzony numerycznie. Tu budujesz to narzędzie i uczysz się, **któremu krokowi $h$ ufać**.
+
+Zaimplementuj:
+
+- `fd_jacobian(f, x, h, method="central")` dla dowolnej $f:\mathbb{R}^n \to \mathbb{R}^m$, wymiar `(m, n)`:
+  - `"forward"` (w przód): kolumna $j$ to $\big(f(x + h e_j) - f(x)\big)/h$, dokładnie $n + 1$ wywołań `f`;
+  - `"central"` (centralna): kolumna $j$ to $\big(f(x + h e_j) - f(x - h e_j)\big)/(2h)$, dokładnie $2n$ wywołań;
+  - każda inna metoda zgłasza `ValueError`.
+- `fd_error_curve(f, jac, x, hs, method)`: dla każdego $h$ z `hs` największą bezwzględną różnicę między twoim jakobianem z różnic skończonych a dokładnym `jac(x)`.
+- `fitted_slope(hs, errors)`: nachylenie prostej najmniejszych kwadratów $\log_{10}(\text{błąd})$ względem $\log_{10} h$.
+- `best_step(f, jac, x, hs, method)`: to $h$ z `hs`, które daje najmniejszy błąd.
+- `directional_check(f, grad, x, v, h=1e-5)`: **sprawdzenie gradientu bez hesjanu** (Hessian-free gradient check) dla skalarnej $f$. Porównaj centralną różnicę kierunkową $\big(f(x + hv) - f(x - hv)\big)/(2h)$ z $\nabla f(x)^\top v$ i zwróć różnicę względną $\lvert a - b\rvert / \max(\lvert a\rvert, \lvert b\rvert)$. Funkcja musi użyć dokładnie **dwóch** wywołań $f$, niezależnie od wymiaru: tak sprawdza się duże modele, gdy pełny jakobian jest za drogi.
+
+Funkcja testowa to ramię 2R z $l_1 = 1$, $l_2 = 0{,}7$ w $q = (0{,}3;\ 1{,}1)$. Wykres $\log_{10}$ błędu względem $\log_{10} h$ ma kształt litery **V**: po prawej błąd obcięcia maleje z nachyleniem 1 (w przód) lub 2 (centralna); po lewej znów rośnie błąd zaokrągleń $\approx \varepsilon/h$. Testy wysyłają ten wykres na stronę.
+
+**Co jest testowane:** oba wzory na $x^3$, jakobian 2R, liczba wywołań `f`, `ValueError` dla nieznanej metody, nachylenia $1 \pm 0{,}15$ i $2 \pm 0{,}2$ dla $h \in [10^{-3}, 10^{-1}]$, najlepsze kroki (w przód między $10^{-10}$ a $10^{-6}$, centralna między $10^{-7}$ a $10^{-3}$), rosnące lewe ramię przy $h = 10^{-14}$ oraz sprawdzenie kierunkowe: akceptuje poprawny gradient funkcji 6-wymiarowej, wykrywa gradient z brakującym wyrazem i wywołuje `f` tylko dwa razy dla wejścia 50-wymiarowego.

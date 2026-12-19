@@ -1,0 +1,54 @@
+## Why it matters
+
+Wiping, polishing, drawing and inserting a peg are all described at the end-effector, not at the joints. Operational-space control (Khatib) lets you write the controller directly in task coordinates, with the arm's inertia handled for you, and it is the base of the whole-body controllers on ANYmal and humanoids. On a redundant arm such as the 7-DoF Franka, the spare joints can then do something useful in the null space.
+
+## Concept
+
+Let $x = f(q)$ be the task coordinates, $\dot x = J\dot q$ and $\ddot x = J\ddot q + \dot J\dot q$. Projecting the joint dynamics through $J$ gives the task-space equations of motion
+
+$$
+\Lambda\,\ddot x + \mu + p = F, \qquad \tau = J^\top F,
+$$
+
+with
+
+$$
+\Lambda = \big(J M^{-1} J^\top\big)^{-1},\quad
+\mu = \Lambda\big(J M^{-1} b - \dot J\dot q\big),\quad
+p = \Lambda J M^{-1} g .
+$$
+
+$\Lambda$ is the inertia the end-effector "feels" when you push it; it depends on the pose and direction.
+
+**The controller.** Choose a desired task acceleration and invert the task dynamics:
+
+$$
+\ddot x^* = \ddot x_d + K_d(\dot x_d - \dot x) + K_p(x_d - x), \qquad
+F = \Lambda\,\ddot x^* + \mu + p, \qquad \tau = J^\top F .
+$$
+
+With a perfect model the closed loop is $\ddot e + K_d\dot e + K_p e = 0$ in task space: same gains, same response, anywhere in the workspace.
+
+**Redundancy and the null space.** If the arm has more joints than task coordinates, add torques that do not disturb the task:
+
+$$
+\tau = J^\top F + N^\top \tau_0, \qquad N^\top = I - J^\top \bar J^\top, \qquad \bar J = M^{-1}J^\top\Lambda .
+$$
+
+$\bar J$ is the dynamically consistent inverse, and it guarantees $J M^{-1} N^\top = 0$: no null-space torque accelerates the end-effector. A typical $\tau_0 = K_q(q_{post} - q) - D_q\dot q$ pulls the arm towards a comfortable posture. Since $J^\top p + N^\top g = g$, the common implementation adds $g(q)$ in full and compensates gravity in both spaces.
+
+**Kinematic control, the alternative.** Resolve the task into joint references with $J^+$ and let a stiff joint PD do the rest. It needs no dynamic model and is robust, but the PD loop sees the full, pose-dependent inertia, so fast or dynamic motions lag.
+
+## Worked example
+
+A 2R arm with $l_1 = 0.6$ m, $l_2 = 0.4$ m at $q = (0, 90°)$ has
+
+$$
+J = \begin{bmatrix} -0.4 & -0.4 \\ 0.6 & 0 \end{bmatrix}, \qquad
+M = \begin{bmatrix} 2 & 0.5 \\ 0.5 & 1 \end{bmatrix} \text{(given)}.
+$$
+
+1. $M^{-1} = \frac{1}{1.75}\begin{bmatrix} 1 & -0.5 \\ -0.5 & 2\end{bmatrix}$.
+2. $J M^{-1} J^\top = \begin{bmatrix} 0.1829 & -0.0686 \\ -0.0686 & 0.2057\end{bmatrix}$.
+3. $\Lambda = \begin{bmatrix} 6.25 & 2.08 \\ 2.08 & 5.56 \end{bmatrix}$ kg. Pushing the tool along $x$ feels like 6.25 kg, along $y$ like 5.56 kg, and the off-diagonal term means an $x$ push also produces some $y$ motion.
+4. To accelerate the tip at $\ddot x^* = (1, 0)$ m/s² from rest (ignore $\mu$ and $p$): $F = \Lambda\ddot x^* = (6.25,\ 2.08)$ N and $\tau = J^\top F = (-0.4 \cdot 6.25 + 0.6 \cdot 2.08,\ -0.4 \cdot 6.25) = (-1.25,\ -2.5)$ N m.

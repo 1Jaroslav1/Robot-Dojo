@@ -1,0 +1,251 @@
+{
+  "id": "rd.m1.t1-4",
+  "code": "T1.4",
+  "slug": "forward-kinematics-of-serial-manipulators",
+  "file_slug": "t1-4-forward-kinematics-of-serial-manipulators",
+  "module_id": "rd.m1",
+  "order": 4,
+  "title": "Forward kinematics of serial manipulators",
+  "minutes": 210,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "chain of transforms T_0E(q) = T_01(q1)·T_12(q2)···, DH parameters (classic and modified) vs the product of exponentials, and the workspace."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can write FK for planar 2R and 3R arms by hand.",
+      "verified_by": [
+        "task:rd.m1.t1-4.L1",
+        "task:rd.m1.t1-4.L2",
+        "quiz:rd.m1.t1-4.q1",
+        "quiz:rd.m1.t1-4.q2"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement generic FK from a URDF-like link table.",
+      "verified_by": [
+        "task:rd.m1.t1-4.L3",
+        "task:rd.m1.t1-4.L4",
+        "project:rd.m1.project",
+        "quiz:rd.m1.t1-4.q3"
+      ]
+    },
+    {
+      "id": "ac3",
+      "text": "You can draw the reachable workspace of a 2R arm.",
+      "verified_by": [
+        "widget:rd.m1.t1-4",
+        "quiz:rd.m1.t1-4.q4"
+      ]
+    }
+  ],
+  "widget": {
+    "id": "arm-lab",
+    "params": {
+      "mode": "forward-kinematics",
+      "robots": [
+        "2R",
+        "3R",
+        "ur5-like"
+      ],
+      "drawWorkspace": true
+    },
+    "description": "a 2R/3R planar arm and a 6-DoF arm (a UR5-like model). Joint sliders show the end-effector pose numbers, and a \"draw workspace\" button samples the workspace."
+  },
+  "quick_check": {
+    "planned_count": 4,
+    "questions": [
+      {
+        "id": "rd.m1.t1-4.q1",
+        "prompt": "A planar 2R arm has l1 = 1 m and l2 = 0.5 m, with q = (90°, −90°) (q2 relative to link 1). Where is the end effector?",
+        "explanation": "Link 1 points along +y: elbow at (0, 1). The absolute angle of link 2 is q1 + q2 = 0°, so it adds (0.5, 0): tool at (0.5, 1).",
+        "status": "ready",
+        "source_text": "2 numeric FK questions, 1 question on DH parameter meaning, 1 question on workspace shape (an annulus with radii |l1 − l2| and l1 + l2).",
+        "difficulty": "junior",
+        "type": "numeric",
+        "answer": [
+          0.5,
+          1
+        ],
+        "tolerance": 0.001,
+        "unit": "m",
+        "answer_labels": [
+          "x",
+          "y"
+        ]
+      },
+      {
+        "id": "rd.m1.t1-4.q2",
+        "prompt": "A planar 3R arm has l1 = l2 = l3 = 1 m and q = (0°, 90°, 90°). Give the end-effector position and orientation φ = q1 + q2 + q3 in radians.",
+        "explanation": "Cumulative angles are 0°, 90° and 180°, so the links add (1, 0), (0, 1) and (−1, 0): position (0, 1), and the last link points along −x, φ = π.",
+        "status": "ready",
+        "source_text": "2 numeric FK questions, 1 question on DH parameter meaning, 1 question on workspace shape (an annulus with radii |l1 − l2| and l1 + l2).",
+        "difficulty": "mid",
+        "type": "numeric",
+        "answer": [
+          0,
+          1,
+          3.14159265
+        ],
+        "tolerance": 0.001,
+        "answer_labels": [
+          "x",
+          "y",
+          "phi"
+        ],
+        "alternatives": [
+          [
+            0,
+            1,
+            -3.14159265
+          ]
+        ]
+      },
+      {
+        "id": "rd.m1.t1-4.q3",
+        "prompt": "In the classic (standard) DH convention, what is the link length a_i?",
+        "explanation": "T_(i−1,i) = Rot_z(θ_i)·Trans_z(d_i)·Trans_x(a_i)·Rot_x(α_i). The second option is d_i, the third is the twist α_i and the last is θ_i.",
+        "status": "ready",
+        "source_text": "2 numeric FK questions, 1 question on DH parameter meaning, 1 question on workspace shape (an annulus with radii |l1 − l2| and l1 + l2).",
+        "difficulty": "mid",
+        "type": "mcq",
+        "options": [
+          "The distance along x_i between the axes z_(i−1) and z_i (their common normal)",
+          "The distance along z_(i−1) between x_(i−1) and x_i",
+          "The angle about x_i between z_(i−1) and z_i",
+          "The joint angle about z_(i−1)"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rd.m1.t1-4.q4",
+        "prompt": "What is the shape of the reachable workspace of a planar 2R arm with link lengths l1 and l2 and unlimited joints?",
+        "explanation": "The elbow angle sets the distance from the base, which ranges from |l1 − l2| (folded) to l1 + l2 (stretched); the shoulder angle sweeps that ring around. It is a full disc only when l1 = l2.",
+        "status": "ready",
+        "source_text": "2 numeric FK questions, 1 question on DH parameter meaning, 1 question on workspace shape (an annulus with radii |l1 − l2| and l1 + l2).",
+        "difficulty": "junior",
+        "type": "mcq",
+        "options": [
+          "An annulus with inner radius |l1 − l2| and outer radius l1 + l2",
+          "A full disc of radius l1 + l2",
+          "A circle (curve) of radius l1 + l2",
+          "A square of side l1 + l2"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rd.m1.t1-4.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "2R arm end-effector position",
+      "statement": "For a 2R arm with l1 = l2 = 1 and q = (0, 90°), find the end-effector position.",
+      "reference_answer": "(1, 1)",
+      "reference_value": [
+        1,
+        1
+      ],
+      "hints": [
+        "The elbow is at (l1 cos q1, l1 sin q1).",
+        "Link 2's absolute angle is q1 + q2, not q2.",
+        "Return np.array([x, y])."
+      ],
+      "files": {
+        "statement_mdx": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L1.mdx",
+        "starter": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L1_starter.py",
+        "tests_visible": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L1_tests_visible.py",
+        "tests_hidden": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L1_tests_hidden.py",
+        "solution": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L1_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m1.t1-4.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "3R planar FK with orientation",
+      "statement": "Implement FK for a 3R planar arm, including orientation.",
+      "hints": [
+        "np.cumsum(q) gives the absolute angle of each link.",
+        "x is the sum of l_i·cos(cumulative angle i), and y the same with sin.",
+        "φ is the last cumulative angle; no wrapping is needed."
+      ],
+      "files": {
+        "statement_mdx": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L2.mdx",
+        "starter": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L2_starter.py",
+        "tests_visible": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L2_tests_visible.py",
+        "tests_hidden": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L2_tests_hidden.py",
+        "solution": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L2_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m1.t1-4.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Generic FK from a DH table",
+      "statement": "Implement generic FK from a DH table. Validate it against the provided reference values for a UR5-like arm.",
+      "hints": [
+        "Build dh_transform as the product of four 4×4 matrices first; expand it into a closed form only once the tests pass.",
+        "Remember θ_i = q_i + theta_offset_i.",
+        "If the UR5 home position is off, check the order: classic DH is Rot_z, Trans_z, Trans_x, Rot_x."
+      ],
+      "files": {
+        "statement_mdx": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L3.mdx",
+        "starter": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L3_starter.py",
+        "tests_visible": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L3_tests_visible.py",
+        "tests_hidden": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L3_tests_hidden.py",
+        "solution": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L3_solution.py"
+      },
+      "optional": false,
+      "status": "ready"
+    },
+    {
+      "id": "rd.m1.t1-4.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "FK from a parsed URDF",
+      "statement": "Parse a simple URDF (XML) and build FK automatically.",
+      "hints": [
+        "Store each joint by its parent link name; the root is the link that never appears as a child.",
+        "Origin transform: translation xyz with rotation Rz(yaw)·Ry(pitch)·Rx(roll) from the rpy attribute.",
+        "Only revolute and continuous joints consume an entry of q; fixed joints contribute the origin transform alone."
+      ],
+      "files": {
+        "statement_mdx": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L4.mdx",
+        "starter": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L4_starter.py",
+        "tests_visible": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L4_tests_visible.py",
+        "tests_hidden": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L4_tests_hidden.py",
+        "solution": "t1-4-forward-kinematics-of-serial-manipulators/tasks/L4_solution.py"
+      },
+      "optional": true,
+      "status": "ready"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
+      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
+    },
+    {
+      "title": "Lynch & Park, Modern Robotics (free book and videos)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈14 h / 4 topics, rounded to 5 min",
+    "q4: answer is in the plan; prompt and distractors authored",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

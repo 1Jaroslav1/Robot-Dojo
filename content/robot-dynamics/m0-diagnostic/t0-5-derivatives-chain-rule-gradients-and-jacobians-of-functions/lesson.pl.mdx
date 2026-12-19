@@ -1,0 +1,90 @@
+## Dlaczego to ważne
+
+Robot nigdy nie pyta tylko raz „gdzie jest chwytak?”. Pyta: „jak szybko porusza się chwytak, gdy poruszają się przeguby?”, „w którą stronę zmienić przeguby, żeby zmniejszyć błąd?” i „czy sterownik, który zlinearyzowałem, jest tu jeszcze poprawny?”. Na wszystkie trzy pytania odpowiadają pochodne. Prędkości przegubów $\dot q$ zamieniają się w prędkość chwytaka przez jakobian $J(q)$, kinematyka odwrotna schodzi w dół wzdłuż gradientu, a każde równanie ruchu $M(q)\ddot q + \dots$ zapisuje się pochodnymi po czasie. Gdy coś z tego implementujesz, potrzebujesz też sposobu na numeryczne sprawdzenie pochodnej, bo błąd znaku w jakobianie nie wywraca programu: robot po prostu jedzie w złą stronę.
+
+## Koncepcja
+
+### Intuicja
+
+Pochodna (derivative) to **lokalny kurs wymiany** między dwiema wielkościami. Jeśli pochodna $f$ w punkcie $x$ wynosi 3, to mała zmiana $\Delta x$ daje zmianę $f$ o około $3\,\Delta x$. Cała lekcja to ta sama idea w większej liczbie wymiarów:
+
+- jedno wejście, jedno wyjście: liczba $f'(x)$;
+- wiele wejść, jedno wyjście: wektor kursów wymiany, czyli gradient;
+- wiele wejść, wiele wyjść: tabela kursów wymiany, czyli jakobian.
+
+### Notacja: kropki, primy i pochodne cząstkowe
+
+Jeśli uczyłeś się analizy z zapisem $\frac{dx}{dt}$ albo $x'(t)$, zapis używany w robotyce na początku wygląda dziwnie. Oznacza to samo:
+
+| Symbol | Czytaj | Znaczy |
+|---|---|---|
+| $\dot x$ | „x z kropką” | $\frac{dx}{dt}$, pochodna po **czasie** |
+| $\ddot x$ | „x z dwiema kropkami” | $\frac{d^2x}{dt^2}$, druga pochodna po czasie |
+| $q,\ \dot q,\ \ddot q$ | | kąty przegubów, prędkości przegubów, przyspieszenia przegubów |
+| $f'(q)$ | „f prim” | pochodna względem argumentu $q$ (nie czasu) |
+| $\frac{\partial f}{\partial x}$ | „pochodna cząstkowa f po x” | pochodna po $x$ przy zamrożonych pozostałych wejściach |
+| $\nabla f$ | „nabla f”, „grad f” | kolumna wszystkich pochodnych cząstkowych skalarnej $f$ |
+
+Kropka **zawsze** oznacza czas. Prim oznacza „względem argumentu, jakikolwiek on jest”.
+
+**Reguła łańcuchowa** (chain rule). Gdy $q$ zależy od czasu, $f(q(t))$ zależy od czasu przez $q$:
+
+$$\frac{d}{dt} f(q(t)) = f'(q)\,\dot q .$$
+
+Dla kilku przegubów $q = (q_1, \dots, q_n)$ wkłady się sumują:
+
+$$\frac{d}{dt} f(q(t)) = \sum_i \frac{\partial f}{\partial q_i}\,\dot q_i = \nabla f(q)^\top \dot q .$$
+
+**Pochodna cząstkowa** (partial derivative). Dla $f(x, y) = x^2 y + \sin y$ zamroź $y$ i różniczkuj po $x$: $\frac{\partial f}{\partial x} = 2xy$. Zamroź $x$: $\frac{\partial f}{\partial y} = x^2 + \cos y$.
+
+**Gradient** (gradient). Dla funkcji skalarnej $f:\mathbb{R}^n \to \mathbb{R}$ mamy $\nabla f = \left(\frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_n}\right)$. Wskazuje kierunek najszybszego wzrostu, a jego długość to tempo wzrostu w tym kierunku.
+
+**Jakobian funkcji** (Jacobian of a function). Dla funkcji wektorowej $f:\mathbb{R}^n \to \mathbb{R}^m$ jakobian to macierz $m \times n$
+
+$$J(x) = \frac{\partial f}{\partial x} = \begin{bmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{bmatrix}.$$
+
+**Wiersz $i$** to gradient wyjścia $f_i$; **kolumna $j$** mówi, jak zmieniają się wszystkie wyjścia, gdy porusza się tylko wejście $x_j$. Wiersze = wyjścia, kolumny = wejścia: odwzorowanie $\mathbb{R}^3 \to \mathbb{R}^2$ ma jakobian $2 \times 3$.
+
+**Linearyzacja** (linearisation). W pobliżu punktu $x_0$
+
+$$f(x_0 + \Delta x) \approx f(x_0) + J(x_0)\,\Delta x ,$$
+
+a błąd jest rzędu $\lVert \Delta x\rVert^2$ i zależy od drugich pochodnych. Macierz drugich pochodnych funkcji skalarnej to **hesjan** (Hessian) $H_{ij} = \frac{\partial^2 f}{\partial x_i \partial x_j}$; w jednym wymiarze błąd wynosi około $\tfrac12 f''(x_0)\,\Delta x^2$.
+
+**Różnice skończone** (finite differences). Numerycznie:
+
+$$\text{w przód: } \frac{f(x+h) - f(x)}{h} = f'(x) + O(h), \qquad \text{centralna: } \frac{f(x+h) - f(x-h)}{2h} = f'(x) + O(h^2).$$
+
+Mniejsze $h$ zmniejsza **błąd obcięcia** (truncation error), ale poniżej pewnego $h$ odejmowanie dwóch prawie równych liczb zmiennoprzecinkowych gubi cyfry i przeważa **błąd zaokrągleń** (round-off error) $\approx \varepsilon/h$ ($\varepsilon \approx 2{,}2\cdot 10^{-16}$). Najlepszy krok to około $\sqrt{\varepsilon} \approx 10^{-8}$ dla różnicy w przód i $\sqrt[3]{\varepsilon} \approx 10^{-5}$ dla różnicy centralnej.
+
+### W robotyce
+
+- **Od prędkości przegubów do prędkości chwytaka.** Z kinematyki prostej $x = f(q)$ reguła łańcuchowa daje $\dot x = J(q)\,\dot q$. To jakobian z modułu 2.
+- **Równania ruchu.** $M(q)\ddot q + b(q, \dot q) + g(q) = \tau$ używa $\dot q$ i $\ddot q$; metoda Lagrange'a różniczkuje energie względem $q$ i $\dot q$.
+- **Kinematyka odwrotna i optymalizacja.** Kroki gradientowe $q \leftarrow q - \alpha \nabla e(q)$ zmniejszają błąd $e$.
+- **Sterowanie liniowe.** Sterownik robota balansującego projektuje się na modelu $\dot x \approx A\,\Delta x + B\,\Delta u$, gdzie $A$ i $B$ to jakobiany dynamiki w położeniu pionowym.
+- **Testowanie.** Każdy analityczny jakobian w tym kursie jest sprawdzany różnicami centralnymi z dokładnością około $10^{-6}$.
+
+## Przykład obliczeniowy
+
+Płaskie ramię 2R z $l_1 = l_2 = 1$ m ma chwytak w punkcie
+
+$$x = \cos q_1 + \cos(q_1 + q_2), \qquad y = \sin q_1 + \sin(q_1 + q_2).$$
+
+Przeguby poruszają się po trajektorii; w interesującej nas chwili $q = (0, \pi/2)$ i $\dot q = (1, 2)$ rad/s.
+
+1. **Pochodne cząstkowe x.** Zamroź $q_2$: $\frac{\partial x}{\partial q_1} = -\sin q_1 - \sin(q_1 + q_2)$. Zamroź $q_1$: $\frac{\partial x}{\partial q_2} = -\sin(q_1 + q_2)$.
+2. **Pochodne cząstkowe y.** $\frac{\partial y}{\partial q_1} = \cos q_1 + \cos(q_1 + q_2)$, $\frac{\partial y}{\partial q_2} = \cos(q_1 + q_2)$.
+3. **Podstaw wartości.** Z $\sin 0 = 0$, $\cos 0 = 1$, $\sin\frac{\pi}{2} = 1$, $\cos\frac{\pi}{2} = 0$:
+$$J = \begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}.$$
+4. **Prędkość chwytaka z reguły łańcuchowej.** $\dot x = J\dot q = (-1\cdot 1 - 1\cdot 2,\ 1\cdot 1 + 0\cdot 2) = (-3, 1)$ m/s.
+5. **Sprawdź jeden element numerycznie.** Różnica centralna $x$ po $q_1$ z $h = 10^{-5}$: $\big(x(10^{-5}, \tfrac{\pi}{2}) - x(-10^{-5}, \tfrac{\pi}{2})\big)/(2\cdot 10^{-5}) = -1{,}0000000000$, zgodnie z $-1$ z dokładnością około $10^{-10}$.
+6. **Zlinearyzuj i oszacuj błąd.** Przesuń przeguby o $\Delta q = (0{,}1;\ 0)$. Przewidywanie liniowe to $x \approx 1 + (-1)(0{,}1) = 0{,}9$, prawdziwa wartość to $\cos 0{,}1 + \cos(0{,}1 + \tfrac{\pi}{2}) = 0{,}99500 - 0{,}09983 = 0{,}89517$. Błąd $0{,}0048$ to około $\tfrac12 \cdot 0{,}1^2 \cdot \lvert \partial^2 x/\partial q_1^2\rvert = 0{,}005$ (tu $\partial^2 x/\partial q_1^2 = -\cos q_1 - \cos(q_1+q_2) = -1$): drugi rząd względem kroku, tak jak obiecano.
+
+### Typowe błędy
+
+- **Pominięcie pochodnej wewnętrznej.** $\frac{d}{dt}\sin(q(t)) = \cos(q)\,\dot q$, a nie $\cos q$. To czynnik $\dot q$ czyni z niej pochodną po czasie.
+- **Zamiana wierszy z kolumnami.** Jakobian $\mathbb{R}^n \to \mathbb{R}^m$ ma wymiar $m \times n$: jeden wiersz na każde wyjście.
+- **Czytanie kropki jako „po q”.** $\dot q$ to prędkość w rad/s; w $f'(q)$ nie ma czasu.
+- **Za mały krok różnicy skończonej.** $h = 10^{-12}$ nie daje dokładniejszej pochodnej, tylko gorszą (zaokrąglenia).
+- **Stopnie w pochodnych.** $\frac{d}{dq}\sin q = \cos q$ zachodzi tylko dla $q$ w radianach.

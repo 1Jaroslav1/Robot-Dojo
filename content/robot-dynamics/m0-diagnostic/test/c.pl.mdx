@@ -1,0 +1,18 @@
+# Test (c): Tensor bezwładności członu robota względem jego środka masy
+
+Łączy obroty i iloczyny macierzy (T0.2), wektory własne (T0.4), iloczyn wektorowy (T0.1) i mechanikę (T0.7).
+
+Człon robota składa się z części. Każda część to słownik z masą `"m"`, tensorem bezwładności `"I"` względem **własnego** środka masy we **własnych** osiach, macierzą obrotu `"C"` z jej osi do osi członu (ciała) oraz położeniem `"p"` jej środka masy w układzie ciała. Masa punktowa ma `"I"` równe zeru.
+
+Zaimplementuj:
+
+- `box_inertia(m, a, b, c)`: $\tfrac{m}{12}\operatorname{diag}(b^2 + c^2,\ a^2 + c^2,\ a^2 + b^2)$.
+- `cylinder_inertia(m, r, h)`: oś wzdłuż $z$: $\operatorname{diag}\big(\tfrac{m}{12}(3r^2 + h^2),\ \tfrac{m}{12}(3r^2 + h^2),\ \tfrac12 m r^2\big)$.
+- `composite(parts)`: masę całkowitą, środek masy oraz tensor bezwładności względem tego środka masy w osiach ciała. Dla każdej części: obróć, $I_b = C I C^\top$, potem przesuń trójwymiarowym twierdzeniem Steinera (parallel-axis theorem) $I_b + m\big(d^\top d\,\mathrm{I}_3 - d\,d^\top\big)$, gdzie $d = p - r_C$, i dodaj.
+- `principal(I)`: główne momenty bezwładności rosnąco i osie główne jako kolumny, z $\det = +1$ (użyj `np.linalg.eigh`, potem popraw skrętność).
+- `inertia_about(I_com, m, com, point)`: tensor bezwładności względem innego punktu.
+- `kinetic_energy(m, I_com, v_com, omega)`: $T = \tfrac12 m\lVert v_C\rVert^2 + \tfrac12\omega^\top I_C\,\omega$.
+
+Oceniany człon: prostopadłościan $0{,}40\times 0{,}08\times 0{,}06$ m o masie 2 kg pochylony o 30° wokół $x$, dwa walce silników (jeden obrócony tak, że jego oś leży wzdłuż $x$) oraz ładunek punktowy 0,3 kg.
+
+**Oceniane ukrytymi testami:** bryły podstawowe, oceniany człon względem niezależnego obliczenia z dokładnością $10^{-12}$, chmura 200 mas punktowych względem sumy $\sum m_i(\lVert r_i\rVert^2\mathrm{I}_3 - r_i r_i^\top)$, obrót całego członu daje $R\,I\,R^\top$, uporządkowane dodatnie momenty główne spełniające nierówność trójkąta z prawoskrętnymi ortonormalnymi osiami, przesunięcie Steinera tam i z powrotem oraz energia kinetyczna względem $\sum\tfrac12 m_i\lVert v + \omega\times r_i\rVert^2$ po chmurze punktów.

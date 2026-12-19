@@ -1,0 +1,14 @@
+### Orientacja i postura w przestrzeni zerowej
+
+*Uproszczenie:* plan zakłada ramię 7-DoF. Tutaj tę rolę pełni płaskie ramię 4-DoF: zadaniem jest pełna płaska poza $(x, y, \varphi)$, gdzie $\varphi = q_1 + q_2 + q_3 + q_4$, więc jeden przegub jest nadmiarowy, tak jak ramię 7-DoF ma jeden zapasowy przegub przy 6-wymiarowej pozie. Ramię: $l = (0.4, 0.35, 0.3, 0.15)$ m, masy na końcach członów (2, 1.5, 1, 0.5) kg.
+
+Napisz `osc_pose_controller(q, dq, x_d, model, Kp, Kd, q_post, Kq, Dq)` dla stałej pozy docelowej:
+
+- $e = x_d - \mathrm{fk}(q)$, z uchybem kąta sprowadzonym do przedziału $[-\pi, \pi)$;
+- $F = \Lambda(K_p e - K_d J\dot q - \dot J\dot q) + \Lambda J M^{-1} b$;
+- $\tau_0 = K_q(q_{post} - q) - D_q\dot q$;
+- $\tau = J^\top F + g(q) + N^\top\tau_0$ z dynamicznie spójnym $N^\top = I - J^\top\bar J^\top$.
+
+Tutaj `model["J"]` ma wymiar 3×4, a `model["fk"]` zwraca $(x, y, \varphi)$.
+
+**Testy ukryte:** przebiegi 2 s przy $K_p = 100$, $K_d = 20$, $D_q = 3$. Przy $K_q = 30$ uchyb pozy musi na końcu być mniejszy niż 1 mm i 1 mrad. Następnie przebieg jest powtarzany z $K_q = 0$: historia uchybu efektora końcowego musi być taka sama z dokładnością do 1e-3 (zadanie postury działa w przestrzeni zerowej), a odległość od `q_post` musi być wyraźnie mniejsza przy włączonym zadaniu postury.

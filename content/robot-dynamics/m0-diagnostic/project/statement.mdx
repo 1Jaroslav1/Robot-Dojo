@@ -1,0 +1,29 @@
+# Project 0: NumPy robotics toolkit
+
+Build `rd.toolkit`, a small module of tested helpers that Modules 1–3 keep reusing: the skew matrix of the cross product, a rotation check, the SVD-based rank / null space / condition number / least squares, and a generic ODE integrator. Everything you learned in T0.1–T0.8 ends up here, and the hidden tests are stricter than any single topic.
+
+## What to implement
+
+The work is split over two starter files that run together, in order.
+
+`starter_1_linalg.py`
+
+- `skew(w)`: $[w]_\times$ with $[w]_\times b = w \times b$. For `w` of shape `(N, 3)` return the whole stack `(N, 3, 3)` at once.
+- `unskew(S)`: the inverse, also batched. Use the skew-symmetric part $\tfrac12(S - S^\top)$ so that a slightly noisy matrix still gives the best vector.
+- `is_rotation(C, tol=1e-9)`: `True` only for a 3×3 matrix with $\max\lvert C^\top C - I\rvert \le$ `tol` **and** $\det C > 0$. A reflection (det = −1), a scaled matrix, a wrong shape or a NaN gives `False`, never an exception.
+- `rank(A, tol=None)`: the number of singular values above `tol`; the default is $\max(m, n)\cdot\varepsilon\cdot\sigma_\text{max}$ (the same rule as NumPy).
+- `null_space(A, tol=None)`: an orthonormal basis of $\{x : Ax = 0\}$ as **columns**, shape `(n, n − rank)`. Take the last right-singular vectors from `np.linalg.svd(A, full_matrices=True)`. A full-rank square matrix gives shape `(n, 0)`.
+- `condition_number(A)`: $\sigma_\text{max}/\sigma_\text{min}$, `np.inf` when $\sigma_\text{min} = 0$.
+- `lstsq_fit(A, b, tol=None)`: the minimum-norm least-squares solution $x = V\Sigma^{+}U^\top b$, where $\Sigma^{+}$ inverts only the singular values above `tol`.
+
+`starter_2_integrate.py`
+
+- `integrate(f, x0, t, method="rk4")`: integrate $\dot x = f(t, x)$ over the given time grid `t`, which may be **non-uniform** (use $h_k = t_{k+1} - t_k$). `"euler"` or `"rk4"`; anything else raises `ValueError`. Return shape `(len(t), len(x0))` with `x0` in row 0.
+
+The SVD helpers must really use the SVD: while they run, the tests replace `np.linalg.matrix_rank`, `pinv`, `lstsq`, `cond` and `inv` with functions that fail.
+
+## How it is graded
+
+- **pc1, correctness and edge cases.** `skew`/`unskew` single and batched; `is_rotation` on random rotations, a reflection, $-I$, a scaled and a perturbed matrix, wrong shape and NaN; rank and null space of rank-deficient matrices of five shapes; a near-singular matrix with $\sigma = (1, 10^{-3}, 10^{-17})$ and three tolerances; the zero matrix, the identity and a 3×2 matrix; a line fit and a rank-deficient minimum-norm solution.
+- **pc2, RK4 order.** On $\dot x = -x$ the error at $t = 1$ must drop by $16 \pm 2$ every time the step is halved (n = 10, 20, 40, 80); the plot is sent to the page. Euler halves its error; a random non-uniform grid reproduces $\sin t$ to $10^{-6}$.
+- **pc3, no Python loops.** `skew`, `unskew`, `is_rotation`, `rank`, `null_space` and `condition_number` must contain no `for` or `while` loop (the tests read their bytecode).
