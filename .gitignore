@@ -7,3 +7,6 @@ playwright-report/
 test-results/
 __pycache__/
 *.tsbuildinfo
+
+# Claude Code harness (local only)
+.claude/
