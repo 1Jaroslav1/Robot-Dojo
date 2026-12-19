@@ -1,0 +1,76 @@
+import type en from "../en/vector-lab";
+import type { Translation } from "../../types";
+
+/** Polish strings for namespace "vector-lab". Must have every key of the English file (checked by a unit test). */
+const messages: Translation<typeof en> = {
+  title: "Laboratorium wektorów",
+  modes: {
+    dot: "Iloczyn skalarny",
+    cross: "Iloczyn wektorowy",
+    skew: "Macierz antysymetryczna",
+    velocity: "v = ω × r",
+    torque: "τ = r × F",
+    jacobian: "Kolumna jakobianu",
+  },
+  descriptions: {
+    dot: "Iloczyn skalarny to cień wektora a na prostej wyznaczonej przez b, razy ‖b‖. Ustaw wektory prostopadle, a spadnie do 0; skieruj je w przeciwne strony, a zrobi się ujemny.",
+    cross: "a × b jest prostopadły do obu wektorów, jego długość to pole równoległoboku rozpiętego na a i b, a zwrot wyznacza reguła prawej dłoni: zegnij palce od a do b, kciuk wskaże a × b.",
+    skew: "Macierz [a]× zamienia iloczyn wektorowy w iloczyn macierzowy: [a]× b to ten sam wektor co a × b. Jest antysymetryczna, a [a]× a = 0, więc nigdy nie jest odwracalna.",
+    velocity: "Ciało obraca się z prędkością kątową ω wokół osi przechodzącej przez początek układu. Punkt w położeniu r porusza się po okręgu, a jego prędkość to v = ω × r: styczna do okręgu, równa ‖ω‖ razy odległość punktu od osi.",
+    torque: "Siła F działa na końcu ramienia r. Moment siły τ = r × F wskazuje oś, wokół której siła próbuje obracać; liczy się tylko składowa F prostopadła do r.",
+    jacobian: "Przegub obrotowy obraca się wokół osi n przechodzącej przez p. Obrót z prędkością 1 rad/s porusza efektor końcowy w r_E z prędkością n × (r_E − p): ten wektor to kolumna tego przegubu w jakobianie położenia J_P.",
+  },
+  groups: {
+    a: "Wektor a",
+    b: "Wektor b",
+    omega: "Prędkość kątowa ω",
+    position: "Położenie punktu r",
+    lever: "Ramię r",
+    force: "Siła F",
+    axis: "Oś przegubu n (znormalizowana)",
+    axisPoint: "Punkt na osi p",
+    endEffector: "Położenie efektora r_E",
+  },
+  phi: "Obróć punkt wokół ω",
+  readouts: {
+    dot: "a · b",
+    normA: "‖a‖",
+    normB: "‖b‖",
+    angle: "Kąt θ",
+    shadow: "Cień ‖a‖ cos θ",
+    area: "Pole ‖a × b‖",
+    crossX: "x wektora a × b",
+    crossY: "y wektora a × b",
+    crossZ: "z wektora a × b",
+    speed: "Szybkość ‖v‖",
+    radius: "Odległość od osi",
+    torque: "‖τ‖",
+    lever: "Ramię ‖r‖",
+    forceNorm: "‖F‖",
+    column: "‖n × (r_E − p)‖",
+    leverJ: "‖r_E − p‖",
+  },
+  hints: {
+    perpendicular: "a ⟂ b: iloczyn skalarny wynosi 0, a pole jest największe z możliwych.",
+    opposite: "Wektory są skierowane w przeciwne strony (θ > 90°): iloczyn skalarny jest ujemny.",
+    parallel: "a ∥ b: nie rozpinają żadnego pola, więc a × b = 0.",
+    zeroOmega: "ω = 0: ciało się nie obraca i żaden punkt się nie porusza.",
+    onAxis: "Punkt leży na osi obrotu: nie porusza się.",
+    alongLever: "F działa wzdłuż ramienia: ciągnie, ale nie obraca, τ = 0.",
+    onJointAxis: "Efektor leży na osi przegubu: ten przegub nie może go poruszyć (zerowa kolumna, kierunek osobliwy).",
+    zeroAxis: "Nadaj osi przegubu kierunek: n nie może być wektorem zerowym.",
+  },
+  math: {
+    skewCheck: "Sprawdzenie: [a]× b jest równe a × b",
+    skewProps: "[a]×ᵀ = −[a]×, a [a]× a = 0, więc rząd wynosi 2",
+  },
+  sceneAria: {
+    dot: "Widok 3D: niebieski wektor a i pomarańczowy wektor b z początku układu, przerywana linia opuszczona z końca a na prostą b i zielony rzut a na b. a · b = {dot}, kąt {angle} stopni.",
+    cross: "Widok 3D: wektory a i b z początku układu, rozpięty na nich równoległobok i fioletowy wektor a × b prostopadły do niego. Pole {area}.",
+    skew: "Widok 3D: wektory a i b oraz fioletowy wektor [a]× b, równy a × b.",
+    velocity: "Widok 3D: oś obrotu wzdłuż ω przez początek układu, okrąg, po którym porusza się punkt, położenie punktu r i jego prędkość v = ω × r styczna do okręgu. Szybkość {speed} metrów na sekundę.",
+    torque: "Widok 3D: ramię r z początku układu, siła F na jego końcu i moment τ = r × F w początku układu. Moment {torque} niutonometrów.",
+    jacobian: "Widok 3D: oś przegubu n przez punkt p, efektor w r_E, przerywane ramię od p do r_E i kolumna jakobianu n × (r_E − p) narysowana w efektorze.",
+  },
+};
+export default messages;

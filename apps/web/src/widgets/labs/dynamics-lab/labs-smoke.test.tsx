@@ -4,16 +4,19 @@ import DynamicsLab from "./index";
 import ControlLab from "../control-lab/index";
 import LeggedLab from "../legged-lab/index";
 import DroneLab from "../drone-lab/index";
+import VectorLab from "../vector-lab/index";
 import dyn from "./meta";
 import ctl from "../control-lab/meta";
 import leg from "../legged-lab/meta";
 import dro from "../drone-lab/meta";
+import vec from "../vector-lab/meta";
 
 const labs = [
   { name: "dynamics", C: DynamicsLab, meta: dyn },
   { name: "control", C: ControlLab, meta: ctl },
   { name: "legged", C: LeggedLab, meta: leg },
   { name: "drone", C: DroneLab, meta: dro },
+  { name: "vector", C: VectorLab, meta: vec },
 ];
 
 describe("labs render every mode (server render smoke test)", () => {
@@ -46,6 +49,12 @@ const PRESETS: { C: typeof DynamicsLab; params: Record<string, unknown>; mode: s
   { C: DroneLab, params: { mode: "waypoints", gates: 6, wind: true }, mode: "race" },
   { C: DroneLab, params: { mode: "rotor-sliders", rotors: 4 }, mode: "rotors" },
   { C: DroneLab, params: { mode: "waypoints", controllerGains: true, wind: true }, mode: "cascaded" },
+  // lesson figures (<Lab id="vector-lab" mode="…" /> in m0 T0.1)
+  { C: VectorLab, params: { mode: "dot" }, mode: "dot" },
+  { C: VectorLab, params: { mode: "cross" }, mode: "cross" },
+  { C: VectorLab, params: { mode: "skew" }, mode: "skew" },
+  { C: VectorLab, params: { mode: "velocity" }, mode: "velocity" },
+  { C: VectorLab, params: { mode: "moment" }, mode: "torque" },
 ];
 
 describe("content presets map to a supported mode", () => {

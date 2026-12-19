@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { firstAuthoredTask, topics, SUBJECT, L, watchErrors, moduleZero } from "./helpers";
+import { firstAuthoredTask, topics, SUBJECT, L, LOCALES, watchErrors, moduleZero } from "./helpers";
 
 const t11 = topics().find((t) => t.topic.id === "rd.m1.t1-1") ?? topics()[0];
 const lessonUrl = L("en", `/learn/${SUBJECT}/${t11.module}/${t11.topic.slug}/`);
@@ -142,3 +142,29 @@ test("Module 0 page lists the diagnostic, refresher lessons, test and project", 
     expect(errors).toEqual([]);
   }
 });
+
+const t01 = topics().find((t) => t.topic.id === "rd.m0.t0-1");
+for (const locale of LOCALES)
+  test(`[${locale}] T0.1 concept has interactive vector figures (dot, cross, skew, robotics uses)`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto(L(locale, `/learn/${SUBJECT}/${t01!.module}/${t01!.topic.slug}/`));
+    const figures = page.locator("#concept").getByTestId("inline-lab");
+    await expect(figures).toHaveCount(4);
+    for (const [i, mode] of ["dot", "cross", "skew", "velocity"].entries()) {
+      await expect(figures.nth(i).locator(`[data-lab="vector-lab"][data-mode="${mode}"]`)).toBeVisible({ timeout: 15000 });
+      await expect(figures.nth(i).locator("canvas")).toBeVisible();
+    }
+    // the dot product follows the sliders: make b perpendicular to a = (1, 2, 2) -> a · b = 0
+    const dot = figures.nth(0);
+    const box = (name: RegExp) => dot.getByRole("textbox", { name });
+    for (const [axis, v] of [["x", "2"], ["y", "-1"], ["z", "0"]] as const) {
+      const input = box(new RegExp(`(Vector b|Wektor b): ${axis}`));
+      await input.fill(v);
+      await input.press("Enter");
+    }
+    await expect(dot.getByText(/a ⟂ b/)).toBeVisible();
+    // the robotics figure has the velocity, torque and Jacobian tabs
+    await figures.nth(3).getByRole("tab", { name: /τ = r × F/ }).click();
+    await expect(figures.nth(3).locator('[data-mode="torque"]')).toBeVisible();
+    expect(errors).toEqual([]);
+  });

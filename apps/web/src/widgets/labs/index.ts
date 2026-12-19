@@ -8,6 +8,7 @@ import { meta as dynamicsMeta } from "./dynamics-lab/meta";
 import { meta as controlMeta } from "./control-lab/meta";
 import { meta as leggedMeta } from "./legged-lab/meta";
 import { meta as droneMeta } from "./drone-lab/meta";
+import { meta as vectorMeta } from "./vector-lab/meta";
 
 export const labRegistry: Record<WidgetId, LabDefinition> = {
   "frame-lab": {
@@ -30,6 +31,7 @@ export const labRegistry: Record<WidgetId, LabDefinition> = {
   "control-lab": { id: "control-lab", title: controlMeta.title, description: controlMeta.description, modes: controlMeta.modes, load: () => import("./control-lab") },
   "legged-lab": { id: "legged-lab", title: leggedMeta.title, description: leggedMeta.description, modes: leggedMeta.modes, load: () => import("./legged-lab") },
   "drone-lab": { id: "drone-lab", title: droneMeta.title, description: droneMeta.description, modes: droneMeta.modes, load: () => import("./drone-lab") },
+  "vector-lab": { id: "vector-lab", title: vectorMeta.title, description: vectorMeta.description, modes: vectorMeta.modes, load: () => import("./vector-lab") },
 };
 
 export function getLab(id: WidgetId): LabDefinition {

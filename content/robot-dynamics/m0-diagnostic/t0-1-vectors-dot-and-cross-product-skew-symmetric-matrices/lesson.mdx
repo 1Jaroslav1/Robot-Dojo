@@ -11,6 +11,12 @@ Think of a **vector** (wektor) $a \in \mathbb{R}^3$ as an arrow: a direction and
 - The dot product asks: *how much do these two arrows agree?* Drop a perpendicular from $a$ onto the line of $b$. The shadow has signed length $\lVert a\rVert\cos\theta$, and $a \cdot b$ is that shadow times $\lVert b\rVert$. Perpendicular arrows give 0, opposite arrows give a negative number.
 - The cross product asks: *what plane do they span, and how big is the patch?* $a \times b$ is perpendicular to both, its length is the **area of the parallelogram** spanned by $a$ and $b$, and its direction follows the **right-hand rule** (reguła prawej dłoni): curl the fingers of your right hand from $a$ to $b$ and the thumb points along $a \times b$.
 
+Try both questions on the figures. Drag the sliders of $b$ until the dot product is 0, then point $b$ away from $a$ and watch it turn negative. In the second figure, watch the parallelogram: when $a$ and $b$ line up it collapses and $a \times b$ shrinks to nothing.
+
+<Lab id="vector-lab" mode="dot" />
+
+<Lab id="vector-lab" mode="cross" />
+
 ### Definition
 
 $$a \cdot b = a^\top b = a_1 b_1 + a_2 b_2 + a_3 b_3 = \lVert a\rVert\,\lVert b\rVert \cos\theta,$$
@@ -32,6 +38,10 @@ Its properties follow from the cross product itself:
 
 The inverse map $[a]_\times \mapsto a$ is often called *vee* or `unskew`.
 
+The figure shows $[a]_\times$ for the current $a$ and checks that $[a]_\times b$ gives the same vector as $a \times b$. Set $b = a$ to see the null space: the product drops to 0.
+
+<Lab id="vector-lab" mode="skew" />
+
 ### In robotics
 
 - **Velocity of a point on a rotating body:** $v = \omega \times r = [\omega]_\times r$.
@@ -39,6 +49,10 @@ The inverse map $[a]_\times \mapsto a$ is often called *vee* or `unskew`.
 - **Rotation derivative:** $\dot C_{IB} = [\omega]_\times C_{IB}$, and the rotation by angle $\theta$ about unit axis $u$ is $\exp(\theta [u]_\times) = I + \sin\theta\,[u]_\times + (1 - \cos\theta)\,[u]_\times^2$ (Rodrigues, T1.1, T1.3).
 - **Torque and moment:** $\tau = r \times F$; in the Newton–Euler equations the term $\omega \times I\omega$ is a cross product too.
 - **Geometry checks:** collision distances between capsules (links) are point–line and line–line distances, which you build in L4.
+
+The figure puts three of these on screen. Switch between its tabs: a point on a spinning body ($v = \omega \times r$), a force on a lever ($\tau = r \times F$) and one revolute joint's Jacobian column ($n \times (r_E - p)$). In each, find the setting where the cross product vanishes: a point on the axis, a force along the lever, an end effector on the joint axis.
+
+<Lab id="vector-lab" mode="velocity" tabs="velocity,torque,jacobian" />
 
 ### Common mistakes
 

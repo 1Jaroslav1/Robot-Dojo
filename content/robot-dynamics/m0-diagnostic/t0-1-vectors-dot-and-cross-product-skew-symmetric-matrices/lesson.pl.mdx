@@ -11,6 +11,12 @@ Traktuj **wektor** (vector) $a \in \mathbb{R}^3$ jak strzałkę: kierunek i dłu
 - Iloczyn skalarny odpowiada na pytanie: *na ile te dwie strzałki się zgadzają?* Opuść prostopadłą z $a$ na prostą wyznaczoną przez $b$. Cień ma długość ze znakiem $\lVert a\rVert\cos\theta$, a $a \cdot b$ to ten cień razy $\lVert b\rVert$. Strzałki prostopadłe dają 0, przeciwne dają liczbę ujemną.
 - Iloczyn wektorowy odpowiada na pytanie: *jaką płaszczyznę rozpinają i jak duży jest ten kawałek płaszczyzny?* $a \times b$ jest prostopadły do obu wektorów, jego długość to **pole równoległoboku** rozpiętego na $a$ i $b$, a zwrot wyznacza **reguła prawej dłoni** (right-hand rule): zegnij palce prawej dłoni od $a$ do $b$, a kciuk wskaże $a \times b$.
 
+Sprawdź oba pytania na rysunkach. Przesuwaj suwaki wektora $b$, aż iloczyn skalarny spadnie do 0, a potem skieruj $b$ przeciwnie do $a$ i zobacz, jak robi się ujemny. Na drugim rysunku obserwuj równoległobok: gdy $a$ i $b$ leżą na jednej prostej, zapada się, a $a \times b$ maleje do zera.
+
+<Lab id="vector-lab" mode="dot" />
+
+<Lab id="vector-lab" mode="cross" />
+
 ### Definicja
 
 $$a \cdot b = a^\top b = a_1 b_1 + a_2 b_2 + a_3 b_3 = \lVert a\rVert\,\lVert b\rVert \cos\theta,$$
@@ -32,6 +38,10 @@ Jej własności wynikają z samego iloczynu wektorowego:
 
 Odwzorowanie odwrotne $[a]_\times \mapsto a$ nazywa się często *vee* lub `unskew`.
 
+Rysunek pokazuje $[a]_\times$ dla bieżącego $a$ i sprawdza, że $[a]_\times b$ daje ten sam wektor co $a \times b$. Ustaw $b = a$, aby zobaczyć jądro: iloczyn spada do 0.
+
+<Lab id="vector-lab" mode="skew" />
+
 ### W robotyce
 
 - **Prędkość punktu na obracającym się ciele:** $v = \omega \times r = [\omega]_\times r$.
@@ -39,6 +49,10 @@ Odwzorowanie odwrotne $[a]_\times \mapsto a$ nazywa się często *vee* lub `unsk
 - **Pochodna macierzy obrotu:** $\dot C_{IB} = [\omega]_\times C_{IB}$, a obrót o kąt $\theta$ wokół osi jednostkowej $u$ to $\exp(\theta [u]_\times) = I + \sin\theta\,[u]_\times + (1 - \cos\theta)\,[u]_\times^2$ (wzór Rodriguesa, T1.1, T1.3).
 - **Moment siły:** $\tau = r \times F$; w równaniach Newtona–Eulera człon $\omega \times I\omega$ to także iloczyn wektorowy.
 - **Geometria i kolizje:** odległości między kapsułami (członami) to odległości punkt–prosta i prosta–prosta, które budujesz w zadaniu L4.
+
+Rysunek pokazuje trzy z tych zastosowań. Przełączaj jego zakładki: punkt na obracającym się ciele ($v = \omega \times r$), siła na ramieniu ($\tau = r \times F$) i kolumna jakobianu jednego przegubu obrotowego ($n \times (r_E - p)$). W każdej znajdź ustawienie, przy którym iloczyn wektorowy znika: punkt na osi, siła wzdłuż ramienia, efektor na osi przegubu.
+
+<Lab id="vector-lab" mode="velocity" tabs="velocity,torque,jacobian" />
 
 ### Typowe błędy
 

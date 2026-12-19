@@ -77,4 +77,12 @@ Frame Lab and Arm Lab use one component per mode, each rendering its own `LabShe
 - `trajectory`: `tracking_error_mm`, `rms_error_mm`, `max_error_mm` (after the first lap), `max_qdot`, `ee_x/y/z`
 - hero (`params.hero: true`): `ee_x`, `ee_y`
 
-Accepted content aliases: Frame Lab `representations` (first allowed of `params.representations`), `frames`, `omega`, …; Arm Lab `forward-kinematics`, `inverse-differential`, `trajectory-tracking`, `ik`, … and robots `2R`, `3R`, `ur5-like`/`6dof`, `7dof`/`panda`. See `frame-lab/model.ts` and `arm-lab/model.ts`.
+**Vector Lab**
+- `dot`: `dot`, `angle_deg`, `proj_len`, `norm_a`, `norm_b`
+- `cross`: `cross_x`, `cross_y`, `cross_z`, `area`, `angle_deg`
+- `skew`: `cross_x`, `cross_y`, `cross_z`, `area`
+- `velocity`: `v_x`, `v_y`, `v_z`, `speed` (m/s), `radius` (m, distance from the axis)
+- `torque`: `tau_x`, `tau_y`, `tau_z`, `torque` (N·m)
+- `jacobian`: `j_x`, `j_y`, `j_z`, `column_norm` (m/rad)
+
+Accepted content aliases: Vector Lab `projection`, `cross-product`, `skew-symmetric`, `omega-cross-r`, `moment`, `jacobian-column` (see `vector-lab/meta.ts`); Frame Lab `representations` (first allowed of `params.representations`), `frames`, `omega`, …; Arm Lab `forward-kinematics`, `inverse-differential`, `trajectory-tracking`, `ik`, … and robots `2R`, `3R`, `ur5-like`/`6dof`, `7dof`/`panda`. See `frame-lab/model.ts` and `arm-lab/model.ts`.

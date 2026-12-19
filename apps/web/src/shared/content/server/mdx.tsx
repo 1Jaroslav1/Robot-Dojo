@@ -21,8 +21,12 @@ const components: MDXComponents = {
   Note: Unknown,
 };
 
-/** Compile MDX (lesson.mdx, task statements) or plain Markdown (JSON strings: format "md"). */
-export async function renderMdx(source: string, format: "mdx" | "md" = "mdx"): Promise<ReactNode> {
+/**
+ * Compile MDX (lesson.mdx, task statements) or plain Markdown (JSON strings: format "md").
+ * `extra` adds components the text may use, such as `Lab` for a lab figure; the caller supplies them,
+ * because this layer cannot import widgets.
+ */
+export async function renderMdx(source: string, format: "mdx" | "md" = "mdx", extra: MDXComponents = {}): Promise<ReactNode> {
   try {
     const { default: Content } = await evaluate(source, {
       ...runtime,
@@ -30,7 +34,7 @@ export async function renderMdx(source: string, format: "mdx" | "md" = "mdx"): P
       remarkPlugins: [remarkMath, remarkGfm],
       rehypePlugins: [[rehypeKatex, { throwOnError: false, strict: false }]],
     });
-    return <Content components={components} />;
+    return <Content components={{ ...components, ...extra }} />;
   } catch (e) {
     console.warn(`[mdx] failed to compile: ${(e as Error).message}`);
     return (

@@ -101,63 +101,67 @@ body {
 .prose-rd {
   line-height: 1.7;
 }
-.prose-rd p {
+/* a lab or other UI placed in lesson prose keeps its own spacing */
+.prose-rd .not-prose {
+  line-height: 1.5;
+}
+.prose-rd p:not(:where(.not-prose, .not-prose *)) {
   margin: 0.6rem 0;
 }
-.prose-rd h1 {
+.prose-rd h1:not(:where(.not-prose, .not-prose *)) {
   font-size: 1.1rem;
   font-weight: 650;
   margin: 0.4rem 0;
 }
-.prose-rd h2 {
+.prose-rd h2:not(:where(.not-prose, .not-prose *)) {
   font-size: 1.25rem;
   font-weight: 650;
   margin: 1.2rem 0 0.4rem;
 }
-.prose-rd h3 {
+.prose-rd h3:not(:where(.not-prose, .not-prose *)) {
   font-size: 1.08rem;
   font-weight: 650;
   margin: 1rem 0 0.3rem;
 }
-.prose-rd ul {
+.prose-rd ul:not(:where(.not-prose, .not-prose *)) {
   list-style: disc;
   padding-left: 1.4rem;
 }
-.prose-rd ol {
+.prose-rd ol:not(:where(.not-prose, .not-prose *)) {
   list-style: decimal;
   padding-left: 1.4rem;
 }
-.prose-rd code {
+.prose-rd code:not(:where(.not-prose, .not-prose *)) {
   font-family: var(--font-mono);
   font-size: 0.9em;
   background: var(--muted);
   padding: 0.05rem 0.3rem;
   border-radius: 0.25rem;
 }
-.prose-rd pre {
+.prose-rd pre:not(:where(.not-prose, .not-prose *)) {
   background: var(--muted);
   padding: 0.8rem 1rem;
   border-radius: 0.5rem;
   overflow-x: auto;
 }
-.prose-rd pre code {
+.prose-rd pre code:not(:where(.not-prose, .not-prose *)) {
   background: transparent;
   padding: 0;
 }
-.prose-rd a {
+.prose-rd a:not(:where(.not-prose, .not-prose *)) {
   color: var(--primary);
   text-decoration: underline;
 }
-.prose-rd table {
+.prose-rd table:not(:where(.not-prose, .not-prose *)) {
   border-collapse: collapse;
   margin: 0.8rem 0;
 }
-.prose-rd th,
-.prose-rd td {
+.prose-rd th:not(:where(.not-prose, .not-prose *)),
+.prose-rd td:not(:where(.not-prose, .not-prose *)) {
   border: 1px solid var(--border);
   padding: 0.3rem 0.6rem;
 }
-.prose-rd .katex-display {
+.prose-rd .katex-display:not(:where(.not-prose, .not-prose *)) {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.25rem 0;

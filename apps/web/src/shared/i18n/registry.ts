@@ -21,6 +21,7 @@ import en_dynamics_lab from "./messages/en/dynamics-lab";
 import en_control_lab from "./messages/en/control-lab";
 import en_legged_lab from "./messages/en/legged-lab";
 import en_drone_lab from "./messages/en/drone-lab";
+import en_vector_lab from "./messages/en/vector-lab";
 import pl_common from "./messages/pl/common";
 import pl_nav from "./messages/pl/nav";
 import pl_home from "./messages/pl/home";
@@ -43,8 +44,9 @@ import pl_dynamics_lab from "./messages/pl/dynamics-lab";
 import pl_control_lab from "./messages/pl/control-lab";
 import pl_legged_lab from "./messages/pl/legged-lab";
 import pl_drone_lab from "./messages/pl/drone-lab";
+import pl_vector_lab from "./messages/pl/vector-lab";
 
-export const NAMESPACES = ["common", "nav", "home", "curriculum", "learn", "lesson", "quiz", "task", "project", "assessment", "progress", "interview", "playground", "glossary", "search", "labkit", "frame-lab", "arm-lab", "dynamics-lab", "control-lab", "legged-lab", "drone-lab"] as const;
+export const NAMESPACES = ["common", "nav", "home", "curriculum", "learn", "lesson", "quiz", "task", "project", "assessment", "progress", "interview", "playground", "glossary", "search", "labkit", "frame-lab", "arm-lab", "dynamics-lab", "control-lab", "legged-lab", "drone-lab", "vector-lab"] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 
 export const messages = {
@@ -71,6 +73,7 @@ export const messages = {
     "control-lab": en_control_lab,
     "legged-lab": en_legged_lab,
     "drone-lab": en_drone_lab,
+    "vector-lab": en_vector_lab,
   },
   pl: {
     "common": pl_common,
@@ -95,5 +98,6 @@ export const messages = {
     "control-lab": pl_control_lab,
     "legged-lab": pl_legged_lab,
     "drone-lab": pl_drone_lab,
+    "vector-lab": pl_vector_lab,
   },
 } as const;

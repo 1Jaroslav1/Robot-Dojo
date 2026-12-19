@@ -10,7 +10,7 @@ import { Section } from "@/shared/ui/card";
 import { ComingSoon } from "@/shared/ui/coming-soon";
 import { NotTranslated } from "@/shared/ui/not-translated";
 import { TaskCard } from "@/features/run-task";
-import { LessonHeader, LessonWidget, QuickCheck, AcceptanceChecklist } from "@/widgets/lesson";
+import { LessonHeader, LessonWidget, QuickCheck, AcceptanceChecklist, InlineLab } from "@/widgets/lesson";
 import type { WidgetId } from "@/shared/lab/contract";
 
 /** Lesson page: the C.3 template, in order. */
@@ -26,7 +26,7 @@ export async function LessonView({ locale, subjectId, moduleSlug, topicSlug }: {
 
   const lesson = readLesson(subjectId, moduleSlug, topic.file_slug, locale);
   const parts = lesson ? splitLesson(lesson.source) : { why: null, concept: null, worked: null };
-  const [why, concept, worked] = await Promise.all([parts.why, parts.concept, parts.worked].map((p) => (p ? renderMdx(p) : Promise.resolve(null))));
+  const [why, concept, worked] = await Promise.all([parts.why, parts.concept, parts.worked].map((p) => (p ? renderMdx(p, "mdx", { Lab: InlineLab }) : Promise.resolve(null))));
   const tasks = await Promise.all(topic.tasks.map((k) => prepareTask(mdir, k.statement, k.files, locale)));
   const reading = topic.further_reading.length ? topic.further_reading : subject.subject.references;
   const terms = glossaryForTopic(getContent(locale).glossary, topic.id, locale);
