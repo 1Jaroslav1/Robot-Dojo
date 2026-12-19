@@ -27,6 +27,26 @@ export interface AssessmentRecord {
   passed: boolean;
   lockedUntil: number | null;
 }
+/**
+ * A module test, exam or diagnostic attempt, saved on every answer so a page reload resumes it.
+ * "running": the learner is still answering. "submitted": graded; kept so the report survives a reload
+ * until the learner goes back to the start screen.
+ */
+export interface AttemptDraft {
+  status: "running" | "submitted";
+  seed: number;
+  deadline: number;
+  /** question id -> learner response (shape checked by entities/question `parseResponse` when read) */
+  responses: Record<string, unknown>;
+  /** graded-task id and code-question id -> code */
+  code: Record<string, string>;
+  /** graded-task id -> ticked self-check boxes */
+  rubric: Record<string, boolean[]>;
+  /** submitted only: graded-task id -> points 0..1 */
+  taskPoints: Record<string, number>;
+  /** submitted only: graded-task id -> grader result, shown in the report */
+  taskResults: Record<string, unknown>;
+}
 export interface ReviewItem {
   /** index into spaced_review_days of the interval currently waiting */
   stage: number;
@@ -47,6 +67,10 @@ export interface ProgressData {
   review: Record<string, ReviewItem>;
   /** editor drafts: task / project-file / question id -> code */
   drafts: Record<string, string>;
+  /** lesson quick check: question id -> last response (shape checked by entities/question `parseResponse` when read) */
+  answers: Record<string, unknown>;
+  /** assessment id -> attempt in progress, or the last submitted one */
+  attempts: Record<string, AttemptDraft>;
 }
 
 export const emptyProgress = (): ProgressData => ({
@@ -59,4 +83,6 @@ export const emptyProgress = (): ProgressData => ({
   widgets: {},
   review: {},
   drafts: {},
+  answers: {},
+  attempts: {},
 });

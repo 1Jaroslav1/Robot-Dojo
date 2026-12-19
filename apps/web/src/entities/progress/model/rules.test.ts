@@ -14,7 +14,9 @@ import {
   badgesFor,
   quickCheckComplete,
   moduleProgress,
+  moduleSteps,
   subjectProgress,
+  subjectSteps,
   foundationsPassed,
 } from "./rules";
 import { topic as makeTopic } from "@/test/fixtures";
@@ -87,6 +89,45 @@ describe("topic rules", () => {
   it("module progress counts done topics", () => {
     const p = finishTopic(emptyProgress(), t11);
     expect(moduleProgress(p, m1, rules)).toEqual({ done: 1, total: 2 });
+  });
+
+  it("module steps move with every correct answer and passed required task, before any topic is done", () => {
+    // t11: 2 questions + L1 + L2, t12: no questions + L1 + L2, then project and test = 8 steps
+    let p = emptyProgress();
+    expect(moduleSteps(p, m1, rules)).toEqual({ done: 0, total: 8 });
+    p = correct(p, "rd.m1.t1-1.q1");
+    expect(moduleProgress(p, m1, rules).done).toBe(0);
+    expect(moduleSteps(p, m1, rules)).toEqual({ done: 1, total: 8 });
+    p = wrong(p, "rd.m1.t1-1.q2");
+    p = pass(p, t12.tasks.L3.id);
+    expect(moduleSteps(p, m1, rules).done).toBe(1);
+    p = pass(p, t12.tasks.L1.id);
+    expect(moduleSteps(p, m1, rules).done).toBe(2);
+  });
+
+  it("module steps count the project and the test at the module pass mark", () => {
+    let p = project(emptyProgress(), m1.projectId!);
+    expect(moduleSteps(p, m1, rules).done).toBe(1);
+    p = assess(p, m1.testId!, rules.module_done.module_test_min_score - 0.1);
+    expect(moduleSteps(p, m1, rules).done).toBe(1);
+    p = assess(p, m1.testId!, rules.module_done.module_test_min_score);
+    expect(moduleSteps(p, m1, rules).done).toBe(2);
+  });
+
+  it("a finished module has every step done", () => {
+    let p = finishTopic(finishTopic(emptyProgress(), t11), t12);
+    p = assess(project(p, m1.projectId!), m1.testId!, 1);
+    const st = moduleSteps(p, m1, rules);
+    expect(st.done).toBe(st.total);
+    expect(moduleDone(p, m1, rules)).toBe(true);
+  });
+
+  it("subject steps add up the modules plus the final exam", () => {
+    const empty = subjectSteps(emptyProgress(), s, rules);
+    const perModule = s.modules.reduce((a, m) => a + moduleSteps(emptyProgress(), m, rules).total, 0);
+    expect(empty).toEqual({ done: 0, total: perModule + 1 });
+    const p = assess(correct(emptyProgress(), "rd.m1.t1-1.q1"), s.finalExam.id, rules.subject_done.final_exam_min_score);
+    expect(subjectSteps(p, s, rules).done).toBe(2);
   });
 });
 

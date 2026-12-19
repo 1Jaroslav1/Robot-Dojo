@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Question } from "@/shared/content/types";
-import { gradeResponse, answerText } from "./grade";
+import { gradeResponse, answerText, parseResponse } from "./grade";
 
 const base = { prompt: "p", status: "ready" as const, difficulty: null };
 const quat: Question = { ...base, id: "rd.m1.t1-1.q1", type: "numeric", answer: [0.70710678, 0, 0, 0.70710678], tolerance: 1e-3, answer_labels: ["w", "x", "y", "z"], alternatives: [[-0.70710678, 0, 0, -0.70710678]] };
@@ -58,5 +58,26 @@ describe("mcq / truefalse / slider-target / code", () => {
   it("null answers are never correct", () => {
     const n: Question = { ...base, id: "a.b.q", type: "numeric", answer: null, tolerance: 0, alternatives: [] };
     expect(gradeResponse(n, { type: "numeric", values: ["1"] }).correct).toBe(false);
+  });
+});
+
+describe("parseResponse", () => {
+  const mcq: Question = { ...base, id: "a.b.q", type: "mcq", options: ["a", "b", "c"], answer: [0] };
+  const tf: Question = { ...base, id: "a.b.q", type: "truefalse", answer: true };
+  const st: Question = { ...base, id: "a.b.q", type: "slider-target", widget: "arm-lab", widget_params: {}, target: { output: "m", value: 0, tolerance: 0.01 } };
+  it("reads back a response of the question's type", () => {
+    expect(parseResponse(det, { type: "numeric", values: ["1"] })).toEqual({ type: "numeric", values: ["1"] });
+    expect(parseResponse(mcq, { type: "mcq", selected: [0, 2] })).toEqual({ type: "mcq", selected: [0, 2] });
+    expect(parseResponse(tf, { type: "truefalse", value: null })).toEqual({ type: "truefalse", value: null });
+    expect(parseResponse(st, { type: "slider-target", value: 0.5 })).toEqual({ type: "slider-target", value: 0.5 });
+  });
+  it("rejects missing, malformed or mismatched data", () => {
+    expect(parseResponse(det, undefined)).toBeNull();
+    expect(parseResponse(det, "1")).toBeNull();
+    expect(parseResponse(det, { type: "mcq", selected: [0] })).toBeNull();
+    expect(parseResponse(det, { type: "numeric", values: [1] })).toBeNull();
+    expect(parseResponse(mcq, { type: "mcq", selected: [3] })).toBeNull();
+    expect(parseResponse(tf, { type: "truefalse", value: "yes" })).toBeNull();
+    expect(parseResponse(st, { type: "slider-target", value: Number.NaN })).toBeNull();
   });
 });

@@ -26,9 +26,9 @@ const messages: Translation<typeof en> = {
   diagnosticLabel: "Test diagnostyczny:",
   foundationsLabel: "Test modułu 0:",
   finalExam: "Egzamin końcowy",
-  table: { module: "Moduł", topics: "Ukończone tematy", project: "Projekt", test: "Test (najlepszy)", status: "Status" },
-  moduleTopicsDone: "Ukończone tematy modułu {number}",
-  subjectTopicsDone: "{subject}: ukończone tematy",
+  table: { module: "Moduł", topics: "Postęp", project: "Projekt", test: "Test (najlepszy)", status: "Status" },
+  moduleProgress: "Postęp modułu {number}",
+  subjectProgress: "{subject}: postęp",
   best: "najlepszy {percent}",
   status: {
     done: "ukończony",

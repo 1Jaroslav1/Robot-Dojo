@@ -16,7 +16,13 @@ test("take the Module 1 test: timer, randomised questions, score report, retry l
   const report = page.getByTestId("assessment-report");
   await expect(report).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("assessment-score")).toHaveText(/\d+\s?%/);
+  const score = await page.getByTestId("assessment-score").textContent();
   const verdict = await page.getByTestId("assessment-verdict").textContent();
+  // the report survives a reload until the learner goes back to the start screen
+  await page.reload();
+  await expect(page.getByTestId("assessment-score")).toHaveText(score ?? "");
+  await page.getByRole("button", { name: "Back to start" }).click();
+  await expect(page.getByTestId("assessment-intro")).toBeVisible();
   if (verdict?.startsWith("Not passed")) {
     await page.reload();
     await expect(page.getByTestId("retry-lock")).toBeVisible();
@@ -24,6 +30,27 @@ test("take the Module 1 test: timer, randomised questions, score report, retry l
     await page.goto("/en/progress/");
     await expect(page.getByTestId("review-queue")).toContainText(/scheduled/);
   }
+});
+
+test("a running test survives a reload: same questions, same answers, same deadline", async ({ page }) => {
+  test.setTimeout(120_000);
+  // the Module 1 test draws its questions at random, so the same list after a reload proves the draw was restored
+  await page.goto(L("en", `/learn/${SUBJECT}/m1-kinematics/test/`));
+  await page.getByTestId("assessment-start").click();
+  const running = page.getByTestId("assessment-running");
+  await expect(running).toBeVisible();
+  const seed = await running.getByText(/seed/i).first().textContent();
+  const ids = await page.getByTestId("question").evaluateAll((els) => els.map((e) => e.getAttribute("data-qid")));
+  const tf = page.locator('[data-testid="question"][data-type="truefalse"]').first();
+  const tfId = await tf.getAttribute("data-qid");
+  await tf.getByLabel("False").check();
+
+  await page.reload();
+  await expect(running).toBeVisible();
+  await expect(running.getByText(/seed/i).first()).toHaveText(seed ?? "");
+  expect(await page.getByTestId("question").evaluateAll((els) => els.map((e) => e.getAttribute("data-qid")))).toEqual(ids);
+  await expect(page.locator(`[data-qid="${tfId}"]`).getByLabel("False")).toBeChecked();
+  await expect(page.getByTestId("assessment-timer")).toHaveText(/\d\d:\d\d/);
 });
 
 test("diagnostic: below 70 % shows refresher links", async ({ page }) => {

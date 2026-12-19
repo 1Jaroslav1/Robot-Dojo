@@ -13,6 +13,7 @@ const messages = {
     lesson: "Not yet translated: this lesson text is only available in English for now.",
     statement: "This statement is not translated yet; it is shown in English.",
   },
+  progressSummary: "{percent} · topics done {done}/{total}",
   theme: { toDark: "Switch to dark theme", toLight: "Switch to light theme", toggle: "Toggle theme" },
 } as const;
 export default messages;

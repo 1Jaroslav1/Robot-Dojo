@@ -16,6 +16,7 @@ const messages: Translation<typeof en> = {
     lesson: "Jeszcze nieprzetłumaczone: tekst tej lekcji jest na razie dostępny tylko po angielsku.",
     statement: "Ta treść nie jest jeszcze przetłumaczona; wyświetlamy wersję angielską.",
   },
+  progressSummary: "{percent} · ukończone tematy {done}/{total}",
   theme: { toDark: "Włącz motyw ciemny", toLight: "Włącz motyw jasny", toggle: "Przełącz motyw" },
 };
 export default messages;

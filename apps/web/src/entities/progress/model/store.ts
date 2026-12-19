@@ -2,7 +2,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { useShallow } from "zustand/react/shallow";
-import { emptyProgress, PROGRESS_VERSION, type ProgressData } from "./types";
+import { emptyProgress, PROGRESS_VERSION, type AttemptDraft, type ProgressData } from "./types";
 import { answerReview, scheduleMiss, DAY_MS } from "./review";
 
 export const PROGRESS_STORAGE_KEY = "robot-dojo-progress";
@@ -22,6 +22,12 @@ export interface ProgressActions {
   ) => void;
   markWidget: (topicId: string, now?: number) => void;
   saveDraft: (key: string, code: string) => void;
+  /** remember the last lesson response to a question, so a reload shows it again */
+  saveAnswer: (qid: string, response: unknown) => void;
+  /** start, replace or update an assessment attempt */
+  saveAttempt: (id: string, attempt: AttemptDraft) => void;
+  updateAttempt: (id: string, patch: Partial<AttemptDraft>) => void;
+  clearAttempt: (id: string) => void;
   reset: () => void;
 }
 
@@ -46,6 +52,23 @@ export const reducers = {
         [taskId]: { passed: Boolean(prev?.passed) || passed, failedSubmits: (prev?.failedSubmits ?? 0) + (passed ? 0 : 1), at: now },
       },
     };
+  },
+  saveAnswer(s: ProgressData, qid: string, response: unknown): Partial<ProgressData> {
+    return { answers: { ...s.answers, [qid]: response } };
+  },
+  saveAttempt(s: ProgressData, id: string, attempt: AttemptDraft): Partial<ProgressData> {
+    return { attempts: { ...s.attempts, [id]: attempt } };
+  },
+  clearAttempt(s: ProgressData, id: string): Partial<ProgressData> {
+    if (!s.attempts[id]) return {};
+    const attempts = { ...s.attempts };
+    delete attempts[id];
+    return { attempts };
+  },
+  /** Patch an attempt; a missing attempt stays missing (the learner left the test). */
+  updateAttempt(s: ProgressData, id: string, patch: Partial<AttemptDraft>): Partial<ProgressData> {
+    const prev = s.attempts[id];
+    return prev ? { attempts: { ...s.attempts, [id]: { ...prev, ...patch } } } : {};
   },
   recordAssessment(s: ProgressData, id: string, score: number, threshold: number, retryHours: number, graded: Record<string, boolean>, now: number): Partial<ProgressData> {
     const prev = s.assessments[id];
@@ -82,6 +105,10 @@ export const useProgress = create<ProgressStore>()(
         set((s) => reducers.recordAssessment(s, id, score, threshold, retryHours, graded, now)),
       markWidget: (topicId, now = Date.now()) => set((s) => (s.widgets[topicId] ? s : { widgets: { ...s.widgets, [topicId]: now } })),
       saveDraft: (key, code) => set((s) => ({ drafts: { ...s.drafts, [key]: code } })),
+      saveAnswer: (qid, response) => set((s) => reducers.saveAnswer(s, qid, response)),
+      saveAttempt: (id, attempt) => set((s) => reducers.saveAttempt(s, id, attempt)),
+      updateAttempt: (id, patch) => set((s) => reducers.updateAttempt(s, id, patch)),
+      clearAttempt: (id) => set((s) => reducers.clearAttempt(s, id)),
       reset: () => set(emptyProgress()),
     }),
     {
@@ -89,11 +116,7 @@ export const useProgress = create<ProgressStore>()(
       version: PROGRESS_VERSION,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      partialize: (s) => {
-        const { answerQuestion, recordTaskSubmit, recordProject, recordAssessment, markWidget, saveDraft, reset, ...data } = s;
-        void answerQuestion; void recordTaskSubmit; void recordProject; void recordAssessment; void markWidget; void saveDraft; void reset;
-        return data;
-      },
+      partialize: pickData,
       // future versions: transform older shapes here; unknown/newer data falls back to empty fields
       migrate: (persisted) => ({ ...emptyProgress(), ...(persisted as Partial<ProgressData>), version: PROGRESS_VERSION }),
       merge: (persisted, current) => ({ ...current, ...emptyProgress(), ...(persisted as Partial<ProgressData>) }),
@@ -113,6 +136,8 @@ function pickData(s: ProgressStore): ProgressData {
     widgets: s.widgets,
     review: s.review,
     drafts: s.drafts,
+    answers: s.answers,
+    attempts: s.attempts,
   };
 }
 

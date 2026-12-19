@@ -9,15 +9,17 @@ export {
   foundationsPassed,
   moduleDone,
   moduleProgress,
+  moduleSteps,
   moduleZero,
   refSatisfied,
   standardModules,
   subjectProgress,
+  subjectSteps,
   topicDone,
   topicMastered,
 } from "./model/rules";
 export type { Badge } from "./model/rules";
 export { scheduleMiss, answerReview, dueReviews, DAY_MS } from "./model/review";
 export { emptyProgress, PROGRESS_VERSION } from "./model/types";
-export type { ProgressData, ReviewItem, AssessmentRecord } from "./model/types";
+export type { ProgressData, ReviewItem, AssessmentRecord, AttemptDraft } from "./model/types";
 export { useHydrated, ProgressHydrator } from "./model/hydration";

@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { QuestionRef } from "@/shared/content/types";
 import { useCourse } from "@/entities/course";
-import { useProgress, useHydrated, beltsFor, badgesFor, moduleProgress, moduleDone, standardModules, dueReviews, diagnosticPassed, moduleZero, foundationsPassed, DAY_MS, useProgressData } from "@/entities/progress";
+import { useProgress, useHydrated, beltsFor, badgesFor, moduleProgress, moduleSteps, moduleDone, standardModules, dueReviews, diagnosticPassed, moduleZero, foundationsPassed, DAY_MS, useProgressData } from "@/entities/progress";
 import { QuestionCard } from "@/features/answer-quick-check";
 import { LabHost } from "@/widgets/lab-host";
 import type { WidgetId } from "@/shared/lab/contract";
@@ -34,6 +34,7 @@ export function ProgressDashboard({ questions }: { questions: QuestionRef[] }) {
   const answerQuestion = useProgress((s) => s.answerQuestion);
   const resetProgress = useProgress((s) => s.reset);
   const t = useT("progress");
+  const tc = useT("common");
   const locale = useLocale();
   const routes = useRoutes();
   const pct = (x: number) => formatPercent(x, locale);
@@ -140,6 +141,7 @@ export function ProgressDashboard({ questions }: { questions: QuestionRef[] }) {
                 <tbody>
                   {standardModules(s).map((m) => {
                     const mp = moduleProgress(p, m, idx.passRules);
+                    const steps = moduleSteps(p, m, idx.passRules);
                     const test = m.testId ? p.assessments[m.testId] : undefined;
                     return (
                       <tr key={m.id} className="border-t border-border" data-module={m.id}>
@@ -148,8 +150,13 @@ export function ProgressDashboard({ questions }: { questions: QuestionRef[] }) {
                             M{m.number} {m.title}
                           </Link>
                         </td>
-                        <td className="w-40 py-2 pr-2">
-                          <ProgressBar value={mp.done} max={mp.total} label={t("moduleTopicsDone", { number: m.number })} />
+                        <td className="w-60 py-2 pr-2">
+                          <ProgressBar
+                            value={steps.done}
+                            max={steps.total}
+                            text={tc("progressSummary", { percent: pct(steps.total ? steps.done / steps.total : 0), done: mp.done, total: mp.total })}
+                            label={t("moduleProgress", { number: m.number })}
+                          />
                         </td>
                         <td className="py-2 pr-2">{m.projectId && p.projects[m.projectId]?.passed ? t("status.passed") : "—"}</td>
                         <td className="py-2 pr-2 tabular-nums">{test ? pct(test.best) : "—"}</td>

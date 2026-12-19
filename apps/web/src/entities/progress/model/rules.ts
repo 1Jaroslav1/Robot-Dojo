@@ -117,6 +117,58 @@ export function moduleProgress(p: ProgressData, m: ModuleIndex, rules: PassRules
   return { done: m.topics.filter((t) => topicDone(p, t, rules)).length, total: m.topics.length };
 }
 
+/** Steps of one topic toward "done": each quick-check question and each task the done rule requires. */
+function topicSteps(p: ProgressData, t: TopicIndex, rules: PassRules): { done: number; total: number } {
+  const questions = rules.topic_done.quick_check_all_correct ? t.questionIds : [];
+  const tasks = (rules.topic_done.tasks_required as TaskCode[]).flatMap((c) => (t.tasks[c] ? [t.tasks[c].id] : []));
+  return {
+    done: questions.filter((q) => questionCorrect(p, q)).length + tasks.filter((id) => taskPassed(p, id)).length,
+    total: questions.length + tasks.length,
+  };
+}
+
+/** The module test counts as done at the pass mark of module_done (standard) or when it was passed (Module 0). */
+function moduleTestDone(p: ProgressData, m: ModuleIndex, rules: PassRules): boolean {
+  if (!m.testId) return false;
+  return m.kind === "standard" ? assessmentBest(p, m.testId) >= rules.module_done.module_test_min_score : Boolean(p.assessments[m.testId]?.passed);
+}
+
+/**
+ * Fine-grained module progress: correct quick-check answers and passed required tasks of every topic,
+ * plus the module project and test. Moves with every answer, unlike `moduleProgress` (whole topics).
+ */
+export function moduleSteps(p: ProgressData, m: ModuleIndex, rules: PassRules): { done: number; total: number } {
+  let done = 0;
+  let total = 0;
+  for (const t of m.topics) {
+    const s = topicSteps(p, t, rules);
+    done += s.done;
+    total += s.total;
+  }
+  if (m.projectId) {
+    total += 1;
+    if (p.projects[m.projectId]?.passed) done += 1;
+  }
+  if (m.testId) {
+    total += 1;
+    if (moduleTestDone(p, m, rules)) done += 1;
+  }
+  return { done, total };
+}
+
+/** Fine-grained subject progress: the steps of every module plus the final exam. */
+export function subjectSteps(p: ProgressData, s: SubjectIndex, rules: PassRules): { done: number; total: number } {
+  let done = 0;
+  let total = 1;
+  for (const m of s.modules) {
+    const x = moduleSteps(p, m, rules);
+    done += x.done;
+    total += x.total;
+  }
+  if (assessmentBest(p, s.finalExam.id) >= rules.subject_done.final_exam_min_score) done += 1;
+  return { done, total };
+}
+
 export function subjectProgress(p: ProgressData, s: SubjectIndex, rules: PassRules): { done: number; total: number } {
   const ts = allTopics(s);
   return { done: ts.filter((t) => topicDone(p, t, rules)).length, total: ts.length };

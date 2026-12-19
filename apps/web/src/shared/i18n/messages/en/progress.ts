@@ -23,9 +23,9 @@ const messages = {
   diagnosticLabel: "Diagnostic:",
   foundationsLabel: "Module 0 test:",
   finalExam: "Final exam",
-  table: { module: "Module", topics: "Topics done", project: "Project", test: "Test (best)", status: "Status" },
-  moduleTopicsDone: "Module {number} topics done",
-  subjectTopicsDone: "{subject} topics done",
+  table: { module: "Module", topics: "Progress", project: "Project", test: "Test (best)", status: "Status" },
+  moduleProgress: "Module {number} progress",
+  subjectProgress: "{subject} progress",
   best: "best {percent}",
   status: {
     done: "done",

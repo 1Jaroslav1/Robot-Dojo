@@ -67,6 +67,33 @@ export function gradeResponse(q: Question, r: Response): GradeOutcome {
   return { correct: false };
 }
 
+const isNumberOrNull = (x: unknown): x is number | null => x === null || (typeof x === "number" && Number.isFinite(x));
+
+/**
+ * Read a saved response back from storage. Returns null when the stored value does not fit the question
+ * (old data, or the question changed type), so the card starts empty instead of breaking.
+ */
+export function parseResponse(q: Question, raw: unknown): Response | null {
+  if (typeof raw !== "object" || raw === null || !("type" in raw) || raw.type !== q.type) return null;
+  const r = raw as Record<string, unknown>;
+  switch (q.type) {
+    case "numeric":
+      return Array.isArray(r.values) && r.values.every((v) => typeof v === "string") ? { type: "numeric", values: r.values as string[] } : null;
+    case "mcq":
+      return Array.isArray(r.selected) && r.selected.every((v) => Number.isInteger(v) && v >= 0 && v < q.options.length)
+        ? { type: "mcq", selected: r.selected as number[] }
+        : null;
+    case "truefalse":
+      return r.value === null || typeof r.value === "boolean" ? { type: "truefalse", value: r.value } : null;
+    case "slider-target":
+      return isNumberOrNull(r.value) ? { type: "slider-target", value: r.value } : null;
+    case "code":
+      return typeof r.passed === "boolean" ? { type: "code", passed: r.passed } : null;
+    default:
+      return null;
+  }
+}
+
 /** Words used in answer texts; the UI passes translated ones (useAnswerLabels). */
 export interface AnswerLabels {
   true: string;

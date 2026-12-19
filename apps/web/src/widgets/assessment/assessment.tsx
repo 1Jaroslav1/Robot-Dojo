@@ -1,11 +1,11 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useGrader } from "@robot-dojo/rd-grader";
+import { useGrader, type GradeResult } from "@robot-dojo/rd-grader";
 import type { QuestionRef } from "@/shared/content/types";
 import { useCourse } from "@/entities/course";
-import { useProgress, useHydrated, lockRemaining } from "@/entities/progress";
-import { answerText, useAnswerLabels, type GradeOutcome } from "@/entities/question";
+import { useProgress, useHydrated, lockRemaining, type AttemptDraft } from "@/entities/progress";
+import { answerText, gradeResponse, parseResponse, useAnswerLabels, type GradeOutcome, type Response } from "@/entities/question";
 import { QuestionCard } from "@/features/answer-quick-check";
 import { drawQuestions, totalScore, scoreByTopic, scoreByCriterion, scoreAreas, type DrawSpec, type ScoredItem, type CriterionSource } from "@/features/take-test";
 import { GraderStatusLine, TestResults, testNames } from "@/features/run-task";
@@ -70,13 +70,40 @@ type Phase = "intro" | "running" | "grading" | "report";
 const taskGradable = (t: AssessmentTask) =>
   t.grading === "self-rubric" || t.grading === "manual" ? true : Boolean(t.files.starter !== null && t.files.hidden);
 
+/** The questions of an attempt: the seeded draw, or the whole pool in order (diagnostic). Empty before a start. */
+function drawFor(pool: QuestionRef[], draw: DrawSpec | null, seed: number) {
+  if (!seed) return [];
+  const items = pool.map((r) => ({ ...r, id: r.question.id, moduleId: r.moduleId, topicId: r.topicId }));
+  return draw ? drawQuestions(items, draw, seed) : items;
+}
+
+/** A grader result read back from storage; null when it does not look like one. */
+function asGradeResult(x: unknown): GradeResult | null {
+  return typeof x === "object" && x !== null && "results" in x && Array.isArray(x.results) && "ok" in x && typeof x.ok === "boolean" ? (x as GradeResult) : null;
+}
+
+/**
+ * Module test, final exam or diagnostic. Every answer is saved to the progress store, so a reload resumes a
+ * running attempt (the timer submits it at once if its time ran out meanwhile) and shows a submitted one's
+ * report until the learner goes back to the start screen.
+ */
 export function Assessment(props: AssessmentProps) {
-  const { kind, id, durationMinutes, passThreshold, retryAfterHours } = props;
+  const hydrated = useHydrated();
+  const saved = useProgress((s) => s.attempts[props.id]);
+  // remount once progress is read from localStorage, so the saved attempt seeds the initial state
+  return <AssessmentRun key={hydrated ? "saved" : "initial"} {...props} saved={hydrated ? (saved ?? null) : null} />;
+}
+
+function AssessmentRun(props: AssessmentProps & { saved: AttemptDraft | null }) {
+  const { kind, id, durationMinutes, passThreshold, retryAfterHours, pool: answerable, draw, saved } = props;
   const course = useCourse();
   const hydrated = useHydrated();
   const record = useProgress((s) => s.assessments[id]);
   const recordAssessment = useProgress((s) => s.recordAssessment);
   const answerQuestion = useProgress((s) => s.answerQuestion);
+  const saveAttempt = useProgress((s) => s.saveAttempt);
+  const updateAttempt = useProgress((s) => s.updateAttempt);
+  const clearAttempt = useProgress((s) => s.clearAttempt);
   const grader = useGrader();
   const t = useT("assessment");
   const answerLabels = useAnswerLabels();
@@ -84,24 +111,55 @@ export function Assessment(props: AssessmentProps) {
   const pct = (x: number) => formatPercent(x, locale);
   const manualCheck = t("manualCheck");
 
-  const [phase, setPhase] = useState<Phase>("intro");
-  const [seed, setSeed] = useState(0);
-  const [deadline, setDeadline] = useState(0);
-  const [now, setNow] = useState(() => Date.now());
-  const outcomes = useRef<Record<string, GradeOutcome>>({});
-  const [code, setCode] = useState<Record<string, string>>({});
-  const [rubric, setRubric] = useState<Record<string, boolean[]>>({});
-  const [taskResults, setTaskResults] = useState<Record<string, Awaited<ReturnType<typeof grader.run>>>>({});
-  const [items, setItems] = useState<ScoredItem[]>([]);
-  const [final, setFinal] = useState<Record<string, GradeOutcome>>({});
-
-  const answerable = useMemo(() => props.pool, [props.pool]);
-  const questions = useMemo(() => {
-    if (!seed) return [];
-    const pool = answerable.map((r) => ({ ...r, id: r.question.id, moduleId: r.moduleId, topicId: r.topicId }));
-    return props.draw ? drawQuestions(pool, props.draw, seed) : pool;
-  }, [answerable, props.draw, seed]);
   const gradableTasks = props.tasks.filter(taskGradable);
+
+  /** Report rows: one per drawn question (1 point if correct), then one per graded task. */
+  const scoreItems = (qs: ReturnType<typeof drawFor>, outs: Record<string, GradeOutcome>, taskPoints: Record<string, number>): ScoredItem[] => [
+    ...qs.map((q, i): ScoredItem => ({
+      id: q.question.id,
+      kind: "question",
+      points: outs[q.question.id]?.correct ? 1 : 0,
+      topicId: q.topicId,
+      label: t("questionLabel", { n: i + 1 }),
+    })),
+    ...gradableTasks.map((task): ScoredItem => ({ id: task.id, kind: "task", points: taskPoints[task.id] ?? 0, topicId: null, label: t("taskLabel", { label: task.label }) })),
+  ];
+
+  /** The saved attempt, read once: responses re-graded, grader results checked. */
+  const [restored] = useState(() => {
+    if (!saved) return null;
+    const qs = drawFor(answerable, draw, saved.seed);
+    const responses: Record<string, Response> = {};
+    const outcomes: Record<string, GradeOutcome> = {};
+    for (const q of qs) {
+      const r = parseResponse(q.question, saved.responses[q.question.id]);
+      if (!r) continue;
+      responses[q.question.id] = r;
+      outcomes[q.question.id] = gradeResponse(q.question, r);
+    }
+    const taskResults: Record<string, GradeResult> = {};
+    for (const [tid, raw] of Object.entries(saved.taskResults)) {
+      const r = asGradeResult(raw);
+      if (r) taskResults[tid] = r;
+    }
+    const submitted = saved.status === "submitted";
+    return { phase: submitted ? "report" : "running", responses, outcomes, taskResults, items: submitted ? scoreItems(qs, outcomes, saved.taskPoints) : [] } as const;
+  });
+
+  const [phase, setPhase] = useState<Phase>(restored?.phase ?? "intro");
+  const [seed, setSeed] = useState(saved?.seed ?? 0);
+  const [deadline, setDeadline] = useState(saved?.deadline ?? 0);
+  const [now, setNow] = useState(() => Date.now());
+  const outcomes = useRef<Record<string, GradeOutcome>>(restored?.outcomes ?? {});
+  const responses = useRef<Record<string, Response>>(restored?.responses ?? {});
+  /** responses the question cards start from (a resumed attempt); empty for a fresh start */
+  const [initialResponses, setInitialResponses] = useState<Record<string, Response>>(restored?.responses ?? {});
+  const [code, setCode] = useState<Record<string, string>>(saved?.code ?? {});
+  const [rubric, setRubric] = useState<Record<string, boolean[]>>(saved?.rubric ?? {});
+  const [taskResults, setTaskResults] = useState<Record<string, GradeResult>>(restored?.taskResults ?? {});
+  const [items, setItems] = useState<ScoredItem[]>(restored?.items ?? []);
+  const [final, setFinal] = useState<Record<string, GradeOutcome>>(restored?.outcomes ?? {});
+  const questions = useMemo(() => drawFor(answerable, draw, seed), [answerable, draw, seed]);
 
   const submitRef = useRef<() => Promise<void>>(async () => undefined);
   useEffect(() => {
@@ -118,28 +176,44 @@ export function Assessment(props: AssessmentProps) {
 
   const start = () => {
     const s = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0 || 1;
+    const startCode = Object.fromEntries(props.tasks.map((t) => [t.id, t.files.starter ?? ""]));
+    const startRubric = Object.fromEntries(props.tasks.map((t) => [t.id, (t.grading === "manual" ? [manualCheck] : t.rubric).map(() => false)]));
+    const end = Date.now() + durationMinutes * 60_000;
     outcomes.current = {};
+    responses.current = {};
+    setInitialResponses({});
     setSeed(s);
-    setCode(Object.fromEntries(props.tasks.map((t) => [t.id, t.files.starter ?? ""])));
-    setRubric(Object.fromEntries(props.tasks.map((t) => [t.id, (t.grading === "manual" ? [manualCheck] : t.rubric).map(() => false)])));
+    setCode(startCode);
+    setRubric(startRubric);
     setTaskResults({});
-    setDeadline(Date.now() + durationMinutes * 60_000);
+    setDeadline(end);
     setNow(Date.now());
     setPhase("running");
+    saveAttempt(id, { status: "running", seed: s, deadline: end, responses: {}, code: startCode, rubric: startRubric, taskPoints: {}, taskResults: {} } satisfies AttemptDraft);
+  };
+
+  const changeCode = (key: string, value: string) => {
+    const next = { ...code, [key]: value };
+    setCode(next);
+    updateAttempt(id, { code: next });
+  };
+
+  const toggleRubric = (taskId: string, i: number) => {
+    const next = { ...rubric, [taskId]: (rubric[taskId] ?? []).map((x, j) => (j === i ? !x : x)) };
+    setRubric(next);
+    updateAttempt(id, { rubric: next });
+  };
+
+  const backToStart = () => {
+    clearAttempt(id);
+    setPhase("intro");
   };
 
   const submit = useCallback(async () => {
     if (phase !== "running") return;
     setPhase("grading");
-    const scored: ScoredItem[] = questions.map((q, i) => ({
-      id: q.question.id,
-      kind: "question",
-      points: outcomes.current[q.question.id]?.correct ? 1 : 0,
-      topicId: q.topicId,
-      label: t("questionLabel", { n: i + 1 }),
-    }));
-    const tr = t;
     const results: typeof taskResults = {};
+    const taskPoints: Record<string, number> = {};
     const gradedOk: Record<string, boolean> = {};
     for (const t of gradableTasks) {
       let pts = 0;
@@ -153,8 +227,10 @@ export function Assessment(props: AssessmentProps) {
         pts = res.load_error || !n ? 0 : res.results.filter((r) => r.status === "pass").length / n;
       }
       gradedOk[t.id] = pts >= 1;
-      scored.push({ id: t.id, kind: "task", points: pts, topicId: null, label: tr("taskLabel", { label: t.label }) });
+      taskPoints[t.id] = pts;
     }
+    const scored = scoreItems(questions, outcomes.current, taskPoints);
+    updateAttempt(id, { status: "submitted", taskPoints, taskResults: results });
     setTaskResults(results);
     setItems(scored);
     setFinal({ ...outcomes.current });
@@ -162,7 +238,8 @@ export function Assessment(props: AssessmentProps) {
     recordAssessment(id, score, passThreshold, retryAfterHours, gradedOk);
     for (const q of questions) answerQuestion(q.question.id, Boolean(outcomes.current[q.question.id]?.correct), "test", course.reviewDays);
     setPhase("report");
-  }, [phase, questions, gradableTasks, rubric, code, grader, recordAssessment, id, passThreshold, retryAfterHours, answerQuestion, course.reviewDays, t]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- scoreItems is rebuilt each render from gradableTasks and t, both listed
+  }, [phase, questions, gradableTasks, rubric, code, grader, recordAssessment, updateAttempt, id, passThreshold, retryAfterHours, answerQuestion, course.reviewDays, t]);
 
   useEffect(() => {
     submitRef.current = submit;
@@ -238,8 +315,13 @@ export function Assessment(props: AssessmentProps) {
                   index={i}
                   mode="exam"
                   renderWidget={renderWidget}
-                  onChange={(o) => {
+                  initialResponse={initialResponses[q.question.id]}
+                  initialCode={code[q.question.id]}
+                  onCodeChange={(v) => changeCode(q.question.id, v)}
+                  onChange={(o, r) => {
                     outcomes.current[q.question.id] = o;
+                    responses.current = { ...responses.current, [q.question.id]: r };
+                    updateAttempt(id, { responses: responses.current });
                   }}
                 />
               </Card>
@@ -274,14 +356,14 @@ export function Assessment(props: AssessmentProps) {
                           type="checkbox"
                           className="mt-1"
                           checked={v}
-                          onChange={() => setRubric((r) => ({ ...r, [task.id]: r[task.id].map((x, j) => (j === i ? !x : x)) }))}
+                          onChange={() => toggleRubric(task.id, i)}
                         />
                         {task.grading === "manual" ? manualCheck : task.rubric[i]}
                       </label>
                     ))}
                   </fieldset>
                 ) : (
-                  <CodeEditor label={t("editorFor", { label: task.label })} value={code[task.id] ?? ""} onChange={(v) => setCode((c) => ({ ...c, [task.id]: v }))} />
+                  <CodeEditor label={t("editorFor", { label: task.label })} value={code[task.id] ?? ""} onChange={(v) => changeCode(task.id, v)} />
                 )}
               </Card>
             ))}
@@ -451,7 +533,7 @@ export function Assessment(props: AssessmentProps) {
           );
         })}
       </Card>
-      <Button variant="secondary" onClick={() => setPhase("intro")}>
+      <Button variant="secondary" onClick={backToStart}>
         {t("report.backToStart")}
       </Button>
     </div>

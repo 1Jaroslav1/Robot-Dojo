@@ -54,9 +54,29 @@ test("answer a quick check (retry, then correct, explanation shown)", async ({ p
     await numeric.getByRole("button", { name: /check/i }).click();
     await expect(numeric.getByRole("status")).toHaveText("Correct");
   }
-  // the answer is persisted: reload shows "done"
+  // the answer is persisted: reload shows "done", the chosen answer and its feedback
   await page.reload();
-  await expect(page.getByTestId("quick-check").locator('[data-type="truefalse"]').first().getByText("done")).toBeVisible();
+  const tfAfter = page.getByTestId("quick-check").locator('[data-type="truefalse"]').first();
+  await expect(tfAfter.getByText("done")).toBeVisible();
+  await expect(tfAfter.getByLabel("False")).toBeChecked();
+  await expect(tfAfter.getByRole("status")).toHaveText("Correct");
+  if (await numeric.count()) await expect(page.locator('[data-qid="rd.m1.t1-1.q1"] input').first()).toHaveValue("sqrt(2)/2");
+  // module progress moves with the first correct answers, before any topic is done
+  const bar = page.getByTestId("lesson-header").getByRole("progressbar");
+  await expect(bar).not.toHaveAttribute("aria-valuenow", "0");
+});
+
+test("task code survives a reload", async ({ page }) => {
+  const task = firstAuthoredTask();
+  await page.goto(task!.url);
+  const card = page.locator(`[data-task-id="${task!.taskId}"]`);
+  const editor = card.locator(".cm-content");
+  await editor.click();
+  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.type("\n# my saved draft");
+  await expect(editor).toContainText("# my saved draft");
+  await page.reload();
+  await expect(page.locator(`[data-task-id="${task!.taskId}"] .cm-content`)).toContainText("# my saved draft");
 });
 
 test("submit a task (Pyodide)", async ({ page }) => {

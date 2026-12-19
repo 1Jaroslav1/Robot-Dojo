@@ -2,7 +2,7 @@
 import { useId, useState, type ReactNode } from "react";
 import type { Question } from "@/shared/content/types";
 import { isAnswerable } from "@/shared/content/types";
-import { gradeResponse, answerText, useAnswerLabels, type GradeOutcome } from "@/entities/question";
+import { gradeResponse, answerText, useAnswerLabels, type GradeOutcome, type Response } from "@/entities/question";
 import { useLocale, useT } from "@/shared/i18n";
 import { formatNumber } from "@/shared/lib/format";
 import { Button } from "@/shared/ui/button";
@@ -17,29 +17,49 @@ export type RenderWidget = (widget: string, params: Record<string, unknown>, onO
 export interface QuestionCardProps {
   question: Question;
   index?: number;
-  /** called after each graded attempt */
-  onAnswered?: (correct: boolean) => void;
+  /** called after each graded attempt, with the response that was graded */
+  onAnswered?: (correct: boolean, response: Response) => void;
   /** previously answered correctly (lesson state) */
   alreadyCorrect?: boolean;
   /** slider-target questions need a lab; supplied by the widget layer */
   renderWidget?: RenderWidget;
   /** "practice": allow retries and show explanation (default). "exam": one answer, no feedback until the end. */
   mode?: "practice" | "exam";
-  /** exam mode: report the current outcome without revealing it */
-  onChange?: (outcome: GradeOutcome) => void;
+  /** exam mode: report the current outcome without revealing it, with the response it grades */
+  onChange?: (outcome: GradeOutcome, response: Response) => void;
+  /** a saved response to show again after a reload. Practice mode also shows its feedback. */
+  initialResponse?: Response | null;
+  /** code questions: saved code to show instead of the starter */
+  initialCode?: string;
+  /** code questions: called on every edit, to save a draft */
+  onCodeChange?: (code: string) => void;
 }
 
-export function QuestionCard({ question: q, index, onAnswered, alreadyCorrect, renderWidget, mode = "practice", onChange }: QuestionCardProps) {
+export function QuestionCard({
+  question: q,
+  index,
+  onAnswered,
+  alreadyCorrect,
+  renderWidget,
+  mode = "practice",
+  onChange,
+  initialResponse,
+  initialCode,
+  onCodeChange,
+}: QuestionCardProps) {
   const id = useId();
+  const saved = initialResponse ?? null;
   const [values, setValues] = useState<string[]>(() => {
     if (q.type !== "numeric") return [];
-    return Array.from({ length: Array.isArray(q.answer) ? q.answer.length : (q.answer_labels?.length ?? 1) }, () => "");
+    const n = Array.isArray(q.answer) ? q.answer.length : (q.answer_labels?.length ?? 1);
+    if (saved?.type === "numeric" && saved.values.length === n) return saved.values;
+    return Array.from({ length: n }, () => "");
   });
-  const [selected, setSelected] = useState<number[]>([]);
-  const [tf, setTf] = useState<boolean | null>(null);
-  const [sliderValue, setSliderValue] = useState<number | null>(null);
-  const [code, setCode] = useState(q.type === "code" ? q.starter : "");
-  const [outcome, setOutcome] = useState<GradeOutcome | null>(null);
+  const [selected, setSelected] = useState<number[]>(saved?.type === "mcq" ? saved.selected : []);
+  const [tf, setTf] = useState<boolean | null>(saved?.type === "truefalse" ? saved.value : null);
+  const [sliderValue, setSliderValue] = useState<number | null>(saved?.type === "slider-target" ? saved.value : null);
+  const [code, setCode] = useState(q.type === "code" ? (initialCode ?? q.starter) : "");
+  const [outcome, setOutcome] = useState<GradeOutcome | null>(() => (saved && isAnswerable(q) ? gradeResponse(q, saved) : null));
   const [codeMsg, setCodeMsg] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   const grader = useGrader();
@@ -64,10 +84,11 @@ export function QuestionCard({ question: q, index, onAnswered, alreadyCorrect, r
     );
   }
 
-  const report = (o: GradeOutcome) => {
+  const report = (resp: Response) => {
+    const o = gradeResponse(q, resp);
     setOutcome(o);
-    if (exam) onChange?.(o);
-    else onAnswered?.(o.correct);
+    if (exam) onChange?.(o, resp);
+    else onAnswered?.(o.correct, resp);
   };
 
   const check = async () => {
@@ -76,18 +97,18 @@ export function QuestionCard({ question: q, index, onAnswered, alreadyCorrect, r
       const r = await grader.run([code], [q.tests]);
       const failed = r.results.filter((x) => x.status !== "pass");
       setCodeMsg(r.infraError ?? r.load_error ?? (failed.length ? failed.map((f) => `${f.name}: ${f.message}`).join("\n") : t("allTestsPassed")));
-      report(gradeResponse(q, { type: "code", passed: r.ok }));
+      report({ type: "code", passed: r.ok });
       return;
     }
-    const resp =
+    const resp: Response =
       q.type === "numeric"
-        ? ({ type: "numeric", values } as const)
+        ? { type: "numeric", values }
         : q.type === "mcq"
-          ? ({ type: "mcq", selected } as const)
+          ? { type: "mcq", selected }
           : q.type === "truefalse"
-            ? ({ type: "truefalse", value: tf } as const)
-            : ({ type: "slider-target", value: sliderValue } as const);
-    report(gradeResponse(q, resp));
+            ? { type: "truefalse", value: tf }
+            : { type: "slider-target", value: sliderValue };
+    report(resp);
   };
 
   const showFeedback = !exam && outcome;
@@ -115,7 +136,7 @@ export function QuestionCard({ question: q, index, onAnswered, alreadyCorrect, r
                   const next = values.slice();
                   next[i] = e.target.value;
                   setValues(next);
-                  if (exam) report(gradeResponse(q, { type: "numeric", values: next }));
+                  if (exam) report({ type: "numeric", values: next });
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !exam) void check();
@@ -140,7 +161,7 @@ export function QuestionCard({ question: q, index, onAnswered, alreadyCorrect, r
                   onChange={() => {
                     const next = multi ? (checked ? selected.filter((x) => x !== i) : [...selected, i]) : [i];
                     setSelected(next);
-                    if (exam) report(gradeResponse(q, { type: "mcq", selected: next }));
+                    if (exam) report({ type: "mcq", selected: next });
                   }}
                 />
                 {opt}
@@ -160,7 +181,7 @@ export function QuestionCard({ question: q, index, onAnswered, alreadyCorrect, r
                 checked={tf === b}
                 onChange={() => {
                   setTf(b);
-                  if (exam) report(gradeResponse(q, { type: "truefalse", value: b }));
+                  if (exam) report({ type: "truefalse", value: b });
                 }}
               />
               {b ? t("true") : t("false")}
@@ -175,7 +196,7 @@ export function QuestionCard({ question: q, index, onAnswered, alreadyCorrect, r
             renderWidget(q.widget, q.widget_params, (name, value) => {
               if (q.target && name === q.target.output) {
                 setSliderValue(value);
-                if (exam) report(gradeResponse(q, { type: "slider-target", value }));
+                if (exam) report({ type: "slider-target", value });
               }
             })
           ) : (
@@ -193,6 +214,7 @@ export function QuestionCard({ question: q, index, onAnswered, alreadyCorrect, r
           value={code}
           onChange={(v) => {
             setCode(v);
+            onCodeChange?.(v);
           }}
         />
       )}
