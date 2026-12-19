@@ -1,4 +1,5 @@
 "use client";
+import { LAB_COLORS } from "@/shared/lab";
 import { useLayoutEffect, useRef, type Ref } from "react";
 import type { Group } from "three";
 import { invalidate } from "@react-three/fiber";
@@ -16,7 +17,7 @@ export interface FrameModeProps {
 }
 
 /** A flat box ("phone") showing a body's orientation; C may be non-orthonormal (drift shows as shear). */
-export function BodyBox({ C, position = [0, 0, 0], color = "#868e96", opacity = 0.35, size = [0.5, 0.3, 0.08], ref }: { C?: ArrayLike<number>[]; position?: ArrayLike<number>; color?: string; opacity?: number; size?: [number, number, number]; ref?: Ref<Group> }) {
+export function BodyBox({ C, position = [0, 0, 0], color = LAB_COLORS.neutral, opacity = 0.35, size = [0.5, 0.3, 0.08], ref }: { C?: ArrayLike<number>[]; position?: ArrayLike<number>; color?: string; opacity?: number; size?: [number, number, number]; ref?: Ref<Group> }) {
   const g = useRef<Group>(null);
   useLayoutEffect(() => {
     if (!g.current || !C) return;

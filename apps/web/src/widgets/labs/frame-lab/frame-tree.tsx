@@ -4,7 +4,7 @@ import type { Group, Object3D } from "three";
 import { invalidate } from "@react-three/fiber";
 import { TransformControls } from "@react-three/drei";
 import { invT, mat4Mul, transformPoint, translationOf } from "@robot-dojo/rd-core/src/kin";
-import { ControlGroup, FrameAxes, LabShell, MatrixView, PolyLine, Readouts, Scene3D, Select, Slider, Tex } from "@/shared/lab";
+import { ControlGroup, FrameAxes, LabShell, MatrixView, PolyLine, Readouts, Scene3D, Select, Slider, Tex, LAB_COLORS } from "@/shared/lab";
 import { useT } from "@/shared/i18n";
 import { fmt } from "@/shared/lab/latex";
 import { frameLabel, sceneHeight, type FrameModeProps } from "./shared";
@@ -84,12 +84,12 @@ export function FrameTreeMode({ shell, lab, out, params, variant }: FrameModePro
           <FrameAxes key={i} T={T} size={i === sel ? 0.35 : 0.25} lineWidth={i === sel ? 3.5 : 2} label={shown[i]} opacity={i === 0 ? 0.7 : 1} />
         ))}
         {world.slice(1).map((T, i) => (
-          <PolyLine key={i} points={[translationOf(world[i]), translationOf(T)]} color="#868e96" dashed />
+          <PolyLine key={i} points={[translationOf(world[i]), translationOf(T)]} color={LAB_COLORS.neutral} dashed />
         ))}
-        <PolyLine points={[translationOf(world[A]), pW]} color="#f59f00" />
+        <PolyLine points={[translationOf(world[A]), pW]} color={LAB_COLORS.target} />
         <mesh position={pW as [number, number, number]}>
           <sphereGeometry args={[0.03, 16, 16]} />
-          <meshStandardMaterial color="#f59f00" />
+          <meshStandardMaterial color={LAB_COLORS.target} />
         </mesh>
         <group ref={handleRef} />
         {handleObj && (

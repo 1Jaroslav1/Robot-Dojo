@@ -66,6 +66,6 @@ export function usePlaneDrag({ onDrag, onStart, onEnd, normal = [0, 0, 1], const
         if (!dragging.current) document.body.style.cursor = "";
       },
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the plane normal is keyed by nkey and the callbacks are read through refs
   }, [get, nkey, constant]);
 }

@@ -4,7 +4,7 @@ import type { Mesh } from "three";
 import { invalidate } from "@react-three/fiber";
 import { fk, ikSolve, translationOf } from "@robot-dojo/rd-core/src/kin";
 import { useT } from "@/shared/i18n";
-import { LabShell, Scene3D, useFixedStepLoop, usePlaneDrag, useFmt } from "@/shared/lab";
+import { LabShell, Scene3D, useFixedStepLoop, usePlaneDrag, useFmt, LAB_COLORS } from "@/shared/lab";
 import { ArmModel } from "./arm-model";
 import type { ArmModeProps } from "./shared";
 import { homeOf, reachOf } from "./model";
@@ -14,7 +14,7 @@ function Handle({ meshRef, onDrag, onStart }: { meshRef: RefObject<Mesh | null>;
   return (
     <mesh ref={meshRef} {...drag}>
       <sphereGeometry args={[0.11, 28, 28]} />
-      <meshStandardMaterial color="#f59f00" transparent opacity={0.85} />
+      <meshStandardMaterial color={LAB_COLORS.target} transparent opacity={0.85} />
     </mesh>
   );
 }
@@ -90,7 +90,7 @@ export function HeroMode({ shell, out, chain, robot, lab }: ArmModeProps) {
         </Scene3D>
       </div>
     ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the scene is built once per robot; drag handlers write refs, so other values must not rebuild it
     [chain, reach, t],
   );
 

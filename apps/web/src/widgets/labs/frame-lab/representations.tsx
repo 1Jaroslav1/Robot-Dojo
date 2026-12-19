@@ -14,7 +14,7 @@ import {
   rotZ,
   transpose,
 } from "@robot-dojo/rd-core/src/kin";
-import { Arrow, Callout, ControlGroup, FrameAxes, LabButton, LabShell, MatrixView, NumberField, Readouts, Scene3D, Select, Slider, Tex, Toggle } from "@/shared/lab";
+import { Arrow, Callout, ControlGroup, FrameAxes, LabButton, LabShell, MatrixView, NumberField, Readouts, Scene3D, Select, Slider, Tex, Toggle, LAB_COLORS } from "@/shared/lab";
 import { useT } from "@/shared/i18n";
 import { useFmt } from "@/shared/lab";
 import { RAD, fmt } from "@/shared/lab/latex";
@@ -22,7 +22,7 @@ import { flat3, rows3 } from "@/shared/lab/three/convert";
 import { BodyBox, sceneHeight, type FrameModeProps } from "./shared";
 import { cFromRep, eulerAxesXYZ, eulerAxesZYX, nearGimbalLock, repsFromC, repsFromParams, type RepMode } from "./model";
 
-const EULER_AXIS_COLORS = ["#7048e8", "#f08c00", "#0ca678"];
+const EULER_AXIS_COLORS = LAB_COLORS.eulerAxes;
 
 export function RepresentationsMode({ shell, lab, out, params, variant }: FrameModeProps) {
   const { state: s, patch } = lab;
@@ -199,9 +199,9 @@ export function RepresentationsMode({ shell, lab, out, params, variant }: FrameM
     <>
       <Scene3D height={sceneHeight(variant)} cameraPosition={[1.15, -1.45, 0.95]} gridSection={0.5} zoom={variant === "playground"} ariaLabel={t("rep.sceneAria", { mode: t(`modes.${mode}`) })}>
         <FrameAxes C={Mvalid} size={0.7} label="B" axisLabels lineWidth={3} />
-        <BodyBox C={Mvalid} color="#748ffc" opacity={0.3} />
+        <BodyBox C={Mvalid} color={LAB_COLORS.ghost} opacity={0.3} />
         {eulerAxes && s.showEulerAxes && eulerAxes.map((a, i) => <Arrow key={i} origin={[0, 0, 0]} vector={a} scale={0.5} color={EULER_AXIS_COLORS[i]} />)}
-        {aaAxis && <Arrow origin={[0, 0, 0]} vector={aaAxis} scale={1 / Math.max(0.3, Math.hypot(...aaAxis))} color="#ae3ec9" />}
+        {aaAxis && <Arrow origin={[0, 0, 0]} vector={aaAxis} scale={1 / Math.max(0.3, Math.hypot(...aaAxis))} color={LAB_COLORS.accent} />}
       </Scene3D>
       {(eulerAxes && s.showEulerAxes) || aaAxis ? (
         <p className="text-xs text-muted-foreground">
@@ -210,7 +210,7 @@ export function RepresentationsMode({ shell, lab, out, params, variant }: FrameM
               {t("rep.arrows")} <span style={{ color: EULER_AXIS_COLORS[0] }}>{t("rep.first")}</span>, <span style={{ color: EULER_AXIS_COLORS[1] }}>{t("rep.second")}</span> {t("rep.and")} <span style={{ color: EULER_AXIS_COLORS[2] }}>{t("rep.third")}</span> {t("rep.axesSuffix")}{" "}
             </>
           ) : null}
-          {aaAxis ? <span style={{ color: "#ae3ec9" }}>{t("rep.purple")}</span> : null}
+          {aaAxis ? <span style={{ color: LAB_COLORS.accent }}>{t("rep.purple")}</span> : null}
         </p>
       ) : null}
       {lockText}

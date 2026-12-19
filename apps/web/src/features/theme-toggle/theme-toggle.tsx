@@ -3,7 +3,6 @@ import { useSyncExternalStore } from "react";
 import { useT } from "@/shared/i18n";
 
 import { THEME_KEY } from "./init-script";
-export { THEME_KEY, themeInitScript } from "./init-script";
 
 export function ThemeToggle() {
   const t = useT("common");

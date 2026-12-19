@@ -1,6 +1,6 @@
 "use client";
 import { useCourse, findModule, findTopic } from "@/entities/course";
-import { useProgress, useHydrated, moduleProgress, topicDone, topicMastered } from "@/entities/progress";
+import { useHydrated, moduleProgress, topicDone, topicMastered, useProgressData } from "@/entities/progress";
 import { ProgressBar } from "@/shared/ui/progress-bar";
 import { Badge } from "@/shared/ui/badge";
 import { formatMinutes } from "@/shared/lib/format";
@@ -12,7 +12,7 @@ export function LessonHeader({ topicId, code, title, minutes, level, moduleTitle
   const tc = useT("common");
   const locale = useLocale();
   const hydrated = useHydrated();
-  const progress = useProgress();
+  const progress = useProgressData();
   const t = findTopic(idx, topicId);
   const m = t ? findModule(idx, t.moduleId) : undefined;
   const mp = m && hydrated ? moduleProgress(progress, m, idx.passRules) : { done: 0, total: m?.topics.length ?? 0 };

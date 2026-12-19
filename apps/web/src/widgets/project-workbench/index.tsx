@@ -7,7 +7,7 @@ import { Button } from "@/shared/ui/button";
 import { Badge } from "@/shared/ui/badge";
 import { CodeEditor } from "@/shared/ui/code-editor";
 import { ComingSoon } from "@/shared/ui/coming-soon";
-import { Plot } from "@/shared/ui/plot";
+import { Plot, SeriesBuffer } from "@/shared/lab";
 import { cn } from "@/shared/lib/cn";
 import { useT } from "@/shared/i18n";
 
@@ -53,7 +53,15 @@ export function ProjectWorkbench({ projectId, files, hiddenTests, solution, crit
     const series = Object.entries(result.viz)
       .filter(([k]) => k !== xKey)
       .map(([label, values]) => ({ label, values }));
-    return { x: xKey ? result.viz[xKey] : undefined, xLabel: xKey ?? t("sample"), series };
+    if (!series.length) return null;
+    const n = Math.max(...series.map((s) => s.values.length));
+    const x = xKey ? result.viz[xKey] : undefined;
+    const xs = x && x.length === n ? x : Array.from({ length: n }, (_, i) => i);
+    const xLabel = xKey === "t" || xKey === "time" ? t("time") : (xKey ?? t("sample"));
+    // Buffer names are the CSV column ids: the raw viz keys.
+    const buffer = new SeriesBuffer([xKey ?? "sample", ...series.map((s) => s.label)], Math.max(2, n));
+    buffer.set([xs, ...series.map((s) => s.values)]);
+    return { buffer, xLabel };
   }, [result, t]);
 
   if (!files.length || !hiddenTests) return <ComingSoon>{t("filesComingSoon")}</ComingSoon>;
@@ -138,9 +146,9 @@ export function ProjectWorkbench({ projectId, files, hiddenTests, solution, crit
         </ul>
       </section>
       {result && <TestResults result={result} />}
-      {viz && viz.series.length > 0 && (
+      {viz && (
         <section aria-label={t("simulation")} className="rounded-lg border border-border p-3">
-          <Plot x={viz.x} series={viz.series} xLabel={viz.xLabel === "t" || viz.xLabel === "time" ? t("time") : viz.xLabel} yLabel={t("value")} title={t("yourRun")} />
+          <Plot buffer={viz.buffer} xLabel={viz.xLabel} yLabel={t("value")} title={t("yourRun")} height={240} exportCsv={false} />
         </section>
       )}
       {solution && hydrated && record?.passed && (

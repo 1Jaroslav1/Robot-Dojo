@@ -68,7 +68,7 @@ export function CommandPalette() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[12vh]" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-overlay p-4 pt-[12vh]" onMouseDown={(e) => e.target === e.currentTarget && close()}>
       <div role="dialog" aria-modal="true" aria-label={t("dialogLabel")} className="w-full max-w-xl overflow-hidden rounded-xl border border-border bg-card shadow-2xl" data-testid="command-palette">
         <input
           ref={inputRef}

@@ -16,7 +16,7 @@ import {
   rotationError,
   rotmatToQuat,
 } from "@robot-dojo/rd-core/src/kin";
-import { Arrow, ControlGroup, Label3D, FrameAxes, LabButton, LabShell, MatrixView, Plot, Readouts, Scene3D, Select, SeriesBuffer, Slider, Tex, setArrow, useFixedStepLoop, useSampled } from "@/shared/lab";
+import { Arrow, ControlGroup, Label3D, FrameAxes, LabButton, LabShell, MatrixView, Plot, Readouts, Scene3D, Select, SeriesBuffer, Slider, Tex, setArrow, useFixedStepLoop, useSampled, LAB_COLORS } from "@/shared/lab";
 import { useT } from "@/shared/i18n";
 import { DEG, fmt } from "@/shared/lab/latex";
 import { poseMatrix, rows3 } from "@/shared/lab/three/convert";
@@ -167,7 +167,7 @@ export function AngularVelocityMode({ shell, lab, out, params, variant }: FrameM
             <FrameAxes size={0.45} />
             <BodyBox color={SERIES_COLORS[i]} opacity={0.35} />
           </group>
-          <Arrow ref={(a) => void (arrows.current[i] = a)} origin={[offsets[i], 0, 0]} vector={[0, 0, 0]} color="#ae3ec9" />
+          <Arrow ref={(a) => void (arrows.current[i] = a)} origin={[offsets[i], 0, 0]} vector={[0, 0, 0]} color={LAB_COLORS.accent} />
           <Label3D position={[offsets[i], 0, -0.55]} text={`${t(`integrators.${k}`)}${S.diverged[k] ? t("omega.diverged") : ""}`} color={SERIES_COLORS[i]} />
         </group>
       ))}

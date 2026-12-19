@@ -3,20 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { QuestionRef } from "@/shared/content/types";
 import { useCourse } from "@/entities/course";
-import {
-  useProgress,
-  useHydrated,
-  beltsFor,
-  badgesFor,
-  moduleProgress,
-  moduleDone,
-  standardModules,
-  dueReviews,
-  diagnosticPassed,
-  moduleZero,
-  foundationsPassed,
-  DAY_MS,
-} from "@/entities/progress";
+import { useProgress, useHydrated, beltsFor, badgesFor, moduleProgress, moduleDone, standardModules, dueReviews, diagnosticPassed, moduleZero, foundationsPassed, DAY_MS, useProgressData } from "@/entities/progress";
 import { QuestionCard } from "@/features/answer-quick-check";
 import { LabHost } from "@/widgets/lab-host";
 import type { WidgetId } from "@/shared/lab/contract";
@@ -29,20 +16,23 @@ import { ProgressBar } from "@/shared/ui/progress-bar";
 import { formatInDays, formatPercent } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/cn";
 
-const BELT_COLOR: Record<string, string> = {
-  white: "#f5f5f5",
-  yellow: "#f2c94c",
-  orange: "#f2994a",
-  green: "#27ae60",
-  blue: "#2f80ed",
-  brown: "#8d5a3b",
-  black: "#111111",
+/** Literal class names, so Tailwind sees every belt colour token. */
+const BELT_CLASS: Record<string, string> = {
+  white: "bg-belt-white",
+  yellow: "bg-belt-yellow",
+  orange: "bg-belt-orange",
+  green: "bg-belt-green",
+  blue: "bg-belt-blue",
+  brown: "bg-belt-brown",
+  black: "bg-belt-black",
 };
 
 export function ProgressDashboard({ questions }: { questions: QuestionRef[] }) {
   const idx = useCourse();
   const hydrated = useHydrated();
-  const p = useProgress();
+  const p = useProgressData();
+  const answerQuestion = useProgress((s) => s.answerQuestion);
+  const resetProgress = useProgress((s) => s.reset);
   const t = useT("progress");
   const locale = useLocale();
   const routes = useRoutes();
@@ -77,7 +67,7 @@ export function ProgressDashboard({ questions }: { questions: QuestionRef[] }) {
                 {belts.map(({ belt, earned }) => (
                   <li key={belt.id} data-belt={belt.id} data-earned={earned ? "true" : "false"}>
                     <Card className={cn("flex flex-col items-center gap-2 p-3 text-center", earned ? "border-success" : "border-dashed")}>
-                      <span aria-hidden className={cn("h-3 w-full rounded-full border border-border", !earned && "opacity-40")} style={{ background: BELT_COLOR[belt.id] ?? "#999" }} />
+                      <span aria-hidden className={cn("h-3 w-full rounded-full border border-border", BELT_CLASS[belt.id] ?? "bg-muted", !earned && "opacity-40")} />
                       <span className="text-sm font-semibold">{t(`belts.${belt.id}`)}</span>
                       <span className="text-xs text-muted-foreground">
                         {belt.requirement.kind === "diagnostic_passed"
@@ -196,7 +186,7 @@ export function ProgressDashboard({ questions }: { questions: QuestionRef[] }) {
                 key={session.ids[session.i]}
                 q={byId.get(session.ids[session.i])!}
                 renderWidget={renderWidget}
-                onFirstAnswer={(ok) => p.answerQuestion(session.ids[session.i], ok, "review", idx.reviewDays)}
+                onFirstAnswer={(ok) => answerQuestion(session.ids[session.i], ok, "review", idx.reviewDays)}
               />
               <Button onClick={() => setSession({ ...session, i: session.i + 1 })}>{t("review.next")}</Button>
             </Card>
@@ -238,7 +228,7 @@ export function ProgressDashboard({ questions }: { questions: QuestionRef[] }) {
               variant="danger"
               size="sm"
               onClick={() => {
-                p.reset();
+                resetProgress();
                 setConfirmReset(false);
               }}
             >

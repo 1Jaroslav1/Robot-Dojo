@@ -18,8 +18,7 @@ import {
   Tex,
   fmt,
   setArrow,
-  useFixedStepLoop,
-} from "@/shared/lab";
+  useFixedStepLoop, LAB_COLORS } from "@/shared/lab";
 import { mulberry32 } from "@/shared/lib/rng";
 import { DEFAULT_T_HANDLE } from "@robot-dojo/rd-core";
 import { Every, Live, RunButtons } from "./common/live";
@@ -37,11 +36,11 @@ function THandleMesh({ com }: { com: number[] }) {
     <group position={[-com[0] * S, -com[1] * S, -com[2] * S]}>
       <mesh>
         <cylinderGeometry args={[0.006 * S, 0.006 * S, h.handleLength * S, 20]} />
-        <meshStandardMaterial color="#e8590c" />
+        <meshStandardMaterial color={LAB_COLORS.secondary} />
       </mesh>
       <mesh position={[(h.stemLength / 2) * S, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.005 * S, 0.005 * S, h.stemLength * S, 20]} />
-        <meshStandardMaterial color="#2f6fe0" />
+        <meshStandardMaterial color={LAB_COLORS.primary} />
       </mesh>
     </group>
   );
@@ -153,8 +152,8 @@ export function FreeBodyMode({ api, common, out }: ModeProps) {
             <THandleMesh com={sim.com} />
             <FrameAxes size={0.25} lineWidth={1.5} opacity={0.8} />
           </group>
-          <Arrow ref={wArrow} origin={CENTER} vector={[0, 0.3, 0]} color="#ae3ec9" />
-          <Arrow ref={lArrow} origin={CENTER} vector={[0, 0.5, 0]} color="#868e96" />
+          <Arrow ref={wArrow} origin={CENTER} vector={[0, 0.3, 0]} color={LAB_COLORS.accent} />
+          <Arrow ref={lArrow} origin={CENTER} vector={[0, 0.5, 0]} color={LAB_COLORS.neutral} />
         </Scene3D>
       }
       readouts={

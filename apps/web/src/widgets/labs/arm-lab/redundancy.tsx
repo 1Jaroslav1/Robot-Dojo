@@ -20,7 +20,7 @@ import {
   vscale,
 } from "@robot-dojo/rd-core/src/kin";
 import { useT } from "@/shared/i18n";
-import { ControlGroup, LabButton, LabShell, MatrixView, Plot, Readouts, SeriesBuffer, Slider, Tex, Toggle, useFixedStepLoop, usePlaneDrag, useSampled } from "@/shared/lab";
+import { ControlGroup, LabButton, LabShell, MatrixView, Plot, Readouts, SeriesBuffer, Slider, Tex, Toggle, useFixedStepLoop, usePlaneDrag, useSampled, LAB_COLORS } from "@/shared/lab";
 import { DEG, fmt } from "@/shared/lab/latex";
 import { cn } from "@/shared/lib/cn";
 import { ArmModel, Marker } from "./arm-model";
@@ -42,7 +42,7 @@ function PlanarTarget({ meshRef, onDrag, onEnd }: { meshRef: RefObject<Mesh | nu
   return (
     <mesh ref={meshRef} {...drag}>
       <sphereGeometry args={[0.07, 24, 24]} />
-      <meshStandardMaterial color="#f59f00" />
+      <meshStandardMaterial color={LAB_COLORS.target} />
     </mesh>
   );
 }
@@ -235,11 +235,11 @@ export function RedundancyMode({ shell, lab, out, params, variant, chain, robot,
         <ArmModel chain={chain} qRef={qRef} radius={planar ? 0.035 : 0.025} frameSize={planar ? 0.2 : 0.1} />
         <mesh ref={elbowNow}>
           <sphereGeometry args={[planar ? 0.06 : 0.035, 16, 16]} />
-          <meshStandardMaterial color="#ae3ec9" />
+          <meshStandardMaterial color={LAB_COLORS.accent} />
         </mesh>
         <mesh ref={elbowGoal}>
           <sphereGeometry args={[planar ? 0.05 : 0.03, 16, 16]} />
-          <meshStandardMaterial color="#ae3ec9" transparent opacity={0.35} />
+          <meshStandardMaterial color={LAB_COLORS.accent} transparent opacity={0.35} />
         </mesh>
         {planar ? (
           <PlanarTarget
@@ -257,7 +257,7 @@ export function RedundancyMode({ shell, lab, out, params, variant, chain, robot,
         ) : (
           <>
             <group ref={handleRef}>
-              <Marker position={[0, 0, 0]} color="#f59f00" radius={0.03} />
+              <Marker position={[0, 0, 0]} color={LAB_COLORS.target} radius={0.03} />
             </group>
             {handleObj && (
             <TransformControls

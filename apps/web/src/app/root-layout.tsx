@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { Locale } from "@/shared/i18n/config";
 import { buildCourseIndex } from "@/shared/content/server/course-index";
 import { InlineScript } from "@/shared/ui/inline-script";
-import { themeInitScript } from "@/features/theme-toggle/init-script";
+import { themeInitScript } from "@/features/theme-toggle";
 import { Providers } from "./providers";
 import "./styles/globals.css";
 

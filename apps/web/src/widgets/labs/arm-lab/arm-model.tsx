@@ -3,7 +3,7 @@ import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import { Group, Mesh, Quaternion, Vector3 } from "three";
 import { invalidate, useFrame } from "@react-three/fiber";
 import { type Chain, fk, transformVector, translationOf } from "@robot-dojo/rd-core/src/kin";
-import { FrameAxes } from "@/shared/lab";
+import { FrameAxes, LAB_COLORS } from "@/shared/lab";
 import { toMatrix4 } from "@/shared/lab/three/convert";
 
 const Y = new Vector3(0, 1, 0);
@@ -41,7 +41,7 @@ export interface ArmModelProps {
  * Stick-and-cylinder arm: links between consecutive link-frame origins (rd-core fk), a cylinder per
  * joint along its axis, optional triads for every link frame and the end-effector.
  */
-export function ArmModel({ chain, q, qRef, color = "#5c7cfa", jointColor = "#868e96", opacity = 1, showFrames = false, radius = 0.03, frameSize = 0.15 }: ArmModelProps) {
+export function ArmModel({ chain, q, qRef, color = LAB_COLORS.link, jointColor = LAB_COLORS.neutral, opacity = 1, showFrames = false, radius = 0.03, frameSize = 0.15 }: ArmModelProps) {
   const n = chain.joints.length;
   const links = useRef<(Mesh | null)[]>([]);
   const joints = useRef<(Mesh | null)[]>([]);

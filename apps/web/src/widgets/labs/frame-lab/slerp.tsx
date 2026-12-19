@@ -1,15 +1,15 @@
 "use client";
 import { useEffect, useMemo } from "react";
 import { eulerZYXToRotmat, matVec, rotmatToQuat } from "@robot-dojo/rd-core/src/kin";
-import { ControlGroup, FrameAxes, LabShell, MatrixView, Plot, PolyLine, Readouts, Scene3D, SeriesBuffer, Slider, Tex } from "@/shared/lab";
+import { ControlGroup, FrameAxes, LabShell, MatrixView, Plot, PolyLine, Readouts, Scene3D, SeriesBuffer, Slider, Tex, LAB_COLORS } from "@/shared/lab";
 import { useT } from "@/shared/i18n";
 import { RAD, fmt } from "@/shared/lab/latex";
 import { BodyBox, sceneHeight, type FrameModeProps } from "./shared";
 import { eulerAtT, slerpAt, slerpPaths } from "./model";
 
 const TIP = [0.55, 0.35, 0.3];
-const C_SLERP = "#2f6fe0";
-const C_EULER = "#e8590c";
+const C_SLERP = LAB_COLORS.primary;
+const C_EULER = LAB_COLORS.secondary;
 
 export function SlerpMode({ shell, lab, out, variant }: FrameModeProps) {
   const { state: s, patch } = lab;

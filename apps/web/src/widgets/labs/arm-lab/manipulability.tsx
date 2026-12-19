@@ -4,14 +4,14 @@ import { Matrix4, Vector3, type Mesh } from "three";
 import { invalidate } from "@react-three/fiber";
 import { forceEllipsoid, matmul, transpose, velocityEllipsoid } from "@robot-dojo/rd-core/src/kin";
 import { useT } from "@/shared/i18n";
-import { Heatmap, LabShell, MatrixView, PolyLine, Readouts, Tex, Toggle, useFmt } from "@/shared/lab";
+import { Heatmap, LabShell, MatrixView, PolyLine, Readouts, Tex, Toggle, useFmt, LAB_COLORS } from "@/shared/lab";
 import { DEG, fmt } from "@/shared/lab/latex";
 import { ArmModel } from "./arm-model";
 import { ArmScene, JointSliders, RobotControls, robotLabel, type ArmModeProps } from "./shared";
 import { armMetrics, eePose, ellipsePoints, isPlanar, manipulabilityMap } from "./model";
 
-const VEL = "#2f6fe0";
-const FORCE = "#e8590c";
+const VEL = LAB_COLORS.primary;
+const FORCE = LAB_COLORS.secondary;
 const wrap = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
 
 function Ellipsoid3({ center, dirs, radii, color, maxR }: { center: number[]; dirs: number[][]; radii: number[]; color: string; maxR: number }) {

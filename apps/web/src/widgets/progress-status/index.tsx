@@ -1,6 +1,6 @@
 "use client";
 import { useCourse, findModule, findSubject, findTopic } from "@/entities/course";
-import { useProgress, useHydrated, moduleProgress, subjectProgress, topicDone, topicMastered, moduleDone, currentBelt } from "@/entities/progress";
+import { useProgress, useHydrated, moduleProgress, subjectProgress, topicDone, topicMastered, moduleDone, currentBelt, useProgressData } from "@/entities/progress";
 import { ProgressBar } from "@/shared/ui/progress-bar";
 import { Badge } from "@/shared/ui/badge";
 import { formatPercent } from "@/shared/lib/format";
@@ -9,7 +9,7 @@ import { useLocale, useT } from "@/shared/i18n";
 export function TopicStatus({ topicId }: { topicId: string }) {
   const idx = useCourse();
   const h = useHydrated();
-  const p = useProgress();
+  const p = useProgressData();
   const tr = useT("progress");
   const t = findTopic(idx, topicId);
   if (!h || !t) return null;
@@ -22,7 +22,7 @@ export function TopicStatus({ topicId }: { topicId: string }) {
 export function ModuleProgress({ moduleId }: { moduleId: string }) {
   const idx = useCourse();
   const h = useHydrated();
-  const p = useProgress();
+  const p = useProgressData();
   const t = useT("progress");
   const m = findModule(idx, moduleId);
   if (!m) return null;
@@ -38,7 +38,7 @@ export function ModuleProgress({ moduleId }: { moduleId: string }) {
 export function SubjectProgress({ subjectId }: { subjectId: string }) {
   const idx = useCourse();
   const h = useHydrated();
-  const p = useProgress();
+  const p = useProgressData();
   const t = useT("progress");
   const s = findSubject(idx, subjectId);
   if (!s) return null;

@@ -18,6 +18,17 @@
   --danger: #b42318;
   --warning: #8a5a00;
   --ring: #2251cc;
+  --success-foreground: #ffffff;
+  --danger-foreground: #ffffff;
+  --overlay: rgb(0 0 0 / 0.4);
+  /* Belt colours are the same in light and dark mode. */
+  --belt-white: #f5f5f5;
+  --belt-yellow: #f2c94c;
+  --belt-orange: #f2994a;
+  --belt-green: #27ae60;
+  --belt-blue: #2f80ed;
+  --belt-brown: #8d5a3b;
+  --belt-black: #111111;
 }
 .dark {
   --background: #111318;
@@ -33,6 +44,9 @@
   --danger: #ff8a80;
   --warning: #f2c46b;
   --ring: #7c9cf5;
+  --success-foreground: #0d1020;
+  --danger-foreground: #0d1020;
+  --overlay: rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
@@ -49,6 +63,16 @@
   --color-danger: var(--danger);
   --color-warning: var(--warning);
   --color-ring: var(--ring);
+  --color-success-foreground: var(--success-foreground);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-overlay: var(--overlay);
+  --color-belt-white: var(--belt-white);
+  --color-belt-yellow: var(--belt-yellow);
+  --color-belt-orange: var(--belt-orange);
+  --color-belt-green: var(--belt-green);
+  --color-belt-blue: var(--belt-blue);
+  --color-belt-brown: var(--belt-brown);
+  --color-belt-black: var(--belt-black);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, Consolas, monospace;
 }

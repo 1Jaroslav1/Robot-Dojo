@@ -108,7 +108,7 @@ export function Plot({ buffer, xLabel, yLabel, title, labels, csvLabel, height =
       ro.disconnect();
       plot?.destroy();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- series names, ranges and colours are keyed by content; rebuilding uPlot on every new array would drop its state
   }, [buffer, namesKey, xLabel, yLabel, title, height, yKey, yLog, dashKey, colorKey, theme.dark, theme.mutedForeground, theme.border]);
 
   return (

@@ -2,14 +2,14 @@
 import { useEffect, useMemo } from "react";
 import { matVec } from "@robot-dojo/rd-core/src/kin";
 import { useT } from "@/shared/i18n";
-import { Arrow, ControlGroup, LabShell, MatrixView, Readouts, Slider, Tex, Toggle, useFmt } from "@/shared/lab";
+import { Arrow, ControlGroup, LabShell, MatrixView, Readouts, Slider, Tex, Toggle, useFmt, LAB_COLORS } from "@/shared/lab";
 import { fmt } from "@/shared/lab/latex";
 import { SERIES_COLORS } from "@/shared/lab/theme";
 import { ArmModel } from "./arm-model";
 import { ArmScene, JointSliders, RobotControls, robotLabel, type ArmModeProps } from "./shared";
 import { armMetrics, displayJacobian, eePose, isPlanar, reachOf } from "./model";
 
-const V_COLOR = "#212529";
+const V_COLOR = LAB_COLORS.ink;
 
 export function JacobianMode({ shell, lab, out, params, variant, chain, robot, robots }: ArmModeProps) {
   const { state: s, patch } = lab;

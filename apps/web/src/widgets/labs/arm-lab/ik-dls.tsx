@@ -4,14 +4,14 @@ import type { Mesh } from "three";
 import { invalidate } from "@react-three/fiber";
 import { geometricJacobian, kinematicControlStep, rowsOf, smallestSingularValue } from "@robot-dojo/rd-core/src/kin";
 import { useT } from "@/shared/i18n";
-import { Callout, LabButton, LabShell, MatrixView, Plot, PolyLine, Readouts, SeriesBuffer, Slider, Tex, Toggle, useFixedStepLoop, useFmt, usePlaneDrag, useSampled } from "@/shared/lab";
+import { Callout, LabButton, LabShell, MatrixView, Plot, PolyLine, Readouts, SeriesBuffer, Slider, Tex, Toggle, useFixedStepLoop, useFmt, usePlaneDrag, useSampled, LAB_COLORS } from "@/shared/lab";
 import { fmt } from "@/shared/lab/latex";
 import { ArmModel } from "./arm-model";
 import { ArmScene, RobotControls, robotLabel, type ArmModeProps } from "./shared";
 import { homeOf, linePoint, oscillate, projectOnLine } from "./model";
 
-const PINV = "#e8590c";
-const DLS = "#2f6fe0";
+const PINV = LAB_COLORS.secondary;
+const DLS = LAB_COLORS.primary;
 const VEL_LIMIT = 20; // rad/s safety clamp so the pseudo-inverse arm stays drawable
 
 interface Sim {
@@ -32,7 +32,7 @@ function DragTarget({ meshRef, line, onDrag, onEnd }: { meshRef: RefObject<Mesh 
   return (
     <mesh ref={meshRef} {...drag}>
       <sphereGeometry args={[0.07, 24, 24]} />
-      <meshStandardMaterial color="#f59f00" />
+      <meshStandardMaterial color={LAB_COLORS.target} />
     </mesh>
   );
 }
@@ -160,7 +160,7 @@ export function IkDlsMode({ shell, lab, out, params, variant, chain, robot, robo
       <ArmScene robot={robot} s={s} variant={variant} target={[(s.ikLine[0] + s.ikLine[2]) / 2 - 0.3, 0.4, 0]} extent={(Math.abs(s.ikLine[2] - s.ikLine[0]) + 0.6) / 2 + 0.6} ariaLabel={tr("ik.aria", { robot: robotLabel(robot, tr) })}>
         {hasP && <ArmModel chain={chain} qRef={qRefP} color={PINV} opacity={0.75} radius={0.03} frameSize={0.2} />}
         {hasD && <ArmModel chain={chain} qRef={qRefD} color={DLS} radius={0.035} frameSize={0.2} />}
-        <PolyLine points={pts} color="#f59f00" dashed />
+        <PolyLine points={pts} color={LAB_COLORS.target} dashed />
         <DragTarget
           meshRef={target}
           line={s.ikLine}

@@ -45,7 +45,7 @@ export function useLabState<S extends LabStateShape>(defaults: S, params: Record
   const fix = useCallback((s: S) => (validate ? validate(s) : s), [validate]);
 
   // defaults/params may be new objects every render; key them by content.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- defaults and params may be new objects every render; paramsKey keys them by content
   const base = useMemo(() => fix(mergeState(defaults, params)), [paramsKey, fix]);
 
   const [state, setState] = useState<S>(() => {

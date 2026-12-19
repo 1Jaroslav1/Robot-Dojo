@@ -1,6 +1,6 @@
 "use client";
 import { useCourse } from "@/entities/course";
-import { useProgress, useHydrated, refSatisfied, criterionMet } from "@/entities/progress";
+import { useHydrated, refSatisfied, criterionMet, useProgressData } from "@/entities/progress";
 import { cn } from "@/shared/lib/cn";
 import { useT, type TFunction } from "@/shared/i18n";
 
@@ -16,7 +16,7 @@ export function AcceptanceChecklist({ criteria }: { criteria: { id: string; text
   const idx = useCourse();
   const t = useT("lesson");
   const hydrated = useHydrated();
-  const p = useProgress();
+  const p = useProgressData();
   return (
     <ul className="space-y-2" data-testid="ac-checklist">
       {criteria.map((ac) => {
@@ -25,7 +25,7 @@ export function AcceptanceChecklist({ criteria }: { criteria: { id: string; text
           <li key={ac.id} className="flex items-start gap-3 rounded-lg border border-border p-3" data-testid="ac-item" data-met={met ? "true" : "false"}>
             <span
               aria-hidden
-              className={cn("mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border text-xs", met ? "border-success bg-success text-white" : "border-border")}
+              className={cn("mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border text-xs", met ? "border-success bg-success text-success-foreground" : "border-border")}
             >
               {met ? "✓" : ""}
             </span>

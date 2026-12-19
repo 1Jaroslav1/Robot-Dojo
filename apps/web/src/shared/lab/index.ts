@@ -18,7 +18,7 @@ export { useLabState, type LabStateApi, type UseLabStateOptions } from "./use-la
 export { useFixedStepLoop, useThrottledRender, useSampled, type FixedStepLoop, type FixedStepLoopOptions } from "./loop";
 export { useLabOutputs } from "./use-outputs";
 export { useFmt } from "./format";
-export { useLabTheme, AXIS_COLORS, SERIES_COLORS, type LabTheme } from "./theme";
+export { useLabTheme, AXIS_COLORS, SERIES_COLORS, LAB_COLORS, type LabTheme } from "./theme";
 
 // UI
 export { LabShell, type LabShellProps, type LabShellCommon, type LabMode } from "./ui/lab-shell";

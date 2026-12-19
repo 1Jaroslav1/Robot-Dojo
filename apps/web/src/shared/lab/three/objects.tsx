@@ -1,4 +1,5 @@
 "use client";
+import { LAB_COLORS } from "../theme";
 import { useEffect, useMemo } from "react";
 import { BufferAttribute, BufferGeometry, Color, Line as ThreeLine, LineBasicMaterial, LineDashedMaterial, Points, PointsMaterial } from "three";
 import { invalidate } from "@react-three/fiber";
@@ -13,7 +14,7 @@ export class Trail {
   private n = 0;
   readonly capacity: number;
 
-  constructor(capacity = 2000, color = "#2f6fe0", opts: { dashed?: boolean; opacity?: number } = {}) {
+  constructor(capacity = 2000, color: string = LAB_COLORS.primary, opts: { dashed?: boolean; opacity?: number } = {}) {
     this.capacity = capacity;
     this.pos = new Float32Array(capacity * 3);
     const g = new BufferGeometry();

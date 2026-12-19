@@ -1,6 +1,7 @@
 "use client";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import { useShallow } from "zustand/react/shallow";
 import { emptyProgress, PROGRESS_VERSION, type ProgressData } from "./types";
 import { answerReview, scheduleMiss, DAY_MS } from "./review";
 
@@ -99,6 +100,30 @@ export const useProgress = create<ProgressStore>()(
     },
   ),
 );
+
+/** The persisted fields of the store, without actions. */
+function pickData(s: ProgressStore): ProgressData {
+  return {
+    version: s.version,
+    quiz: s.quiz,
+    tasks: s.tasks,
+    projects: s.projects,
+    assessments: s.assessments,
+    gradedTasks: s.gradedTasks,
+    widgets: s.widgets,
+    review: s.review,
+    drafts: s.drafts,
+  };
+}
+
+/**
+ * Whole progress record for components that evaluate pass rules over it (topicDone, currentBelt, ...).
+ * Shallow-compared, so a component re-renders only when a top-level field changes. Prefer a narrow
+ * `useProgress(selector)` when a component reads one or two fields.
+ */
+export function useProgressData(): ProgressData {
+  return useProgress(useShallow(pickData));
+}
 
 /** Lock state of an assessment ("retry in 24 h"). */
 export function lockRemaining(lockedUntil: number | null | undefined, now = Date.now()): number {

@@ -4,7 +4,7 @@ import type { Mesh } from "three";
 import { invalidate } from "@react-three/fiber";
 import { fk, kinematicControlStep, translationOf } from "@robot-dojo/rd-core/src/kin";
 import { useT } from "@/shared/i18n";
-import { LabButton, LabShell, Plot, PolyLine, Readouts, Select, SeriesBuffer, Slider, Tex, Toggle, Trail, useFixedStepLoop, useSampled } from "@/shared/lab";
+import { LabButton, LabShell, Plot, PolyLine, Readouts, Select, SeriesBuffer, Slider, Tex, Toggle, Trail, useFixedStepLoop, useSampled, LAB_COLORS } from "@/shared/lab";
 import { fmt } from "@/shared/lab/latex";
 import { ArmModel } from "./arm-model";
 import { ArmScene, RobotControls, robotLabel, type ArmModeProps } from "./shared";
@@ -32,7 +32,7 @@ export function TrajectoryMode({ shell, lab, out, variant, chain, robot, robots 
   const sim = useRef<Sim>(fresh());
   const qRef = useRef<number[]>(q0.slice());
   const desired = useRef<Mesh>(null);
-  const trail = useMemo(() => new Trail(1500, "#2f6fe0"), []);
+  const trail = useMemo(() => new Trail(1500, LAB_COLORS.primary), []);
   const errBuf = useMemo(() => new SeriesBuffer(["time (s)", "‖e‖"], 4000), []);
   const [lambdaOn, setLambdaOn] = useState(false);
   const stRef = useRef({ s, kind, lambdaOn });
@@ -117,11 +117,11 @@ export function TrajectoryMode({ shell, lab, out, variant, chain, robot, robots 
   const viewport = (
     <ArmScene robot={robot} s={s} variant={variant} ariaLabel={tr("traj.aria", { robot: robotLabel(robot, tr), path: tr(kind === "circle" ? "traj.circle" : "traj.figure8"), gain: s.gain })}>
       <ArmModel chain={chain} qRef={qRef} radius={planar ? 0.035 : 0.025} frameSize={planar ? 0.2 : 0.08} />
-      <PolyLine points={path} color="#f59f00" dashed />
+      <PolyLine points={path} color={LAB_COLORS.target} dashed />
       <primitive object={trail.object} />
       <mesh ref={desired}>
         <sphereGeometry args={[planar ? 0.04 : 0.015, 16, 16]} />
-        <meshStandardMaterial color="#f59f00" />
+        <meshStandardMaterial color={LAB_COLORS.target} />
       </mesh>
     </ArmScene>
   );

@@ -29,7 +29,7 @@ export default function ArmLab({ params, variant, onOutput }: LabProps) {
   const robots = robotsFor(mode, params.robots);
   const robot: RobotId = robots.includes(s.robot as RobotId) ? (s.robot as RobotId) : robots[0];
   const lkey = robot === "2R" ? s.l2.join(",") : robot === "3R" ? s.l3.join(",") : "";
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the link lengths are keyed by lkey, so a new array with the same values keeps the chain
   const chain = useMemo(() => makeChain(robot, s.l2, s.l3), [robot, lkey]);
 
   const onModeChange = (m: string) => {

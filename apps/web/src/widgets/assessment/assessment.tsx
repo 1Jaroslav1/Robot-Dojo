@@ -7,8 +7,7 @@ import { useCourse } from "@/entities/course";
 import { useProgress, useHydrated, lockRemaining } from "@/entities/progress";
 import { answerText, useAnswerLabels, type GradeOutcome } from "@/entities/question";
 import { QuestionCard } from "@/features/answer-quick-check";
-import { drawQuestions, type DrawSpec } from "@/features/take-test/model/draw";
-import { totalScore, scoreByTopic, scoreByCriterion, type ScoredItem, type CriterionSource } from "@/features/take-test/model/score";
+import { drawQuestions, totalScore, scoreByTopic, scoreByCriterion, scoreAreas, type DrawSpec, type ScoredItem, type CriterionSource } from "@/features/take-test";
 import { GraderStatusLine, TestResults, testNames } from "@/features/run-task";
 import { LabHost } from "@/widgets/lab-host";
 import type { WidgetId } from "@/shared/lab/contract";
@@ -20,7 +19,6 @@ import { ComingSoon } from "@/shared/ui/coming-soon";
 import { formatDuration, formatPercent } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/cn";
 import { useLocale, useT } from "@/shared/i18n";
-import { scoreAreas } from "@/features/take-test/model/refreshers";
 
 export interface AssessmentTask {
   id: string;

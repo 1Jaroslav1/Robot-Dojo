@@ -4,7 +4,7 @@ import { cn } from "@/shared/lib/cn";
 import { viridis } from "../colormap";
 import { useT } from "@/shared/i18n";
 import { useFmt } from "../format";
-import { useLabTheme } from "../theme";
+import { useLabTheme, LAB_COLORS } from "../theme";
 
 export interface HeatmapProps {
   /** Row-major values, values[iy * nx + ix]; iy = 0 is the bottom row (y = yRange[0]). */
@@ -85,11 +85,11 @@ export function Heatmap({ values, nx, ny, xRange, yRange, xLabel, yLabel, valueL
       const px = ((marker[0] - xRange[0]) / (xRange[1] - xRange[0])) * w;
       const py = h - ((marker[1] - yRange[0]) / (yRange[1] - yRange[0])) * h;
       ctx.lineWidth = 2;
-      ctx.strokeStyle = "#ffffff";
+      ctx.strokeStyle = LAB_COLORS.halo;
       ctx.beginPath();
       ctx.arc(px, py, 6, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.strokeStyle = "#e03131";
+      ctx.strokeStyle = LAB_COLORS.alert;
       ctx.beginPath();
       ctx.arc(px, py, 4, 0, Math.PI * 2);
       ctx.stroke();

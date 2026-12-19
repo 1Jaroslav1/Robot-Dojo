@@ -26,13 +26,12 @@ import {
   setArrow,
   useFixedStepLoop,
   useFmt,
-  type ReadoutItem,
-} from "@/shared/lab";
+  type ReadoutItem, LAB_COLORS } from "@/shared/lab";
 import { Every, Live, RunButtons } from "../dynamics-lab/common/live";
 import { DroneSim, RACE_GATES, RACE_START, WAYPOINT_SETS, allocateTimes, raceTrajectory, type DroneMode, type Gate } from "./drone-sim";
 import { HOVER_SPEED, type ModeProps } from "./state";
 
-const ROTOR_COLOR = ["#e8590c", "#1c7ed6", "#e8590c", "#1c7ed6"];
+const ROTOR_COLOR = [LAB_COLORS.secondary, LAB_COLORS.rotorCcw, LAB_COLORS.secondary, LAB_COLORS.rotorCcw];
 const THRUST_SCALE = 0.06; // m per N
 
 function cameraFor(mode: DroneMode): { pos: [number, number, number]; target: [number, number, number]; vis: number } {
@@ -131,7 +130,7 @@ export function DroneView({ api, common, out }: ModeProps) {
   );
   const [bufs] = useState(() => makeBuffers(mode));
   const [every] = useState(() => new Every(0.02));
-  const [trail] = useState(() => new Trail(1500, "#2f6fe0"));
+  const [trail] = useState(() => new Trail(1500, LAB_COLORS.primary));
   const drone = useRef<Group>(null);
   const rotorMeshes = useRef<(Mesh | null)[]>([null, null, null, null]);
   const thrustArrows = useRef<(ArrowHelper | null)[]>([null, null, null, null]);
@@ -456,17 +455,17 @@ export function DroneView({ api, common, out }: ModeProps) {
             <group scale={[v, v, v]}>
               <mesh>
                 <boxGeometry args={[0.12, 0.12, 0.04]} />
-                <meshStandardMaterial color="#495057" />
+                <meshStandardMaterial color={LAB_COLORS.structure} />
               </mesh>
               <mesh position={[0.09, 0, 0.015]}>
                 <boxGeometry args={[0.04, 0.02, 0.02]} />
-                <meshStandardMaterial color="#e03131" />
+                <meshStandardMaterial color={LAB_COLORS.alert} />
               </mesh>
               {rotorPos.map((p, i) => (
                 <group key={i}>
                   <mesh position={[p[0] / 2, p[1] / 2, 0]} rotation={[0, 0, Math.atan2(p[1], p[0])]}>
                     <boxGeometry args={[0.2, 0.015, 0.01]} />
-                    <meshStandardMaterial color="#868e96" />
+                    <meshStandardMaterial color={LAB_COLORS.neutral} />
                   </mesh>
                   <mesh
                     ref={(m) => {
@@ -484,7 +483,7 @@ export function DroneView({ api, common, out }: ModeProps) {
                     }}
                     origin={p}
                     vector={[0, 0, 0.15]}
-                    color="#f08c00"
+                    color={LAB_COLORS.thrust}
                   />
                 </group>
               ))}
@@ -494,25 +493,25 @@ export function DroneView({ api, common, out }: ModeProps) {
           {mode !== "rotors" && (
             <mesh ref={refMarker}>
               <sphereGeometry args={[0.05, 16, 12]} />
-              <meshStandardMaterial color="#2b8a3e" />
+              <meshStandardMaterial color={LAB_COLORS.positive} />
             </mesh>
           )}
           {mode === "cascaded" &&
             waypoints.map((w, i) => (
               <mesh key={i} position={w as [number, number, number]}>
                 <sphereGeometry args={[0.08, 16, 12]} />
-                <meshStandardMaterial color="#ae3ec9" transparent opacity={0.6} />
+                <meshStandardMaterial color={LAB_COLORS.accent} transparent opacity={0.6} />
               </mesh>
             ))}
-          {pathPoints && <PolyLine points={pathPoints} color="#2b8a3e" dashed opacity={0.8} />}
-          {mode === "race" && RACE_GATES.map((g, i) => <GateFrame key={i} gate={g} color={i % 2 ? "#1098ad" : "#f08c00"} />)}
+          {pathPoints && <PolyLine points={pathPoints} color={LAB_COLORS.positive} dashed opacity={0.8} />}
+          {mode === "race" && RACE_GATES.map((g, i) => <GateFrame key={i} gate={g} color={i % 2 ? LAB_COLORS.alternate : LAB_COLORS.thrust} />)}
           {mode === "race" && (
             <mesh position={RACE_START as [number, number, number]}>
               <sphereGeometry args={[0.08, 16, 12]} />
-              <meshStandardMaterial color="#495057" />
+              <meshStandardMaterial color={LAB_COLORS.structure} />
             </mesh>
           )}
-          {(mode === "cascaded" || mode === "race") && <Arrow ref={windArrow} origin={[0, 0, 2]} vector={[0, 0, 0]} color="#1098ad" />}
+          {(mode === "cascaded" || mode === "race") && <Arrow ref={windArrow} origin={[0, 0, 2]} vector={[0, 0, 0]} color={LAB_COLORS.alternate} />}
         </Scene3D>
       }
       readouts={readouts}

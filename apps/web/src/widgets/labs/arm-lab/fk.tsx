@@ -2,7 +2,7 @@
 import { useEffect, useMemo } from "react";
 import { sampleWorkspace, type DHRow, type MDHRow } from "@robot-dojo/rd-core/src/kin";
 import { useT } from "@/shared/i18n";
-import { Callout, LabButton, LabShell, MatrixView, PointCloud, PolyLine, Readouts, Tex, Toggle, useCsvSource, useFmt } from "@/shared/lab";
+import { Callout, LabButton, LabShell, MatrixView, PointCloud, PolyLine, Readouts, Tex, Toggle, useCsvSource, useFmt, LAB_COLORS } from "@/shared/lab";
 import { DEG, fmt } from "@/shared/lab/latex";
 import { ArmModel } from "./arm-model";
 import { ArmScene, JointSliders, RobotControls, robotLabel, type ArmModeProps } from "./shared";
@@ -49,11 +49,11 @@ export function FkMode({ shell, lab, out, params, variant, chain, robot, robots 
     <>
       <ArmScene robot={robot} s={s} variant={variant} ariaLabel={t("fk.aria", { robot: robotLabel(robot, t), q: s.q.map((v) => nf(v * DEG, 0)).join("; "), x: nf(p[0], 2), y: nf(p[1], 2), z: nf(p[2], 2) })}>
         <ArmModel chain={chain} q={s.q} showFrames={showFrames} radius={planar ? 0.035 : 0.025} frameSize={planar ? 0.3 : 0.12} />
-        {ws && <PointCloud points={ws.points} color="#2b8a3e" size={2.5} />}
+        {ws && <PointCloud points={ws.points} color={LAB_COLORS.positive} size={2.5} />}
         {ws && robot === "2R" && (
           <>
-            <PolyLine points={circle(s.l2[0] + s.l2[1])} color="#e8590c" dashed />
-            {Math.abs(s.l2[0] - s.l2[1]) > 1e-3 && <PolyLine points={circle(Math.abs(s.l2[0] - s.l2[1]))} color="#e8590c" dashed />}
+            <PolyLine points={circle(s.l2[0] + s.l2[1])} color={LAB_COLORS.secondary} dashed />
+            {Math.abs(s.l2[0] - s.l2[1]) > 1e-3 && <PolyLine points={circle(Math.abs(s.l2[0] - s.l2[1]))} color={LAB_COLORS.secondary} dashed />}
           </>
         )}
       </ArmScene>
