@@ -7,6 +7,7 @@ import { ProgressHydrator } from "@/entities/progress";
 import { CommandPalette } from "@/widgets/command-palette";
 import { SiteHeader } from "@/widgets/site-header";
 import { LocaleAlternates } from "@/features/switch-locale";
+import { DevFeedback } from "./dev-feedback";
 
 function Footer() {
   const t = useT("common");
@@ -26,6 +27,7 @@ export function Providers({ locale, index, children }: { locale: Locale; index: 
         </main>
         <Footer />
         <CommandPalette />
+        <DevFeedback />
       </CourseProvider>
     </I18nProvider>
   );
