@@ -60,13 +60,13 @@ export const LAB_COLORS = {
 
 const FALLBACK: LabTheme = {
   dark: false,
-  background: "#fbfbfa",
-  foreground: "#1c1d21",
-  muted: "#f0f1f3",
-  mutedForeground: "#555a64",
-  border: "#d9dce1",
-  primary: "#2251cc",
-  danger: "#b42318",
+  background: "#faf9f7",
+  foreground: "#17181a",
+  muted: "#f1efeb",
+  mutedForeground: "#5a5c61",
+  border: "#dedbd5",
+  primary: "#c4321d",
+  danger: "#9f1239",
   success: "#17733a",
   warning: "#8a5a00",
 };

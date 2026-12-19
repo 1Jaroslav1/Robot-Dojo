@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/features/theme-toggle";
 import { LanguageSwitcher } from "@/features/switch-locale";
 import { openPalette } from "@/shared/lib/palette-events";
 import { cn } from "@/shared/lib/cn";
+import { Logo } from "@/shared/ui/logo";
 
 export function SiteHeader() {
   const locale = useLocale();
@@ -18,7 +19,8 @@ export function SiteHeader() {
         {t("skipToContent")}
       </a>
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
-        <Link href={withLocale(locale, "/")} className="font-bold tracking-tight">
+        <Link href={withLocale(locale, "/")} className="flex shrink-0 items-center gap-2 font-bold tracking-tight">
+          <Logo className="h-8 w-8 text-foreground" />
           Robot Dojo
         </Link>
         <nav aria-label={t("main")} className="flex flex-1 items-center gap-1 overflow-x-auto">

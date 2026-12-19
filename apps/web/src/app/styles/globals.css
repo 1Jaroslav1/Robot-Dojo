@@ -5,19 +5,21 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #fbfbfa;
-  --foreground: #1c1d21;
-  --muted: #f0f1f3;
-  --muted-foreground: #555a64;
+  --background: #faf9f7;
+  --foreground: #17181a;
+  --muted: #f1efeb;
+  --muted-foreground: #5a5c61;
   --card: #ffffff;
-  --border: #d9dce1;
-  --primary: #2251cc;
+  --border: #dedbd5;
+  --primary: #c4321d;
   --primary-foreground: #ffffff;
-  --accent: #eef2fd;
+  --accent: #fdf0ec;
   --success: #17733a;
-  --danger: #b42318;
+  --danger: #9f1239;
   --warning: #8a5a00;
-  --ring: #2251cc;
+  --ring: #e0402a;
+  /* Logo red, for the mark and decoration. Text in red uses --primary. */
+  --brand: #e0402a;
   --success-foreground: #ffffff;
   --danger-foreground: #ffffff;
   --overlay: rgb(0 0 0 / 0.4);
@@ -31,21 +33,22 @@
   --belt-black: #111111;
 }
 .dark {
-  --background: #111318;
-  --foreground: #e8e9ec;
-  --muted: #1c1f26;
-  --muted-foreground: #a4a9b4;
-  --card: #171a20;
-  --border: #2e333d;
-  --primary: #7c9cf5;
-  --primary-foreground: #0d1020;
-  --accent: #1d2540;
+  --background: #131416;
+  --foreground: #eeece8;
+  --muted: #1f2023;
+  --muted-foreground: #a5a7ac;
+  --card: #1a1b1e;
+  --border: #313338;
+  --primary: #f06a55;
+  --primary-foreground: #131416;
+  --accent: #2e1a16;
   --success: #5fd08a;
-  --danger: #ff8a80;
+  --danger: #fb7185;
   --warning: #f2c46b;
-  --ring: #7c9cf5;
-  --success-foreground: #0d1020;
-  --danger-foreground: #0d1020;
+  --ring: #f06a55;
+  --brand: #f06a55;
+  --success-foreground: #131416;
+  --danger-foreground: #131416;
   --overlay: rgb(0 0 0 / 0.6);
 }
 
@@ -63,6 +66,7 @@
   --color-danger: var(--danger);
   --color-warning: var(--warning);
   --color-ring: var(--ring);
+  --color-brand: var(--brand);
   --color-success-foreground: var(--success-foreground);
   --color-danger-foreground: var(--danger-foreground);
   --color-overlay: var(--overlay);
