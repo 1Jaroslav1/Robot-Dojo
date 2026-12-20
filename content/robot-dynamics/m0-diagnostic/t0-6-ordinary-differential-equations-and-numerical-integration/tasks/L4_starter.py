@@ -1,4 +1,7 @@
+from __future__ import annotations
+from collections.abc import Callable
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 
 # Dormand–Prince 5(4) tableau
 _C = np.array([0.0, 1 / 5, 3 / 10, 4 / 5, 8 / 9, 1.0, 1.0])
@@ -15,13 +18,37 @@ _B5 = np.array([35 / 384, 0.0, 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84, 0.0
 _B4 = np.array([5179 / 57600, 0.0, 7571 / 16695, 393 / 640, -92097 / 339200, 187 / 2100, 1 / 40])
 
 
-def dopri_step(f, t, x, h):
+def dopri_step(
+    f: Callable,
+    t: float,
+    x: NDArray[np.float64],
+    h: float,
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """One Dormand–Prince step from (t, x) with step h.
-    Returns (x5, err): the 5th-order solution and the error estimate x5 - x4 (both arrays like x)."""
+    Returns (x5, err): the 5th-order solution and the error estimate x5 - x4 (both arrays like x).
+
+    Args:
+        x: shape (N,), where N can be any size
+
+    Returns:
+        ((N,), (N,))
+    """
     raise NotImplementedError
 
 
-def rk45(f, t0, x0, t1, rtol=1e-6, atol=1e-9, h0=None):
+def rk45(
+    f: Callable,
+    t0: float,
+    x0: ArrayLike,
+    t1: float,
+    rtol: float = 1e-6,
+    atol: float = 1e-9,
+    h0=None,
+) -> dict:
     """Adaptive Dormand–Prince integration from t0 to t1 (the last step lands exactly on t1).
-    Returns {"t": (k,), "x": (k, dim), "n_accepted": int, "n_rejected": int, "n_feval": int}."""
+    Returns {"t": (k,), "x": (k, dim), "n_accepted": int, "n_rejected": int, "n_feval": int}.
+
+    Args:
+        x0: shape (N,), where N can be any size
+    """
     raise NotImplementedError

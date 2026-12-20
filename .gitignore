@@ -10,3 +10,5 @@ __pycache__/
 
 # Claude Code harness (local only)
 .claude/
+firebase-debug.log
+firestore-debug.log

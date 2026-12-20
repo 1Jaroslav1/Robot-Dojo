@@ -1,4 +1,6 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 
 UR5_D = [0.089159, 0.0, 0.0, 0.10915, 0.09465, 0.0823]
 UR5_A = [0.0, -0.425, -0.39225, 0.0, 0.0, 0.0]
@@ -19,8 +21,15 @@ def ur5_frames(q):
     return F
 
 
-def ur5_jacobian(q):
-    """6x6 geometric Jacobian [J_P; J_R] in the base frame (given)."""
+def ur5_jacobian(q: NDArray[np.float64]) -> NDArray[np.float64]:
+    """6x6 geometric Jacobian [J_P; J_R] in the base frame (given).
+
+    Args:
+        q: shape (6,)
+
+    Returns:
+        shape (6, 6)
+    """
     F = ur5_frames(q)
     J = np.zeros((6, 6))
     for i in range(6):
@@ -30,16 +39,36 @@ def ur5_jacobian(q):
     return J
 
 
-def sigma_min(J):
+def sigma_min(J: NDArray[np.float64]) -> float:
+    """Args:
+        J: shape (6, 6)
+    """
     # TODO
     raise NotImplementedError
 
 
-def lost_direction(J):
+def lost_direction(J: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Args:
+        J: shape (6, 6)
+
+    Returns:
+        shape (6,)
+    """
     # TODO
     raise NotImplementedError
 
 
-def find_singular_angles(q, joint, n=720, tol=1e-6):
+def find_singular_angles(
+    q: NDArray[np.float64],
+    joint: int,
+    n: int = 720,
+    tol: float = 1e-6,
+) -> ArrayLike:
+    """Args:
+        q: shape (6,)
+
+    Returns:
+        shape (N,), where N can be any size
+    """
     # TODO: scan, find local minima of sigma_min, refine them, keep the ones below tol
     raise NotImplementedError

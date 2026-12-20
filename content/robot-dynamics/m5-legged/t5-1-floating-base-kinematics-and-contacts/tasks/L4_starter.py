@@ -1,4 +1,6 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import NDArray
 
 def quat_to_rot(qt):
     """Rotation matrix C (body -> world) of a unit Hamilton quaternion (w, x, y, z)."""
@@ -19,19 +21,45 @@ def skew(v):
     return np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
 
 
-def foot_positions_3d(q, model):
-    """(4, 3) world foot positions."""
+def foot_positions_3d(q: NDArray[np.float64], model: dict) -> NDArray[np.float64]:
+    """(4, 3) world foot positions.
+
+    Args:
+        q: shape (N,), where N can be any size
+
+    Returns:
+        shape (4, 3)
+    """
     # TODO
     raise NotImplementedError("foot_positions_3d")
 
 
-def contact_jacobian_3d(q, model):
-    """(12, 18) stacked contact Jacobian (base v, base omega in world frame, then 12 joints)."""
+def contact_jacobian_3d(q: NDArray[np.float64], model: dict) -> NDArray[np.float64]:
+    """(12, 18) stacked contact Jacobian (base v, base omega in world frame, then 12 joints).
+
+    Args:
+        q: shape (N,), where N can be any size
+
+    Returns:
+        shape (N, M), where N and M can be any size
+    """
     # TODO
     raise NotImplementedError("contact_jacobian_3d")
 
 
-def joint_rates_for_base_twist(q, model, twist):
-    """u (18,) with u[:6] = twist and J_c u = 0."""
+def joint_rates_for_base_twist(
+    q: NDArray[np.float64],
+    model: dict,
+    twist: NDArray[np.float64],
+) -> NDArray[np.float64]:
+    """u (18,) with u[:6] = twist and J_c u = 0.
+
+    Args:
+        q: shape (N,), where N can be any size
+        twist: shape (6,)
+
+    Returns:
+        shape (N,), where N can be any size
+    """
     # TODO
     raise NotImplementedError("joint_rates_for_base_twist")

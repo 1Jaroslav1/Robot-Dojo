@@ -6,6 +6,12 @@ const messages = {
   statementNotTranslated: "This task is not translated yet; it is shown in English.",
   comingSoon: "The editor and tests for this task are being authored.",
   editorLabel: "Python editor for {code}: {title}",
+  examples: {
+    title: "Example",
+    intro: "A complete call from the tests (example input) and what the reference solution returns (example output). Numbers are rounded to 6 significant digits.",
+    input: "Example input",
+    output: "Example output",
+  },
   run: "Run",
   runTitle: "Run the visible example tests",
   noVisibleTests: "No visible tests for this task",

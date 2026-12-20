@@ -1,8 +1,14 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import ArrayLike
 
 
-def det_jacobian_2r(q, l1, l2):
-    """Simplified closed-form det J of a planar 2R arm."""
+def det_jacobian_2r(q: ArrayLike, l1: float, l2: float) -> float:
+    """Simplified closed-form det J of a planar 2R arm.
+
+    Args:
+        q: shape (2,)
+    """
     # TODO
     raise NotImplementedError
 

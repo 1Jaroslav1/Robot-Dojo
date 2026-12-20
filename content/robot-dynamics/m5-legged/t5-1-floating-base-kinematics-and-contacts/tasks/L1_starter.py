@@ -1,4 +1,7 @@
-def generalized_dims(n_legs, joints_per_leg, base="quaternion"):
+from __future__ import annotations
+import numpy as np
+
+def generalized_dims(n_legs: int, joints_per_leg: int, base: str = "quaternion") -> tuple[int, int]:
     """Return (n_q, n_u): number of position and velocity coordinates.
 
     base: "quaternion" (3D, 4 numbers for orientation), "euler" (3D, 3 angles)

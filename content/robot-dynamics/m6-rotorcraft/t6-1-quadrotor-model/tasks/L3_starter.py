@@ -1,4 +1,6 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 
 
 def quat_mul(a, b):
@@ -19,9 +21,17 @@ def quat_to_rot(q):
                      [2*(x*z - w*y), 2*(y*z + w*x), 1 - 2*(x*x + y*y)]])
 
 
-def step(state, f, params, dt):
+def step(state: NDArray[np.float64], f: ArrayLike, params: dict, dt: float) -> NDArray[np.float64]:
     """One RK4 step. state: 13-vector [p, v, q(w,x,y,z), omega_body]; f: 4 rotor thrusts (N).
-    Returns the next 13-vector with a unit quaternion."""
+    Returns the next 13-vector with a unit quaternion.
+
+    Args:
+        state: shape (N,), where N can be any size
+        f: shape (4,)
+
+    Returns:
+        shape (N,), where N can be any size
+    """
     # TODO 1: wrench = A @ f (X-configuration allocation matrix from L2)
     # TODO 2: derivative(state) -> [v, T/m C e_z - g e_z, 0.5 q*(0,w), J^-1 (tau - w x J w)]
     # TODO 3: RK4, then normalise the quaternion

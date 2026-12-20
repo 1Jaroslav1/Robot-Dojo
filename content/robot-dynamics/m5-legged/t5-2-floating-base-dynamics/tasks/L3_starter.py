@@ -1,4 +1,6 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import NDArray
 
 # ---- provided planar biped model (x-z plane, gravity -z) -------------------
 # q = [x, z, theta, aL, bL, aR, bR]; u = dq/dt. Base = torso centre of mass.
@@ -82,7 +84,20 @@ def com_position(q, P=BIPED):
 # ---------------------------------------------------------------------------
 
 
-def standing_controller(q, u, q_ref):
-    """Joint torques tau (4,) that keep the biped standing at q_ref (both feet on the ground)."""
+def standing_controller(
+    q: NDArray[np.float64],
+    u: NDArray[np.float64],
+    q_ref: NDArray[np.float64],
+) -> NDArray[np.float64]:
+    """Joint torques tau (4,) that keep the biped standing at q_ref (both feet on the ground).
+
+    Args:
+        q: shape (7,)
+        u: shape (7,)
+        q_ref: shape (7,)
+
+    Returns:
+        shape (4,)
+    """
     # TODO: gravity compensation consistent with the contacts + joint PD
     raise NotImplementedError("standing_controller")

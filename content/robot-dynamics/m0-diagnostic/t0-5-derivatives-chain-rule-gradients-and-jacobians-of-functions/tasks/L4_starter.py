@@ -1,4 +1,7 @@
+from __future__ import annotations
+from collections.abc import Callable
 import numpy as np
+from numpy.typing import NDArray
 
 
 class Dual:
@@ -27,8 +30,15 @@ def exp(x):
     raise NotImplementedError
 
 
-def jacobian_ad(f, x):
-    """Forward-mode AD Jacobian of f: R^n -> R^m (f returns a list of m numbers/Duals), shape (m, n)."""
+def jacobian_ad(f: Callable, x: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Forward-mode AD Jacobian of f: R^n -> R^m (f returns a list of m numbers/Duals), shape (m, n).
+
+    Args:
+        x: shape (N,), where N can be any size
+
+    Returns:
+        shape (N, M), where N and M can be any size
+    """
     raise NotImplementedError
 
 

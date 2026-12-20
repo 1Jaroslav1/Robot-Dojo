@@ -1,4 +1,7 @@
+from __future__ import annotations
+from collections.abc import Callable
 import numpy as np
+from numpy.typing import NDArray
 
 # ---- provided planar biped model (x-z plane, gravity -z) -------------------
 # q = [x, z, theta, aL, bL, aR, bR]; u = dq/dt. Base = torso centre of mass.
@@ -82,13 +85,41 @@ def com_position(q, P=BIPED):
 # ---------------------------------------------------------------------------
 
 
-def step(q, u, tau, dt):
-    """One semi-implicit Euler step of M u_dot + b + g = S^T tau (no contacts)."""
+def step(
+    q: NDArray[np.float64],
+    u: NDArray[np.float64],
+    tau: NDArray[np.float64],
+    dt: float,
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """One semi-implicit Euler step of M u_dot + b + g = S^T tau (no contacts).
+
+    Args:
+        q: shape (7,)
+        u: shape (7,)
+        tau: shape (4,)
+
+    Returns:
+        ((7,), (7,))
+    """
     # TODO: M, b, g = biped_dynamics(q, u); solve for u_dot; update u then q
     raise NotImplementedError("step")
 
 
-def simulate(q0, u0, T, dt, tau_fn=None):
-    """Return (qs, us), each (N+1, 7), N = int(round(T/dt))."""
+def simulate(
+    q0: NDArray[np.float64],
+    u0: NDArray[np.float64],
+    T: float,
+    dt: float,
+    tau_fn: Callable = None,
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Return (qs, us), each (N+1, 7), N = int(round(T/dt)).
+
+    Args:
+        q0: shape (7,)
+        u0: shape (7,)
+
+    Returns:
+        ((N, 7), (N, 7))
+    """
     # TODO
     raise NotImplementedError("simulate")

@@ -1,4 +1,6 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import NDArray
 
 # ---- provided: planar trotting simulator (single rigid body + massless legs) ----
 TROT = dict(m=9.0, I=0.12, hip_x=(0.19, 0.19, -0.19, -0.19), z0=0.30, Lmax=0.38, mu=0.6,
@@ -88,13 +90,38 @@ def simulate_trot(stance_forces, footstep, v_des, T, P=TROT, push=None):
 # ------------------------------------------------------------------------------------------
 
 
-def stance_forces(state, feet, stance, v_des, P):
-    """(4, 2) ground forces (fx, fz) on the robot for the stance feet."""
+def stance_forces(
+    state: NDArray[np.float64],
+    feet: NDArray[np.float64],
+    stance: NDArray[np.bool_],
+    v_des: float,
+    P: dict,
+) -> NDArray[np.float64]:
+    """(4, 2) ground forces (fx, fz) on the robot for the stance feet.
+
+    Args:
+        state: shape (6,)
+        feet: shape (4, 2)
+        stance: shape (4,)
+
+    Returns:
+        shape (4, 2)
+    """
     # TODO: desired wrench from PD, distribute over stance feet, keep inside the friction cone
     raise NotImplementedError("stance_forces")
 
 
-def footstep(state, hip_x, t_left, v_des, P):
-    """Touch-down x of a swing foot."""
+def footstep(
+    state: NDArray[np.float64],
+    hip_x: float,
+    t_left: float,
+    v_des: float,
+    P: dict,
+) -> float:
+    """Touch-down x of a swing foot.
+
+    Args:
+        state: shape (6,)
+    """
     # TODO
     raise NotImplementedError("footstep (Raibert heuristic)")

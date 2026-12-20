@@ -1,3 +1,4 @@
+from __future__ import annotations
 import time
 import numpy as np
 
@@ -53,7 +54,7 @@ def hqp_two_tasks(J1, b1, J2, b2, M, h, tau_min, tau_max):
     return np.zeros(len(h)), np.asarray(h, float)
 
 
-def compare_methods(problems):
+def compare_methods(problems: list) -> dict:
     """problems: list of dicts with keys J1, b1, J2, b2, M, h, tau_min, tau_max.
     Solve each one with both methods (null-space projection: tau = M ddq + h, NOT clipped;
     hierarchical QP) and return a dict:

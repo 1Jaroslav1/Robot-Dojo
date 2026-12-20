@@ -4,7 +4,7 @@ import type { Translation } from "../../types";
 /** Polish strings for namespace "common". Must have every key of the English file (checked by a unit test). */
 const messages: Translation<typeof en> = {
   siteDescription: "Ucz się robotyki, eksperymentując z robotami, które sam budujesz.",
-  footer: "Robot Dojo · nauka robotyki przez eksperymenty · postępy są zapisywane tylko w tej przeglądarce",
+  footer: "Robot Dojo · nauka robotyki przez eksperymenty · bez logowania postępy zostają w tej przeglądarce",
   breadcrumb: "Ścieżka nawigacji",
   comingSoon: "Wkrótce.",
   language: { label: "Język", switchTo: "Przełącz na: {language}" },

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Accounts (optional):** sign in with Google or email + password; progress follows you across browsers and devices, merged with what was done before signing in. Email verification, password reset, account deletion and a `/privacy` page in both languages.
+- **Header:** on narrow screens the navigation has its own row.
+
 ## 0.2.0 — 2026-12-14
 
 - **Math refresher (Module 0):** the diagnostic now leads into 8 refresher lessons (vectors and the cross product, matrices, linear systems and rank, eigenvalues and SVD, derivatives and Jacobians, ODEs and integration, mechanics and inertia, NumPy for robotics), each with intuition, robotics usage, worked examples, common mistakes, 5 quick-check questions and tasks L1–L4 harder than the diagnostic; plus an optional Project 0 and a Module 0 test. The diagnostic report scores each area and links the matching refresher lessons first. New "Foundations" badge.

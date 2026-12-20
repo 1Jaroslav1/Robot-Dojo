@@ -114,6 +114,12 @@ export function readAsset(baseDir: string, rel: string | null | undefined): stri
   return readText(p);
 }
 
+/** An optional file (relative to `baseDir`): its text, or null without a warning when it does not exist. */
+export function readOptionalAsset(baseDir: string, rel: string): string | null {
+  const p = join(baseDir, rel);
+  return existsSync(p) ? readText(p) : null;
+}
+
 /** An authored text in the requested locale, or the English file (`fallback: true`) when no translation exists. */
 export interface LocalizedText {
   source: string;

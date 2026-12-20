@@ -1,4 +1,6 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import NDArray
 
 # ---- provided: small dense QP solver (numpy only) ----
 def solve_qp(H, f, A_eq=None, b_eq=None, A_in=None, b_in=None, iters=60, tol=1e-9):
@@ -54,13 +56,30 @@ def solve_qp(H, f, A_eq=None, b_eq=None, A_in=None, b_in=None, iters=60, tol=1e-
 # -----------------------------------------------------
 
 
-def can_stand(alpha, mu, feet, com, mass, g=9.81):
-    """True when static balance on a slope of angle alpha (rad) is possible."""
+def can_stand(
+    alpha: float,
+    mu: float,
+    feet: NDArray[np.float64],
+    com: NDArray[np.float64],
+    mass: float,
+    g: float = 9.81,
+) -> bool:
+    """True when static balance on a slope of angle alpha (rad) is possible.
+
+    Args:
+        feet: shape (4, 3)
+        com: shape (3,)
+    """
     # TODO: slack QP: x = (f (12), s (6)); minimise |s|^2 + 1e-8 |f|^2
     raise NotImplementedError("can_stand")
 
 
-def max_slope(mu, feet, com, mass):
-    """Largest feasible slope angle (rad), by bisection on can_stand."""
+def max_slope(mu: float, feet: NDArray[np.float64], com: NDArray[np.float64], mass: float) -> float:
+    """Largest feasible slope angle (rad), by bisection on can_stand.
+
+    Args:
+        feet: shape (4, 3)
+        com: shape (3,)
+    """
     # TODO
     raise NotImplementedError("max_slope")

@@ -1,7 +1,7 @@
 /** UI strings, namespace "progress" (belts, badges, dashboard, status badges; English is the source). */
 const messages = {
   title: "Your progress",
-  storedLocally: "Stored only in this browser.",
+  storedLocally: "Stored in this browser. Sign in to also keep it in an account.",
   loading: "Loading your progress…",
   beltsHeading: "{subject}: belts",
   belts: { white: "White", yellow: "Yellow", orange: "Orange", green: "Green", blue: "Blue", brown: "Brown", black: "Black" },
@@ -50,6 +50,7 @@ const messages = {
   reset: {
     button: "Reset progress…",
     confirm: "Delete all progress stored in this browser? This cannot be undone.",
+    confirmAccount: "Delete all progress, in this browser and in your account? This cannot be undone.",
     delete: "Delete progress",
     cancel: "Cancel",
   },

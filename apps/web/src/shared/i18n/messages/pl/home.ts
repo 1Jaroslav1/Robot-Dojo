@@ -4,7 +4,7 @@ import type { Translation } from "../../types";
 /** Polish strings for namespace "home". Must have every key of the English file (checked by a unit test). */
 const messages: Translation<typeof en> = {
   headline: "Ucz się robotyki, eksperymentując z robotami, które sam budujesz",
-  intro: "Rotacje, kinematyka, dynamika i sterowanie – z symulacjami na żywo, zadaniami w Pythonie ocenianymi automatycznie w przeglądarce, testami modułowymi i powtórkami w odstępach. Bez instalacji i bez zakładania konta.",
+  intro: "Rotacje, kinematyka, dynamika i sterowanie – z symulacjami na żywo, zadaniami w Pythonie ocenianymi automatycznie w przeglądarce, testami modułowymi i powtórkami w odstępach. Bez instalacji; konto jest opcjonalne.",
   startDiagnostic: "Zacznij od testu diagnostycznego",
   browse: "Przeglądaj: {subject}",
   browseCourse: "Przeglądaj kurs",

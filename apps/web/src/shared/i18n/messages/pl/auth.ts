@@ -1,0 +1,61 @@
+/** UI strings, namespace "auth" (Polish). */
+import type en from "../en/auth";
+import type { Translation } from "../../types";
+
+const messages: Translation<typeof en> = {
+  signIn: "Zaloguj się",
+  account: "Konto",
+  title: "Zaloguj się, aby zapisać wyniki",
+  close: "Zamknij",
+  cancel: "Anuluj",
+  intro: "Konto zachowuje postępy po zmianie przeglądarki lub urządzenia. Kurs działa także bez niego.",
+  google: "Kontynuuj z Google",
+  or: "albo przez e-mail",
+  email: "E-mail",
+  password: "Hasło",
+  passwordHint: "Minimalna liczba znaków: {count}.",
+  create: "Utwórz konto",
+  toCreate: "Załóż konto",
+  toSignIn: "Wróć do logowania",
+  forgot: "Nie pamiętasz hasła?",
+  resetIntro: "Podaj adres e-mail, a wyślemy link do ustawienia nowego hasła.",
+  sendReset: "Wyślij link",
+  resetSent: "Jeśli istnieje konto dla tego adresu, link jest już w drodze. Sprawdź też folder ze spamem.",
+  signedInAs: "Zalogowano jako {email}",
+  signOut: "Wyloguj się",
+  signOutAnyway: "Wyloguj i zostaw postępy tutaj",
+  unsaved: "Nie udało się zapisać najnowszych postępów na koncie. Sprawdź połączenie i spróbuj ponownie.",
+  notSaved: "postępy nie są zapisywane na koncie",
+  privacy: "Prywatność",
+  verify: {
+    intro: "Potwierdź adres e-mail: otwórz link, który wysłaliśmy (sprawdź też spam). Do tego czasu postępy zostają tylko w tej przeglądarce.",
+    done: "Adres potwierdzony",
+    resend: "Wyślij e-mail ponownie",
+    sent: "E-mail wysłany.",
+    notYet: "Adres nie jest jeszcze potwierdzony.",
+  },
+  sync: {
+    idle: "Postępy są zapisywane na tym koncie.",
+    saving: "Zapisywanie…",
+    saved: "Wszystkie postępy są zapisane.",
+    error: "Nie zapisano. Spróbujemy ponownie, gdy wróci połączenie.",
+    "too-large": "Nie zapisano: postępy są zbyt duże dla konta. Zostają w tej przeglądarce.",
+  },
+  delete: {
+    button: "Usuń konto…",
+    confirm: "Usunąć konto i wszystkie zapisane na nim postępy, łącznie z kopią w tej przeglądarce? Tej operacji nie można cofnąć.",
+    confirmButton: "Usuń konto",
+  },
+  errors: {
+    invalidCredential: "Błędny adres e-mail lub hasło.",
+    emailInUse: "Konto dla tego adresu już istnieje. Zaloguj się albo kontynuuj z Google.",
+    weakPassword: "Wybierz dłuższe hasło.",
+    invalidEmail: "Podaj poprawny adres e-mail.",
+    tooMany: "Zbyt wiele prób. Spróbuj później.",
+    popupBlocked: "Przeglądarka zablokowała okno logowania. Zezwól na wyskakujące okna dla tej strony i spróbuj ponownie.",
+    otherMethod: "Ten adres korzysta już z innego sposobu logowania.",
+    network: "Brak połączenia. Sprawdź sieć i spróbuj ponownie.",
+    unknown: "Coś poszło nie tak. Spróbuj ponownie.",
+  },
+};
+export default messages;

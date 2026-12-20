@@ -21,17 +21,19 @@ export interface ProgressActions {
     now?: number,
   ) => void;
   markWidget: (topicId: string, now?: number) => void;
-  saveDraft: (key: string, code: string) => void;
+  saveDraft: (key: string, code: string, now?: number) => void;
   /** remember the last lesson response to a question, so a reload shows it again */
-  saveAnswer: (qid: string, response: unknown) => void;
+  saveAnswer: (qid: string, response: unknown, now?: number) => void;
   /** start, replace or update an assessment attempt */
-  saveAttempt: (id: string, attempt: AttemptDraft) => void;
-  updateAttempt: (id: string, patch: Partial<AttemptDraft>) => void;
-  clearAttempt: (id: string) => void;
-  reset: () => void;
+  saveAttempt: (id: string, attempt: AttemptDraft, now?: number) => void;
+  updateAttempt: (id: string, patch: Partial<AttemptDraft>, now?: number) => void;
+  clearAttempt: (id: string, now?: number) => void;
+  reset: (now?: number) => void;
 }
 
 export type ProgressStore = ProgressData & ProgressActions;
+
+const stamp = (s: ProgressData, key: string, now: number) => ({ ...s.editedAt, [key]: now });
 
 /** Pure reducers, exported for unit tests. */
 export const reducers = {
@@ -53,22 +55,30 @@ export const reducers = {
       },
     };
   },
-  saveAnswer(s: ProgressData, qid: string, response: unknown): Partial<ProgressData> {
-    return { answers: { ...s.answers, [qid]: response } };
+  saveDraft(s: ProgressData, key: string, code: string, now: number): Partial<ProgressData> {
+    if (s.drafts[key] === code) return {};
+    return { drafts: { ...s.drafts, [key]: code }, editedAt: stamp(s, `draft:${key}`, now) };
   },
-  saveAttempt(s: ProgressData, id: string, attempt: AttemptDraft): Partial<ProgressData> {
-    return { attempts: { ...s.attempts, [id]: attempt } };
+  saveAnswer(s: ProgressData, qid: string, response: unknown, now: number): Partial<ProgressData> {
+    return { answers: { ...s.answers, [qid]: response }, editedAt: stamp(s, `answer:${qid}`, now) };
   },
-  clearAttempt(s: ProgressData, id: string): Partial<ProgressData> {
+  saveAttempt(s: ProgressData, id: string, attempt: AttemptDraft, now: number): Partial<ProgressData> {
+    return { attempts: { ...s.attempts, [id]: attempt }, editedAt: stamp(s, `attempt:${id}`, now) };
+  },
+  clearAttempt(s: ProgressData, id: string, now: number): Partial<ProgressData> {
     if (!s.attempts[id]) return {};
     const attempts = { ...s.attempts };
     delete attempts[id];
-    return { attempts };
+    return { attempts, editedAt: stamp(s, `attempt:${id}`, now) };
   },
   /** Patch an attempt; a missing attempt stays missing (the learner left the test). */
-  updateAttempt(s: ProgressData, id: string, patch: Partial<AttemptDraft>): Partial<ProgressData> {
+  updateAttempt(s: ProgressData, id: string, patch: Partial<AttemptDraft>, now: number): Partial<ProgressData> {
     const prev = s.attempts[id];
-    return prev ? { attempts: { ...s.attempts, [id]: { ...prev, ...patch } } } : {};
+    return prev ? { attempts: { ...s.attempts, [id]: { ...prev, ...patch } }, editedAt: stamp(s, `attempt:${id}`, now) } : {};
+  },
+  /** Delete everything. A synced record remembers when, so the merge drops older entries from the cloud. */
+  reset(s: ProgressData, now: number): ProgressData {
+    return { ...emptyProgress(), ownerUid: s.ownerUid, resetAt: s.ownerUid ? now : 0 };
   },
   recordAssessment(s: ProgressData, id: string, score: number, threshold: number, retryHours: number, graded: Record<string, boolean>, now: number): Partial<ProgressData> {
     const prev = s.assessments[id];
@@ -104,12 +114,12 @@ export const useProgress = create<ProgressStore>()(
       recordAssessment: (id, score, threshold, retryHours, graded, now = Date.now()) =>
         set((s) => reducers.recordAssessment(s, id, score, threshold, retryHours, graded, now)),
       markWidget: (topicId, now = Date.now()) => set((s) => (s.widgets[topicId] ? s : { widgets: { ...s.widgets, [topicId]: now } })),
-      saveDraft: (key, code) => set((s) => ({ drafts: { ...s.drafts, [key]: code } })),
-      saveAnswer: (qid, response) => set((s) => reducers.saveAnswer(s, qid, response)),
-      saveAttempt: (id, attempt) => set((s) => reducers.saveAttempt(s, id, attempt)),
-      updateAttempt: (id, patch) => set((s) => reducers.updateAttempt(s, id, patch)),
-      clearAttempt: (id) => set((s) => reducers.clearAttempt(s, id)),
-      reset: () => set(emptyProgress()),
+      saveDraft: (key, code, now = Date.now()) => set((s) => reducers.saveDraft(s, key, code, now)),
+      saveAnswer: (qid, response, now = Date.now()) => set((s) => reducers.saveAnswer(s, qid, response, now)),
+      saveAttempt: (id, attempt, now = Date.now()) => set((s) => reducers.saveAttempt(s, id, attempt, now)),
+      updateAttempt: (id, patch, now = Date.now()) => set((s) => reducers.updateAttempt(s, id, patch, now)),
+      clearAttempt: (id, now = Date.now()) => set((s) => reducers.clearAttempt(s, id, now)),
+      reset: (now = Date.now()) => set((s) => reducers.reset(s, now)),
     }),
     {
       name: PROGRESS_STORAGE_KEY,
@@ -125,7 +135,7 @@ export const useProgress = create<ProgressStore>()(
 );
 
 /** The persisted fields of the store, without actions. */
-function pickData(s: ProgressStore): ProgressData {
+export function pickData(s: ProgressStore): ProgressData {
   return {
     version: s.version,
     quiz: s.quiz,
@@ -138,6 +148,9 @@ function pickData(s: ProgressStore): ProgressData {
     drafts: s.drafts,
     answers: s.answers,
     attempts: s.attempts,
+    ownerUid: s.ownerUid,
+    resetAt: s.resetAt,
+    editedAt: s.editedAt,
   };
 }
 

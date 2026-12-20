@@ -72,8 +72,9 @@ test("task code survives a reload", async ({ page }) => {
   const card = page.locator(`[data-task-id="${task!.taskId}"]`);
   const editor = card.locator(".cm-content");
   await editor.click();
-  await page.keyboard.press("ControlOrMeta+End");
-  await page.keyboard.type("\n# my saved draft");
+  // at the top: CodeMirror renders only the visible lines of a long starter
+  await page.keyboard.press("ControlOrMeta+Home");
+  await page.keyboard.type("# my saved draft\n");
   await expect(editor).toContainText("# my saved draft");
   await page.reload();
   await expect(page.locator(`[data-task-id="${task!.taskId}"] .cm-content`)).toContainText("# my saved draft");
@@ -163,6 +164,11 @@ for (const locale of LOCALES)
       await input.press("Enter");
     }
     await expect(dot.getByText(/a ⟂ b/)).toBeVisible();
+    // every coding task shows a complete example input and output
+    const l1 = page.locator('[data-task-id="rd.m0.t0-1.L1"]');
+    await expect(l1.getByTestId("task-examples")).toBeVisible();
+    await expect(l1.locator('[data-function="cross"]').getByTestId("task-example-input")).toHaveText("cross(np.array([1.0, 2.0, 2.0]), np.array([2.0, 0.0, 1.0]))");
+    await expect(l1.locator('[data-function="cross"]').getByTestId("task-example-output")).toHaveText("np.array([2.0, 3.0, -4.0])");
     // the robotics figure has the velocity, torque and Jacobian tabs
     await figures.nth(3).getByRole("tab", { name: /τ = r × F/ }).click();
     await expect(figures.nth(3).locator('[data-mode="torque"]')).toBeVisible();

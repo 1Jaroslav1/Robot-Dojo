@@ -1,4 +1,6 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 
 
 def quat_mul(a, b):
@@ -40,26 +42,69 @@ def rigid_body_step(state, f, params, dt, f_ext=None):
     return n
 
 
-def saturate(omega_cmd, omega_min, omega_max):
-    """Clip each commanded rotor speed into [omega_min, omega_max]."""
+def saturate(omega_cmd: ArrayLike, omega_min: int, omega_max: int) -> NDArray[np.float64]:
+    """Clip each commanded rotor speed into [omega_min, omega_max].
+
+    Args:
+        omega_cmd: shape (4,)
+
+    Returns:
+        shape (4,)
+    """
     # TODO
     raise NotImplementedError("saturate")
 
 
-def rotor_lag_step(omega, omega_cmd, tau_m, dt):
-    """Exact step of the first-order motor model d(omega)/dt = (omega_cmd - omega) / tau_m."""
+def rotor_lag_step(
+    omega: NDArray[np.float64],
+    omega_cmd: NDArray[np.float64],
+    tau_m: float,
+    dt: float,
+) -> NDArray[np.float64]:
+    """Exact step of the first-order motor model d(omega)/dt = (omega_cmd - omega) / tau_m.
+
+    Args:
+        omega: shape (4,)
+        omega_cmd: shape (4,)
+
+    Returns:
+        shape (4,)
+    """
     # TODO: omega_cmd + (omega - omega_cmd) * exp(-dt / tau_m)
     raise NotImplementedError("rotor_lag_step")
 
 
-def drag_force(v, wind, c_d):
-    """Linear aerodynamic drag on the body (world frame): -c_d * (v - wind)."""
+def drag_force(v: ArrayLike, wind: ArrayLike, c_d: float) -> NDArray[np.float64]:
+    """Linear aerodynamic drag on the body (world frame): -c_d * (v - wind).
+
+    Args:
+        v: shape (3,)
+        wind: shape (3,)
+
+    Returns:
+        shape (3,)
+    """
     # TODO
     raise NotImplementedError("drag_force")
 
 
-def step_full(state, omega, omega_cmd, params, dt):
+def step_full(
+    state: NDArray[np.float64],
+    omega: NDArray[np.float64],
+    omega_cmd: NDArray[np.float64],
+    params: dict,
+    dt: float,
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """Saturate the command, advance the motors, then advance the body with
-    thrusts k * omega_next**2 and drag. Returns (state_next, omega_next)."""
+    thrusts k * omega_next**2 and drag. Returns (state_next, omega_next).
+
+    Args:
+        state: shape (N,), where N can be any size
+        omega: shape (4,)
+        omega_cmd: shape (4,)
+
+    Returns:
+        ((13,), (4,))
+    """
     # TODO: use saturate, rotor_lag_step, drag_force and rigid_body_step
     raise NotImplementedError("step_full")

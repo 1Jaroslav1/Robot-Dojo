@@ -2,13 +2,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useGrader, type GradeResult } from "@robot-dojo/rd-grader";
-import type { QuestionRef } from "@/shared/content/types";
+import type { QuestionRef, TaskExample } from "@/shared/content/types";
 import { useCourse } from "@/entities/course";
 import { useProgress, useHydrated, lockRemaining, type AttemptDraft } from "@/entities/progress";
 import { answerText, gradeResponse, parseResponse, useAnswerLabels, type GradeOutcome, type Response } from "@/entities/question";
 import { QuestionCard } from "@/features/answer-quick-check";
 import { drawQuestions, totalScore, scoreByTopic, scoreByCriterion, scoreAreas, type DrawSpec, type ScoredItem, type CriterionSource } from "@/features/take-test";
-import { GraderStatusLine, TestResults, testNames } from "@/features/run-task";
+import { GraderStatusLine, TaskExamples, TestResults, testNames } from "@/features/run-task";
 import { LabHost } from "@/widgets/lab-host";
 import type { WidgetId } from "@/shared/lab/contract";
 import { Button } from "@/shared/ui/button";
@@ -29,6 +29,8 @@ export interface AssessmentTask {
   grading: "hidden-tests" | "auto-numeric" | "self-rubric" | "manual";
   rubric: string[];
   files: { starter: string | null; visible: string | null; hidden: string | null };
+  /** example input and output per function */
+  examples?: TaskExample[];
 }
 
 type LinkItem = { title: string; url?: string; note?: string };
@@ -345,6 +347,7 @@ function AssessmentRun(props: AssessmentProps & { saved: AttemptDraft | null }) 
                 <div className="prose-rd" lang={task.statementFallback ? "en" : undefined}>
                   {task.statement}
                 </div>
+                {taskGradable(task) && <TaskExamples examples={task.examples ?? []} />}
                 {!taskGradable(task) ? (
                   <ComingSoon>{t("taskComingSoon")}</ComingSoon>
                 ) : task.grading === "self-rubric" || task.grading === "manual" ? (

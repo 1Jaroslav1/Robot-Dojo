@@ -1,12 +1,29 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import NDArray
 
 G = 9.81
 L1, L2 = 0.6, 0.4      # 2R arm, point masses at the link tips; the payload sits at the tip
 
 
-def regressor(q, dq, dq_r, ddq_r):
+def regressor(
+    q: NDArray[np.float64],
+    dq: NDArray[np.float64],
+    dq_r: NDArray[np.float64],
+    ddq_r: NDArray[np.float64],
+) -> NDArray[np.float64]:
     """Y such that the payload's share of M ddq_r + C dq_r + g equals Y * m_payload.
-    (A tip payload adds to the tip mass, so Y = d/dm2 of M ddq_r + C dq_r + g.)"""
+    (A tip payload adds to the tip mass, so Y = d/dm2 of M ddq_r + C dq_r + g.)
+
+    Args:
+        q: shape (2,)
+        dq: shape (2,)
+        dq_r: shape (2,)
+        ddq_r: shape (2,)
+
+    Returns:
+        shape (2,)
+    """
     # TODO
     return np.zeros(2)
 

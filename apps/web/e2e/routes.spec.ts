@@ -17,6 +17,7 @@ const paths = [
   "/interview/",
   "/progress/",
   "/glossary/",
+  "/privacy/",
 ];
 
 for (const locale of LOCALES)

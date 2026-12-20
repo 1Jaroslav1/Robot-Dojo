@@ -1,4 +1,6 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import NDArray
 
 # 7-DoF iiwa-like arm, classic DH with a_i = 0 (given)
 DH_D = [0.34, 0.0, 0.4, 0.0, 0.4, 0.0, 0.126]
@@ -27,16 +29,51 @@ def iiwa_fk_jac(q):
     return T, J
 
 
-def joint_limit_gradient(q, q_min, q_max):
+def joint_limit_gradient(
+    q: NDArray[np.float64],
+    q_min: NDArray[np.float64],
+    q_max: NDArray[np.float64],
+) -> NDArray[np.float64]:
+    """Args:
+        q: shape (7,)
+        q_min: shape (7,)
+        q_max: shape (7,)
+
+    Returns:
+        shape (7,)
+    """
     # TODO
     raise NotImplementedError
 
 
-def nullspace_projector(J):
+def nullspace_projector(J: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Args:
+        J: shape (N, M), where N and M can be any size
+
+    Returns:
+        shape (N, M), where N and M can be any size
+    """
     # TODO
     raise NotImplementedError
 
 
-def redundant_step(J, xdot, q, q_min, q_max, k0=50.0):
+def redundant_step(
+    J: NDArray[np.float64],
+    xdot: NDArray[np.float64],
+    q: NDArray[np.float64],
+    q_min: NDArray[np.float64],
+    q_max: NDArray[np.float64],
+    k0: float = 50.0,
+) -> NDArray[np.float64]:
+    """Args:
+        J: shape (6, 7)
+        xdot: shape (6,)
+        q: shape (7,)
+        q_min: shape (7,)
+        q_max: shape (7,)
+
+    Returns:
+        shape (7,)
+    """
     # TODO
     raise NotImplementedError

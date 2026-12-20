@@ -9,6 +9,12 @@ const messages: Translation<typeof en> = {
   statementNotTranslated: "To zadanie nie jest jeszcze przetłumaczone; wyświetlamy wersję angielską.",
   comingSoon: "Edytor i testy do tego zadania są w przygotowaniu.",
   editorLabel: "Edytor Pythona do zadania {code}: {title}",
+  examples: {
+    title: "Przykład",
+    intro: "Pełne wywołanie z testów (przykładowe wejście) i to, co zwraca rozwiązanie wzorcowe (przykładowe wyjście). Liczby zaokrąglono do 6 cyfr znaczących.",
+    input: "Przykładowe wejście",
+    output: "Przykładowe wyjście",
+  },
   run: "Uruchom",
   runTitle: "Uruchom jawne testy przykładowe",
   noVisibleTests: "To zadanie nie ma jawnych testów",

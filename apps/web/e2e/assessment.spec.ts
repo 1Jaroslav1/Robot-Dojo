@@ -41,15 +41,16 @@ test("a running test survives a reload: same questions, same answers, same deadl
   await expect(running).toBeVisible();
   const seed = await running.getByText(/seed/i).first().textContent();
   const ids = await page.getByTestId("question").evaluateAll((els) => els.map((e) => e.getAttribute("data-qid")));
-  const tf = page.locator('[data-testid="question"][data-type="truefalse"]').first();
-  const tfId = await tf.getAttribute("data-qid");
-  await tf.getByLabel("False").check();
+  // the draw is random: answer the first question that has a choice to tick (true/false or multiple choice)
+  const choice = page.locator('[data-testid="question"]').filter({ has: page.locator('input[type="radio"], input[type="checkbox"]') }).first();
+  const tfId = await choice.getAttribute("data-qid");
+  await choice.locator('input[type="radio"], input[type="checkbox"]').first().check();
 
   await page.reload();
   await expect(running).toBeVisible();
   await expect(running.getByText(/seed/i).first()).toHaveText(seed ?? "");
   expect(await page.getByTestId("question").evaluateAll((els) => els.map((e) => e.getAttribute("data-qid")))).toEqual(ids);
-  await expect(page.locator(`[data-qid="${tfId}"]`).getByLabel("False")).toBeChecked();
+  await expect(page.locator(`[data-qid="${tfId}"]`).locator('input[type="radio"], input[type="checkbox"]').first()).toBeChecked();
   await expect(page.getByTestId("assessment-timer")).toHaveText(/\d\d:\d\d/);
 });
 

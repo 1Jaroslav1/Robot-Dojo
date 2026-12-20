@@ -1,7 +1,7 @@
 /** UI strings, namespace "common" (English is the source; keys are nested objects). */
 const messages = {
   siteDescription: "Learn robotics by experimenting with the robots you build.",
-  footer: "Robot Dojo · learn robotics by experimenting · progress is stored in this browser only",
+  footer: "Robot Dojo · learn robotics by experimenting · progress stays in this browser unless you sign in",
   breadcrumb: "Breadcrumb",
   comingSoon: "Coming soon.",
   language: { label: "Language", switchTo: "Switch to {language}" },

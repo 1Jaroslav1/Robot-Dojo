@@ -22,6 +22,7 @@ export const paths = {
   interview: () => "/interview",
   progress: () => "/progress",
   glossary: () => "/glossary",
+  privacy: () => "/privacy",
 };
 
 type Paths = typeof paths;

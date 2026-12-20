@@ -132,6 +132,7 @@ export async function LessonView({ locale, subjectId, moduleSlug, topicSlug }: {
               statement={tasks[n].statement}
               statementFallback={tasks[n].statementFallback}
               files={tasks[n].files}
+              examples={tasks[n].examples}
             />
           ))}
         </div>

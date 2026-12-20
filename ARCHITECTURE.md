@@ -43,6 +43,13 @@ robot-dojo/
 4. **Tasks:** editor (CodeMirror) → `rd-grader` worker (Pyodide + numpy, loaded once, pinned CDN version) → `{test, pass, message}[]` → progress store.
 5. **Progress:** Zustand store persisted to localStorage. Pass rules, belts and review intervals are read from `curriculum.json` / `gamification.json`, never hard-coded.
 
+## Accounts and sync (optional)
+
+The browser talks to Firebase directly; there is no server of our own. `shared/api/firebase` loads the SDK only
+when a config exists. `entities/session` holds the signed-in user, `features/auth` signs in, out and deletes the
+account, `features/sync-progress` decides when to save, and `entities/progress` merges (`model/merge.ts`, pure)
+and stores `progress/{uid}` (`api/remote.ts`). `firestore.rules` limits each verified learner to their own document.
+
 ## Quality gates (CI)
 
 lint + typecheck · `content:validate` · Vitest on `rd-core` (coverage ≥ 90 %, fixtures) · task check: every reference solution passes its hidden tests and every starter fails them (run in Node with Pyodide) · Playwright happy path per milestone · Lighthouse on a lesson page.

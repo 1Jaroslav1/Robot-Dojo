@@ -1,4 +1,6 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import NDArray
 
 # ---- provided: small dense QP solver (numpy only) ----
 def solve_qp(H, f, A_eq=None, b_eq=None, A_in=None, b_in=None, iters=60, tol=1e-9):
@@ -54,8 +56,22 @@ def solve_qp(H, f, A_eq=None, b_eq=None, A_in=None, b_in=None, iters=60, tol=1e-
 # -----------------------------------------------------
 
 
-def contact_forces_qp(feet, com, mass, mu, g=9.81):
-    """(4, 3) foot forces: min sum |f_i|^2, equilibrium, friction pyramids."""
+def contact_forces_qp(
+    feet: NDArray[np.float64],
+    com: NDArray[np.float64],
+    mass: float,
+    mu: float,
+    g: float = 9.81,
+) -> NDArray[np.float64]:
+    """(4, 3) foot forces: min sum |f_i|^2, equilibrium, friction pyramids.
+
+    Args:
+        feet: shape (4, 3)
+        com: shape (3,)
+
+    Returns:
+        shape (4, 3)
+    """
     # TODO: build A_eq (6x12) from force and moment balance, A_in (20x12) from the pyramids,
     #       call solve_qp(np.eye(12), np.zeros(12), A_eq, b_eq, A_in, b_in) and reshape
     raise NotImplementedError("contact_forces_qp")

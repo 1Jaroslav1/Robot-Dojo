@@ -8,6 +8,8 @@ import { CodeEditor } from "@/shared/ui/code-editor";
 import { ComingSoon } from "@/shared/ui/coming-soon";
 import { GraderStatusLine } from "./grader-status";
 import { TestResults, testNames } from "./test-results";
+import { TaskExamples } from "./task-examples";
+import type { TaskExample } from "@/shared/content/types";
 import { useT } from "@/shared/i18n";
 
 export const SOLUTION_UNLOCK_FAILS = 3;
@@ -18,9 +20,11 @@ export interface TaskCardProps {
   /** the statement is the English .mdx (no translation yet) */
   statementFallback?: boolean;
   files: { starter: string | null; visible: string | null; hidden: string | null; solution: string | null };
+  /** example input and output per function, shown under the statement */
+  examples?: TaskExample[];
 }
 
-export function TaskCard({ task, statement, statementFallback, files }: TaskCardProps) {
+export function TaskCard({ task, statement, statementFallback, files, examples = [] }: TaskCardProps) {
   const t = useT("task");
   const hydrated = useHydrated();
   const record = useProgress((s) => s.tasks[task.id]);
@@ -76,6 +80,7 @@ export function TaskCard({ task, statement, statementFallback, files }: TaskCard
       <div className="prose-rd" lang={statementFallback ? "en" : undefined}>
         {statement}
       </div>
+      {available && <TaskExamples examples={examples} />}
 
       {!available ? (
         <ComingSoon>{t("comingSoon")}</ComingSoon>

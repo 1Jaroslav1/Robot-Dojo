@@ -1,7 +1,9 @@
+from __future__ import annotations
+from collections.abc import Callable
 import numpy as np
 
 
-def make_pid(Kp, Ki, Kd, tau_max, dt):
+def make_pid(Kp: float, Ki: float, Kd: float, tau_max: float, dt: float) -> Callable:
     """Return a function step(q, dq, q_d) -> tau for ONE joint:
         u = Kp e + Ki * integral(e) - Kd dq,   e = q_d - q
         tau = clip(u, -tau_max, tau_max)

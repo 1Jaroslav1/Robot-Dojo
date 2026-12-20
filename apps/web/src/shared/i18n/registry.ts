@@ -22,6 +22,10 @@ import en_control_lab from "./messages/en/control-lab";
 import en_legged_lab from "./messages/en/legged-lab";
 import en_drone_lab from "./messages/en/drone-lab";
 import en_vector_lab from "./messages/en/vector-lab";
+import en_auth from "./messages/en/auth";
+import en_privacy from "./messages/en/privacy";
+import pl_auth from "./messages/pl/auth";
+import pl_privacy from "./messages/pl/privacy";
 import pl_common from "./messages/pl/common";
 import pl_nav from "./messages/pl/nav";
 import pl_home from "./messages/pl/home";
@@ -46,7 +50,7 @@ import pl_legged_lab from "./messages/pl/legged-lab";
 import pl_drone_lab from "./messages/pl/drone-lab";
 import pl_vector_lab from "./messages/pl/vector-lab";
 
-export const NAMESPACES = ["common", "nav", "home", "curriculum", "learn", "lesson", "quiz", "task", "project", "assessment", "progress", "interview", "playground", "glossary", "search", "labkit", "frame-lab", "arm-lab", "dynamics-lab", "control-lab", "legged-lab", "drone-lab", "vector-lab"] as const;
+export const NAMESPACES = ["common", "nav", "home", "curriculum", "learn", "lesson", "quiz", "task", "project", "assessment", "progress", "interview", "playground", "glossary", "search", "labkit", "frame-lab", "arm-lab", "dynamics-lab", "control-lab", "legged-lab", "drone-lab", "vector-lab", "auth", "privacy"] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 
 export const messages = {
@@ -74,6 +78,8 @@ export const messages = {
     "legged-lab": en_legged_lab,
     "drone-lab": en_drone_lab,
     "vector-lab": en_vector_lab,
+    "auth": en_auth,
+    "privacy": en_privacy,
   },
   pl: {
     "common": pl_common,
@@ -99,5 +105,7 @@ export const messages = {
     "legged-lab": pl_legged_lab,
     "drone-lab": pl_drone_lab,
     "vector-lab": pl_vector_lab,
+    "auth": pl_auth,
+    "privacy": pl_privacy,
   },
 } as const;

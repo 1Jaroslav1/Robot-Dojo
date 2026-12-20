@@ -4,7 +4,7 @@ import type { Translation } from "../../types";
 /** Polish strings for namespace "progress". Must have every key of the English file (checked by a unit test). */
 const messages: Translation<typeof en> = {
   title: "Twoje postępy",
-  storedLocally: "Zapisywane wyłącznie w tej przeglądarce.",
+  storedLocally: "Zapisywane w tej przeglądarce. Po zalogowaniu także na koncie.",
   loading: "Wczytywanie postępów…",
   beltsHeading: "{subject}: pasy",
   belts: { white: "Biały", yellow: "Żółty", orange: "Pomarańczowy", green: "Zielony", blue: "Niebieski", brown: "Brązowy", black: "Czarny" },
@@ -53,6 +53,7 @@ const messages: Translation<typeof en> = {
   reset: {
     button: "Wyzeruj postępy…",
     confirm: "Usunąć wszystkie postępy zapisane w tej przeglądarce? Tej operacji nie można cofnąć.",
+    confirmAccount: "Usunąć wszystkie postępy, w tej przeglądarce i na koncie? Tej operacji nie można cofnąć.",
     delete: "Usuń postępy",
     cancel: "Anuluj",
   },

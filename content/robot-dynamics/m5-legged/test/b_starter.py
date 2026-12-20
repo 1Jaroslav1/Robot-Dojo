@@ -1,4 +1,6 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import NDArray
 
 # ---- provided: small dense QP solver (numpy only) ----
 def solve_qp(H, f, A_eq=None, b_eq=None, A_in=None, b_in=None, iters=60, tol=1e-9):
@@ -54,7 +56,24 @@ def solve_qp(H, f, A_eq=None, b_eq=None, A_in=None, b_in=None, iters=60, tol=1e-
 # -----------------------------------------------------
 
 
-def distribute_wrench(feet, normals, com, wrench, mu, fmax):
-    """(k, 2) optimal foot forces, or None when the wrench cannot be produced."""
+def distribute_wrench(
+    feet: NDArray[np.float64],
+    normals: NDArray[np.float64],
+    com: NDArray[np.float64],
+    wrench: NDArray[np.float64],
+    mu: float,
+    fmax: float,
+) -> NDArray[np.float64] | None:
+    """(k, 2) optimal foot forces, or None when the wrench cannot be produced.
+
+    Args:
+        feet: shape (3, 2)
+        normals: shape (3, 2)
+        com: shape (2,)
+        wrench: shape (3,)
+
+    Returns:
+        shape (3, 2)
+    """
     # TODO
     raise NotImplementedError("distribute_wrench")

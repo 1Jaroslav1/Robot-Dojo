@@ -1,4 +1,6 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import NDArray
 
 # ---------------------------------------------------------------------------
 # GIVEN HELPER (you do not need to change it): a small active-set QP solver.
@@ -40,13 +42,36 @@ def qp_solve(H, f, A_eq=None, b_eq=None, A_in=None, b_in=None, tol=1e-9):
 EPS = 1e-6   # regularisation eps * ||ddq||^2 on every level
 
 
-def hqp_two_tasks(J1, b1, J2, b2, M, h, tau_min, tau_max):
+def hqp_two_tasks(
+    J1: NDArray[np.float64],
+    b1: NDArray[np.float64],
+    J2: NDArray[np.float64],
+    b2: NDArray[np.float64],
+    M: NDArray[np.float64],
+    h: NDArray[np.float64],
+    tau_min: NDArray[np.float64],
+    tau_max: NDArray[np.float64],
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """Hierarchical inverse dynamics with torque limits, solved as two QPs in ddq
     (tau = M ddq + h is substituted, so the limits become tau_min <= M ddq + h <= tau_max):
       level 1: min 1/2||J1 ddq - b1||^2 + EPS/2 ||ddq||^2   s.t. torque limits
       level 2: min 1/2||J2 ddq - b2||^2 + EPS/2 ||ddq||^2   s.t. torque limits,
                J1 ddq = J1 ddq1*   (keep what level 1 achieved)
-    Return (ddq, tau)."""
+    Return (ddq, tau).
+
+    Args:
+        J1: shape (N, 3), where N can be any size
+        b1: shape (N,), where N can be any size
+        J2: shape (2, 3)
+        b2: shape (2,)
+        M: shape (3, 3)
+        h: shape (3,)
+        tau_min: shape (3,)
+        tau_max: shape (3,)
+
+    Returns:
+        ((3,), (3,))
+    """
     # TODO: build H, f, A_in, b_in for each level and call qp_solve
     n = len(h)
     return np.zeros(n), np.asarray(h, float)

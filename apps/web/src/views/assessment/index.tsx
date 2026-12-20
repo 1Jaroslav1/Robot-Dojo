@@ -25,7 +25,7 @@ async function prepareGraded(baseDir: string, tasks: GradedTask[], locale: Local
   return Promise.all(
     tasks.map(async (g) => {
       const p = await prepareTask(baseDir, g.statement, g.files, locale);
-      return { id: g.id, label: g.label, statement: p.statement, statementFallback: p.statementFallback, grading: g.grading, rubric: g.rubric ?? [], files: { starter: p.files.starter, visible: p.files.visible, hidden: p.files.hidden } };
+      return { id: g.id, label: g.label, statement: p.statement, statementFallback: p.statementFallback, grading: g.grading, rubric: g.rubric ?? [], files: { starter: p.files.starter, visible: p.files.visible, hidden: p.files.hidden }, examples: p.examples };
     }),
   );
 }

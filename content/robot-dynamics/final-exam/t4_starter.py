@@ -1,4 +1,6 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import NDArray
 
 
 # ---- provided QP solver (numpy only); do not change ----
@@ -55,14 +57,27 @@ def solve_qp(H, f, A_eq=None, b_eq=None, A_in=None, b_in=None, iters=60, tol=1e-
 # ---- end of provided solver ----
 
 
-def contact_forces(P, W, mu, tol=1e-6):
+def contact_forces(
+    P: NDArray[np.float64],
+    W: NDArray[np.float64],
+    mu: float,
+    tol: float = 1e-6,
+) -> NDArray[np.float64] | None:
     """Distribute the wrench W = (F, M) (shape (6,), moment about the world origin) over n
     ground contacts at positions P (shape (n, 3)), all with normal +z.
 
     Minimise sum ||f_i||^2 subject to sum f_i = F, sum p_i x f_i = M and the friction
     pyramid |f_x| <= mu f_z, |f_y| <= mu f_z (so f_z >= 0).
     Return f with shape (n, 3), or None when no admissible forces exist
-    (solve_qp does not report infeasibility: check its answer yourself)."""
+    (solve_qp does not report infeasibility: check its answer yourself).
+
+    Args:
+        P: shape (N, 3), where N can be any size
+        W: shape (6,)
+
+    Returns:
+        shape (N, 3), where N can be any size
+    """
     # TODO: build the 6 x 3n equilibrium matrix, the 5n x 3n pyramid inequalities,
     # call solve_qp, then verify the result before returning it.
     raise NotImplementedError

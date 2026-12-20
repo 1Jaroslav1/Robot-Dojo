@@ -1,4 +1,6 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import NDArray
 
 # ---- provided planar biped model (x-z plane, gravity -z) -------------------
 # q = [x, z, theta, aL, bL, aR, bR]; u = dq/dt. Base = torso centre of mass.
@@ -82,19 +84,64 @@ def com_position(q, P=BIPED):
 # ---------------------------------------------------------------------------
 
 
-def contact_projector(Jc):
-    """P = I - pinv(Jc) Jc."""
+def contact_projector(Jc: NDArray[np.float64]) -> NDArray[np.float64]:
+    """P = I - pinv(Jc) Jc.
+
+    Args:
+        Jc: shape (N, M), where N and M can be any size
+
+    Returns:
+        shape (N, M), where N and M can be any size
+    """
     # TODO
     raise NotImplementedError("contact_projector")
 
 
-def constrained_acceleration(M, h, S, tau, Jc, dJc_u):
-    """u_dot from [P M; Jc] u_dot = [P (S^T tau - h); -dJc_u] (least squares)."""
+def constrained_acceleration(
+    M: NDArray[np.float64],
+    h: NDArray[np.float64],
+    S: NDArray[np.float64],
+    tau: NDArray[np.float64],
+    Jc: NDArray[np.float64],
+    dJc_u: NDArray[np.float64],
+) -> NDArray[np.float64]:
+    """u_dot from [P M; Jc] u_dot = [P (S^T tau - h); -dJc_u] (least squares).
+
+    Args:
+        M: shape (N, M), where N and M can be any size
+        h: shape (N,), where N can be any size
+        S: shape (N, M), where N and M can be any size
+        tau: shape (N,), where N can be any size
+        Jc: shape (4, N), where N can be any size
+        dJc_u: shape (4,)
+
+    Returns:
+        shape (N,), where N can be any size
+    """
     # TODO
     raise NotImplementedError("constrained_acceleration")
 
 
-def contact_forces(M, h, S, tau, Jc, u_dot):
-    """lambda from Jc^T lambda = M u_dot + h - S^T tau (least squares)."""
+def contact_forces(
+    M: NDArray[np.float64],
+    h: NDArray[np.float64],
+    S: NDArray[np.float64],
+    tau: NDArray[np.float64],
+    Jc: NDArray[np.float64],
+    u_dot: NDArray[np.float64],
+) -> NDArray[np.float64]:
+    """lambda from Jc^T lambda = M u_dot + h - S^T tau (least squares).
+
+    Args:
+        M: shape (N, M), where N and M can be any size
+        h: shape (N,), where N can be any size
+        S: shape (N, M), where N and M can be any size
+        tau: shape (N,), where N can be any size
+        Jc: shape (4, N), where N can be any size
+        u_dot: shape (N,), where N can be any size
+
+    Returns:
+        shape (4,)
+    """
     # TODO
     raise NotImplementedError("contact_forces")

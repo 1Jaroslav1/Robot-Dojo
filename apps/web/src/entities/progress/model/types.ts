@@ -71,6 +71,12 @@ export interface ProgressData {
   answers: Record<string, unknown>;
   /** assessment id -> attempt in progress, or the last submitted one */
   attempts: Record<string, AttemptDraft>;
+  /** account this progress is synced with; null while nobody has signed in here */
+  ownerUid: string | null;
+  /** time of the last reset of a synced record, so another device cannot bring old entries back (0 = never) */
+  resetAt: number;
+  /** last change of an entry that carries no time of its own: "draft:<key>", "answer:<id>", "attempt:<id>" */
+  editedAt: Record<string, number>;
 }
 
 export const emptyProgress = (): ProgressData => ({
@@ -85,4 +91,7 @@ export const emptyProgress = (): ProgressData => ({
   drafts: {},
   answers: {},
   attempts: {},
+  ownerUid: null,
+  resetAt: 0,
+  editedAt: {},
 });

@@ -22,6 +22,20 @@ Individual checks: `pnpm content:validate`, `pnpm tasks:check`, `pnpm typecheck`
 `pnpm test` (rd-core + grader + web), `pnpm e2e` (Playwright, after `pnpm build`;
 first run: `pnpm --filter @robot-dojo/web exec playwright install chromium`).
 
+## Accounts and saved progress (optional)
+
+Learners can sign in with Google or email + password; their progress is then kept in Firestore. Without a
+Firebase config the site has no accounts and keeps progress in the browser only.
+
+1. In the [Firebase console](https://console.firebase.google.com) create a project (Spark plan) and add a web app.
+2. Authentication: enable **Google** and **Email/Password** (leave "Email link" off), set the minimum password
+   length to 8, and add your site's domain to the authorized domains.
+3. Create a Firestore database in an EU region (it cannot be changed later) and publish [`firestore.rules`](firestore.rules).
+4. Copy `apps/web/.env.example` to `apps/web/.env.local`, fill it in and rebuild. A host needs the same variables.
+
+Tests run on local emulators and need Java 21+: `pnpm test:rules` (security rules) and `pnpm e2e:auth`
+(builds for the emulators and runs the sign-in flows; run `pnpm build` again before deploying).
+
 ## Layout
 
 | Path | What |

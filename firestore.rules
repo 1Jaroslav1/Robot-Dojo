@@ -1,0 +1,23 @@
+rules_version = '2';
+
+// One document per learner: progress/{uid} = { data: JSON string, version: int, updatedAt }.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /progress/{uid} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid && request.auth.token.email_verified == true;
+      }
+      function wellFormed() {
+        let doc = request.resource.data;
+        return doc.keys().hasOnly(['data', 'version', 'updatedAt'])
+          && doc.keys().hasAll(['data', 'version', 'updatedAt'])
+          && doc.data is string && doc.data.size() <= 900000
+          && doc.version is int
+          && doc.updatedAt == request.time;
+      }
+
+      allow get, delete: if owner();
+      allow create, update: if owner() && wellFormed();
+    }
+  }
+}

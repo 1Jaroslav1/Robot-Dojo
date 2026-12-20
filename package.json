@@ -9,7 +9,12 @@
     "e2e": "pnpm --filter @robot-dojo/web e2e",
     "content:validate": "pnpm --filter @robot-dojo/content validate",
     "tasks:check": "python tools/task-check/check.py",
+    "tasks:examples": "python tools/task-examples/generate.py",
+    "tasks:examples:check": "python tools/task-examples/generate.py --check",
+    "tasks:annotate": "python tools/task-examples/annotate.py",
     "typecheck": "pnpm --filter @robot-dojo/web typecheck",
-    "check": "pnpm content:validate && pnpm tasks:check && pnpm typecheck && pnpm test && pnpm build && pnpm e2e"
+    "check": "pnpm content:validate && pnpm tasks:check && pnpm tasks:examples:check && pnpm typecheck && pnpm test && pnpm build && pnpm e2e",
+    "test:rules": "pnpm --filter @robot-dojo/web test:rules",
+    "e2e:auth": "pnpm --filter @robot-dojo/web e2e:auth"
   }
 }

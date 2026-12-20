@@ -1,7 +1,7 @@
 /** UI strings, namespace "home" (English is the source; keys are nested objects). */
 const messages = {
   headline: "Learn robotics by experimenting with the robots you build",
-  intro: "Rotations, kinematics, dynamics and control, taught with live simulations, auto-graded Python tasks in your browser, module tests and spaced review. No install, no account.",
+  intro: "Rotations, kinematics, dynamics and control, taught with live simulations, auto-graded Python tasks in your browser, module tests and spaced review. No install; an account is optional.",
   startDiagnostic: "Start with the diagnostic",
   browse: "Browse {subject}",
   browseCourse: "Browse the course",

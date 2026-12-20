@@ -98,3 +98,13 @@ export function difficultyFor(q: Question, level: Topic["level"]): QuestionRef["
   if (level === "senior") return "senior";
   return null;
 }
+
+/**
+ * A worked example of one function a coding task asks for: the call as Python code and the value the
+ * reference solution returns. Generated into `<task>_examples.json` by tools/task-examples/generate.py.
+ */
+export interface TaskExample {
+  function: string;
+  call: string;
+  result: string;
+}

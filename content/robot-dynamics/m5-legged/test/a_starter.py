@@ -1,4 +1,6 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import NDArray
 
 def _d(phi):
     """Unit vector of a segment at absolute angle phi (phi = 0 points straight down)."""
@@ -13,7 +15,14 @@ def _perp(v):
     return np.array([-v[1], v[0]])
 
 
-def contact_jacobian(q, model):
-    """(2 * n_legs, 3 + n_legs * n_links) stacked foot Jacobian."""
+def contact_jacobian(q: NDArray[np.float64], model: dict) -> NDArray[np.float64]:
+    """(2 * n_legs, 3 + n_legs * n_links) stacked foot Jacobian.
+
+    Args:
+        q: shape (N,), where N can be any size
+
+    Returns:
+        shape (N, M), where N and M can be any size
+    """
     # TODO
     raise NotImplementedError("contact_jacobian")

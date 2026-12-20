@@ -33,6 +33,7 @@ export function ProgressDashboard({ questions }: { questions: QuestionRef[] }) {
   const p = useProgressData();
   const answerQuestion = useProgress((s) => s.answerQuestion);
   const resetProgress = useProgress((s) => s.reset);
+  const synced = useProgress((s) => s.ownerUid !== null);
   const t = useT("progress");
   const tc = useT("common");
   const locale = useLocale();
@@ -230,7 +231,7 @@ export function ProgressDashboard({ questions }: { questions: QuestionRef[] }) {
       <section className="border-t border-border pt-6">
         {confirmReset ? (
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span>{t("reset.confirm")}</span>
+            <span>{t(synced ? "reset.confirmAccount" : "reset.confirm")}</span>
             <Button
               variant="danger"
               size="sm"
