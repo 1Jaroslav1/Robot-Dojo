@@ -9,6 +9,7 @@ import { ComingSoon } from "@/shared/ui/coming-soon";
 import { GraderStatusLine } from "./grader-status";
 import { TestResults, testNames } from "./test-results";
 import { TaskExamples } from "./task-examples";
+import { CustomRun } from "./custom-run";
 import type { TaskExample } from "@/shared/content/types";
 import { useT } from "@/shared/i18n";
 
@@ -120,6 +121,7 @@ export function TaskCard({ task, statement, statementFallback, files, examples =
               <TestResults result={result} visibleNames={visibleNames} />
             </div>
           )}
+          <CustomRun code={current} starter={files.starter ?? ""} solution={files.solution} examples={examples} busy={busy} run={(learner, tests) => grader.run(learner, tests)} />
         </>
       )}
 

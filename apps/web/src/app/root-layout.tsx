@@ -14,7 +14,7 @@ export function RootLayout({ locale, children }: { locale: Locale; children: Rea
       <head>
         <InlineScript html={themeInitScript} />
       </head>
-      <body className="flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col" suppressHydrationWarning>
         <Providers locale={locale} index={index}>
           {children}
         </Providers>
@@ -30,7 +30,7 @@ export function BareLayout({ children }: { children: ReactNode }) {
       <head>
         <InlineScript html={themeInitScript} />
       </head>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col" suppressHydrationWarning>{children}</body>
     </html>
   );
 }

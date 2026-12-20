@@ -61,9 +61,6 @@ test("answer a quick check (retry, then correct, explanation shown)", async ({ p
   await expect(tfAfter.getByLabel("False")).toBeChecked();
   await expect(tfAfter.getByRole("status")).toHaveText("Correct");
   if (await numeric.count()) await expect(page.locator('[data-qid="rd.m1.t1-1.q1"] input').first()).toHaveValue("sqrt(2)/2");
-  // module progress moves with the first correct answers, before any topic is done
-  const bar = page.getByTestId("lesson-header").getByRole("progressbar");
-  await expect(bar).not.toHaveAttribute("aria-valuenow", "0");
 });
 
 test("task code survives a reload", async ({ page }) => {
@@ -174,3 +171,27 @@ for (const locale of LOCALES)
     await expect(figures.nth(3).locator('[data-mode="torque"]')).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+test("run your own test cases, one and all (Pyodide)", async ({ page }) => {
+  test.setTimeout(240_000);
+  const task = firstAuthoredTask();
+  await page.goto(task!.url);
+  const panel = page.locator(`[data-task-id="${task!.taskId}"]`).getByTestId("custom-run");
+  const tabs = panel.getByRole("tab");
+  const count = await tabs.count();
+  const first = panel.getByRole("textbox").first();
+  await first.fill("print('seen') or np.array([1.0, 0.0, 0.0])");
+  await panel.getByTestId("custom-submit").click();
+  // the starter is not implemented yet, so its function cannot match the reference
+  await expect(panel.getByTestId("custom-verdict")).toHaveAttribute("data-match", "false", { timeout: 200_000 });
+  await expect(panel.getByTestId("custom-expected")).toBeVisible();
+  await expect(panel).toContainText("seen");
+
+  await panel.getByTestId("case-add").click();
+  await expect(tabs).toHaveCount(count + 1);
+  await panel.getByTestId("custom-run-all").click();
+  await expect(panel.getByTestId("custom-summary")).toContainText(`/${count + 1}`, { timeout: 120_000 });
+
+  await panel.getByTestId("case-remove").click();
+  await expect(tabs).toHaveCount(count);
+});

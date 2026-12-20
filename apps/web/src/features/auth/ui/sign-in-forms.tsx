@@ -4,7 +4,7 @@ import { useLocale, useT } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { createAccount, MIN_PASSWORD_LENGTH, sendPasswordReset, signInWithEmail, signInWithGoogle } from "../model/actions";
 import { authErrorKey } from "../model/errors";
-import { Field, Message, linkClass, useTask } from "./parts";
+import { Field, GoogleIcon, Message, linkClass, useTask } from "./parts";
 
 type Mode = "signin" | "create" | "reset";
 
@@ -41,6 +41,7 @@ export function SignInForms() {
       {mode !== "reset" && (
         <>
           <Button variant="secondary" disabled={busy} onClick={() => void run(() => signInWithGoogle(locale))} data-testid="google-sign-in">
+            <GoogleIcon />
             {t("google")}
           </Button>
           <p className="text-center text-xs text-muted-foreground">{t("or")}</p>

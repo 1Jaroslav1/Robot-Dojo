@@ -28,8 +28,6 @@ const messages: Translation<typeof en> = {
   openInPlayground: { before: "Otwórz go w pełnym rozmiarze w", link: "piaskownicy", after: "." },
   fullGlossary: "Cały słownik",
   lessonNavigation: "Nawigacja po lekcjach",
-  moduleProgress: "Postęp modułu: poprawne odpowiedzi, zaliczone zadania L1 i L2, projekt i test",
-  moduleProgressLabel: "Postęp modułu",
   badges: { done: "ukończony", mastered: "opanowany" },
   acceptance: {
     met: "Spełnione: ",

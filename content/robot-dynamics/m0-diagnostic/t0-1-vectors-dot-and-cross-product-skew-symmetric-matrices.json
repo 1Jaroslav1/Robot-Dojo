@@ -249,12 +249,8 @@
     },
     {
       "title": "Lynch & Park, Modern Robotics (free book and videos)",
-      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+      "url": "https://modernrobotics.northwestern.edu/",
       "note": "section 3.2: skew-symmetric matrices, angular velocity and the matrix exponential"
-    },
-    {
-      "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes",
-      "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html"
     },
     {
       "title": "MIT 18.06SC Linear Algebra (OCW)",

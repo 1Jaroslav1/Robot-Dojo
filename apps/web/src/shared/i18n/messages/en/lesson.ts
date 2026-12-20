@@ -25,8 +25,6 @@ const messages = {
   openInPlayground: { before: "Open it full size in the", link: "playground", after: "." },
   fullGlossary: "Full glossary",
   lessonNavigation: "Lesson navigation",
-  moduleProgress: "Module progress: answered questions, passed L1 and L2 tasks, project and test",
-  moduleProgressLabel: "Module progress",
   badges: { done: "done", mastered: "mastered" },
   acceptance: {
     met: "Met: ",

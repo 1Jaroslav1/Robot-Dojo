@@ -4,6 +4,8 @@
 
 - **Accounts (optional):** sign in with Google or email + password; progress follows you across browsers and devices, merged with what was done before signing in. Email verification, password reset, account deletion and a `/privacy` page in both languages.
 - **Header:** on narrow screens the navigation has its own row.
+- **Test cases:** every coding task has LeetCode-style cases with a field per argument; add your own, run one or all, and compare with the reference solution.
+- **Lesson page:** the module progress bar is gone, and dead or unhelpful further-reading links are fixed.
 
 ## 0.2.0 — 2026-12-14
 

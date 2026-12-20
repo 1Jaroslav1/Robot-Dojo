@@ -4,8 +4,7 @@
     "rd.m0.t0-1": {
       "further_reading": [
         { "title": "3Blue1Brown, Essence of linear algebra (video series)", "url": "https://www.3blue1brown.com/topics/linear-algebra", "note": "chapters on the dot and cross product give the geometric picture" },
-        { "title": "Lynch & Park, Modern Robotics (free book and videos)", "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", "note": "section 3.2: skew-symmetric matrices, angular velocity and the matrix exponential" },
-        { "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes", "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html" },
+        { "title": "Lynch & Park, Modern Robotics (free book and videos)", "url": "https://modernrobotics.northwestern.edu/", "note": "section 3.2: skew-symmetric matrices, angular velocity and the matrix exponential" },
         { "title": "MIT 18.06SC Linear Algebra (OCW)", "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/" }
       ]
     },
@@ -169,7 +168,7 @@
     "rd.m0.t0-3": {
       "further_reading": [
         { "title": "MIT 18.06SC Linear Algebra (OCW)", "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/", "note": "the four fundamental subspaces, least squares, the pseudo-inverse" },
-        { "title": "Lynch & Park, Modern Robotics (free book and videos)", "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", "note": "chapter 6: numerical inverse kinematics with the pseudo-inverse" },
+        { "title": "Lynch & Park, Modern Robotics (free book and videos)", "url": "https://modernrobotics.northwestern.edu/", "note": "chapter 6: numerical inverse kinematics with the pseudo-inverse" },
         { "title": "NumPy linear algebra reference (numpy.linalg)", "url": "https://numpy.org/doc/stable/reference/routines.linalg.html", "note": "solve, lstsq, pinv, matrix_rank and their rcond / tol arguments" },
         { "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes", "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html" }
       ]
@@ -251,7 +250,7 @@
         { "title": "3Blue1Brown, Essence of linear algebra (video series)", "url": "https://www.3blue1brown.com/topics/linear-algebra", "note": "eigenvectors and eigenvalues as directions a map only stretches" },
         { "title": "MIT 18.06SC Linear Algebra (OCW)", "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/", "note": "symmetric and positive definite matrices, the SVD" },
         { "title": "Halko, Martinsson & Tropp, Finding structure with randomness (arXiv:0909.4061)", "url": "https://arxiv.org/abs/0909.4061", "note": "randomized low-rank approximation, used in L4" },
-        { "title": "Lynch & Park, Modern Robotics (free book and videos)", "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", "note": "section 5.4: manipulability ellipsoids from the singular values of J" }
+        { "title": "Lynch & Park, Modern Robotics (free book and videos)", "url": "https://modernrobotics.northwestern.edu/", "note": "section 5.4: manipulability ellipsoids from the singular values of J" }
       ],
       "verified_by": { "ac1": ["task:L1", "quiz:q1"], "ac2": ["widget", "task:L3", "quiz:q5"], "ac3": ["task:L1", "quiz:q3"] }
     },

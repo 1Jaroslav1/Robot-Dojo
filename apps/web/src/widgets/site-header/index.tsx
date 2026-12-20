@@ -40,7 +40,7 @@ export function SiteHeader() {
             );
           })}
         </nav>
-        <div className="ml-auto flex items-center gap-2 sm:gap-4">
+        <div className="ml-auto flex items-center gap-2 xl:gap-4">
           <button
             type="button"
             onClick={openPalette}

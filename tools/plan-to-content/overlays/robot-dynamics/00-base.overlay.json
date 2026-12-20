@@ -5,14 +5,14 @@
     "code": "rd",
     "reference_urls": [
       "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html",
-      "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+      "https://modernrobotics.northwestern.edu/",
       "https://link.springer.com/book/10.1007/978-1-84628-642-1",
       "https://link.springer.com/book/10.1007/978-1-4899-7560-7",
       "https://manipulation.csail.mit.edu/"
     ],
     "default_further_reading": [
       { "title": "ETH Robot Dynamics (151-0851-00L) course page and lecture notes", "url": "https://rsl.ethz.ch/education-students/lectures/robotdynamics.html" },
-      { "title": "Lynch & Park, Modern Robotics (free book and videos)", "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics" }
+      { "title": "Lynch & Park, Modern Robotics (free book and videos)", "url": "https://modernrobotics.northwestern.edu/" }
     ]
   },
   "entries": {
@@ -22,11 +22,11 @@
         { "id": "linear-algebra", "title": "Linear algebra", "question_ids": ["rd.m0.diagnostic.q1", "rd.m0.diagnostic.q2", "rd.m0.diagnostic.q3", "rd.m0.diagnostic.q4", "rd.m0.diagnostic.q5"], "topics": ["rd.m0.t0-2", "rd.m0.t0-3", "rd.m0.t0-4"],
           "links": [{ "title": "MIT 18.06SC Linear Algebra (OCW)", "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/", "note": "matrices, rank, eigenvalues, SVD" }, { "title": "3Blue1Brown: Essence of linear algebra", "url": "https://www.3blue1brown.com/topics/linear-algebra", "note": "geometric intuition" }] },
         { "id": "vectors", "title": "Vectors and cross products", "question_ids": ["rd.m0.diagnostic.q7"], "topics": ["rd.m0.t0-1"],
-          "links": [{ "title": "Lynch & Park, Modern Robotics, Appendix and Chapter 3", "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", "note": "vectors, cross products, rotations" }, { "title": "3Blue1Brown: Essence of linear algebra", "url": "https://www.3blue1brown.com/topics/linear-algebra", "note": "geometric intuition" }] },
+          "links": [{ "title": "Lynch & Park, Modern Robotics, Appendix and Chapter 3", "url": "https://modernrobotics.northwestern.edu/", "note": "vectors, cross products, rotations" }, { "title": "3Blue1Brown: Essence of linear algebra", "url": "https://www.3blue1brown.com/topics/linear-algebra", "note": "geometric intuition" }] },
         { "id": "calculus-odes", "title": "Calculus and ODEs", "question_ids": ["rd.m0.diagnostic.q6", "rd.m0.diagnostic.q10"], "topics": ["rd.m0.t0-5", "rd.m0.t0-6"],
           "links": [{ "title": "MIT 18.03SC Differential Equations (OCW)", "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/", "note": "first-order linear ODEs" }] },
         { "id": "mechanics", "title": "Mechanics", "question_ids": ["rd.m0.diagnostic.q11", "rd.m0.diagnostic.q12"], "topics": ["rd.m0.t0-7"],
-          "links": [{ "title": "Lynch & Park, Modern Robotics, Appendix and Chapter 3", "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", "note": "vectors, cross products, rotations" }] },
+          "links": [{ "title": "Lynch & Park, Modern Robotics, Appendix and Chapter 3", "url": "https://modernrobotics.northwestern.edu/", "note": "vectors, cross products, rotations" }] },
         { "id": "numpy", "title": "NumPy", "question_ids": ["rd.m0.diagnostic.q8", "rd.m0.diagnostic.q9"], "topics": ["rd.m0.t0-8"],
           "links": [{ "title": "NumPy: the absolute basics for beginners", "url": "https://numpy.org/doc/stable/user/absolute_beginners.html", "note": "arrays, broadcasting, linalg.solve" }] }
       ]
