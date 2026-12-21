@@ -20,9 +20,9 @@ describe("arm-lab params", () => {
     expect(red.robot).toBe("7dof");
     expect(red.q).toHaveLength(7);
     expect(red.animateTarget).toBe(true);
-    const hero = validateArmState(mergeState(ARM_DEFAULTS, armParamsToState({ mode: "fk", robot: "3R", hero: true })));
+    const hero = validateArmState(mergeState(ARM_DEFAULTS, armParamsToState({ mode: "fk", robot: "ur5", hero: true })));
     expect(hero.mode).toBe("hero");
-    expect(hero.robot).toBe("3R");
+    expect(hero.robot).toBe("ur5");
   });
 
   it("validate repairs joint vectors for the robot", () => {

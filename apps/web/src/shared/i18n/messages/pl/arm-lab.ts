@@ -46,10 +46,10 @@ const messages: Translation<typeof en> = {
     maxQd: "maks. |q̇|",
   },
   hero: {
-    aria: "Interaktywne ramię robota 3R. Przeciągnij pomarańczowy efektor końcowy albo ustaw tu fokus i użyj strzałek; kinematyka odwrotna porusza przegubami.",
-    sceneAria: "Płaskie ramię robota o trzech członach podążające za przeciąganym efektorem końcowym.",
-    status: "Efektor końcowy x {x} m, y {y} m",
-    drag: "Przeciągnij efektor końcowy",
+    aria: "Interaktywne sześcioosiowe ramię robota z chwytakiem. Przeciągnij pomarańczowy cel albo ustaw tu fokus i użyj strzałek (Page Up i Page Down zmieniają wysokość, spacja otwiera lub zamyka chwytak); kinematyka odwrotna porusza przegubami. Przeciągnij tło, aby obracać widok.",
+    sceneAria: "Sześcioosiowe ramię robota z dwupalczastym chwytakiem podążające w 3D za przeciąganym celem.",
+    status: "Chwytak x {x} m, y {y} m, z {z} m",
+    drag: "Przeciągnij cel albo tło, aby obracać widok",
   },
   fk: {
     drawFrames: "Rysuj układy wszystkich członów",

@@ -8,7 +8,7 @@ const messages: Translation<typeof en> = {
   startDiagnostic: "Zacznij od testu diagnostycznego",
   browse: "Przeglądaj: {subject}",
   browseCourse: "Przeglądaj kurs",
-  heroLabel: "Laboratorium manipulatora na żywo: przeciągaj przeguby ramienia 3R",
+  heroLabel: "Laboratorium manipulatora na żywo: przeciągaj i obracaj ramię o sześciu osiach",
   cards: {
     learn: { title: "Nauka", text: "Moduły → tematy, a w każdym widżet, szybki sprawdzian i cztery zadania o rosnącym poziomie trudności." },
     playground: {

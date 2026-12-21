@@ -102,7 +102,7 @@ export function robotsFor(mode: ArmMode, paramRobots: unknown): RobotId[] {
     "ik-dls": ["2R", "3R"],
     redundancy: ["7dof", "3R"],
     trajectory: ["2R", "3R", "ur5", "7dof"],
-    hero: ["3R"],
+    hero: ["ur5"],
   };
   const want = Array.isArray(paramRobots) ? paramRobots.map(normalizeRobot).filter((r): r is RobotId => !!r) : [];
   const ok = byMode[mode].filter((r) => !want.length || want.includes(r));
@@ -110,7 +110,7 @@ export function robotsFor(mode: ArmMode, paramRobots: unknown): RobotId[] {
 }
 
 export function defaultRobot(mode: ArmMode): RobotId {
-  return mode === "redundancy" ? "7dof" : mode === "hero" ? "3R" : "2R";
+  return mode === "redundancy" ? "7dof" : mode === "hero" ? "ur5" : "2R";
 }
 
 export function makeChain(robot: RobotId, l2: number[], l3: number[]): Chain {

@@ -32,7 +32,7 @@ export function HomeView({ locale }: { locale: Locale }) {
           {rd && <SubjectProgress subjectId={rd.subject.id} />}
         </div>
         <div aria-label={t("heroLabel")}>
-          <LabHost id="arm-lab" params={{ mode: "fk", robot: "3R", hero: true }} variant="lesson" />
+          <LabHost id="arm-lab" params={{ mode: "fk", robot: "ur5", hero: true }} variant="lesson" />
         </div>
       </section>
 

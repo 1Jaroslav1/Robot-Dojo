@@ -5,7 +5,7 @@ const messages = {
   startDiagnostic: "Start with the diagnostic",
   browse: "Browse {subject}",
   browseCourse: "Browse the course",
-  heroLabel: "Live Arm Lab: drag the joints of a 3R arm",
+  heroLabel: "Live Arm Lab: drag and orbit a 6-axis arm",
   cards: {
     learn: { title: "Learn", text: "Modules → topics, each with a widget, a quick check and four levelled tasks." },
     playground: {

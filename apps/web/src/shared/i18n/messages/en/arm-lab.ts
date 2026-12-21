@@ -43,10 +43,10 @@ const messages = {
     maxQd: "max |q̇|",
   },
   hero: {
-    aria: "Interactive 3R robot arm. Drag the orange end-effector, or focus here and use the arrow keys; inverse kinematics moves the joints.",
-    sceneAria: "A three-link planar robot arm following the dragged end-effector.",
-    status: "End-effector x {x} m, y {y} m",
-    drag: "Drag the end-effector",
+    aria: "Interactive 6-axis robot arm with a gripper. Drag the orange target, or focus here and use the arrow keys (Page Up and Page Down for height, Space to open or close the gripper); inverse kinematics moves the joints. Drag the background to orbit.",
+    sceneAria: "A six-axis robot arm with a two-finger gripper following a draggable target in 3D.",
+    status: "Gripper x {x} m, y {y} m, z {z} m",
+    drag: "Drag the target, or the background to orbit",
   },
   fk: {
     drawFrames: "Draw all link frames",
