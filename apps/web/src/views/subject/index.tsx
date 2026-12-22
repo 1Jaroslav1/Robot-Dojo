@@ -17,9 +17,6 @@ export function SubjectView({ locale, subjectId }: { locale: Locale; subjectId: 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight">{subject.title}</h1>
         <p className="max-w-3xl text-muted-foreground">{subject.source_course.summary}</p>
-        <p className="text-sm text-muted-foreground">
-          {t("basedOn", { eth: subject.source_course.eth_code, cross: subject.cross_check.join(", "), min: subject.estimated_hours.min, max: subject.estimated_hours.max })}
-        </p>
         <div className="max-w-md">
           <SubjectProgress subjectId={subjectId} />
         </div>

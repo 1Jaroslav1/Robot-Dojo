@@ -27,6 +27,7 @@ export async function LessonView({ locale, subjectId, moduleSlug, topicSlug }: {
   const lesson = readLesson(subjectId, moduleSlug, topic.file_slug, locale);
   const parts = lesson ? splitLesson(lesson.source) : { why: null, concept: null, worked: null };
   const [why, concept, worked] = await Promise.all([parts.why, parts.concept, parts.worked].map((p) => (p ? renderMdx(p, "mdx", { Lab: InlineLab }) : Promise.resolve(null))));
+  const hasInlineLabs = /<Lab\s/.test(lesson?.source ?? "");
   const tasks = await Promise.all(topic.tasks.map((k) => prepareTask(mdir, k.statement, k.files, locale)));
   const reading = topic.further_reading.length ? topic.further_reading : subject.subject.references;
   const terms = glossaryForTopic(getContent(locale).glossary, topic.id, locale);
@@ -87,7 +88,8 @@ export async function LessonView({ locale, subjectId, moduleSlug, topicSlug }: {
         )}
       </Section>
 
-      {/* 4. Interactive widget */}
+      {/* 4. Interactive widget: a lesson with inline figures needs no separate "coming soon" slot */}
+      {(topic.widget || !hasInlineLabs) && (
       <Section title={t("sections.widget")} id="widget">
         {topic.widget ? (
           <div className="space-y-2">
@@ -105,6 +107,7 @@ export async function LessonView({ locale, subjectId, moduleSlug, topicSlug }: {
           <ComingSoon>{t("comingSoon.widget")}</ComingSoon>
         )}
       </Section>
+      )}
 
       {/* 5. Worked example */}
       <Section title={t("sections.worked")} id="worked-example">

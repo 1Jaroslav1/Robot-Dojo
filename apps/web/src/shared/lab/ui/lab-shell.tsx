@@ -48,6 +48,8 @@ export interface LabShellProps extends LabShellCommon {
   description?: ReactNode;
   /** Open the math panel initially (default: playground yes, lesson no). */
   mathOpen?: boolean;
+  /** Data for Export CSV, for a lab with no plot. Read when the button is pressed. */
+  csv?: () => CsvColumn[];
   className?: string;
 }
 
@@ -61,7 +63,7 @@ const toolBtn =
  */
 export function LabShell(props: LabShellProps) {
   const { labId, title, variant, modes = [], mode, onModeChange, showModeTabs, onReset, getShareUrl, seed, onSeedChange, chrome = "full" } = props;
-  const { controls, viewport, readouts, plots, math, actions, description, className } = props;
+  const { controls, viewport, readouts, plots, math, actions, description, className, csv } = props;
   const [mathOpen, setMathOpen] = useState(props.mathOpen ?? variant === "playground");
   const [status, setStatus] = useState("");
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
@@ -104,6 +106,7 @@ export function LabShell(props: LabShellProps) {
     const cols: CsvColumn[] = [];
     const many = sources.current.size > 1;
     for (const src of sources.current.values()) for (const c of src.get()) cols.push({ name: many ? `${src.label}: ${c.name}` : c.name, values: c.values });
+    if (csv) cols.push(...csv());
     if (!cols.length) return;
     const blob = new Blob([toCsv(cols)], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
@@ -114,7 +117,7 @@ export function LabShell(props: LabShellProps) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     flash(t("shell.csvDownloaded"));
-  }, [labId, mode, t]);
+  }, [labId, mode, t, csv]);
 
   const tabsVisible = modes.length > 1 && onModeChange && (variant === "playground" || showModeTabs);
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -177,11 +180,20 @@ export function LabShell(props: LabShellProps) {
                 />
               </label>
             )}
-            <button type="button" className={toolBtn} onClick={exportCsv} disabled={csvCount === 0} title={t("shell.exportCsvTitle")}>
-              {t("shell.exportCsv")}
-            </button>
+            {(csvCount > 0 || csv) && (
+              <button type="button" className={toolBtn} onClick={exportCsv} title={t("shell.exportCsvTitle")}>
+                {t("shell.exportCsv")}
+              </button>
+            )}
           </div>
         </header>
+
+        {(status || fallbackUrl) && (
+          <div className="flex items-center gap-2 border-b border-border px-3 py-1.5 text-xs text-muted-foreground">
+            <span>{status}</span>
+            {fallbackUrl && <input readOnly value={fallbackUrl} onFocus={(e) => e.currentTarget.select()} aria-label={t("shell.shareLink")} className="h-6 flex-1 rounded border border-border bg-background px-1" />}
+          </div>
+        )}
 
         {tabsVisible && (
           <div role="tablist" aria-label={t("shell.modes", { title })} className="flex gap-1 overflow-x-auto border-b border-border px-2 py-1.5" onKeyDown={onTabKey}>
@@ -235,12 +247,6 @@ export function LabShell(props: LabShellProps) {
         <div aria-live="polite" className="sr-only">
           {status}
         </div>
-        {(status || fallbackUrl) && (
-          <div className="flex items-center gap-2 border-t border-border px-3 py-1.5 text-xs text-muted-foreground">
-            <span>{status}</span>
-            {fallbackUrl && <input readOnly value={fallbackUrl} onFocus={(e) => e.currentTarget.select()} aria-label={t("shell.shareLink")} className="h-6 flex-1 rounded border border-border bg-background px-1" />}
-          </div>
-        )}
       </section>
     </LabShellContext.Provider>
   );

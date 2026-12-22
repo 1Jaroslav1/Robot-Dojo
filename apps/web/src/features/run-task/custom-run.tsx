@@ -109,7 +109,7 @@ export function CustomRun({ code, starter, solution, examples, busy, run }: Cust
             key={v}
             type="button"
             aria-pressed={view === v}
-            className={cn("rounded-md px-2 py-1 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring", view === v ? "bg-card" : "text-muted-foreground")}
+            className={cn("cursor-pointer rounded-md px-2 py-1 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring", view === v ? "bg-card" : "text-muted-foreground")}
             onClick={() => setView(v)}
             data-testid={`view-${v}`}
           >
@@ -131,7 +131,7 @@ export function CustomRun({ code, starter, solution, examples, busy, run }: Cust
                   aria-selected={c.id === current.id}
                   aria-controls={panelId}
                   tabIndex={c.id === current.id ? 0 : -1}
-                  className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring", c.id === current.id ? "bg-muted" : "text-muted-foreground hover:bg-muted")}
+                  className={cn("flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring", c.id === current.id ? "bg-muted" : "text-muted-foreground hover:bg-muted")}
                   onClick={() => setSelected(c.id)}
                   data-status={status}
                 >
@@ -145,11 +145,24 @@ export function CustomRun({ code, starter, solution, examples, busy, run }: Cust
           <Button variant="ghost" size="sm" aria-label={t("custom.addCase")} title={t("custom.addCase")} onClick={addCase} data-testid="case-add">
             +
           </Button>
-          {cases.length > 1 && (
-            <Button variant="ghost" size="sm" className="ml-auto" onClick={removeCase} data-testid="case-remove">
-              {t("custom.removeCase", { n: index + 1 })}
+          <div className="ml-auto flex items-center gap-1">
+            <Button variant="secondary" size="sm" disabled={disabled} onClick={() => void handleRun(cases)} data-testid="custom-run-all">
+              {t("custom.runAll", { total: cases.length })}
             </Button>
-          )}
+            {cases.length > 1 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="px-2 text-danger"
+                aria-label={t("custom.removeCase", { n: index + 1 })}
+                title={t("custom.removeCase", { n: index + 1 })}
+                onClick={removeCase}
+                data-testid="case-remove"
+              >
+                <TrashIcon />
+              </Button>
+            )}
+          </div>
         </div>
 
         <div role="tabpanel" id={panelId} aria-labelledby={`${panelId}-tab-${current.id}`} className="space-y-2">
@@ -225,15 +238,23 @@ export function CustomRun({ code, starter, solution, examples, busy, run }: Cust
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" disabled={disabled} onClick={() => void handleRun([current])} data-testid="custom-submit">
+          <Button size="sm" disabled={disabled} onClick={() => void handleRun([current])} data-testid="custom-submit">
             {t("custom.runCase", { n: index + 1 })}
-          </Button>
-          <Button size="sm" disabled={disabled} onClick={() => void handleRun(cases)} data-testid="custom-run-all">
-            {t("custom.runAll", { total: cases.length })}
           </Button>
         </div>
       </div>
     </section>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 6h18" />
+      <path d="M8 6V4h8v2" />
+      <path d="M19 6l-1 14H6L5 6" />
+      <path d="M10 11v5M14 11v5" />
+    </svg>
   );
 }
 

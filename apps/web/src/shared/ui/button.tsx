@@ -23,7 +23,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
         variants[variant],
         sizes[size],
         className,
@@ -34,5 +34,5 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 });
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", className?: string) {
-  return cn("inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors", variants[variant], sizes[size], className);
+  return cn("inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-medium transition-colors", variants[variant], sizes[size], className);
 }

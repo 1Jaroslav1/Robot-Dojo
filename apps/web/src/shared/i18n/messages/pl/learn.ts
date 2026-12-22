@@ -3,7 +3,6 @@ import type { Translation } from "../../types";
 
 /** Polish strings for namespace "learn". Must have every key of the English file (checked by a unit test). */
 const messages: Translation<typeof en> = {
-  basedOn: "Na podstawie ETH {eth} · porównane z {cross} · {min}–{max} h",
   moduleNumber: "Moduł {number}",
   moduleName: "Moduł {number}: {title}",
   diagnosticBadge: "diagnostyka",

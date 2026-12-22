@@ -1,6 +1,5 @@
 /** UI strings, namespace "learn" (subject and module pages; English is the source). */
 const messages = {
-  basedOn: "Based on ETH {eth} · cross-checked with {cross} · {min}–{max} h",
   moduleNumber: "Module {number}",
   moduleName: "Module {number}: {title}",
   diagnosticBadge: "diagnostic",
