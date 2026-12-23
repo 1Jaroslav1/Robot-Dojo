@@ -5,11 +5,15 @@ import ControlLab from "../control-lab/index";
 import LeggedLab from "../legged-lab/index";
 import DroneLab from "../drone-lab/index";
 import VectorLab from "../vector-lab/index";
+import MatrixLab from "../matrix-lab/index";
 import dyn from "./meta";
 import ctl from "../control-lab/meta";
 import leg from "../legged-lab/meta";
 import dro from "../drone-lab/meta";
 import vec from "../vector-lab/meta";
+import mat from "../matrix-lab/meta";
+import MathLab from "../math-lab/index";
+import mathMeta from "../math-lab/meta";
 
 const labs = [
   { name: "dynamics", C: DynamicsLab, meta: dyn },
@@ -17,6 +21,8 @@ const labs = [
   { name: "legged", C: LeggedLab, meta: leg },
   { name: "drone", C: DroneLab, meta: dro },
   { name: "vector", C: VectorLab, meta: vec },
+  { name: "matrix", C: MatrixLab, meta: mat },
+  { name: "math", C: MathLab, meta: mathMeta },
 ];
 
 describe("labs render every mode (server render smoke test)", () => {
@@ -55,6 +61,19 @@ const PRESETS: { C: typeof DynamicsLab; params: Record<string, unknown>; mode: s
   { C: VectorLab, params: { mode: "skew" }, mode: "skew" },
   { C: VectorLab, params: { mode: "velocity" }, mode: "velocity" },
   { C: VectorLab, params: { mode: "moment" }, mode: "torque" },
+  // lesson figures (<Lab id="matrix-lab" mode="…" /> in m0 T0.2)
+  { C: MatrixLab, params: { mode: "product" }, mode: "product" },
+  { C: MatrixLab, params: { mode: "determinant" }, mode: "determinant" },
+  { C: MatrixLab, params: { mode: "inverse" }, mode: "inverse" },
+  { C: MatrixLab, params: { mode: "conditioning" }, mode: "inverse" },
+  { C: MathLab, params: { mode: "system" }, mode: "system" },
+  { C: MathLab, params: { mode: "lstsq" }, mode: "lstsq" },
+  { C: MathLab, params: { mode: "eigen" }, mode: "eigen" },
+  { C: MathLab, params: { mode: "gradient" }, mode: "gradient" },
+  { C: MathLab, params: { mode: "jacobian" }, mode: "jacobian" },
+  { C: MathLab, params: { mode: "integrators" }, mode: "integrators" },
+  { C: MathLab, params: { mode: "inertia" }, mode: "inertia" },
+  { C: MathLab, params: { mode: "broadcast" }, mode: "broadcast" },
 ];
 
 describe("content presets map to a supported mode", () => {

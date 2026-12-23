@@ -33,6 +33,8 @@ export const WidgetId = z.enum([
   "legged-lab",
   "drone-lab",
   "vector-lab",
+  "matrix-lab",
+  "math-lab",
 ]);
 
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "kebab-case slug");

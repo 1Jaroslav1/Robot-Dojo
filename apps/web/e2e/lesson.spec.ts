@@ -141,6 +141,32 @@ test("Module 0 page lists the diagnostic, refresher lessons, test and project", 
   }
 });
 
+const t02 = topics().find((t) => t.topic.id === "rd.m0.t0-2");
+for (const locale of LOCALES)
+  test(`[${locale}] T0.2 concept has interactive matrix figures (product, determinant, inverse)`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto(L(locale, `/learn/${SUBJECT}/${t02!.module}/${t02!.topic.slug}/`));
+    const figures = page.locator("#concept").getByTestId("inline-lab");
+    await expect(figures).toHaveCount(3);
+    for (const [i, mode] of ["product", "determinant", "inverse"].entries()) {
+      await expect(figures.nth(i).locator(`[data-lab="matrix-lab"][data-mode="${mode}"]`)).toBeVisible({ timeout: 15000 });
+      await expect(figures.nth(i).locator("canvas")).toBeVisible();
+    }
+    // the determinant follows the sliders: A = [[1.5, 0.5], [0.5, 1]] has det 1.25; A11 = 0.5 makes it 0.25
+    const det = figures.nth(1);
+    await expect(det).toContainText("1,25".replace(",", locale === "pl" ? "," : "."));
+    await det.getByRole("textbox", { name: /A₁₁/ }).fill("0.5");
+    await det.getByRole("textbox", { name: /A₁₁/ }).blur();
+    await expect(det).toContainText(locale === "pl" ? "0,250" : "0.250");
+    // Share answers next to the toolbar, and Export CSV downloads the numbers on screen
+    await det.getByRole("button", { name: /^(Share|Udostępnij)$/ }).click();
+    await expect(det.locator("section > div.border-b")).toBeVisible();
+    const download = page.waitForEvent("download");
+    await det.getByRole("button", { name: /^(Export CSV|Eksport CSV)$/ }).click();
+    expect((await download).suggestedFilename()).toBe("matrix-lab-determinant.csv");
+    expect(errors).toEqual([]);
+  });
+
 const t01 = topics().find((t) => t.topic.id === "rd.m0.t0-1");
 for (const locale of LOCALES)
   test(`[${locale}] T0.1 concept has interactive vector figures (dot, cross, skew, robotics uses)`, async ({ page }) => {

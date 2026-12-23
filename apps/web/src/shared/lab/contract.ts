@@ -4,7 +4,7 @@
  */
 import type { ComponentType } from "react";
 
-export type WidgetId = "frame-lab" | "arm-lab" | "dynamics-lab" | "control-lab" | "legged-lab" | "drone-lab" | "vector-lab";
+export type WidgetId = "frame-lab" | "arm-lab" | "dynamics-lab" | "control-lab" | "legged-lab" | "drone-lab" | "vector-lab" | "matrix-lab" | "math-lab";
 
 export interface LabProps {
   /** Preset: topic.widget.params from content (e.g. { mode: "euler-zyx", showGimbalLock: true }), merged with URL state. */
