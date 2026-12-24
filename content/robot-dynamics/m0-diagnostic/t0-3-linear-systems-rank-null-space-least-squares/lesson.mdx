@@ -1,77 +1,162 @@
 ## Why it matters
 
-Robotics is full of linear systems $Ax = b$ that are *not* square and *not* nice. Differential inverse kinematics asks for joint velocities $\dot q$ with $J\dot q = v$: a 7-DoF arm has more unknowns than equations (infinitely many solutions), a 2-DoF arm asked for a 3D velocity has fewer (usually none). Calibration stacks hundreds of noisy measurements into an over-determined system that has no exact solution at all. To handle these cases you need the **rank** (rząd macierzy), the **null space** (przestrzeń zerowa, jądro), **least squares** (metoda najmniejszych kwadratów) and the **pseudo-inverse** (pseudoodwrotność Moore'a–Penrose'a). The same tools tell you how many self-motions a redundant arm has and which task directions it cannot produce at a singularity.
+Robotics is full of linear systems $Ax = b$ that are *not* square and *not* nice. Differential inverse kinematics asks for joint velocities $\dot q$ (rad/s) with $J\dot q = v$. A 7-joint arm has more unknowns than equations, so there are infinitely many answers. A 2-joint arm asked for a 3D velocity has fewer unknowns, so usually there is none. Calibration stacks hundreds of noisy measurements into a system that has no exact solution at all.
+
+To handle all three cases you need four tools: the **rank** (rząd macierzy), the **null space** (przestrzeń zerowa, jądro), **least squares** (metoda najmniejszych kwadratów) and the **pseudo-inverse** (pseudoodwrotność). They also tell you how many self-motions a redundant arm has and which directions a singular arm cannot move in.
 
 ## Concept
 
 ### Intuition
 
-Look at $Ax$ column by column: $Ax = x_1 a_1 + x_2 a_2 + \dots + x_n a_n$. The equation $Ax = b$ asks *"can $b$ be built as a combination of the columns of $A$, and how?"*
+Write $Ax$ column by column: $Ax = x_1 a_1 + x_2 a_2 + \dots + x_n a_n$, where $a_j$ is column $j$ of $A$ ($m\times n$). The equation $Ax = b$ asks one question: *can $b$ be built from the columns of $A$, and in how many ways?*
 
-- The set of all combinations is the **column space** (przestrzeń kolumn, obraz) $\mathcal{C}(A)$. If $b$ lies outside it, there is no solution; the best you can do is the point of $\mathcal{C}(A)$ closest to $b$, which is the **orthogonal projection** of $b$. That is least squares.
-- Directions $z$ with $Az = 0$ form the **null space** $\mathcal{N}(A)$. Adding any $z$ to a solution gives another solution: those are the "free" directions. For a robot they are **self-motions**: joint motions that do not move the end effector.
-- The **rank** $r$ counts the independent columns (equivalently, independent rows): the number of truly different directions $A$ can produce.
+- All possible combinations of the columns form the **column space** (przestrzeń kolumn). If $b$ lies outside it, there is no solution. The best you can do is the nearest point of the column space, which is the orthogonal projection of $b$. That is least squares.
+- The vectors $z$ with $Az = 0$ form the **null space**. Adding any such $z$ to a solution gives another solution. For a robot these are **self-motions**: joint motions that do not move the end effector.
+- The **rank** $r$ is the number of independent columns, which equals the number of independent rows. It counts the truly different directions $A$ can produce.
+
+In the plane, each row of $A x = b$ is a line. Two lines cross in a point (rank 2), lie on top of each other (rank 1, many solutions) or are parallel and never meet (rank 1, no solution). Try all three in the lab, and watch the rank, the residual and the dashed null-space line.
+
+<Lab id="math-lab" mode="system" />
 
 ### Definition
 
-**Rank–nullity theorem** (twierdzenie o rzędzie i defekcie) for an $m\times n$ matrix:
+#### 1. Rank and null space
+
+The **rank** of $A$ is the number of pivots in its **reduced row echelon form** $R$ (zredukowana postać schodkowa). The **null space** $\mathcal{N}(A)$ is the set of all $x$ with $Ax = 0$. The **rank–nullity theorem** (twierdzenie o rzędzie i defekcie) says that for an $m\times n$ matrix
 
 $$\operatorname{rank}A + \dim\mathcal{N}(A) = n .$$
 
-**The three cases of $Ax = b$:**
+In words: every column is either a pivot (an independent direction) or a free column (a free direction in the null space).
+
+**How to find the rank and a null-space basis, step by step:**
+
+1. **Eliminate.** Use row operations (swap two rows, add a multiple of one row to another, scale a row) until each pivot is 1 and has zeros above and below it. The result is $R$.
+2. **Count the pivots.** Their number is the rank $r$. Pivot columns are independent; the other $n - r$ columns are free.
+3. **Build one special solution per free column.** Set that free variable to 1 and the other free variables to 0. Solve the rows of $R$ for the pivot variables.
+4. **Read the basis.** The $n - r$ special solutions form a basis of $\mathcal{N}(A)$.
+
+*Simple example.* $A = \begin{bmatrix}1&2\\2&4\end{bmatrix}$. Subtract $2\times$ row 1 from row 2: the second row becomes $(0, 0)$. So $R = \begin{bmatrix}1&2\\0&0\end{bmatrix}$, one pivot, $r = 1$. Column 2 is free: set $x_2 = 1$, then $x_1 + 2x_2 = 0$ gives $x_1 = -2$. The null space is spanned by $(-2, 1)$. Check: $A(-2,1)^\top = (-2+2,\ -4+4) = (0,0)$. Rank–nullity: $1 + 1 = 2$.
+
+*Harder example.* $B = \begin{bmatrix}1&2&0&1\\2&4&1&4\\3&6&1&5\end{bmatrix}$ ($3\times4$).
+
+1. $R_2 \leftarrow R_2 - 2R_1 = (0,0,1,2)$ and $R_3 \leftarrow R_3 - 3R_1 = (0,0,1,2)$. Then $R_3 \leftarrow R_3 - R_2 = (0,0,0,0)$.
+2. $R = \begin{bmatrix}1&2&0&1\\0&0&1&2\\0&0&0&0\end{bmatrix}$. The pivots are in columns 1 and 3, so $r = 2$. Columns 2 and 4 are free.
+3. Set $x_2 = 1,\ x_4 = 0$: row 2 gives $x_3 = 0$, row 1 gives $x_1 = -2$, so $z_1 = (-2, 1, 0, 0)$. Set $x_2 = 0,\ x_4 = 1$: row 2 gives $x_3 = -2$, row 1 gives $x_1 = -1$, so $z_2 = (-1, 0, -2, 1)$.
+
+*Check.* $Bz_2$ has rows $-1+0+0+1 = 0$, $-2+0-2+4 = 0$ and $-3+0-2+5 = 0$. Rank–nullity: $2 + 2 = 4$.
+
+#### 2. The three cases of $Ax = b$
+
+Solve with the same elimination, applied to $b$ as well. Then the answer is one of three cases:
 
 | case | condition | solutions |
 |---|---|---|
-| exactly one | $r = n$ and $b \in \mathcal{C}(A)$ | $x = A^{-1}b$ (square) or the unique LS solution |
-| none | $b \notin \mathcal{C}(A)$ (possible when $r < m$) | least squares: minimise $\lVert Ax - b\rVert$ |
-| infinitely many | $b \in \mathcal{C}(A)$ and $r < n$ | $x = x_p + z$, $z \in \mathcal{N}(A)$ |
+| exactly one | $r = n$ and $b$ is in the column space | one $x$ (for a square invertible $A$, $x = A^{-1}b$) |
+| none | $b$ is not in the column space (possible when $r < m$) | no exact $x$; use least squares |
+| infinitely many | $b$ is in the column space and $r < n$ | $x = x_p + z$, with $x_p$ one solution and $z$ in the null space |
 
-**Rank and null space by hand:** reduce $A$ to **reduced row echelon form** (zredukowana postać schodkowa) $R$ by Gauss–Jordan elimination. The pivot columns are independent; the others correspond to **free variables** (zmienne swobodne). For each free variable set it to 1 and the other free ones to 0, and solve for the pivot variables: these *special solutions* form a basis of $\mathcal{N}(A)$.
+**How to solve $Ax = b$, step by step:**
 
-**Least squares.** Minimising $\lVert Ax - b\rVert^2$ gives the **normal equations** (równania normalne)
+1. **Eliminate $A$ and $b$ together.** Apply every row operation to $b$ too.
+2. **Look for a contradiction.** A row of the form $(0\ \cdots\ 0 \mid c)$ with $c \neq 0$ means no solution.
+3. **Find a particular solution $x_p$.** Set all free variables to 0 and read the pivot variables.
+4. **Add the null space.** Every solution is $x_p + t_1 z_1 + \dots + t_{n-r} z_{n-r}$.
 
-$$A^\top A\, x^\star = A^\top b \quad\Longleftrightarrow\quad A^\top(b - Ax^\star) = 0,$$
+*Simple example.* With $A = \begin{bmatrix}1&2\\2&4\end{bmatrix}$ and $b = (3, 6)$: row 2 minus $2\times$ row 1 gives $0 = 0$, no contradiction. Setting $x_2 = 0$ gives $x_p = (3, 0)$, so $x = (3,0) + t(-2,1)$: a whole line of solutions. With $b = (3, 5)$ the same step gives $0 = -1$, a contradiction, so there is no solution.
 
-so the **residual** (residuum) $b - Ax^\star$ is orthogonal to every column of $A$. With weights $w_i > 0$ minimise $\sum_i w_i (a_i^\top x - b_i)^2$: scale row $i$ by $\sqrt{w_i}$ and solve the ordinary problem.
+*Harder example.* Solve $Bx = b$ with $b = (2, 5, 7)$. The same row operations turn $b$ into $(2,\ 5-4,\ 7-6) = (2, 1, 1)$, then $(2, 1, 0)$: the last row is $0 = 0$, so the system is solvable. Setting $x_2 = x_4 = 0$ in $R$ gives $x_1 = 2$, $x_3 = 1$, so $x_p = (2,0,1,0)$ and
 
-**Pseudo-inverse.** With the SVD $A = U\Sigma V^\top$ (T0.4), $A^+ = V\Sigma^+U^\top$, where $\Sigma^+$ inverts the non-zero singular values. $x = A^+b$ is the least-squares solution of **minimum norm**: it solves both the over- and the under-determined case. Special cases: $A^+ = (A^\top A)^{-1}A^\top$ for full column rank, $A^+ = A^\top(AA^\top)^{-1}$ for full row rank. The matrix $P = I - A^+A$ projects onto $\mathcal{N}(A)$, so
+$$x = (2,0,1,0) + s\,(-2,1,0,0) + t\,(-1,0,-2,1).$$
 
-$$x = A^+ b + (I - A^+A)\,z$$
+*Check.* $Bx_p$ has rows $2$, $4+1 = 5$ and $6+1 = 7$, which is $b$.
 
-satisfies $Ax = b$ (when solvable) for **every** $z$. Choose $z$ to serve a secondary goal.
+#### 3. Least squares
 
-**Which numpy call?**
+When $b$ is not in the column space, minimise the **residual** (residuum) $r = b - Ax$, which is the gap between what you wanted and what you got. Minimising $\lVert b - Ax\rVert^2$ gives the **normal equations** (równania normalne):
 
-- `np.linalg.solve(A, b)`: square, invertible $A$. Never `inv(A) @ b`.
-- `np.linalg.lstsq(A, b)`: over-determined or rank-deficient problems; uses the SVD internally and returns the minimum-norm least-squares solution.
-- `np.linalg.pinv(A)`: when you need the matrix $A^+$ itself, for example to build $I - A^+A$. Its `rcond` cuts off tiny singular values.
-- Forming $A^\top A$ squares the condition number, $\kappa(A^\top A) = \kappa(A)^2$, so the normal equations lose twice as many digits as QR or the SVD.
+$$A^\top A\,x^\star = A^\top b \quad\Longleftrightarrow\quad A^\top (b - Ax^\star) = 0 .$$
+
+In words: at the best $x^\star$ the residual is orthogonal to every column of $A$. This is why the nearest point of the column space is the orthogonal projection of $b$.
+
+The standard use is a line fit $y = c_0 + c_1 t$ to points $(t_i, y_i)$. The unknowns are $p = (c_0, c_1)$, and each point gives one row $(1,\ t_i)$ of the **design matrix** $A$. Move the points in the lab and watch the residuals add up to zero.
+
+<Lab id="math-lab" mode="lstsq" />
+
+**How to fit a line, step by step:**
+
+1. **Build $A$ and $y$.** Row $i$ of $A$ is $(1, t_i)$; entry $i$ of $y$ is $y_i$.
+2. **Form $A^\top A$ ($2\times2$) and $A^\top y$.** The entries are sums: $n$, $\sum t_i$, $\sum t_i^2$, $\sum y_i$, $\sum t_i y_i$.
+3. **Solve $A^\top A\,p = A^\top y$** with the $2\times2$ inverse of T0.2.
+4. **Check the residual.** $r = y - Ap$ must satisfy $A^\top r = 0$: the residuals add up to 0 and $\sum t_i r_i = 0$.
+
+*Simple example.* Points $(0,2)$, $(1,2)$, $(2,5)$. Then $A^\top A = \begin{bmatrix}3&3\\3&5\end{bmatrix}$ and $A^\top y = (2+2+5,\ 0+2+10) = (9, 12)$. The determinant is $15 - 9 = 6$, so
+
+$$p = \frac16\begin{bmatrix}5&-3\\-3&3\end{bmatrix}\begin{bmatrix}9\\12\end{bmatrix} = \frac16\begin{bmatrix}45-36\\-27+36\end{bmatrix} = \begin{bmatrix}1.5\\1.5\end{bmatrix}.$$
+
+The fitted values are $1.5,\ 3,\ 4.5$, so the residual is $(0.5, -1, 0.5)$. Check: $0.5 - 1 + 0.5 = 0$ and $0 - 1 + 1 = 0$.
+
+*Harder example.* Four points $(0,1)$, $(1,3)$, $(2,2)$, $(3,5)$. Now $A^\top A = \begin{bmatrix}4&6\\6&14\end{bmatrix}$, $A^\top y = (11,\ 0+3+4+15) = (11, 22)$ and $\det = 56 - 36 = 20$. Then
+
+$$p = \frac1{20}\begin{bmatrix}14&-6\\-6&4\end{bmatrix}\begin{bmatrix}11\\22\end{bmatrix} = \frac1{20}\begin{bmatrix}154-132\\-66+88\end{bmatrix} = \begin{bmatrix}1.1\\1.1\end{bmatrix}.$$
+
+The fitted values are $1.1,\ 2.2,\ 3.3,\ 4.4$, so $r = (-0.1,\ 0.8,\ -1.3,\ 0.6)$.
+
+*Check.* $\sum r_i = 0$ and $\sum t_i r_i = 0 + 0.8 - 2.6 + 1.8 = 0$.
+
+With weights $w_i > 0$, minimise $\sum_i w_i r_i^2$: multiply row $i$ of $A$ and entry $i$ of $y$ by $\sqrt{w_i}$ and solve the ordinary problem. A weight of 0 removes a point.
+
+#### 4. Pseudo-inverse and minimum norm
+
+The **pseudo-inverse** $A^+$ (pseudoodwrotność Moore'a–Penrose'a) gives, for any $A$, the solution $x = A^+ b$. It is the least-squares solution, and among all of those it is the one with the **smallest** $\lVert x\rVert$. It is computed from the SVD (T0.4) as $A^+ = V\Sigma^+U^\top$. Two closed forms cover the common cases:
+
+- full column rank (tall $A$): $A^+ = (A^\top A)^{-1}A^\top$;
+- full row rank (wide $A$): $A^+ = A^\top (A A^\top)^{-1}$.
+
+The matrix $P = I - A^+A$ projects onto the null space, so $x = A^+ b + P z$ solves $Ax = b$ for every vector $z$. Choose $z$ to serve a second goal.
+
+**How to find the minimum-norm solution of a wide system, step by step:**
+
+1. **Form $AA^\top$** ($m\times m$) and invert it.
+2. **Build $A^+ = A^\top (AA^\top)^{-1}$.**
+3. **Compute $x = A^+ b$.**
+4. **Add a preference.** $x = A^+b + (I - A^+A)z$ moves toward $z$ without breaking $Ax = b$.
+
+*Simple example.* One equation $x_1 + x_2 = 2$, so $A = [1\ \ 1]$. Then $AA^\top = 2$, $A^+ = (\tfrac12, \tfrac12)^\top$ and $x = (1, 1)$, the shortest of all points on the line $x_1 + x_2 = 2$.
+
+*Harder example.* $A = \begin{bmatrix}1&0&1\\0&1&1\end{bmatrix}$ and $b = (1, 2)$. Here $AA^\top = \begin{bmatrix}2&1\\1&2\end{bmatrix}$ with inverse $\tfrac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}$, so
+
+$$A^+ = A^\top (AA^\top)^{-1} = \frac13\begin{bmatrix}2&-1\\-1&2\\1&1\end{bmatrix}, \qquad x = A^+b = \frac13(2-2,\ -1+4,\ 1+2) = (0, 1, 1).$$
+
+The null space is spanned by $n = (1, 1, -1)$ and $P = I - A^+A = \tfrac13 nn^\top$. With the preference $z = (3, 0, 0)$ we get $Pz = \tfrac13 n\,(n\cdot z) = (1, 1, -1)$ and $x = (1, 2, 0)$.
+
+*Check.* $Ax = (0+0+1,\ 0+1+1) = (1, 2)$ and $x\cdot n = 0 + 1 - 1 = 0$, so $x$ has no null-space part. For the second answer, $A(1,2,0) = (1, 2)$ too.
+
+**Which numpy call?** `np.linalg.solve(A, b)` for a square invertible $A$ (never `inv(A) @ b`). `np.linalg.lstsq(A, b)` for tall or rank-deficient problems. `np.linalg.pinv(A)` when you need the matrix $A^+$ itself, for example to build $I - A^+A$.
 
 ### In robotics
 
-- **Redundant arms:** a 7-DoF arm has a $6\times7$ Jacobian; rank 6 leaves a 1-dimensional null space, the "elbow swivel". $\dot q = J^+v + (I - J^+J)\dot q_0$ tracks the task and uses the null space for joint-limit or obstacle avoidance (T2.4).
-- **Singularities:** at a singular configuration the rank drops; $m - r$ task directions are lost (the left null space) and the pseudo-inverse with a cut-off (or damping, T2.3) keeps joint speeds bounded.
-- **Calibration and identification:** link lengths, joint offsets, camera extrinsics and the inertial parameters of a payload are fitted by (weighted) least squares from many measurements.
-- **Contact forces:** for a legged robot, the contact forces that produce a desired body wrench form an under-determined system; the minimum-norm solution is a starting point before friction constraints (T5.3).
+- **Redundant arms:** a 7-joint arm has a $6\times7$ Jacobian. Rank 6 leaves a one-dimensional null space, the elbow swivel. $\dot q = J^+v + (I - J^+J)\dot q_0$ tracks the task and uses the null space for joint limits or obstacles (T2.4).
+- **Singularities:** at a singular pose the rank drops, and $m - r$ task directions cannot be produced. A cut-off or damping in the pseudo-inverse keeps joint speeds bounded (T2.3).
+- **Calibration and identification:** link lengths, joint offsets, camera extrinsics and payload mass are fitted by (weighted) least squares from many measurements.
+- **Contact forces:** for a legged robot, the contact forces that produce a desired body wrench form an under-determined system. The minimum-norm solution is the starting point before friction limits (T5.3).
 
 ### Common mistakes
 
-1. **Rank from a determinant.** Non-square matrices have no determinant, and $\det = 10^{-17}$ says nothing about rank. Count pivots, or count singular values above a tolerance.
-2. **Rank with no tolerance.** Rounding makes almost every computed matrix full rank. `matrix_rank` and `pinv` use a tolerance relative to $\sigma_{\max}$; your own code must too.
-3. **`np.linalg.solve` on a non-square matrix.** It raises an error; use `lstsq` or `pinv`.
-4. **Normal equations on ill-conditioned data.** $\kappa(A) = 10^7$ becomes $\kappa(A^\top A) = 10^{14}$: only 2 correct digits remain.
-5. **Confusing the two pseudo-inverse formulas.** $(A^\top A)^{-1}A^\top$ needs independent *columns* (tall $A$); $A^\top(AA^\top)^{-1}$ needs independent *rows* (wide $A$). For a wide Jacobian, $J^\top J$ is always singular.
-6. **Thinking the null-space term changes the task.** $J(I - J^+J) = 0$ exactly; if the task moves, the bug is elsewhere (often a stale $J$).
+1. **"The rank is read from a determinant."** Non-square matrices have no determinant, and $\det = 10^{-17}$ says nothing about rank. Count pivots, or count singular values above a tolerance.
+2. **"Rank needs no tolerance."** Rounding makes almost every computed matrix full rank. `matrix_rank` and `pinv` compare with a tolerance relative to $\sigma_{\max}$, and your own code must too.
+3. **"`np.linalg.solve` works for any shape."** It needs a square matrix. Use `lstsq` or `pinv` otherwise.
+4. **"Normal equations are always safe."** Forming $A^\top A$ squares the condition number: $\kappa = 10^7$ becomes $10^{14}$ and only about 2 digits remain. Prefer QR or the SVD.
+5. **"The two pseudo-inverse formulas are interchangeable."** $(A^\top A)^{-1}A^\top$ needs independent columns (tall $A$). $A^\top(AA^\top)^{-1}$ needs independent rows (wide $A$). For a wide Jacobian, $J^\top J$ is always singular.
+6. **"The null-space term changes the task."** $J(I - J^+J) = 0$ exactly. If the end effector moves, the bug is elsewhere, often a stale $J$.
 
 ## Worked example
 
-$A = \begin{bmatrix}1&2&3\\2&4&6\\1&0&1\end{bmatrix}$ (task L1).
+A planar arm has three joints and a $2\times3$ Jacobian $J = \begin{bmatrix}1&1&0\\0&1&1\end{bmatrix}$ at the current pose. The task velocity is $v = (2, 1)$ m/s. Find joint velocities $\dot q$ (rad/s) that produce $v$ with the smallest norm, then add a preference to move joint 3.
 
-1. **Eliminate.** $R_2 \leftarrow R_2 - 2R_1$ gives $(0, 0, 0)$. $R_3 \leftarrow R_3 - R_1$ gives $(0, -2, -2)$. Swap rows 2 and 3, divide by $-2$: $(0, 1, 1)$. Clear above: $R_1 \leftarrow R_1 - 2R_2 = (1, 0, 1)$. So
-   $$R = \begin{bmatrix}1&0&1\\0&1&1\\0&0&0\end{bmatrix}.$$
-2. **Rank.** Two pivots (columns 1 and 2), so $\operatorname{rank}A = 2$. The first two rows of $A$ were dependent ($R_2 = 2R_1$), exactly like the diagnostic matrix $[[1,2,3],[2,4,6]]$, which has rank 1.
-3. **Null space.** $x_3$ is free. Set $x_3 = 1$: the rows of $R$ say $x_1 + x_3 = 0$ and $x_2 + x_3 = 0$, so $x = (-1, -1, 1)$. Check: $A(-1,-1,1)^\top = (-1-2+3,\ -2-4+6,\ -1+0+1) = (0, 0, 0)$. Rank–nullity: $2 + 1 = 3$.
-4. **Least squares.** Fit $y = c_0 + c_1 t$ to $(0, 1), (1, 2), (2, 4)$. $A = \begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}$, $A^\top A = \begin{bmatrix}3&3\\3&5\end{bmatrix}$, $A^\top y = (7, 10)$, so
-   $$\begin{bmatrix}c_0\\c_1\end{bmatrix} = \frac16\begin{bmatrix}5&-3\\-3&3\end{bmatrix}\begin{bmatrix}7\\10\end{bmatrix} = \begin{bmatrix}5/6\\3/2\end{bmatrix}.$$
-   The residual $r = y - Ac = (1/6, -1/3, 1/6)$ satisfies $A^\top r = (0, 0)$: it is orthogonal to both columns.
-5. **Minimum norm.** For the single equation $x_1 + x_2 = 2$: $A = [1\;1]$, $A^+ = A^\top/(AA^\top) = (1/2, 1/2)^\top$, so $x = (1, 1)$, the shortest solution. The null-space projector is $I - A^+A = \frac12\begin{bmatrix}1&-1\\-1&1\end{bmatrix}$. With the preference $z = (3, 0)$: $x = (1, 1) + \frac12(3, -3) = (2.5, -0.5)$, which still satisfies $x_1 + x_2 = 2$ and is the solution closest to $(3, 0)$.
+1. **Rank and null space.** $J$ is already in a form with pivots in columns 1 and 2, so $r = 2$ and the null space has dimension $3 - 2 = 1$. Set the free variable $q_3 = 1$: row 2 gives $q_2 = -1$, row 1 gives $q_1 = 1$. So $n = (1, -1, 1)$. Check: $Jn = (1-1,\ -1+1) = (0, 0)$.
+2. **Pseudo-inverse.** $JJ^\top = \begin{bmatrix}2&1\\1&2\end{bmatrix}$ with inverse $\tfrac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}$. With $J^\top = \begin{bmatrix}1&0\\1&1\\0&1\end{bmatrix}$ we get $J^+ = J^\top (JJ^\top)^{-1} = \tfrac13\begin{bmatrix}2&-1\\1&1\\-1&2\end{bmatrix}$.
+3. **Minimum-norm velocity.** $\dot q = J^+v = \tfrac13(4-1,\ 2+1,\ -2+2) = (1, 1, 0)$ rad/s, with norm $\sqrt2 \approx 1.41$. Check: $J\dot q = (1+1,\ 1+0) = (2, 1)$ m/s.
+4. **Null-space projector.** $P = I - J^+J = \tfrac13 nn^\top$ (it projects onto the single direction $n$).
+5. **Secondary goal.** To push joint 3 up, take $\dot q_0 = (0, 0, 3)$. Then $P\dot q_0 = \tfrac13 n\,(n\cdot\dot q_0) = \tfrac13 n\cdot 3 = (1, -1, 1)$ and
+   $$\dot q = (1,1,0) + (1,-1,1) = (2, 0, 1) \text{ rad/s}.$$
+6. **Check.** $J\dot q = (2+0,\ 0+1) = (2, 1)$ m/s: the task is unchanged. The first answer is orthogonal to the null space, $(1,1,0)\cdot n = 0$, which is why it has the smallest norm. The second has norm $\sqrt5 \approx 2.24$: moving joint 3 cost extra joint speed, but not any end-effector motion.

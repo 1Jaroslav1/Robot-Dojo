@@ -12,61 +12,154 @@ A matrix is a **linear map** (odwzorowanie liniowe): it moves every vector, keep
 - The **determinant** is the factor by which the map scales areas (2D) or volumes (3D), with a sign that says whether orientation is flipped. If it is 0, the map squashes space onto a plane, line or point, and information is lost: no inverse can bring it back.
 - The inverse $A^{-1}$ is the map that undoes $A$: $A^{-1}A = I$.
 
+Try the three figures. In the first, watch the corner $(1,1)$ end up in two different places for $AB$ and $BA$; then change the entries until the two matrices commute. In the second, drag the entries until the area is $0$ (the square collapses) and then until the determinant turns negative (the plane flips). In the third, flatten the ellipse and read how the condition number $\kappa$ grows while the inverse stops being trustworthy.
+
+<Lab id="matrix-lab" mode="product" />
+
+<Lab id="matrix-lab" mode="determinant" />
+
+<Lab id="matrix-lab" mode="inverse" />
+
 ### Definition
 
-For an $m\times n$ matrix $A$ and an $n\times p$ matrix $B$:
+Five ideas, each one built on the previous: the product, the transpose, the determinant, the inverse and the condition number. A letter keeps one meaning in the whole lesson: $A$, $B$ are general matrices, $I$ is the identity matrix (ones on the diagonal, zeros elsewhere) and $C$ is a rotation matrix.
 
-$$(AB)_{ij} = \sum_{k=1}^{n} A_{ik} B_{kj} \qquad \text{(row } i \text{ of } A \text{ times column } j \text{ of } B\text{)}.$$
+#### 1. Product
 
-The **transpose** (transpozycja) swaps rows and columns, and reverses products: $(AB)^\top = B^\top A^\top$, $(AB)^{-1} = B^{-1}A^{-1}$.
+A matrix with $m$ rows and $n$ columns is an $m\times n$ matrix, and $A_{ij}$ is its entry in row $i$, column $j$. For $A$ ($m\times n$) and $B$ ($n\times p$) the **product** (iloczyn macierzy) $AB$ is an $m\times p$ matrix:
 
-**Determinant.** For $2\times2$: $\det\begin{bmatrix}a&b\\c&d\end{bmatrix} = ad - bc$. For larger matrices use **cofactor expansion** (rozwinięcie Laplace'a) along any row $i$:
+$$(AB)_{ij} = \sum_{k=1}^{n} A_{ik} B_{kj}.$$
 
-$$\det A = \sum_j (-1)^{i+j} A_{ij}\, M_{ij},$$
+In words: multiply row $i$ of $A$ by column $j$ of $B$ entry by entry, and add. This needs the number of columns of $A$ to equal the number of rows of $B$.
 
-where the **minor** (minor) $M_{ij}$ is the determinant left after deleting row $i$ and column $j$, and $C_{ij} = (-1)^{i+j}M_{ij}$ is the **cofactor** (dopełnienie algebraiczne). Rules: $\det(AB) = \det A\,\det B$, $\det A^\top = \det A$, $\det(cA) = c^n \det A$ for $n\times n$, and a row swap flips the sign.
+*Example.* For $A = \begin{bmatrix}1&2\\3&4\end{bmatrix}$ and $B = \begin{bmatrix}0&1\\1&0\end{bmatrix}$: $(AB)_{11} = 1\cdot0 + 2\cdot1 = 2$, $(AB)_{12} = 1\cdot1 + 2\cdot0 = 1$, $(AB)_{21} = 3\cdot0 + 4\cdot1 = 4$, $(AB)_{22} = 3\cdot1 + 4\cdot0 = 3$, so $AB = \begin{bmatrix}2&1\\4&3\end{bmatrix}$. The same recipe gives $BA = \begin{bmatrix}3&4\\1&2\end{bmatrix}$, which is not $AB$: the order matters.
 
-**Inverse.** $A$ is invertible exactly when $\det A \neq 0$ (equivalently: full rank, columns independent, $Ax = 0$ only for $x = 0$). Then
+#### 2. Transpose
 
-$$A^{-1} = \frac{1}{\det A}\operatorname{adj} A, \qquad \operatorname{adj}A = C^\top,$$
+The **transpose** (transpozycja) $A^\top$ swaps rows and columns: $(A^\top)_{ij} = A_{ji}$. For $A = \begin{bmatrix}2&0&1\\1&3&5\end{bmatrix}$ ($2\times3$) we get $A^\top = \begin{bmatrix}2&1\\0&3\\1&5\end{bmatrix}$ ($3\times2$). A product is transposed in reverse order: $(AB)^\top = B^\top A^\top$.
 
-so for $2\times2$: $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$. The **adjugate** (macierz dołączona) formula is good for theory and for $2\times2$, $3\times3$. In practice matrices are inverted (or, better, systems are solved) by **Gaussian elimination** (eliminacja Gaussa) with **partial pivoting** (częściowy wybór elementu głównego).
+#### 3. Determinant
 
-**Orthogonal matrices** (macierze ortogonalne) satisfy $Q^\top Q = I$: their columns are orthonormal, they keep lengths and angles, and $Q^{-1} = Q^\top$. From $\det(Q^\top Q) = (\det Q)^2 = 1$ we get $\det Q = \pm 1$: $+1$ is a rotation, $-1$ includes a reflection.
+The **determinant** (wyznacznik) $\det A$ is a single number defined only for a **square** matrix ($n\times n$). It is the factor by which $A$ scales areas (2D) or volumes (3D), with a minus sign when orientation flips.
 
-**Condition number** (współczynnik uwarunkowania) $\kappa(A) = \lVert A\rVert\,\lVert A^{-1}\rVert$ measures how much relative errors in the data can be amplified in the solution. Rule of thumb: in double precision (about 16 digits) you lose about $\log_{10}\kappa$ digits.
+**$2\times2$.** $\det\begin{bmatrix}a&b\\c&d\end{bmatrix} = ad - bc$. For $\begin{bmatrix}3&1\\2&4\end{bmatrix}$ this is $3\cdot4 - 1\cdot2 = 10$.
+
+**Larger matrices: cofactor expansion** (rozwinięcie Laplace'a). Two helper objects, both for the position $(i,j)$ of an $n\times n$ matrix $A$:
+
+- the **minor** (minor) $\mu_{ij}$: the determinant of the $(n-1)\times(n-1)$ matrix left after deleting row $i$ and column $j$;
+- the **cofactor** (dopełnienie algebraiczne) $K_{ij} = (-1)^{i+j}\mu_{ij}$: the minor with a sign, $+$ when $i+j$ is even and $-$ when it is odd.
+
+Then, expanding along any row $i$:
+
+$$\det A = \sum_{j=1}^{n} A_{ij}\,K_{ij}.$$
+
+In words: for each entry of the chosen row, multiply it by its cofactor, and add the results.
+
+How to compute it, step by step:
+
+1. **Choose a row** (best: the one with the most zeros, because a zero entry needs no minor).
+2. **For each non-zero entry** $A_{ij}$ delete its row and column and compute the minor $\mu_{ij}$ (a smaller determinant).
+3. **Attach the sign** $(-1)^{i+j}$ to get $K_{ij}$.
+4. **Multiply and add:** $\sum_j A_{ij}K_{ij}$.
+
+*Simple example.* The $2\times2$ case above: $\det\begin{bmatrix}3&1\\2&4\end{bmatrix} = 10$.
+
+*Harder example, $3\times3$.* For $P = \begin{bmatrix}1&2&3\\0&4&5\\1&0&6\end{bmatrix}$ choose row 2, which contains a zero, so one minor is not needed. The two minors are $\mu_{22} = \det\begin{bmatrix}1&3\\1&6\end{bmatrix} = 3$ and $\mu_{23} = \det\begin{bmatrix}1&2\\1&0\end{bmatrix} = -2$. The signs are $(-1)^{2+2} = +$ and $(-1)^{2+3} = -$, so $K_{22} = 3$, $K_{23} = 2$ and $\det P = 0\cdot K_{21} + 4\cdot3 + 5\cdot2 = 22$.
+
+*Check by another route.* Expanding along row 1 uses the minors $24$, $-5$, $-4$ and the signs $+,-,+$: $1\cdot24 - 2\cdot(-5) + 3\cdot(-4) = 24 + 10 - 12 = 22$.
+
+Rules: $\det(AB) = \det A\,\det B$, $\det A^\top = \det A$, $\det(cA) = c^n \det A$ for an $n\times n$ matrix and a number $c$, and swapping two rows flips the sign.
+
+#### 4. Inverse
+
+The **inverse** (macierz odwrotna) $A^{-1}$ of a square matrix is the matrix that undoes $A$: $A^{-1}A = AA^{-1} = I$. It exists exactly when $\det A \neq 0$ (equivalently: full rank, independent columns, $Ax = 0$ only for $x = 0$). The formula is
+
+$$A^{-1} = \frac{1}{\det A}\operatorname{adj} A, \qquad \operatorname{adj}A = K^\top,$$
+
+where $K$ is the **cofactor matrix** (macierz dopełnień algebraicznych): the $n\times n$ matrix whose entry in row $i$, column $j$ is the cofactor $K_{ij}$ from the previous section, and $\operatorname{adj}A$ is the **adjugate** (macierz dołączona). Many textbooks call the cofactor matrix $C$; here $C$ is reserved for rotations. $K^\top$ is $K$ with rows and columns swapped, $(K^\top)_{ij} = K_{ji}$.
+
+**How to compute $\operatorname{adj}A$, step by step** (for an $n\times n$ matrix $A$):
+
+1. **Minors.** For every position $(i,j)$ delete row $i$ and column $j$ and take the determinant of what is left. This is $\mu_{ij}$.
+2. **Cofactor matrix $K$.** Put the sign $(-1)^{i+j}$ in front of each minor, $K_{ij} = (-1)^{i+j}\mu_{ij}$. The signs form a checkerboard, $\begin{bmatrix}+&-&+\\-&+&-\\+&-&+\end{bmatrix}$, with $+$ on the main diagonal.
+3. **Transpose.** $\operatorname{adj}A = K^\top$: the cofactor of the entry at $(j,i)$ goes to position $(i,j)$.
+4. **Divide** by $\det A$ to get $A^{-1}$.
+
+*Simple example, $2\times2$.* For $A = \begin{bmatrix}a&b\\c&d\end{bmatrix}$ each minor is a single entry, so $K = \begin{bmatrix}d&-c\\-b&a\end{bmatrix}$ and $\operatorname{adj}A = K^\top = \begin{bmatrix}d&-b\\-c&a\end{bmatrix}$. Hence $A^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$: swap the diagonal entries and flip the sign of the other two. For $A = \begin{bmatrix}3&1\\2&4\end{bmatrix}$ we have $\det A = 10$ and $A^{-1} = \dfrac{1}{10}\begin{bmatrix}4&-1\\-2&3\end{bmatrix}$. Check: $\begin{bmatrix}3&1\\2&4\end{bmatrix}\begin{bmatrix}4&-1\\-2&3\end{bmatrix} = \begin{bmatrix}10&0\\0&10\end{bmatrix}$.
+
+*Harder example, $3\times3$.* For $P$ from the previous section the minors are $\begin{bmatrix}24&-5&-4\\12&3&-2\\-2&5&4\end{bmatrix}$. With the checkerboard signs, $K = \begin{bmatrix}24&5&-4\\-12&3&2\\-2&-5&4\end{bmatrix}$ and $\operatorname{adj}P = K^\top = \begin{bmatrix}24&-12&-2\\5&3&-5\\-4&2&4\end{bmatrix}$. Since $\det P = 22$, $P^{-1} = \tfrac1{22}\operatorname{adj}P$.
+
+*Check.* Row 1 of $P$ times column 1 of $\operatorname{adj}P$ is $1\cdot24+2\cdot5+3\cdot(-4) = 22 = \det P$, and row 1 times column 2 is $1\cdot(-12)+2\cdot3+3\cdot2 = 0$, as it must be. In general $A\operatorname{adj}A = (\det A)\,I$: row $i$ of $A$ times column $j$ of $K^\top$ is $\sum_k A_{ik}K_{jk}$; for $i=j$ it is exactly the cofactor expansion of $\det A$, and for $i\neq j$ it is the expansion of a matrix with two equal rows, which is $0$.
+
+Inverse of a product: $(AB)^{-1} = B^{-1}A^{-1}$, the order reverses again. The adjugate formula is good for theory and for $2\times2$, $3\times3$. In practice matrices are inverted (or, better, systems are solved) by **Gaussian elimination** (eliminacja Gaussa) with **partial pivoting** (częściowy wybór elementu głównego).
+
+**Orthogonal matrices** (macierze ortogonalne) $Q$ satisfy $Q^\top Q = I$: their columns are orthonormal, they keep lengths and angles, and $Q^{-1} = Q^\top$. From $\det(Q^\top Q) = (\det Q)^2 = 1$ we get $\det Q = \pm 1$: $+1$ is a rotation, $-1$ includes a reflection. Example: for the rotation by 45°, $Q = \tfrac{1}{\sqrt2}\begin{bmatrix}1&-1\\1&1\end{bmatrix}$, each column has length $\sqrt{\tfrac12+\tfrac12} = 1$ and the two columns have dot product $\tfrac12(-1+1) = 0$, so $Q^\top Q = I$ and $\det Q = \tfrac12(1+1) = 1$.
+
+#### 5. Norm and condition number
+
+**Vector norm.** The **norm** (norma) of a vector $x = (x_1,\dots,x_n)$ is its length, $\lVert x\rVert = \sqrt{x_1^2 + \dots + x_n^2}$. For $x = (3,4)$ it is $\sqrt{9+16} = 5$.
+
+**Matrix norm.** The norm $\lVert A\rVert$ of a matrix is the largest factor by which $A$ can stretch a vector:
+
+$$\lVert A\rVert = \max_{\lVert x\rVert = 1}\lVert Ax\rVert, \qquad\text{so}\qquad \lVert Ax\rVert \le \lVert A\rVert\,\lVert x\rVert \text{ for every } x.$$
+
+In words: try every vector of length 1, see how long $Ax$ becomes, and keep the largest value.
+
+How to compute it, step by step:
+
+1. **Form $A^\top A$.** It is symmetric, and its eigenvalues are never negative.
+2. **Find its eigenvalues** $\lambda_1 \ge \dots \ge \lambda_n \ge 0$ (the roots of $\det(A^\top A - \lambda I) = 0$).
+3. **Take the square root of the largest one:** $\lVert A\rVert = \sqrt{\lambda_1}$. This is the largest singular value of $A$; in numpy, `np.linalg.norm(A, 2)`.
+
+*Simple example.* $A = \operatorname{diag}(10;\ 0.1)$. Then $A^\top A = \operatorname{diag}(100;\ 0.01)$, its eigenvalues are $100$ and $0.01$, so $\lVert A\rVert = \sqrt{100} = 10$. For a diagonal matrix the norm is simply the largest absolute diagonal entry.
+
+*Harder example.* $A = \begin{bmatrix}2&1\\0&2\end{bmatrix}$ has no obvious answer. Here $A^\top A = \begin{bmatrix}4&2\\2&5\end{bmatrix}$ and $\det(A^\top A - \lambda I) = \lambda^2 - 9\lambda + 16 = 0$, so $\lambda = \dfrac{9\pm\sqrt{17}}{2} \approx 6.562$ or $2.438$. The largest is $6.562$, and $\lVert A\rVert = \sqrt{6.562} \approx 2.562$.
+
+*Check.* Try the unit vector $x = \tfrac{1}{\sqrt2}(1,1)$: $Ax = \tfrac{1}{\sqrt2}(3,2)$ has length $\sqrt{13/2}\approx 2.55$, which is below $2.562$ and close to it, as it should be for a good guess.
+
+**Condition number.** The **condition number** (współczynnik uwarunkowania) is
+
+$$\kappa(A) = \lVert A\rVert\,\lVert A^{-1}\rVert,$$
+
+and it measures how much relative errors in the data can be amplified in the solution of $Ax = b$. It is never below $1$. The same eigenvalues give both norms: $\lVert A\rVert = \sqrt{\lambda_1}$ and $\lVert A^{-1}\rVert = 1/\sqrt{\lambda_n}$ (the smallest eigenvalue of $A^\top A$), so $\kappa(A) = \sqrt{\lambda_1/\lambda_n}$.
+
+*Simple example.* For $A = \operatorname{diag}(10;\ 0.1)$: $\kappa = \sqrt{100/0.01} = 100$.
+
+*Harder example.* For $A = \begin{bmatrix}2&1\\0&2\end{bmatrix}$: $\kappa = \sqrt{6.562/2.438} = \sqrt{2.691} \approx 1.640$. The matrix is not diagonal, yet it is well conditioned.
+
+Rule of thumb: in double precision (about 16 digits) you lose about $\log_{10}\kappa$ digits. For $\kappa = 100$ that is 2 digits, for $\kappa = 4\cdot10^{10}$ (the nearly singular matrix in the worked example) it is about 10.
 
 ### In robotics
 
 - **Frame chains:** ${}_A r = C_{AB}\,{}_B r$ and $C_{AC} = C_{AB}C_{BC}$; the inner frame names cancel. A product in the wrong order is the most common kinematics bug.
 - **Rotations:** $C^\top C = I$ and $\det C = +1$. Inverting a rotation never needs a numeric inverse: $C^{-1} = C^\top$. Homogeneous transforms are inverted in closed form too (DECISIONS P4).
 - **Singularities:** a square Jacobian with $\det J = 0$ has lost a direction of motion; near it $J^{-1}$ has huge entries and the joint speeds explode (T2.2). For the 2R arm $\det J = l_1 l_2 \sin q_2$.
-- **Inertia:** the mass matrix $M(q)$ is symmetric and positive definite, so $\det M > 0$ always; rotating an inertia tensor, $C I C^\top$, keeps its determinant and eigenvalues.
+- **Inertia:** the mass matrix $M(q)$ is symmetric and positive definite, so $\det M > 0$ always; rotating an inertia tensor $\mathcal{I}$ gives $C\,\mathcal{I}\,C^\top$, which keeps its determinant and eigenvalues.
 - **Numerics:** QR factorisation (Gram–Schmidt or Householder) is how least-squares IK and calibration are solved stably.
 
 ### Common mistakes
 
 1. **Assuming $AB = BA$.** Rotations about different axes do not commute; $R_z R_x \ne R_x R_z$.
 2. **$(AB)^\top = A^\top B^\top$.** Wrong: the order reverses, $(AB)^\top = B^\top A^\top$.
-3. **Forgetting the sign pattern** $(-1)^{i+j}$ in cofactors, or forgetting to **transpose** the cofactor matrix to get the adjugate.
+3. **Forgetting the sign pattern** $(-1)^{i+j}$ in cofactors, or forgetting to **transpose** the cofactor matrix $K$ to get the adjugate.
 4. **$\det(2A) = 2\det A$.** Wrong for $n > 1$: $\det(2A) = 2^n \det A$.
-5. **"$\det = \pm1$ means orthogonal."** $\operatorname{diag}(2, 0.5)$ has $\det = 1$ and is not orthogonal.
+5. **"$\det = \pm1$ means orthogonal."** $\operatorname{diag}(4, 0.25)$ has $\det = 1$ and is not orthogonal.
 6. **Testing singularity with a fixed threshold** like `abs(det) < 1e-12`. The determinant scales like $\lVert A\rVert^n$; a well-conditioned matrix $10^{-6}I_3$ has $\det = 10^{-18}$. Use a relative test or, better, the condition number.
 7. **Computing `inv(A) @ b`** to solve $Ax = b$. `np.linalg.solve(A, b)` is faster and more accurate.
 
 ## Worked example
 
-$A = \begin{bmatrix}0&-1\\1&0\end{bmatrix}$ (rotation by 90°) and $B = \begin{bmatrix}1&0\\0&2\end{bmatrix}$ (stretch y by 2), as in task L1.
+$A = \begin{bmatrix}2&0\\0&1\end{bmatrix}$ (stretch $x$ by 2) and $B = \begin{bmatrix}1&0\\1&1\end{bmatrix}$ (a shear: $(x,y)\mapsto(x,\,x+y)$).
 
 1. **$AB$, entry by entry:**
-   - $(1,1)$: row $(0, -1)$ · column $(1, 0)$ $= 0$
-   - $(1,2)$: $(0, -1)\cdot(0, 2) = -2$
-   - $(2,1)$: $(1, 0)\cdot(1, 0) = 1$
-   - $(2,2)$: $(1, 0)\cdot(0, 2) = 0$
+   - $(1,1)$: row $(2, 0)$ · column $(1, 1)$ $= 2$
+   - $(1,2)$: $(2, 0)\cdot(0, 1) = 0$
+   - $(2,1)$: $(0, 1)\cdot(1, 1) = 1$
+   - $(2,2)$: $(0, 1)\cdot(0, 1) = 1$
 
-   so $AB = \begin{bmatrix}0&-2\\1&0\end{bmatrix}$. In the same way $BA = \begin{bmatrix}0&-1\\2&0\end{bmatrix}$.
-2. **Geometry.** Follow the unit square. $AB$ stretches it to $[0,1]\times[0,2]$ first, then turns it: the corner $(1,1)$ goes to $(1,2)$ and then to $(-2, 1)$. $BA$ turns first: $(1, 1)$ goes to $(-1, 1)$, then the stretch gives $(-1, 2)$. Different corners, so $AB \neq BA$. The commutator is $AB - BA = \begin{bmatrix}0&-1\\-1&0\end{bmatrix}$.
-3. **Determinants.** $\det A = 0\cdot0 - (-1)\cdot 1 = 1$ (a rotation keeps areas), $\det B = 2$, and $\det(AB) = 0\cdot 0 - (-2)\cdot 1 = 2 = \det A\,\det B$. Both products double the area, even though they are different maps.
-4. **Inverse by the $2\times2$ formula.** $(AB)^{-1} = \dfrac12\begin{bmatrix}0&2\\-1&0\end{bmatrix} = \begin{bmatrix}0&1\\-0.5&0\end{bmatrix}$. Check: $\begin{bmatrix}0&-2\\1&0\end{bmatrix}\begin{bmatrix}0&1\\-0.5&0\end{bmatrix} = \begin{bmatrix}1&0\\0&1\end{bmatrix}$. It also equals $B^{-1}A^{-1} = \operatorname{diag}(1, 0.5)\,A^\top$ (the order reverses).
-5. **A $3\times3$ determinant by cofactors.** For $M = \begin{bmatrix}2&1&0\\0&3&0\\1&0&1\end{bmatrix}$ expand along row 2, which has a single non-zero entry: $\det M = (+1)\cdot 3\cdot\det\begin{bmatrix}2&0\\1&1\end{bmatrix} = 3\cdot 2 = 6$.
+   so $AB = \begin{bmatrix}2&0\\1&1\end{bmatrix}$. In the same way $BA = \begin{bmatrix}2&0\\2&1\end{bmatrix}$.
+2. **Geometry.** Follow the corner $(1,1)$ of the unit square. $AB$ applies $B$ first: $(1,1)$ goes to $(1,2)$, then $A$ stretches it to $(2,2)$. $BA$ applies $A$ first: $(1,1)$ goes to $(2,1)$, then the shear gives $(2,3)$. Different corners, so $AB \neq BA$. The commutator is $AB - BA = \begin{bmatrix}0&0\\-1&0\end{bmatrix}$.
+3. **Determinants.** $\det A = 2\cdot1 - 0\cdot0 = 2$, $\det B = 1\cdot1 - 0\cdot1 = 1$, and $\det(AB) = 2\cdot1 - 0\cdot1 = 2 = \det A\,\det B$. Both products double the area, even though they are different maps.
+4. **Inverse by the $2\times2$ formula.** $(AB)^{-1} = \dfrac12\begin{bmatrix}1&0\\-1&2\end{bmatrix} = \begin{bmatrix}0.5&0\\-0.5&1\end{bmatrix}$. Check: $\begin{bmatrix}2&0\\1&1\end{bmatrix}\begin{bmatrix}0.5&0\\-0.5&1\end{bmatrix} = \begin{bmatrix}1&0\\0&1\end{bmatrix}$. It also equals $B^{-1}A^{-1} = \begin{bmatrix}1&0\\-1&1\end{bmatrix}\operatorname{diag}(0.5;\ 1)$ (the order reverses).
+5. **A triangular $3\times3$ determinant.** For $T = \begin{bmatrix}2&5&1\\0&3&4\\0&0&-1\end{bmatrix}$ expand along column 1, which has a single non-zero entry: $\det T = 2\cdot\det\begin{bmatrix}3&4\\0&-1\end{bmatrix} = 2\cdot(-3) = -6$. This is the product of the diagonal entries $2\cdot3\cdot(-1)$, as for every triangular matrix.
 6. **Conditioning.** For $\begin{bmatrix}1&1\\1&1+10^{-10}\end{bmatrix}$ the determinant is $10^{-10}$ and $\kappa \approx 4\cdot 10^{10}$. Changing $b$ in the 11th digit can change $x$ in the first digit: expect about 6 correct digits, not 16.

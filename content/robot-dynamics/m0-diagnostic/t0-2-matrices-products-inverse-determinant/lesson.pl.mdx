@@ -12,61 +12,154 @@ Macierz to **odwzorowanie liniowe** (linear map): przesuwa każdy wektor, zachow
 - **Wyznacznik** to współczynnik, o jaki odwzorowanie skaluje pola (2D) lub objętości (3D), ze znakiem mówiącym, czy orientacja zostaje odwrócona. Jeśli jest równy 0, odwzorowanie spłaszcza przestrzeń do płaszczyzny, prostej lub punktu i informacja ginie: żadna odwrotność jej nie odzyska.
 - Macierz odwrotna $A^{-1}$ to odwzorowanie, które cofa $A$: $A^{-1}A = I$.
 
+Wypróbuj trzy rysunki. Na pierwszym zobacz, jak narożnik $(1,1)$ ląduje w dwóch różnych miejscach dla $AB$ i $BA$; potem zmieniaj elementy, aż obie macierze będą przemienne. Na drugim przeciągaj elementy, aż pole wyniesie $0$ (kwadrat się zapada), a potem aż wyznacznik zmieni znak (płaszczyzna się odwraca). Na trzecim spłaszcz elipsę i obserwuj, jak rośnie współczynnik uwarunkowania $\kappa$, a macierz odwrotna przestaje być wiarygodna.
+
+<Lab id="matrix-lab" mode="product" />
+
+<Lab id="matrix-lab" mode="determinant" />
+
+<Lab id="matrix-lab" mode="inverse" />
+
 ### Definicja
 
-Dla macierzy $A$ o wymiarach $m\times n$ i $B$ o wymiarach $n\times p$:
+Pięć pojęć, każde opiera się na poprzednim: iloczyn, transpozycja, wyznacznik, macierz odwrotna i współczynnik uwarunkowania. Litera ma w całej lekcji jedno znaczenie: $A$, $B$ to dowolne macierze, $I$ to macierz jednostkowa (jedynki na przekątnej, reszta zer), a $C$ to macierz obrotu.
 
-$$(AB)_{ij} = \sum_{k=1}^{n} A_{ik} B_{kj} \qquad \text{(wiersz } i \text{ macierzy } A \text{ razy kolumna } j \text{ macierzy } B\text{)}.$$
+#### 1. Iloczyn
 
-**Transpozycja** (transpose) zamienia wiersze z kolumnami i odwraca kolejność w iloczynach: $(AB)^\top = B^\top A^\top$, $(AB)^{-1} = B^{-1}A^{-1}$.
+Macierz o $m$ wierszach i $n$ kolumnach to macierz $m\times n$, a $A_{ij}$ to jej element w wierszu $i$ i kolumnie $j$. Dla $A$ ($m\times n$) i $B$ ($n\times p$) **iloczyn** (product) $AB$ jest macierzą $m\times p$:
 
-**Wyznacznik.** Dla $2\times2$: $\det\begin{bmatrix}a&b\\c&d\end{bmatrix} = ad - bc$. Dla większych macierzy stosujemy **rozwinięcie Laplace'a** (cofactor expansion) względem dowolnego wiersza $i$:
+$$(AB)_{ij} = \sum_{k=1}^{n} A_{ik} B_{kj}.$$
 
-$$\det A = \sum_j (-1)^{i+j} A_{ij}\, M_{ij},$$
+Słowami: pomnóż wiersz $i$ macierzy $A$ przez kolumnę $j$ macierzy $B$ element po elemencie i dodaj wyniki. Wymaga to, by liczba kolumn $A$ była równa liczbie wierszy $B$.
 
-gdzie **minor** (minor) $M_{ij}$ to wyznacznik macierzy powstałej po skreśleniu wiersza $i$ i kolumny $j$, a $C_{ij} = (-1)^{i+j}M_{ij}$ to **dopełnienie algebraiczne** (cofactor). Reguły: $\det(AB) = \det A\,\det B$, $\det A^\top = \det A$, $\det(cA) = c^n \det A$ dla macierzy $n\times n$, a zamiana dwóch wierszy zmienia znak.
+*Przykład.* Dla $A = \begin{bmatrix}1&2\\3&4\end{bmatrix}$ i $B = \begin{bmatrix}0&1\\1&0\end{bmatrix}$: $(AB)_{11} = 1\cdot0 + 2\cdot1 = 2$, $(AB)_{12} = 1\cdot1 + 2\cdot0 = 1$, $(AB)_{21} = 3\cdot0 + 4\cdot1 = 4$, $(AB)_{22} = 3\cdot1 + 4\cdot0 = 3$, więc $AB = \begin{bmatrix}2&1\\4&3\end{bmatrix}$. Ta sama procedura daje $BA = \begin{bmatrix}3&4\\1&2\end{bmatrix}$, czyli nie $AB$: kolejność ma znaczenie.
 
-**Macierz odwrotna.** $A$ jest odwracalna dokładnie wtedy, gdy $\det A \neq 0$ (równoważnie: pełny rząd, kolumny liniowo niezależne, $Ax = 0$ tylko dla $x = 0$). Wtedy
+#### 2. Transpozycja
 
-$$A^{-1} = \frac{1}{\det A}\operatorname{adj} A, \qquad \operatorname{adj}A = C^\top,$$
+**Transpozycja** (transpose) $A^\top$ zamienia wiersze z kolumnami: $(A^\top)_{ij} = A_{ji}$. Dla $A = \begin{bmatrix}2&0&1\\1&3&5\end{bmatrix}$ ($2\times3$) dostajemy $A^\top = \begin{bmatrix}2&1\\0&3\\1&5\end{bmatrix}$ ($3\times2$). Iloczyn transponuje się w odwrotnej kolejności: $(AB)^\top = B^\top A^\top$.
 
-zatem dla $2\times2$: $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$. Wzór z **macierzą dołączoną** (adjugate) jest dobry w teorii oraz dla $2\times2$ i $3\times3$. W praktyce macierze odwraca się (a jeszcze lepiej: rozwiązuje się układy) **eliminacją Gaussa** (Gaussian elimination) z **częściowym wyborem elementu głównego** (partial pivoting).
+#### 3. Wyznacznik
 
-**Macierze ortogonalne** (orthogonal matrices) spełniają $Q^\top Q = I$: ich kolumny są ortonormalne, zachowują długości i kąty, a $Q^{-1} = Q^\top$. Z $\det(Q^\top Q) = (\det Q)^2 = 1$ wynika $\det Q = \pm 1$: $+1$ to obrót, $-1$ zawiera odbicie.
+**Wyznacznik** (determinant) $\det A$ to jedna liczba, określona tylko dla macierzy **kwadratowej** ($n\times n$). Jest to współczynnik, przez który $A$ skaluje pola (2D) lub objętości (3D), ze znakiem minus, gdy orientacja się odwraca.
 
-**Współczynnik uwarunkowania** (condition number) $\kappa(A) = \lVert A\rVert\,\lVert A^{-1}\rVert$ mierzy, ile razy względne błędy danych mogą zostać wzmocnione w rozwiązaniu. Reguła praktyczna: w podwójnej precyzji (około 16 cyfr) tracisz około $\log_{10}\kappa$ cyfr.
+**$2\times2$.** $\det\begin{bmatrix}a&b\\c&d\end{bmatrix} = ad - bc$. Dla $\begin{bmatrix}3&1\\2&4\end{bmatrix}$ jest to $3\cdot4 - 1\cdot2 = 10$.
+
+**Większe macierze: rozwinięcie Laplace'a** (cofactor expansion). Dwa pomocnicze obiekty, oba dla miejsca $(i,j)$ w macierzy $A$ o wymiarach $n\times n$:
+
+- **minor** (minor) $\mu_{ij}$: wyznacznik macierzy $(n-1)\times(n-1)$, która zostaje po skreśleniu wiersza $i$ i kolumny $j$;
+- **dopełnienie algebraiczne** (cofactor) $K_{ij} = (-1)^{i+j}\mu_{ij}$: minor ze znakiem, $+$ gdy $i+j$ jest parzyste, a $-$ gdy nieparzyste.
+
+Wtedy, rozwijając względem dowolnego wiersza $i$:
+
+$$\det A = \sum_{j=1}^{n} A_{ij}\,K_{ij}.$$
+
+Słowami: każdy element wybranego wiersza pomnóż przez jego dopełnienie i dodaj wyniki.
+
+Jak to policzyć, krok po kroku:
+
+1. **Wybierz wiersz** (najlepiej ten z największą liczbą zer, bo zerowy element nie wymaga liczenia minora).
+2. **Dla każdego niezerowego elementu** $A_{ij}$ skreśl jego wiersz i kolumnę i policz minor $\mu_{ij}$ (mniejszy wyznacznik).
+3. **Dodaj znak** $(-1)^{i+j}$, żeby dostać $K_{ij}$.
+4. **Pomnóż i dodaj:** $\sum_j A_{ij}K_{ij}$.
+
+*Prosty przykład.* Przypadek $2\times2$ powyżej: $\det\begin{bmatrix}3&1\\2&4\end{bmatrix} = 10$.
+
+*Trudniejszy przykład, $3\times3$.* Dla $P = \begin{bmatrix}1&2&3\\0&4&5\\1&0&6\end{bmatrix}$ wybierz wiersz 2, w którym jest zero, więc jednego minora nie trzeba liczyć. Dwa minory to $\mu_{22} = \det\begin{bmatrix}1&3\\1&6\end{bmatrix} = 3$ i $\mu_{23} = \det\begin{bmatrix}1&2\\1&0\end{bmatrix} = -2$. Znaki to $(-1)^{2+2} = +$ i $(-1)^{2+3} = -$, więc $K_{22} = 3$, $K_{23} = 2$ i $\det P = 0\cdot K_{21} + 4\cdot3 + 5\cdot2 = 22$.
+
+*Sprawdzenie inną drogą.* Rozwinięcie względem wiersza 1 używa minorów $24$, $-5$, $-4$ i znaków $+,-,+$: $1\cdot24 - 2\cdot(-5) + 3\cdot(-4) = 24 + 10 - 12 = 22$.
+
+Reguły: $\det(AB) = \det A\,\det B$, $\det A^\top = \det A$, $\det(cA) = c^n \det A$ dla macierzy $n\times n$ i liczby $c$, a zamiana dwóch wierszy zmienia znak.
+
+#### 4. Macierz odwrotna
+
+**Macierz odwrotna** (inverse) $A^{-1}$ macierzy kwadratowej to macierz, która cofa działanie $A$: $A^{-1}A = AA^{-1} = I$. Istnieje dokładnie wtedy, gdy $\det A \neq 0$ (równoważnie: pełny rząd, kolumny liniowo niezależne, $Ax = 0$ tylko dla $x = 0$). Wzór to
+
+$$A^{-1} = \frac{1}{\det A}\operatorname{adj} A, \qquad \operatorname{adj}A = K^\top,$$
+
+gdzie $K$ to **macierz dopełnień algebraicznych** (cofactor matrix): macierz $n\times n$, której element w wierszu $i$ i kolumnie $j$ to dopełnienie $K_{ij}$ z poprzedniego punktu, a $\operatorname{adj}A$ to **macierz dołączona** (adjugate). W wielu podręcznikach macierz dopełnień oznacza się $C$; tutaj $C$ jest zarezerwowane dla obrotów. $K^\top$ to $K$ z zamienionymi wierszami i kolumnami, $(K^\top)_{ij} = K_{ji}$.
+
+**Jak policzyć $\operatorname{adj}A$, krok po kroku** (dla macierzy $A$ o wymiarach $n\times n$):
+
+1. **Minory.** Dla każdego miejsca $(i,j)$ skreśl wiersz $i$ i kolumnę $j$ i policz wyznacznik tego, co zostało. To jest $\mu_{ij}$.
+2. **Macierz dopełnień $K$.** Przed każdym minorem postaw znak $(-1)^{i+j}$: $K_{ij} = (-1)^{i+j}\mu_{ij}$. Znaki układają się w szachownicę, $\begin{bmatrix}+&-&+\\-&+&-\\+&-&+\end{bmatrix}$, z $+$ na głównej przekątnej.
+3. **Transpozycja.** $\operatorname{adj}A = K^\top$: dopełnienie elementu z miejsca $(j,i)$ trafia na miejsce $(i,j)$.
+4. **Podziel** przez $\det A$, żeby dostać $A^{-1}$.
+
+*Prosty przykład, $2\times2$.* Dla $A = \begin{bmatrix}a&b\\c&d\end{bmatrix}$ każdy minor to pojedynczy element, więc $K = \begin{bmatrix}d&-c\\-b&a\end{bmatrix}$ i $\operatorname{adj}A = K^\top = \begin{bmatrix}d&-b\\-c&a\end{bmatrix}$. Stąd $A^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$: zamień miejscami elementy przekątnej, a przy pozostałych dwóch zmień znak. Dla $A = \begin{bmatrix}3&1\\2&4\end{bmatrix}$ mamy $\det A = 10$ i $A^{-1} = \dfrac{1}{10}\begin{bmatrix}4&-1\\-2&3\end{bmatrix}$. Sprawdzenie: $\begin{bmatrix}3&1\\2&4\end{bmatrix}\begin{bmatrix}4&-1\\-2&3\end{bmatrix} = \begin{bmatrix}10&0\\0&10\end{bmatrix}$.
+
+*Trudniejszy przykład, $3\times3$.* Dla $P$ z poprzedniego punktu minory to $\begin{bmatrix}24&-5&-4\\12&3&-2\\-2&5&4\end{bmatrix}$. Po nałożeniu znaków szachownicy $K = \begin{bmatrix}24&5&-4\\-12&3&2\\-2&-5&4\end{bmatrix}$, a $\operatorname{adj}P = K^\top = \begin{bmatrix}24&-12&-2\\5&3&-5\\-4&2&4\end{bmatrix}$. Ponieważ $\det P = 22$, mamy $P^{-1} = \tfrac1{22}\operatorname{adj}P$.
+
+*Sprawdzenie.* Wiersz 1 macierzy $P$ razy kolumna 1 macierzy $\operatorname{adj}P$ to $1\cdot24+2\cdot5+3\cdot(-4) = 22 = \det P$, a wiersz 1 razy kolumna 2 to $1\cdot(-12)+2\cdot3+3\cdot2 = 0$, tak jak powinno być. Ogólnie $A\operatorname{adj}A = (\det A)\,I$: wiersz $i$ macierzy $A$ razy kolumna $j$ macierzy $K^\top$ to $\sum_k A_{ik}K_{jk}$; dla $i=j$ jest to dokładnie rozwinięcie Laplace'a wyznacznika $\det A$, a dla $i\neq j$ rozwinięcie macierzy o dwóch jednakowych wierszach, czyli $0$.
+
+Odwrotność iloczynu: $(AB)^{-1} = B^{-1}A^{-1}$, kolejność znów się odwraca. Wzór z macierzą dołączoną jest dobry w teorii oraz dla $2\times2$ i $3\times3$. W praktyce macierze odwraca się (a jeszcze lepiej: rozwiązuje się układy) **eliminacją Gaussa** (Gaussian elimination) z **częściowym wyborem elementu głównego** (partial pivoting).
+
+**Macierze ortogonalne** (orthogonal matrices) $Q$ spełniają $Q^\top Q = I$: ich kolumny są ortonormalne, zachowują długości i kąty, a $Q^{-1} = Q^\top$. Z $\det(Q^\top Q) = (\det Q)^2 = 1$ wynika $\det Q = \pm 1$: $+1$ to obrót, $-1$ zawiera odbicie. Przykład: dla obrotu o 45°, $Q = \tfrac{1}{\sqrt2}\begin{bmatrix}1&-1\\1&1\end{bmatrix}$, każda kolumna ma długość $\sqrt{\tfrac12+\tfrac12} = 1$, a iloczyn skalarny kolumn to $\tfrac12(-1+1) = 0$, więc $Q^\top Q = I$ i $\det Q = \tfrac12(1+1) = 1$.
+
+#### 5. Norma i współczynnik uwarunkowania
+
+**Norma wektora.** **Norma** (norm) wektora $x = (x_1,\dots,x_n)$ to jego długość, $\lVert x\rVert = \sqrt{x_1^2 + \dots + x_n^2}$. Dla $x = (3,4)$ jest to $\sqrt{9+16} = 5$.
+
+**Norma macierzy.** Norma $\lVert A\rVert$ macierzy to największy współczynnik, przez który $A$ może rozciągnąć wektor:
+
+$$\lVert A\rVert = \max_{\lVert x\rVert = 1}\lVert Ax\rVert, \qquad\text{zatem}\qquad \lVert Ax\rVert \le \lVert A\rVert\,\lVert x\rVert \text{ dla każdego } x.$$
+
+Słowami: sprawdź wszystkie wektory o długości 1, zobacz, jak długi robi się $Ax$, i zapamiętaj największą wartość.
+
+Jak to policzyć, krok po kroku:
+
+1. **Utwórz $A^\top A$.** Jest symetryczna, a jej wartości własne nigdy nie są ujemne.
+2. **Znajdź jej wartości własne** $\lambda_1 \ge \dots \ge \lambda_n \ge 0$ (pierwiastki równania $\det(A^\top A - \lambda I) = 0$).
+3. **Weź pierwiastek z największej:** $\lVert A\rVert = \sqrt{\lambda_1}$. To największa wartość szczególna macierzy $A$; w numpy `np.linalg.norm(A, 2)`.
+
+*Prosty przykład.* $A = \operatorname{diag}(10;\ 0{,}1)$. Wtedy $A^\top A = \operatorname{diag}(100;\ 0{,}01)$, jej wartości własne to $100$ i $0{,}01$, więc $\lVert A\rVert = \sqrt{100} = 10$. Dla macierzy diagonalnej norma to po prostu największa co do modułu wartość na przekątnej.
+
+*Trudniejszy przykład.* $A = \begin{bmatrix}2&1\\0&2\end{bmatrix}$ nie ma oczywistej odpowiedzi. Tutaj $A^\top A = \begin{bmatrix}4&2\\2&5\end{bmatrix}$ i $\det(A^\top A - \lambda I) = \lambda^2 - 9\lambda + 16 = 0$, więc $\lambda = \dfrac{9\pm\sqrt{17}}{2} \approx 6{,}562$ lub $2{,}438$. Największa to $6{,}562$, a $\lVert A\rVert = \sqrt{6{,}562} \approx 2{,}562$.
+
+*Sprawdzenie.* Weź wektor jednostkowy $x = \tfrac{1}{\sqrt2}(1,1)$: $Ax = \tfrac{1}{\sqrt2}(3,2)$ ma długość $\sqrt{13/2}\approx 2{,}55$, czyli mniej niż $2{,}562$, ale blisko, tak jak powinno być przy dobrej próbie.
+
+**Współczynnik uwarunkowania.** **Współczynnik uwarunkowania** (condition number) to
+
+$$\kappa(A) = \lVert A\rVert\,\lVert A^{-1}\rVert$$
+
+i mierzy, ile razy względne błędy danych mogą zostać wzmocnione w rozwiązaniu układu $Ax = b$. Nigdy nie jest mniejszy niż $1$. Obie normy dają te same wartości własne: $\lVert A\rVert = \sqrt{\lambda_1}$ i $\lVert A^{-1}\rVert = 1/\sqrt{\lambda_n}$ ($\lambda_n$ to najmniejsza wartość własna $A^\top A$), więc $\kappa(A) = \sqrt{\lambda_1/\lambda_n}$.
+
+*Prosty przykład.* Dla $A = \operatorname{diag}(10;\ 0{,}1)$: $\kappa = \sqrt{100/0{,}01} = 100$.
+
+*Trudniejszy przykład.* Dla $A = \begin{bmatrix}2&1\\0&2\end{bmatrix}$: $\kappa = \sqrt{6{,}562/2{,}438} = \sqrt{2{,}691} \approx 1{,}640$. Macierz nie jest diagonalna, a mimo to jest dobrze uwarunkowana.
+
+Reguła praktyczna: w podwójnej precyzji (około 16 cyfr) tracisz około $\log_{10}\kappa$ cyfr. Dla $\kappa = 100$ to 2 cyfry, a dla $\kappa = 4\cdot10^{10}$ (prawie osobliwa macierz z przykładu obliczeniowego) około 10.
 
 ### W robotyce
 
 - **Łańcuchy układów:** ${}_A r = C_{AB}\,{}_B r$ oraz $C_{AC} = C_{AB}C_{BC}$; wewnętrzne nazwy układów się „skracają”. Iloczyn w złej kolejności to najczęstszy błąd w kinematyce.
 - **Obroty:** $C^\top C = I$ i $\det C = +1$. Odwrócenie obrotu nigdy nie wymaga numerycznego odwracania: $C^{-1} = C^\top$. Transformacje jednorodne też odwraca się wzorem zamkniętym (DECISIONS P4).
 - **Osobliwości:** kwadratowy jakobian z $\det J = 0$ utracił jeden kierunek ruchu; w pobliżu $J^{-1}$ ma ogromne elementy, a prędkości przegubów rosną bez ograniczeń (T2.2). Dla ramienia 2R $\det J = l_1 l_2 \sin q_2$.
-- **Bezwładność:** macierz mas $M(q)$ jest symetryczna i dodatnio określona, więc zawsze $\det M > 0$; obrót tensora bezwładności, $C I C^\top$, zachowuje wyznacznik i wartości własne.
+- **Bezwładność:** macierz mas $M(q)$ jest symetryczna i dodatnio określona, więc zawsze $\det M > 0$; obrót tensora bezwładności $\mathcal{I}$ daje $C\,\mathcal{I}\,C^\top$, a to zachowuje wyznacznik i wartości własne.
 - **Numeryka:** rozkład QR (Grama–Schmidta lub Householdera) to sposób na stabilne rozwiązywanie zadań najmniejszych kwadratów w kinematyce odwrotnej i kalibracji.
 
 ### Typowe błędy
 
 1. **Założenie, że $AB = BA$.** Obroty wokół różnych osi nie są przemienne; $R_z R_x \ne R_x R_z$.
 2. **$(AB)^\top = A^\top B^\top$.** Źle: kolejność się odwraca, $(AB)^\top = B^\top A^\top$.
-3. **Pominięcie znaków** $(-1)^{i+j}$ w dopełnieniach albo zapomnienie o **transpozycji** macierzy dopełnień przy tworzeniu macierzy dołączonej.
+3. **Pominięcie znaków** $(-1)^{i+j}$ w dopełnieniach albo zapomnienie o **transpozycji** macierzy dopełnień $K$ przy tworzeniu macierzy dołączonej.
 4. **$\det(2A) = 2\det A$.** Źle dla $n > 1$: $\det(2A) = 2^n \det A$.
-5. **„$\det = \pm1$ oznacza ortogonalność”.** $\operatorname{diag}(2;\ 0{,}5)$ ma $\det = 1$ i nie jest ortogonalna.
+5. **„$\det = \pm1$ oznacza ortogonalność”.** $\operatorname{diag}(4;\ 0{,}25)$ ma $\det = 1$ i nie jest ortogonalna.
 6. **Sprawdzanie osobliwości stałym progiem**, np. `abs(det) < 1e-12`. Wyznacznik skaluje się jak $\lVert A\rVert^n$; dobrze uwarunkowana macierz $10^{-6}I_3$ ma $\det = 10^{-18}$. Stosuj test względny, a jeszcze lepiej współczynnik uwarunkowania.
 7. **Liczenie `inv(A) @ b`**, żeby rozwiązać $Ax = b$. `np.linalg.solve(A, b)` jest szybsze i dokładniejsze.
 
 ## Przykład obliczeniowy
 
-$A = \begin{bmatrix}0&-1\\1&0\end{bmatrix}$ (obrót o 90°) i $B = \begin{bmatrix}1&0\\0&2\end{bmatrix}$ (rozciągnięcie wzdłuż y dwukrotnie), jak w zadaniu L1.
+$A = \begin{bmatrix}2&0\\0&1\end{bmatrix}$ (rozciągnięcie $x$ dwukrotnie) i $B = \begin{bmatrix}1&0\\1&1\end{bmatrix}$ (ścinanie: $(x,y)\mapsto(x,\,x+y)$).
 
-1. **$AB$, element po elemencie:**
-   - $(1,1)$: wiersz $(0, -1)$ · kolumna $(1, 0)$ $= 0$
-   - $(1,2)$: $(0, -1)\cdot(0, 2) = -2$
-   - $(2,1)$: $(1, 0)\cdot(1, 0) = 1$
-   - $(2,2)$: $(1, 0)\cdot(0, 2) = 0$
+1. **$AB$ element po elemencie:**
+   - $(1,1)$: wiersz $(2, 0)$ · kolumna $(1, 1)$ $= 2$
+   - $(1,2)$: $(2, 0)\cdot(0, 1) = 0$
+   - $(2,1)$: $(0, 1)\cdot(1, 1) = 1$
+   - $(2,2)$: $(0, 1)\cdot(0, 1) = 1$
 
-   zatem $AB = \begin{bmatrix}0&-2\\1&0\end{bmatrix}$. Tak samo $BA = \begin{bmatrix}0&-1\\2&0\end{bmatrix}$.
-2. **Geometria.** Śledź kwadrat jednostkowy. $AB$ najpierw rozciąga go do $[0,1]\times[0,2]$, potem obraca: wierzchołek $(1,1)$ przechodzi w $(1,2)$, a następnie w $(-2, 1)$. $BA$ najpierw obraca: $(1, 1)$ przechodzi w $(-1, 1)$, potem rozciągnięcie daje $(-1, 2)$. Inne wierzchołki, więc $AB \neq BA$. Komutator wynosi $AB - BA = \begin{bmatrix}0&-1\\-1&0\end{bmatrix}$.
-3. **Wyznaczniki.** $\det A = 0\cdot0 - (-1)\cdot 1 = 1$ (obrót zachowuje pola), $\det B = 2$, a $\det(AB) = 0\cdot 0 - (-2)\cdot 1 = 2 = \det A\,\det B$. Oba iloczyny podwajają pole, choć są różnymi odwzorowaniami.
-4. **Odwrotność wzorem dla $2\times2$.** $(AB)^{-1} = \dfrac12\begin{bmatrix}0&2\\-1&0\end{bmatrix} = \begin{bmatrix}0&1\\-0{,}5&0\end{bmatrix}$. Sprawdzenie: $\begin{bmatrix}0&-2\\1&0\end{bmatrix}\begin{bmatrix}0&1\\-0{,}5&0\end{bmatrix} = \begin{bmatrix}1&0\\0&1\end{bmatrix}$. To samo daje $B^{-1}A^{-1} = \operatorname{diag}(1;\ 0{,}5)\,A^\top$ (kolejność się odwraca).
-5. **Wyznacznik $3\times3$ przez dopełnienia.** Dla $M = \begin{bmatrix}2&1&0\\0&3&0\\1&0&1\end{bmatrix}$ rozwijamy względem wiersza 2, który ma tylko jeden niezerowy element: $\det M = (+1)\cdot 3\cdot\det\begin{bmatrix}2&0\\1&1\end{bmatrix} = 3\cdot 2 = 6$.
-6. **Uwarunkowanie.** Dla $\begin{bmatrix}1&1\\1&1+10^{-10}\end{bmatrix}$ wyznacznik wynosi $10^{-10}$, a $\kappa \approx 4\cdot 10^{10}$. Zmiana $b$ na 11. cyfrze może zmienić $x$ już na pierwszej cyfrze: spodziewaj się około 6 poprawnych cyfr, a nie 16.
+   zatem $AB = \begin{bmatrix}2&0\\1&1\end{bmatrix}$. Tak samo $BA = \begin{bmatrix}2&0\\2&1\end{bmatrix}$.
+2. **Geometria.** Śledź narożnik $(1,1)$ kwadratu jednostkowego. $AB$ najpierw stosuje $B$: $(1,1)$ przechodzi w $(1,2)$, potem $A$ rozciąga to do $(2,2)$. $BA$ najpierw stosuje $A$: $(1,1)$ przechodzi w $(2,1)$, a ścinanie daje $(2,3)$. Inne narożniki, więc $AB \neq BA$. Komutator to $AB - BA = \begin{bmatrix}0&0\\-1&0\end{bmatrix}$.
+3. **Wyznaczniki.** $\det A = 2\cdot1 - 0\cdot0 = 2$, $\det B = 1\cdot1 - 0\cdot1 = 1$, a $\det(AB) = 2\cdot1 - 0\cdot1 = 2 = \det A\,\det B$. Oba iloczyny podwajają pole, choć są różnymi odwzorowaniami.
+4. **Odwrotność wzorem dla $2\times2$.** $(AB)^{-1} = \dfrac12\begin{bmatrix}1&0\\-1&2\end{bmatrix} = \begin{bmatrix}0{,}5&0\\-0{,}5&1\end{bmatrix}$. Sprawdzenie: $\begin{bmatrix}2&0\\1&1\end{bmatrix}\begin{bmatrix}0{,}5&0\\-0{,}5&1\end{bmatrix} = \begin{bmatrix}1&0\\0&1\end{bmatrix}$. Jest to też $B^{-1}A^{-1} = \begin{bmatrix}1&0\\-1&1\end{bmatrix}\operatorname{diag}(0{,}5;\ 1)$ (kolejność się odwraca).
+5. **Trójkątny wyznacznik $3\times3$.** Dla $T = \begin{bmatrix}2&5&1\\0&3&4\\0&0&-1\end{bmatrix}$ rozwijamy względem kolumny 1, która ma tylko jeden niezerowy element: $\det T = 2\cdot\det\begin{bmatrix}3&4\\0&-1\end{bmatrix} = 2\cdot(-3) = -6$. To iloczyn elementów przekątnej $2\cdot3\cdot(-1)$, jak dla każdej macierzy trójkątnej.
+6. **Uwarunkowanie.** Dla $\begin{bmatrix}1&1\\1&1+10^{-10}\end{bmatrix}$ wyznacznik to $10^{-10}$, a $\kappa \approx 4\cdot 10^{10}$. Zmiana $b$ na 11. cyfrze może zmienić $x$ już na pierwszej: spodziewaj się około 6 poprawnych cyfr, a nie 16.
