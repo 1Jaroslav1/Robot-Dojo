@@ -1,71 +1,137 @@
 ## Dlaczego to ważne
 
-Wartości własne i wartości osobliwe to sposób, w jaki macierz pokazuje swoje „mocne” i „słabe” kierunki. W robotyce są wszędzie. Wartości osobliwe jakobianu $J$ to półosie **elipsy manipulowalności**: jak szybko efektor końcowy może poruszać się w każdym kierunku. Gdy najmniejsza z nich spada do 0, ramię jest w **osobliwości**, a ich stosunek, **współczynnik uwarunkowania**, mówi, jak blisko osobliwości jesteś. Wartości własne macierzy mas $M(q)$ są dodatnie, bo energia kinetyczna jest dodatnia, a wartości własne układu zamkniętego decydują, czy regulator jest stabilny. Test diagnostyczny pominął właśnie to: wartości osobliwe $\operatorname{diag}(-3, 1)$ to $3$ i $1$, a nie $-3$ i $1$, bo wartości osobliwe mierzą rozciągnięcie, które nigdy nie jest ujemne.
+Wartości własne i szczególne to sposób, w jaki macierz mówi, które kierunki ma mocne, a które słabe. W robotyce spotyka się je wszędzie. Wartości szczególne jakobianu $J$ to półosie **elipsy manipulowalności** (manipulability ellipse): jak szybko efektor może się poruszać w każdym kierunku. Gdy najmniejsza z nich dochodzi do 0, ramię jest **osobliwe**, a stosunek największej do najmniejszej, **współczynnik uwarunkowania**, mówi, jak blisko jesteś. Wartości własne macierzy mas $M(q)$ są dodatnie, bo energia kinetyczna jest dodatnia, a wartości własne układu zamkniętego decydują o stabilności regulatora.
+
+Diagnostyka pominęła dokładnie jeden punkt: wartości szczególne $\operatorname{diag}(-3, 1)$ to $3$ i $1$, a nie $-3$ i $1$. Wartości szczególne mierzą rozciągnięcie, które nigdy nie jest ujemne.
 
 ## Koncepcja
 
 ### Intuicja
 
-Większość wektorów zmienia kierunek, gdy działa na nie macierz. **Wektor własny** (eigenvector) jest wyjątkowy: $A$ tylko go rozciąga, o czynnik $\lambda$, czyli **wartość własną** (eigenvalue). Ujemne $\lambda$ odwraca zwrot; para zespolona oznacza, że odwzorowanie obraca w pewnej płaszczyźnie i żaden rzeczywisty kierunek nie zostaje zachowany (obrót w 2D ma $\lambda = e^{\pm i\theta}$).
+Większość wektorów zmienia kierunek, gdy działa na nie macierz. **Wektor własny** (eigenvector) jest wyjątkowy: $A$ tylko go rozciąga, o współczynnik $\lambda$, czyli **wartość własną** (eigenvalue). Ujemne $\lambda$ dodatkowo go odwraca. Para zespolona oznacza, że odwzorowanie obraca w jakiejś płaszczyźnie i żaden rzeczywisty kierunek nie zostaje zachowany.
 
-**Rozkład według wartości osobliwych** (SVD, singular value decomposition) działa dla *każdej* macierzy, także prostokątnej, i daje najczystszy obraz: **każde odwzorowanie liniowe to obrót, potem rozciągnięcie wzdłuż osi, potem kolejny obrót**. Podaj na wejściu okrąg (sferę) jednostkowy: na wyjściu dostaniesz elipsę (elipsoidę). Długości jej półosi to **wartości osobliwe** (singular values) $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$; kierunki półosi to kolumny $U$; kierunki wejściowe, które na nie trafiają, to kolumny $V$.
+**Rozkład SVD** (singular value decomposition) działa dla *każdej* macierzy, nawet prostokątnej, i daje najczystszy obraz: każde odwzorowanie liniowe to obrót, potem rozciągnięcie wzdłuż osi, potem kolejny obrót. Podaj na wejście okrąg jednostkowy, a wyjdzie elipsa. Długości półosi to **wartości szczególne** (singular values) $\sigma_1 \ge \sigma_2 \ge 0$, kierunki półosi to kolumny $U$, a kierunki wejściowe, które na nie trafiają, to kolumny $V$.
+
+W laboratorium przeciągaj elementy $A$ i obserwuj dwie rzeczy: niebieską i fioletową strzałkę (wartości i kierunki szczególne) oraz przerywane proste (wektory własne). Dla macierzy symetrycznej, z $A_{12} = A_{21}$, pokrywają się. Dla niesymetrycznej rozchodzą się, a dla obrotu przerywane proste znikają.
+
+<Lab id="math-lab" mode="eigen" />
 
 ### Definicja
 
-**Rozkład własny** (eigen-decomposition). $Av = \lambda v$, gdzie $v \neq 0$. Wartości własne to pierwiastki **wielomianu charakterystycznego** (characteristic polynomial) $\det(A - \lambda I) = 0$. Dla $2\times2$:
+#### 1. Wartości i wektory własne
 
-$$\lambda^2 - (\operatorname{tr}A)\,\lambda + \det A = 0, \qquad \lambda_1 + \lambda_2 = \operatorname{tr}A,\quad \lambda_1\lambda_2 = \det A .$$
+**Wektor własny** $v \neq 0$ macierzy kwadratowej $A$ ($n\times n$) spełnia $Av = \lambda v$. Wartości własne to pierwiastki **wielomianu charakterystycznego** (characteristic polynomial) $\det(A - \lambda I) = 0$. Dla $2\times2$ ma on krótką postać:
 
-Dla macierzy **symetrycznej** ($A = A^\top$) **twierdzenie spektralne** (spectral theorem) gwarantuje rzeczywiste wartości własne i ortonormalne wektory własne: $A = Q\Lambda Q^\top$. Dla symetrycznej macierzy $2\times2$ $\begin{bmatrix}a&b\\b&d\end{bmatrix}$:
+$$\lambda^2 - (\operatorname{tr}A)\,\lambda + \det A = 0, \qquad \lambda_1 + \lambda_2 = \operatorname{tr}A,\quad \lambda_1\lambda_2 = \det A ,$$
 
-$$\lambda_{1,2} = \frac{a+d}{2} \mp \sqrt{\left(\frac{a-d}{2}\right)^2 + b^2}.$$
+gdzie **ślad** (trace) $\operatorname{tr}A$ to suma elementów przekątnej. Słowami: wartości własne sumują się do śladu, a mnożą do wyznacznika.
 
-**Dodatnia określoność** (positive definiteness): symetryczna macierz $A$ jest dodatnio określona, gdy $x^\top A x > 0$ dla każdego $x \neq 0$. Trzy równoważne testy:
+**Jak znaleźć wartości i wektory własne macierzy $2\times2$, krok po kroku:**
 
-1. wszystkie wartości własne $> 0$;
-2. istnieje **rozkład Choleskiego** (Cholesky factorisation) $A = LL^\top$ z dodatnią przekątną;
-3. wszystkie **wiodące minory główne** (leading principal minors) $\det A_{1:k,1:k} > 0$ (kryterium Sylvestera).
+1. **Zapisz wielomian.** Policz $\operatorname{tr}A$ i $\det A$ i utwórz $\lambda^2 - \operatorname{tr}A\,\lambda + \det A$.
+2. **Rozwiąż go.** Pierwiastki to $\lambda_{1,2}$. Ujemny wyróżnik daje parę zespoloną.
+3. **Dla każdego $\lambda$ rozwiąż $(A - \lambda I)v = 0$.** Macierz jest osobliwa, więc jej dwa wiersze są proporcjonalne. Odczytaj $v$ z jednego wiersza.
+4. **Sprawdź.** Pomnóż $Av$ i porównaj z $\lambda v$.
 
-**SVD.** Każdą rzeczywistą macierz $m\times n$ można zapisać jako
+*Prosty przykład.* $A = \begin{bmatrix}3&1\\0&2\end{bmatrix}$. Jest trójkątna, więc wartości własne to elementy przekątnej, $\lambda = 3$ i $2$ (ślad $5$, wyznacznik $6$). Dla $\lambda = 3$: $(A - 3I)v = \begin{bmatrix}0&1\\0&-1\end{bmatrix}v = 0$ daje $v = (1, 0)$. Dla $\lambda = 2$: $\begin{bmatrix}1&1\\0&0\end{bmatrix}v = 0$ daje $v = (1, -1)$. Sprawdzenie: $A(1,-1)^\top = (3-1,\ -2) = (2,-2) = 2\,(1,-1)$.
+
+*Trudniejszy przykład.* $A = \begin{bmatrix}1&2\\3&2\end{bmatrix}$, więc $\operatorname{tr} = 3$, $\det = 2 - 6 = -4$ i $\lambda^2 - 3\lambda - 4 = (\lambda - 4)(\lambda + 1)$, czyli $\lambda_1 = 4$ i $\lambda_2 = -1$. Dla $\lambda = 4$: $\begin{bmatrix}-3&2\\3&-2\end{bmatrix}v = 0$ daje $v = (2, 3)$. Dla $\lambda = -1$: $\begin{bmatrix}2&2\\3&3\end{bmatrix}v = 0$ daje $v = (1, -1)$.
+
+*Sprawdzenie.* $A(2,3)^\top = (2+6,\ 6+6) = (8, 12) = 4\,(2,3)$ i $A(1,-1)^\top = (-1, 1) = -1\,(1,-1)$. Suma $4 + (-1) = 3 = \operatorname{tr}A$, a iloczyn $-4 = \det A$. Zauważ też, że oba wektory własne *nie* są prostopadłe, bo $A$ nie jest symetryczna. Macierz taka jak $\begin{bmatrix}1&-2\\2&1\end{bmatrix}$ ma $\operatorname{tr} = 2$, $\det = 5$ i $\lambda = 1 \pm 2i$: obraca, więc nie ma rzeczywistego wektora własnego.
+
+#### 2. Macierze symetryczne i dodatnia określoność
+
+Dla macierzy **symetrycznej** ($A = A^\top$) **twierdzenie spektralne** (spectral theorem) gwarantuje rzeczywiste wartości własne i prostopadłe wektory własne: $A = Q\Lambda Q^\top$, gdzie $Q$ jest ortogonalna, a $\Lambda$ diagonalna. Symetryczna $A$ jest **dodatnio określona** (positive definite), gdy $x^\top A x > 0$ dla każdego $x \neq 0$. Trzy równoważne testy:
+
+1. wszystkie wartości własne są $> 0$;
+2. istnieje **rozkład Choleskiego** (Cholesky factorisation) $A = LL^\top$, gdzie $L$ jest dolnotrójkątna z dodatnią przekątną;
+3. wszystkie **wiodące minory główne** (leading principal minors), czyli wyznaczniki lewych górnych bloków $k\times k$, są $> 0$ (kryterium Sylvestera).
+
+**Jak wykonać testy dla macierzy $3\times3$, krok po kroku:**
+
+1. **Minory.** Policz $A_{11}$, potem $\det$ lewego górnego bloku $2\times2$, potem $\det A$. Wszystkie muszą być dodatnie.
+2. **Cholesky.** Wypełniaj $L$ kolumna po kolumnie: $L_{jj} = \sqrt{A_{jj} - \sum_{k<j}L_{jk}^2}$ i $L_{ij} = \bigl(A_{ij} - \sum_{k<j}L_{ik}L_{jk}\bigr)/L_{jj}$ dla $i > j$. Algorytm zawodzi dokładnie wtedy, gdy pojawia się pierwiastek z liczby niedodatniej.
+
+*Prosty przykład.* $S = \begin{bmatrix}5&2\\2&2\end{bmatrix}$: $\operatorname{tr} = 7$, $\det = 6$, więc $\lambda^2 - 7\lambda + 6 = (\lambda-6)(\lambda-1)$ i $\lambda = 6, 1$. Wektory własne: $(2, 1)$ dla $6$ i $(1, -2)$ dla $1$. Ich iloczyn skalarny to $2 - 2 = 0$, tak jak obiecuje twierdzenie. Obie wartości własne są dodatnie, więc $S$ jest dodatnio określona.
+
+*Trudniejszy przykład.* $S = \begin{bmatrix}4&1&0\\1&3&1\\0&1&2\end{bmatrix}$. Minory: $4$, potem $4\cdot3 - 1 = 11$, potem $\det S = 4(6-1) - 1\,(2-0) = 18$. Wszystkie dodatnie. Cholesky: $L_{11} = 2$, $L_{21} = 1/2$, $L_{31} = 0$; $L_{22} = \sqrt{3 - 0{,}25} = 1{,}658$, $L_{32} = (1 - 0)/1{,}658 = 0{,}603$; $L_{33} = \sqrt{2 - 0{,}364} = 1{,}279$.
+
+*Sprawdzenie.* Kwadrat $L_{11}L_{22}L_{33}$ to $(2\cdot1{,}658\cdot1{,}279)^2 = 18{,}0 = \det S$. Dodatnia przekątna nie wystarcza: $\begin{bmatrix}1&3\\3&1\end{bmatrix}$ ma wartości własne $4$ i $-2$.
+
+#### 3. Rozkład SVD
+
+Każdą rzeczywistą macierz $m\times n$ można rozłożyć jako
 
 $$A = U\Sigma V^\top, \qquad U^\top U = I,\ V^\top V = I,\ \Sigma = \operatorname{diag}(\sigma_1, \dots, \sigma_p),\ \sigma_1 \ge \dots \ge \sigma_p \ge 0,$$
 
-kolumna po kolumnie $A v_i = \sigma_i u_i$. Związek z wartościami własnymi: $A^\top A = V\Sigma^2V^\top$, więc $\sigma_i = \sqrt{\lambda_i(A^\top A)}$, a $v_i$ to wektory własne $A^\top A$. Dla macierzy symetrycznej $\sigma_i = |\lambda_i|$; w ogólności te wielkości się różnią.
+gdzie $p = \min(m, n)$, a kolumna po kolumnie $A v_i = \sigma_i u_i$. Słowami: $A$ przenosi prostopadły kierunek wejściowy $v_i$ na prostopadły kierunek wyjściowy $u_i$, rozciągnięty o $\sigma_i$. Związek z wartościami własnymi to $A^\top A = V\Sigma^2 V^\top$: $v_i$ są wektorami własnymi $A^\top A$, a $\sigma_i = \sqrt{\lambda_i(A^\top A)}$.
 
-Z SVD można odczytać wszystko inne:
+**Jak policzyć SVD macierzy $2\times2$, krok po kroku:**
+
+1. **Utwórz $A^\top A$.** Jest symetryczna i ma nieujemne wartości własne.
+2. **Znajdź jej wartości własne** $\lambda_1 \ge \lambda_2 \ge 0$ i jednostkowe wektory własne $v_1, v_2$.
+3. **Weź $\sigma_i = \sqrt{\lambda_i}$.**
+4. **Zbuduj $u_i = A v_i / \sigma_i$.** To ustala znaki, tak że $U\Sigma V^\top$ naprawdę równa się $A$.
+5. **Sprawdź**, że $u_1 \perp u_2$ i że $\sum_i \sigma_i u_i v_i^\top = A$.
+
+*Prosty przykład.* $A = \operatorname{diag}(4, -1)$. Wtedy $A^\top A = \operatorname{diag}(16, 1)$, więc $\sigma = (4, 1)$ i $v_1 = (1,0)$, $v_2 = (0,1)$. Następnie $u_1 = Av_1/4 = (1, 0)$ i $u_2 = Av_2/1 = (0, -1)$. Minus z $-1$ mieszka w $u_2$, a nie w $\sigma_2$.
+
+*Trudniejszy przykład.* $A = \begin{bmatrix}1&2\\0&1\end{bmatrix}$. Wtedy $A^\top A = \begin{bmatrix}1&2\\2&5\end{bmatrix}$ z $\operatorname{tr} = 6$, $\det = 1$, więc $\lambda = 3 \pm 2\sqrt2 = 5{,}828;\ 0{,}172$ i
+
+$$\sigma_1 = 1+\sqrt2 = 2{,}414, \qquad \sigma_2 = \sqrt2 - 1 = 0{,}414.$$
+
+Dla $\lambda_1$: $\begin{bmatrix}-4{,}828&2\\2&-0{,}828\end{bmatrix}v = 0$ daje $v_1 \propto (1, 2{,}414)$, więc $v_1 = (0{,}383;\ 0{,}924)$ i, prostopadle do niego, $v_2 = (-0{,}924;\ 0{,}383)$. Wtedy $Av_1 = (2{,}231;\ 0{,}924)$, więc $u_1 = (0{,}924;\ 0{,}383)$, a $Av_2 = (-0{,}158;\ 0{,}383)$, więc $u_2 = (-0{,}383;\ 0{,}924)$.
+
+*Sprawdzenie.* $u_1\cdot u_2 = -0{,}354 + 0{,}354 = 0$. Element $(1,1)$ sumy $\sum\sigma_i u_iv_i^\top$ to $2{,}414\cdot0{,}924\cdot0{,}383 + 0{,}414\cdot(-0{,}383)(-0{,}924) = 0{,}854 + 0{,}146 = 1$, czyli $A_{11}$. Ponadto $\sigma_1\sigma_2 = 1 = |\det A|$.
+
+#### 4. Co mówi SVD
+
+Z $\sigma_1 \ge \dots \ge \sigma_p$ można odczytać:
 
 - **rząd** = liczba niezerowych $\sigma_i$ (numerycznie: $\sigma_i > \text{tol}\cdot\sigma_1$);
-- **norma spektralna** $\lVert A\rVert_2 = \sigma_1$, **współczynnik uwarunkowania** (condition number) $\kappa(A) = \sigma_1/\sigma_p$;
+- **normę 2** $\lVert A\rVert_2 = \sigma_1$ i **współczynnik uwarunkowania** (condition number) $\kappa(A) = \sigma_1/\sigma_p$, jak w T0.2;
 - **pseudoodwrotność** $A^+ = V\Sigma^+U^\top$ (T0.3);
-- **najlepsze przybliżenie niskiego rzędu** (twierdzenie Eckarta–Younga): $A_k = \sum_{i\le k}\sigma_i u_i v_i^\top$ to najbliższa macierz rzędu $k$, przy czym $\lVert A - A_k\rVert_2 = \sigma_{k+1}$ i $\lVert A - A_k\rVert_F = \sqrt{\sigma_{k+1}^2 + \dots + \sigma_p^2}$.
+- **najlepsze przybliżenie niskiego rzędu** (Eckart–Young): $A_k = \sum_{i\le k}\sigma_i u_i v_i^\top$ to najbliższa macierz rzędu $k$, z $\lVert A - A_k\rVert_2 = \sigma_{k+1}$.
 
-**Metoda potęgowa** (power iteration): powtarzaj $v \leftarrow Av/\lVert Av\rVert$. Składowa wzdłuż dominującego wektora własnego rośnie najszybciej, o czynnik $|\lambda_1/\lambda_2|$ na krok; **iloraz Rayleigha** (Rayleigh quotient) $v^\top A v$ przybliża $\lambda_1$.
+**Metoda potęgowa** (power iteration) znajduje największą wartość własną macierzy symetrycznej bez żadnego rozkładu. Powtarzaj $v \leftarrow Av/\lVert Av\rVert$. Składowa wzdłuż dominującego wektora własnego rośnie o czynnik $|\lambda_1/\lambda_2|$ na krok. **Iloraz Rayleigha** (Rayleigh quotient) $v^\top A v$ szacuje wtedy $\lambda_1$.
+
+*Prosty przykład.* Dla $A = \operatorname{diag}(4,-1)$ najlepsza macierz rzędu 1 zachowuje tylko pierwszy składnik: $A_1 = 4\,u_1v_1^\top = \operatorname{diag}(4, 0)$, z błędem $\lVert A - A_1\rVert_2 = \sigma_2 = 1$. Współczynnik uwarunkowania to $\kappa = 4$.
+
+*Trudniejszy przykład.* Dla $A = \begin{bmatrix}1&2\\0&1\end{bmatrix}$, z $\sigma_1 = 2{,}414$, $u_1 = (0{,}924;\ 0{,}383)$ i $v_1 = (0{,}383;\ 0{,}924)$:
+
+$$A_1 = \sigma_1 u_1v_1^\top = 2{,}414\begin{bmatrix}0{,}354&0{,}854\\0{,}146&0{,}354\end{bmatrix} = \begin{bmatrix}0{,}854&2{,}061\\0{,}354&0{,}854\end{bmatrix}.$$
+
+Błąd to $\lVert A - A_1\rVert_2 = \sigma_2 = 0{,}414$, a współczynnik uwarunkowania $\kappa = 2{,}414/0{,}414 = 5{,}83$.
+
+*Sprawdzenie.* $A - A_1 = \begin{bmatrix}0{,}146&-0{,}061\\-0{,}354&0{,}146\end{bmatrix}$ równa się $\sigma_2 u_2 v_2^\top$, czyli pominiętemu składnikowi.
 
 ### W robotyce
 
-- **Elipsa manipulowalności:** $v = J\dot q$ przekształca kulę jednostkową prędkości przegubów w elipsoidę o półosiach $\sigma_i u_i$. Miara manipulowalności Yoshikawy $w = \sqrt{\det JJ^\top} = \prod\sigma_i$ (dla kwadratowego $J$: $|\det J|$) jest równa 0 dokładnie w osobliwościach (T2.2). Widżet na tej stronie pokazuje elipsę ramienia 2R.
-- **Odległość od osobliwości:** standardowe miary to $\sigma_{\min}(J)$ i $\kappa(J)$; metoda tłumionych najmniejszych kwadratów (damped least squares) dodaje $\lambda^2$ do $\sigma_i^2$, aby $\sigma_i/(\sigma_i^2 + \lambda^2)$ pozostało ograniczone (T2.3).
-- **Masa i bezwładność:** $M(q)$ i każdy tensor bezwładności są symetryczne i dodatnio określone; wektory własne tensora bezwładności to główne osie bezwładności ciała.
-- **Stabilność:** układ liniowy $\dot x = Ax$ jest stabilny, gdy wszystkie wartości własne $A$ mają ujemne części rzeczywiste; wzmocnienia regulatora PD dobiera się przez wartości własne układu zamkniętego (T4.1).
-- **Estymacja i kalibracja:** SVD rozwiązuje dopasowanie obrotu w kalibracji hand–eye i w rejestracji chmur punktów (algorytm Kabscha, T1.2) oraz pokazuje, których parametrów dane nie pozwalają zidentyfikować (małe $\sigma_i$).
+- **Elipsa manipulowalności:** $v = J\dot q$ przenosi kulę jednostkową prędkości przegubów na elipsoidę o półosiach $\sigma_i u_i$. Manipulowalność Yoshikawy $w = \prod\sigma_i$ (dla kwadratowej $J$ to $|\det J|$) wynosi 0 dokładnie w osobliwościach (T2.2).
+- **Odległość od osobliwości:** $\sigma_{\min}(J)$ i $\kappa(J)$ to standardowe miary. Metoda najmniejszych kwadratów z tłumieniem zastępuje $1/\sigma_i$ przez $\sigma_i/(\sigma_i^2 + \lambda^2)$, co pozostaje ograniczone (T2.3).
+- **Masa i bezwładność:** $M(q)$ i każdy tensor bezwładności są symetryczne dodatnio określone. Wektory własne tensora bezwładności to osie główne bryły.
+- **Stabilność:** układ liniowy $\dot x = Ax$ jest stabilny, gdy wszystkie wartości własne $A$ mają ujemne części rzeczywiste. Wzmocnienia PD dobiera się przez wartości własne układu zamkniętego (T4.1).
+- **Estymacja:** SVD rozwiązuje dopasowanie obrotu w rejestracji chmur punktów (Kabsch, T1.2) i pokazuje, których parametrów dane nie identyfikują (małe $\sigma_i$).
 
 ### Typowe błędy
 
-1. **Ujemne wartości osobliwe.** Zawsze $\sigma_i \ge 0$; znak liczby $-3$ w $\operatorname{diag}(-3, 1)$ trafia do $U$ (lub $V$): $U = \operatorname{diag}(-1, 1)$, $\Sigma = \operatorname{diag}(3, 1)$, $V = I$.
-2. **Utożsamianie wartości własnych z wartościami osobliwymi.** Ścinanie $\begin{bmatrix}1&1\\0&1\end{bmatrix}$ ma wartości własne $1, 1$ i wartości osobliwe $1{,}618$ i $0{,}618$.
-3. **Mylenie $U$ i $V$.** $V$ żyje w przestrzeni wejściowej (dla $J$: przestrzeń przegubów), $U$ w przestrzeni wyjściowej (przestrzeń zadania).
-4. **Liczenie $U$ i $V$ z dwóch osobnych rozkładów własnych.** Każdy wektor własny ma dowolny znak, więc $U\Sigma V^\top$ może nie odtworzyć $A$. Buduj $u_i = Av_i/\sigma_i$.
-5. **Liczenie SVD przez $A^\top A$ w kodzie produkcyjnym.** Podnoszenie do kwadratu gubi małe wartości osobliwe: $\sigma = 10^{-10}$ staje się $\lambda = 10^{-20}$, poniżej błędu zaokrągleń $\sigma_1^2$. Używaj `np.linalg.svd`.
-6. **`np.linalg.eig` dla macierzy symetrycznych.** Używaj `eigh`: gwarantuje rzeczywiste, posortowane wartości własne i ortonormalne wektory własne.
-7. **Dodatnia przekątna ⇒ dodatnia określoność.** Fałsz: $\begin{bmatrix}1&2\\2&1\end{bmatrix}$ ma wartości własne $3$ i $-1$.
+1. **„Wartości szczególne mogą być ujemne.”** Zawsze $\sigma_i \ge 0$. Znak $-3$ w $\operatorname{diag}(-3, 1)$ trafia do $U$ lub $V$.
+2. **„Wartości własne i szczególne to to samo.”** $\begin{bmatrix}1&2\\0&1\end{bmatrix}$ ma wartości własne $1, 1$ i szczególne $2{,}414;\ 0{,}414$. Zgadzają się (z dokładnością do znaku) tylko dla macierzy symetrycznych.
+3. **„$U$ i $V$ są wymienne.”** $V$ żyje w przestrzeni wejściowej (dla $J$ to przestrzeń przegubów), a $U$ w wyjściowej (przestrzeń zadania).
+4. **„$U$ i $V$ mogą pochodzić z dwóch osobnych rozkładów własnych.”** Każdy wektor własny ma dowolny znak, więc $U\Sigma V^\top$ może nie odtworzyć $A$. Buduj $u_i = Av_i/\sigma_i$.
+5. **„Weź SVD z $A^\top A$ w kodzie produkcyjnym.”** Podniesienie do kwadratu gubi małe wartości szczególne: $\sigma = 10^{-10}$ staje się $\lambda = 10^{-20}$, poniżej błędu zaokrąglenia $\sigma_1^2$. Użyj `np.linalg.svd`.
+6. **„`np.linalg.eig` jest dobre dla macierzy symetrycznych.”** Użyj `eigh`: gwarantuje rzeczywiste, posortowane wartości własne i ortonormalne wektory własne.
+7. **„Dodatnia przekątna czyni macierz dodatnio określoną.”** $\begin{bmatrix}1&3\\3&1\end{bmatrix}$ ma wartości własne $4$ i $-2$.
 
 ## Przykład obliczeniowy
 
-$A = \begin{bmatrix}2&1\\1&2\end{bmatrix}$ (zadanie L1), a potem jakobian ramienia 2R.
+Płaskie ramię 2R o $l_1 = l_2 = 1$ m w pozycji $q = (0,\ 60^\circ)$. Jego jakobian ma wiersze $\bigl(-(\sin q_1 + \sin q_{12}),\ -\sin q_{12}\bigr)$ i $\bigl(\cos q_1 + \cos q_{12},\ \cos q_{12}\bigr)$, gdzie $q_{12} = q_1 + q_2$. Przeanalizuj, jak dobrze dłoń może się poruszać.
 
-1. **Wielomian charakterystyczny.** $\operatorname{tr}A = 4$, $\det A = 3$: $\lambda^2 - 4\lambda + 3 = (\lambda - 1)(\lambda - 3)$, więc $\lambda_1 = 1$, $\lambda_2 = 3$.
-2. **Wektory własne.** Dla $\lambda = 3$: $(A - 3I)v = \begin{bmatrix}-1&1\\1&-1\end{bmatrix}v = 0$ daje $v = (1, 1)/\sqrt2$. Dla $\lambda = 1$: $\begin{bmatrix}1&1\\1&1\end{bmatrix}v = 0$ daje $v = (1, -1)/\sqrt2$. Są ortogonalne, tak jak obiecuje twierdzenie spektralne.
-3. **Czy dodatnio określona?** Wartości własne $1, 3 > 0$; wiodące minory $2 > 0$ i $3 > 0$; Cholesky: $L_{11} = \sqrt2$, $L_{21} = 1/\sqrt2$, $L_{22} = \sqrt{2 - 1/2} = \sqrt{1{,}5}$. Wszystkie trzy testy się zgadzają.
-4. **SVD symetrycznej macierzy dodatnio określonej** to jej rozkład własny: $\sigma = (3, 1)$, $U = V = [(1,1), (1,-1)]/\sqrt2$, $\kappa = 3$. Okrąg jednostkowy staje się elipsą z półosią 3 wzdłuż $(1, 1)$ i 1 wzdłuż $(1, -1)$.
-5. **Ramię 2R, $l_1 = l_2 = 1$, $q = (0, 90^\circ)$.** $J = \begin{bmatrix}-1&-1\\1&0\end{bmatrix}$ nie jest symetryczny. $J^\top J = \begin{bmatrix}2&1\\1&1\end{bmatrix}$ ma $\operatorname{tr} = 3$, $\det = 1$, więc $\lambda = (3 \pm \sqrt5)/2 = 2{,}618;\ 0{,}382$ i $\sigma = 1{,}618;\ 0{,}618$. Manipulowalność $w = \sigma_1\sigma_2 = 1 = |\det J|$, współczynnik uwarunkowania $\kappa = 2{,}618$. Wartości własne samego $J$ są zespolone ($\lambda^2 + \lambda + 1 = 0$): nic nie mówią o tym, jak szybko może poruszać się chwytak; mówią o tym wartości osobliwe.
-6. **W stronę osobliwości.** Dla $q_2 = 0$ (ramię wyprostowane) $J = \begin{bmatrix}-2s_1 & -s_1\\ 2c_1 & c_1\end{bmatrix}$ ma proporcjonalne kolumny: $\sigma_2 = 0$, elipsa zapada się do odcinka o połowie długości $\sigma_1 = \sqrt5$, a żadna prędkość przegubów nie przesunie chwytaka wzdłuż ramienia.
+1. **Jakobian.** $\sin 60^\circ = 0{,}866$ i $\cos 60^\circ = 0{,}5$, więc
+   $$J = \begin{bmatrix}-0{,}866&-0{,}866\\1{,}5&0{,}5\end{bmatrix}.$$
+2. **Utwórz $J^\top J$.** Elementy to iloczyny skalarne kolumn: $0{,}75 + 2{,}25 = 3$, $0{,}75 + 0{,}75 = 1{,}5$ i $0{,}75 + 0{,}25 = 1$, więc $J^\top J = \begin{bmatrix}3&1{,}5\\1{,}5&1\end{bmatrix}$.
+3. **Wartości własne.** $\operatorname{tr} = 4$ i $\det = 3 - 2{,}25 = 0{,}75$, więc $\lambda = 2 \pm \sqrt{4 - 0{,}75} = 3{,}803;\ 0{,}197$.
+4. **Wartości szczególne.** $\sigma = \sqrt\lambda = 1{,}950;\ 0{,}444$ m/s na rad/s.
+5. **Odczyty.** Manipulowalność $w = \sigma_1\sigma_2 = 0{,}866 = |\det J|$ (sprawdzenie: $|{-0{,}866}\cdot0{,}5 + 0{,}866\cdot1{,}5| = 0{,}866$). Współczynnik uwarunkowania $\kappa = 1{,}950/0{,}444 = 4{,}39$. Dłoń porusza się 4,4 razy szybciej wzdłuż $u_1$ niż wzdłuż $u_2$.
+6. **Wartości własne samego $J$.** $\operatorname{tr}J = -0{,}366$ i $\det J = 0{,}866$ dają ujemny wyróżnik, więc są zespolone ($-0{,}18 \pm 0{,}91i$). Nic nie mówią o tym, jak szybko dłoń może się poruszać. Mówią to wartości szczególne.
+7. **W stronę osobliwości.** Przy $q_2 = 0$ ramię jest wyprostowane, a dwie kolumny $J$ są proporcjonalne, więc $\sigma_2 = 0$. Elipsa zapada się w odcinek i żadna prędkość przegubów nie porusza dłoni wzdłuż ramienia.

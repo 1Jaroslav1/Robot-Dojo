@@ -1,70 +1,131 @@
 ## Why it matters
 
-A robot simulator is a loop that does one thing: given the state now, compute the state a moment later. The equations of motion $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$ are an ordinary differential equation, and the integrator you choose decides whether your simulated pendulum swings forever, slowly dies or explodes. MuJoCo, Drake, Isaac and the Dynamics Lab on this site all make this choice for you; when a simulation "gains energy" or blows up at a larger time step, you need to know why.
+A robot simulator is a loop that does one thing: given the state now, compute the state a moment later. The equations of motion $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$ are an ordinary differential equation, and the integrator you choose decides whether your simulated pendulum swings forever, slowly dies or explodes. MuJoCo, Drake, Isaac and the Dynamics Lab on this site all make this choice for you. When a simulation gains energy or blows up at a larger time step, you need to know why.
 
 ## Concept
 
 ### Intuition
 
-An ordinary differential equation (równanie różniczkowe zwyczajne, ODE) does not tell you **where** the system is; it tells you **how fast it is changing** at every state. Integrating means following these "velocity arrows" in small steps. A small step follows the arrows faithfully; a large step overshoots, and for some equations the overshoot grows from step to step.
+An **ordinary differential equation** (równanie różniczkowe zwyczajne, ODE) does not tell you *where* the system is. It tells you *how fast it is changing* at every state. Integrating means following these velocity arrows in small steps. A small step follows the arrows faithfully. A large step overshoots, and for some equations the overshoot grows from step to step.
 
-### Notation
+The test case in the lab is the oscillator $\ddot x = -\omega^2 x$: a mass on a spring, or a joint with a spring-like controller. Its exact motion is a cosine with constant energy. Watch what each method does to it, then enlarge the step $h$ (s) until one of them fails.
 
-Again, a dot is a time derivative: $\dot x = \frac{dx}{dt}$, $\ddot x = \frac{d^2x}{dt^2}$. An ODE with an **initial condition** (warunek początkowy) is
+<Lab id="math-lab" mode="integrators" />
+
+### Definition
+
+#### 1. First-order form and linear ODEs
+
+A dot is a time derivative: $\dot x = dx/dt$ and $\ddot x = d^2x/dt^2$. An ODE with an **initial condition** (warunek początkowy) is
 
 $$\dot x = f(t, x), \qquad x(t_0) = x_0 ,$$
 
-where $x$ can be a vector (the **state**, stan). "First order" means only $\dot x$ appears; "second order" means $\ddot x$ appears, as in Newton's $m\ddot x = F$.
+where $x$ may be a vector, the **state** (stan). "First order" means only $\dot x$ appears. "Second order" means $\ddot x$ appears too, as in Newton's $m\ddot x = F$.
 
-**Second order to first order.** Introduce the velocity as a new state: $v = \dot x$. Then $\ddot x = a(x, \dot x)$ becomes
+**Second order to first order.** Introduce the velocity $v = \dot x$ as a new state. Then $\ddot x = a(x, v)$ becomes
 
-$$\frac{d}{dt}\begin{bmatrix} x \\ v \end{bmatrix} = \begin{bmatrix} v \\ a(x, v) \end{bmatrix}.$$
+$$\frac{d}{dt}\begin{bmatrix}x\\v\end{bmatrix} = \begin{bmatrix}v\\a(x,v)\end{bmatrix}.$$
 
 For a robot the state is $(q, \dot q)$ and the second row is $\ddot q = M^{-1}(\tau - b - g)$.
 
-**The linear ODE.** $\dot x = a x$ has the solution $x(t) = x_0 e^{at}$: decay for $a < 0$, growth for $a > 0$. For a vector system $\dot x = A x$ each eigenvalue $\lambda$ of $A$ contributes $e^{\lambda t}$; the system is **stable** when every eigenvalue has $\operatorname{Re}\lambda < 0$, and imaginary parts mean oscillation.
+**Linear ODEs.** $\dot x = ax$ has the solution $x(t) = x_0e^{at}$: decay for $a < 0$, growth for $a > 0$. For a vector system $\dot x = Ax$ each eigenvalue $\lambda$ of $A$ (T0.4) contributes $e^{\lambda t}$. The system is **stable** when every eigenvalue has $\operatorname{Re}\lambda < 0$, and imaginary parts mean oscillation.
 
-**Damped oscillator.** $\ddot x + 2\zeta\omega\dot x + \omega^2 x = 0$ with natural frequency $\omega$ and **damping ratio** (współczynnik tłumienia) $\zeta$. Its eigenvalues are $\lambda = -\zeta\omega \pm \omega\sqrt{\zeta^2 - 1}$: oscillating for $\zeta < 1$, critically damped at $\zeta = 1$, overdamped for $\zeta > 1$.
+**How to solve and read a linear ODE, step by step:**
 
-### Integrators
+1. **Make it first order.** For a second-order equation, add $v = \dot x$.
+2. **Write the matrix $A$** with $\dot s = As$ for the state $s$.
+3. **Find the eigenvalues** of $A$ (trace and determinant, T0.4).
+4. **Read the behaviour.** $\operatorname{Re}\lambda$ is the decay rate (1/s), $\operatorname{Im}\lambda$ is the oscillation frequency (rad/s).
+5. **Fit the initial condition** with the coefficients of $e^{\lambda_i t}$.
 
-With a **time step** (krok całkowania) $\Delta t$ and $x_k \approx x(t_k)$:
+*Simple example.* $\dot x = -3x$, $x(0) = 2$. Then $x(t) = 2e^{-3t}$ and $x(0.5) = 2e^{-1.5} = 0.446$. The **time constant** is $1/3$ s: after that time $x$ has fallen to $1/e = 37\%$.
 
-- **Explicit Euler** (jawna metoda Eulera): $x_{k+1} = x_k + \Delta t\, f(t_k, x_k)$. Global error $O(\Delta t)$: halve the step, halve the error.
-- **Semi-implicit (symplectic) Euler** (półniejawna metoda Eulera): for $(x, v)$ update $v_{k+1} = v_k + \Delta t\, a(x_k, v_k)$ first, then $x_{k+1} = x_k + \Delta t\, v_{k+1}$. Still first order, but the energy of an undamped oscillator stays bounded. Many game and robot simulators use it.
+*Harder example.* $\ddot x + 3\dot x + 2x = 0$ with $x(0) = 1$ and $v(0) = 0$. With $s = (x, v)$ the matrix is $A = \begin{bmatrix}0&1\\-2&-3\end{bmatrix}$ with $\operatorname{tr} = -3$ and $\det = 2$, so $\lambda^2 + 3\lambda + 2 = 0$ and $\lambda = -1, -2$. Both are real and negative: the motion decays without oscillating. Write $x = c_1e^{-t} + c_2e^{-2t}$. The condition $x(0) = 1$ gives $c_1 + c_2 = 1$ and $v(0) = 0$ gives $-c_1 - 2c_2 = 0$, so $c_2 = -1$ and $c_1 = 2$:
+
+$$x(t) = 2e^{-t} - e^{-2t}, \qquad x(1) = 0.736 - 0.135 = 0.600 .$$
+
+*Check.* $x(0) = 2 - 1 = 1$ and $\dot x(0) = -2 + 2 = 0$. Also the equation holds: $\ddot x + 3\dot x + 2x$ applied to $e^{-t}$ gives $(1 - 3 + 2)e^{-t} = 0$, and to $e^{-2t}$ gives $(4 - 6 + 2)e^{-2t} = 0$.
+
+#### 2. Three integrators
+
+With a **time step** (krok całkowania) $h$ and $x_k \approx x(t_k)$, the integrators of this course are:
+
+- **Explicit Euler** (jawna metoda Eulera): $x_{k+1} = x_k + h\,f(t_k, x_k)$.
+- **Semi-implicit (symplectic) Euler** (półniejawna metoda Eulera): for the pair $(x, v)$, update $v_{k+1} = v_k + h\,a(x_k, v_k)$ first, then $x_{k+1} = x_k + h\,v_{k+1}$ with the *new* velocity. Many game and robot simulators use it.
 - **Runge–Kutta 4** (metoda Rungego–Kutty, RK4): four slope evaluations per step,
-$$k_1 = f(t, x),\ k_2 = f(t + \tfrac{\Delta t}{2}, x + \tfrac{\Delta t}{2}k_1),\ k_3 = f(t + \tfrac{\Delta t}{2}, x + \tfrac{\Delta t}{2}k_2),\ k_4 = f(t + \Delta t, x + \Delta t\,k_3),$$
-$$x_{k+1} = x_k + \tfrac{\Delta t}{6}(k_1 + 2k_2 + 2k_3 + k_4).$$
-Global error $O(\Delta t^4)$: halve the step and the error drops 16 times.
+$$k_1 = f(t, x),\ \ k_2 = f\bigl(t + \tfrac h2,\ x + \tfrac h2 k_1\bigr),\ \ k_3 = f\bigl(t + \tfrac h2,\ x + \tfrac h2 k_2\bigr),\ \ k_4 = f(t + h,\ x + h k_3),$$
+$$x_{k+1} = x_k + \tfrac h6\,(k_1 + 2k_2 + 2k_3 + k_4).$$
 
-**Numerical stability** (stabilność numeryczna). Apply explicit Euler to $\dot x = \lambda x$: $x_{k+1} = (1 + \lambda\Delta t)\,x_k$. The numbers stay bounded only if $\lvert 1 + \lambda\Delta t\rvert \le 1$: a disc of radius 1 around $-1$ in the complex plane of $\lambda\Delta t$, the **stability region**. For real $\lambda < 0$ this means $\Delta t \le 2/\lvert\lambda\rvert$. For a purely imaginary $\lambda$ (an undamped oscillator) $\lvert 1 + \lambda\Delta t\rvert > 1$ for **every** $\Delta t > 0$: explicit Euler always adds energy. That is what you see in the Dynamics Lab widget.
+In words: Euler follows the slope at the start of the step; RK4 averages four slopes taken at the start, twice in the middle and at the end.
 
-**Order from a convergence plot.** If the error is $E \approx C\,\Delta t^p$, then $\log E = \log C + p\log\Delta t$: on a log–log plot the error is a line with slope $p$, the **order** (rząd) of the method.
+**How to take one step, step by step:**
 
-**Stiff equations** (równania sztywne) have very fast and very slow parts at once. An explicit method must take tiny steps for the fast part even when the solution is smooth; implicit methods (backward Euler, BDF) avoid this.
+1. **Evaluate the slope** (for RK4, the four slopes, each from the same $x_k$).
+2. **Combine them** with the formula of the method.
+3. **Advance** $t_{k+1} = t_k + h$ and repeat.
+
+*Simple example.* $\dot x = -x$, $x(0) = 1$, one step with $h = 0.5$. The exact value is $e^{-0.5} = 0.6065$. Euler: $1 + 0.5\cdot(-1) = 0.5$ (error $0.107$). RK4 on a linear equation multiplies by $1 + z + z^2/2 + z^3/6 + z^4/24$ with $z = -h = -0.5$, which is $1 - 0.5 + 0.125 - 0.0208 + 0.0026 = 0.6068$ (error $0.0002$).
+
+*Harder example.* The oscillator $\ddot x = -4x$ ($\omega = 2$ rad/s), $x(0) = 1$, $v(0) = 0$, two steps of $h = 0.25$ s up to $t = 0.5$ s. The exact value is $\cos 1 = 0.5403$.
+
+| method | after step 1 $(x, v)$ | after step 2 $(x, v)$ |
+|---|---|---|
+| explicit Euler | $(1,\ -1)$ | $(0.75,\ -2)$ |
+| semi-implicit Euler | $(0.75,\ -1)$ | $(0.3125,\ -1.75)$ |
+| RK4 | $(0.8776,\ -0.9583)$ | $(0.5406,\ -1.6821)$ |
+
+Euler step 1: $x_1 = 1 + 0.25\cdot0 = 1$ and $v_1 = 0 - 0.25\cdot4\cdot1 = -1$. Semi-implicit step 1: $v_1 = -1$ first, then $x_1 = 1 + 0.25\cdot(-1) = 0.75$.
+
+*Check.* The exact velocity at $t = 0.5$ s is $-2\sin 1 = -1.683$. RK4 matches both numbers to three digits, Euler is far off in both ($0.75$ against $0.54$, $-2$ against $-1.68$), and semi-implicit Euler lands in between.
+
+#### 3. Accuracy, order and stability
+
+If the global error at a fixed final time behaves like $E \approx C\,h^p$, then $\log E = \log C + p\log h$: on a log–log plot it is a line of slope $p$, the **order** (rząd) of the method. Explicit and semi-implicit Euler have order 1 (halve the step, halve the error), RK4 has order 4.
+
+**Numerical stability** (stabilność numeryczna). Apply explicit Euler to $\dot x = \lambda x$: $x_{k+1} = (1 + \lambda h)\,x_k$. The numbers stay bounded only if $\lvert 1 + \lambda h\rvert \le 1$, a disc of radius 1 around $-1$ in the plane of $\lambda h$, the **stability region**. Three consequences:
+
+- For real $\lambda < 0$ this means $h \le 2/\lvert\lambda\rvert$.
+- For a pure imaginary $\lambda = i\omega$ (an undamped oscillator), $\lvert 1 + i\omega h\rvert = \sqrt{1 + \omega^2h^2} > 1$ for **every** $h > 0$. Explicit Euler always adds energy.
+- For a complex $\lambda$ with $\operatorname{Re}\lambda < 0$ the limit is $h \le -2\operatorname{Re}\lambda/\lvert\lambda\rvert^2$.
+
+**Stiff equations** (równania sztywne) have very fast and very slow parts at once. An explicit method must take tiny steps for the fast part even when the solution is smooth. Implicit methods (backward Euler, BDF) avoid this.
+
+**How to judge a step size, step by step:**
+
+1. **Find the eigenvalues** of the linearised dynamics.
+2. **Check $\lvert 1 + \lambda h\rvert \le 1$** for the largest $\lvert\lambda\rvert$ (for Euler). RK4 allows about $h\lvert\lambda\rvert \lesssim 2.8$.
+3. **Check accuracy** by halving $h$ and comparing results.
+
+*Simple example.* $\dot x = -10x$. Euler is stable for $h \le 2/10 = 0.2$ s. At $h = 0.25$ the factor is $1 - 2.5 = -1.5$: the numbers alternate in sign and grow, although the true solution decays.
+
+*Harder example.* The lab oscillator with $\omega = 2$ and $h = 0.25$. Per Euler step the amplitude grows by $\sqrt{1 + 0.25} = 1.118$, so the energy grows by $1.25$ per step. After $24$ steps (6 s) the energy is $1.25^{24} \approx 211$ times its start. Semi-implicit Euler is stable for $\omega h < 2$ and its energy only wobbles; here $\omega h = 0.5$.
+
+*Check.* Order from data, on $\dot x = -x$ at $t = 1$ ($e^{-1} = 0.3679$). Euler with $h = 0.1$ gives $0.9^{10} = 0.3487$ (error $0.0192$). With $h = 0.05$ it gives $0.95^{20} = 0.3585$ (error $0.0094$). The error halved, so $p = 1$.
 
 ### In robotics
 
-- **Simulation.** Every physics engine integrates $(q, \dot q)$ with a fixed or adaptive $\Delta t$ (often 1 ms).
-- **Energy checks.** Without friction and torque, $T + V$ must stay constant. A drift tells you the step is too large or the integrator is wrong.
+- **Simulation.** Every physics engine integrates $(q, \dot q)$ with a fixed or adaptive $h$, often 1 ms.
+- **Energy checks.** Without friction and torque, kinetic plus potential energy must stay constant. A drift means the step is too large or the integrator is wrong.
 - **Stiff contacts.** Contact springs make the dynamics stiff, which is why engines use semi-implicit or implicit steps.
-- **Control loops.** A discrete controller at 1 kHz is an Euler step of the controller's ODE; its stability depends on $\Delta t$ in the same way.
-
-## Worked example
-
-Solve $\dot x = -2x$, $x(0) = 3$ up to $t = 1$, exactly and with explicit Euler.
-
-1. **Exact solution.** $x(t) = 3e^{-2t}$, so $x(1) = 3e^{-2} = 0.40601$.
-2. **Euler with $\Delta t = 0.5$ (2 steps).** Each step multiplies by $1 + \lambda\Delta t = 1 - 2\cdot 0.5 = 0$: $x_1 = 0$, $x_2 = 0$. The error is $0.406$.
-3. **Euler with $\Delta t = 0.25$ (4 steps).** Factor $1 - 0.5 = 0.5$: $x_4 = 3\cdot 0.5^4 = 0.1875$, error $0.2185$.
-4. **Euler with $\Delta t = 0.125$ (8 steps).** Factor $0.75$: $x_8 = 3\cdot 0.75^8 = 0.30034$, error $0.1057$. Halving the step roughly halves the error: order 1.
-5. **RK4 with $\Delta t = 0.25$.** For a linear ODE one RK4 step multiplies by $1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}$ with $z = \lambda\Delta t = -0.5$, which is $0.606771$. Four steps: $3\cdot 0.606771^4 = 0.40665$, error $0.00064$, more than three hundred times smaller than Euler's with the same step.
-6. **Stability.** For $\dot x = -50x$ the Euler factor is $1 - 50\Delta t$. With $\Delta t = 0.05$ it is $-1.5$: the numbers flip sign and grow, although the true solution decays. The limit is $\Delta t = 2/50 = 0.04$.
+- **Control loops.** A discrete controller at 1 kHz is an Euler step of the controller's ODE. Its stability depends on $h$ in the same way.
 
 ### Common mistakes
 
-- **Integrating a second-order ODE directly.** Always write it as a first-order system in $(x, v)$ first.
-- **Using the new state too early in RK4.** All four slopes start from the same $x_k$; only the final combination updates the state.
-- **Judging an integrator by one step.** Order is about the **global** error at a fixed final time, measured over many steps.
-- **"Smaller error at the same step, so always use RK4."** RK4 costs four evaluations per step and is still explicit: it has a stability limit too, and it does not conserve energy exactly.
-- **Reading $\zeta$ from the wrong coefficient.** In $\ddot x + c\dot x + kx = 0$, $\omega = \sqrt{k}$ and $\zeta = c/(2\omega)$, not $c/2$.
+1. **"A second-order ODE can be integrated directly."** Write it as a first-order system in $(x, v)$ first.
+2. **"RK4 uses the new state early."** All four slopes start from the same $x_k$. Only the final combination updates the state.
+3. **"One step shows the order."** Order is about the **global** error at a fixed final time, measured over many steps.
+4. **"RK4 is always the right choice."** RK4 costs four evaluations per step and is still explicit: it has a stability limit too, and it does not conserve energy exactly.
+5. **"$\zeta = c/2$."** In $\ddot x + c\dot x + kx = 0$, $\omega = \sqrt k$ and the **damping ratio** (współczynnik tłumienia) is $\zeta = c/(2\omega)$.
+
+## Worked example
+
+A joint with a spring-like controller and friction obeys $\ddot x = -9x - 0.6\dot x$ with $x(0) = 1$ rad and $v(0) = 0$. Simulate it with step $h = 0.1$ s and decide whether that step is safe.
+
+1. **First-order form.** With $s = (x, v)$: $\dot s = \begin{bmatrix}0&1\\-9&-0.6\end{bmatrix}s$.
+2. **Eigenvalues.** $\lambda^2 + 0.6\lambda + 9 = 0$ gives $\lambda = -0.3 \pm 2.985i$. So the joint oscillates at $2.985$ rad/s and the amplitude decays by $e^{-0.3t}$: after 1 s it should be $e^{-0.3} = 74\%$ of the start.
+3. **One Euler step.** $x_1 = 1 + 0.1\cdot0 = 1$ and $v_1 = 0 + 0.1\cdot(-9) = -0.9$.
+4. **One semi-implicit step.** $v_1 = -0.9$ first, then $x_1 = 1 + 0.1\cdot(-0.9) = 0.91$.
+5. **One RK4 step.** The four slopes of $v$ and $x$ give $(x_1, v_1) = (0.95622,\ -0.86044)$.
+6. **Compare.** The exact solution is $(0.95622,\ -0.86049)$. RK4 is right to five digits. Euler is off by $0.044$ in $x$, and semi-implicit by $0.046$.
+7. **Stability of Euler.** The limit is $h \le -2\operatorname{Re}\lambda/\lvert\lambda\rvert^2 = 0.6/9 = 0.067$ s. At $h = 0.1$ the factor per step is $\lvert 1 + \lambda h\rvert = 1.015 > 1$. After 10 steps Euler's amplitude is $1.25$, although the true motion has decayed to $0.74$: the simulated joint gains energy while the real one loses it.
+8. **Conclusion.** Use RK4 at $h = 0.1$, or Euler with $h \le 0.03$ s (a safe fraction of the limit).

@@ -1,90 +1,152 @@
 ## Dlaczego to ważne
 
-Robot nigdy nie pyta tylko raz „gdzie jest chwytak?”. Pyta: „jak szybko porusza się chwytak, gdy poruszają się przeguby?”, „w którą stronę zmienić przeguby, żeby zmniejszyć błąd?” i „czy sterownik, który zlinearyzowałem, jest tu jeszcze poprawny?”. Na wszystkie trzy pytania odpowiadają pochodne. Prędkości przegubów $\dot q$ zamieniają się w prędkość chwytaka przez jakobian $J(q)$, kinematyka odwrotna schodzi w dół wzdłuż gradientu, a każde równanie ruchu $M(q)\ddot q + \dots$ zapisuje się pochodnymi po czasie. Gdy coś z tego implementujesz, potrzebujesz też sposobu na numeryczne sprawdzenie pochodnej, bo błąd znaku w jakobianie nie wywraca programu: robot po prostu jedzie w złą stronę.
+Robot nigdy nie pyta „gdzie jest dłoń?” tylko raz. Pyta też „jak szybko porusza się dłoń, gdy ruszają się przeguby?”, „w którą stronę zmienić przeguby, by zmniejszyć błąd?” i „czy regulator, który zlinearyzowałem, nadal obowiązuje w tym miejscu?”. Na wszystkie trzy pytania odpowiadają pochodne.
+
+Prędkości przegubów $\dot q$ (rad/s) zamieniają się w prędkość dłoni przez jakobian $J(q)$. Kinematyka odwrotna schodzi w dół wzdłuż gradientu. Każde równanie ruchu jest zapisane za pomocą pochodnych po czasie. A przy implementacji któregokolwiek z nich potrzebujesz też sposobu na numeryczne sprawdzenie pochodnej: błąd znaku w jakobianie nie zawiesza programu, robot po prostu jedzie w złą stronę.
 
 ## Koncepcja
 
 ### Intuicja
 
-Pochodna (derivative) to **lokalny kurs wymiany** między dwiema wielkościami. Jeśli pochodna $f$ w punkcie $x$ wynosi 3, to mała zmiana $\Delta x$ daje zmianę $f$ o około $3\,\Delta x$. Cała lekcja to ta sama idea w większej liczbie wymiarów:
+Pochodna to **lokalny kurs wymiany** między dwiema wielkościami. Jeśli **pochodna** (derivative) $f$ w punkcie $x$ wynosi 3, to mała zmiana $\Delta x$ daje zmianę $f$ o około $3\,\Delta x$. Wszystko w tej lekcji to ta jedna idea w większej liczbie wymiarów:
 
 - jedno wejście, jedno wyjście: liczba $f'(x)$;
-- wiele wejść, jedno wyjście: wektor kursów wymiany, czyli gradient;
-- wiele wejść, wiele wyjść: tabela kursów wymiany, czyli jakobian.
+- wiele wejść, jedno wyjście: wektor kursów wymiany, czyli **gradient**;
+- wiele wejść, wiele wyjść: tabela kursów wymiany, czyli **jakobian**.
 
-### Notacja: kropki, primy i pochodne cząstkowe
+Obraz dla funkcji dwóch zmiennych to krajobraz. Gradient wskazuje w górę, prostopadle do poziomic, a jego długość to stromość. Kliknij lub przeciągnij znacznik po krajobrazie i obserwuj gradient oraz nachylenie wzdłuż wybranego kierunku.
 
-Jeśli uczyłeś się analizy z zapisem $\frac{dx}{dt}$ albo $x'(t)$, zapis używany w robotyce na początku wygląda dziwnie. Oznacza to samo:
+<Lab id="math-lab" mode="gradient" />
+
+### Definicja
+
+#### 1. Pochodne po czasie i reguła łańcuchowa
+
+Jeśli uczyłeś się rachunku jako $\frac{dx}{dt}$ lub $x'(t)$, zapis używany w robotyce wygląda na początku dziwnie. To to samo:
 
 | Symbol | Czytaj | Znaczy |
 |---|---|---|
 | $\dot x$ | „x z kropką” | $\frac{dx}{dt}$, pochodna po **czasie** |
 | $\ddot x$ | „x z dwiema kropkami” | $\frac{d^2x}{dt^2}$, druga pochodna po czasie |
-| $q,\ \dot q,\ \ddot q$ | | kąty przegubów, prędkości przegubów, przyspieszenia przegubów |
-| $f'(q)$ | „f prim” | pochodna względem argumentu $q$ (nie czasu) |
+| $q,\ \dot q,\ \ddot q$ | | kąty przegubów (rad), prędkości (rad/s), przyspieszenia (rad/s²) |
+| $f'(q)$ | „f prim” | pochodna po argumencie $q$ (nie po czasie) |
 | $\frac{\partial f}{\partial x}$ | „pochodna cząstkowa f po x” | pochodna po $x$ przy zamrożonych pozostałych wejściach |
-| $\nabla f$ | „nabla f”, „grad f” | kolumna wszystkich pochodnych cząstkowych skalarnej $f$ |
+| $\nabla f$ | „nabla f”, „grad f” | wektor wszystkich pochodnych cząstkowych skalarnej $f$ |
 
-Kropka **zawsze** oznacza czas. Prim oznacza „względem argumentu, jakikolwiek on jest”.
+Kropka **zawsze** oznacza czas. Prim oznacza „po tym, co jest argumentem”.
 
-**Reguła łańcuchowa** (chain rule). Gdy $q$ zależy od czasu, $f(q(t))$ zależy od czasu przez $q$:
+**Reguła łańcuchowa** (chain rule): gdy $q$ zależy od czasu, $f(q(t))$ zależy od czasu przez $q$. Dla jednego przegubu i dla kilku (wkłady się sumują):
 
-$$\frac{d}{dt} f(q(t)) = f'(q)\,\dot q .$$
+$$\frac{d}{dt} f(q(t)) = f'(q)\,\dot q, \qquad \frac{d}{dt} f(q_1, \dots, q_n) = \sum_i \frac{\partial f}{\partial q_i}\,\dot q_i = \nabla f(q)^\top \dot q .$$
 
-Dla kilku przegubów $q = (q_1, \dots, q_n)$ wkłady się sumują:
+Słowami: tempo zmiany $f$ w czasie to tempo zmiany $f$ względem $q$ razy to, jak szybko porusza się $q$.
 
-$$\frac{d}{dt} f(q(t)) = \sum_i \frac{\partial f}{\partial q_i}\,\dot q_i = \nabla f(q)^\top \dot q .$$
+**Jak zróżniczkować $f(q(t))$ po czasie, krok po kroku:**
 
-**Pochodna cząstkowa** (partial derivative). Dla $f(x, y) = x^2 y + \sin y$ zamroź $y$ i różniczkuj po $x$: $\frac{\partial f}{\partial x} = 2xy$. Zamroź $x$: $\frac{\partial f}{\partial y} = x^2 + \cos y$.
+1. **Nazwij warstwy.** Zapisz $f$ jako funkcję zewnętrzną funkcji wewnętrznej: zewn.$(\text{wewn.}(q))$.
+2. **Zróżniczkuj warstwę zewnętrzną** względem jej argumentu, zostawiając argument bez zmian.
+3. **Pomnóż przez pochodną warstwy wewnętrznej.** Ostatni czynnik to $\dot q$.
+4. **Podstaw** liczby z interesującej chwili.
 
-**Gradient** (gradient). Dla funkcji skalarnej $f:\mathbb{R}^n \to \mathbb{R}$ mamy $\nabla f = \left(\frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_n}\right)$. Wskazuje kierunek najszybszego wzrostu, a jego długość to tempo wzrostu w tym kierunku.
+*Prosty przykład.* $f = 3q^2$ dla $q = 2$ rad i $\dot q = 0{,}5$ rad/s. Pochodna zewnętrzna to $6q = 12$, więc $\dot f = 6q\,\dot q = 12\cdot0{,}5 = 6$.
 
-**Jakobian funkcji** (Jacobian of a function). Dla funkcji wektorowej $f:\mathbb{R}^n \to \mathbb{R}^m$ jakobian to macierz $m \times n$
+*Trudniejszy przykład.* $f = \sin q_1 \cos q_2$ w $q = (\pi/3,\ \pi/6)$ przy $\dot q = (1, 2)$ rad/s. Pochodne cząstkowe to $\partial f/\partial q_1 = \cos q_1\cos q_2$ i $\partial f/\partial q_2 = -\sin q_1\sin q_2$. W tym punkcie $\cos q_1\cos q_2 = 0{,}5\cdot0{,}866 = 0{,}433$ i $\sin q_1\sin q_2 = 0{,}866\cdot0{,}5 = 0{,}433$. Zatem
 
-$$J(x) = \frac{\partial f}{\partial x} = \begin{bmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{bmatrix}.$$
+$$\dot f = 0{,}433\cdot 1 - 0{,}433\cdot 2 = -0{,}433 .$$
 
-**Wiersz $i$** to gradient wyjścia $f_i$; **kolumna $j$** mówi, jak zmieniają się wszystkie wyjścia, gdy porusza się tylko wejście $x_j$. Wiersze = wyjścia, kolumny = wejścia: odwzorowanie $\mathbb{R}^3 \to \mathbb{R}^2$ ma jakobian $2 \times 3$.
+*Sprawdzenie.* Poruszaj przegubami przez krótki czas $\Delta t = 10^{-4}$ s: $q = (\pi/3 + 10^{-4},\ \pi/6 + 2\cdot10^{-4})$ daje $f$ mniejsze o $\approx 4{,}33\cdot10^{-5}$, czyli $\dot f\,\Delta t$.
 
-**Linearyzacja** (linearisation). W pobliżu punktu $x_0$
+#### 2. Pochodne cząstkowe i gradient
 
-$$f(x_0 + \Delta x) \approx f(x_0) + J(x_0)\,\Delta x ,$$
+**Pochodna cząstkowa** (partial derivative) $\partial f/\partial x_i$ to zwykła pochodna po $x_i$ przy wszystkich pozostałych wejściach stałych. **Gradient** (gradient) skalarnej funkcji $f:\mathbb{R}^n\to\mathbb{R}$ zbiera je, $\nabla f = (\partial f/\partial x_1, \dots, \partial f/\partial x_n)$. Wskazuje kierunek najszybszego wzrostu, a jego długość to tempo wzrostu w tym miejscu. Nachylenie w dowolnym kierunku jednostkowym $\hat d$ to **pochodna kierunkowa** (directional derivative) $D_{\hat d}f = \nabla f\cdot\hat d$, nigdy większa niż $\lVert\nabla f\rVert$.
 
-a błąd jest rzędu $\lVert \Delta x\rVert^2$ i zależy od drugich pochodnych. Macierz drugich pochodnych funkcji skalarnej to **hesjan** (Hessian) $H_{ij} = \frac{\partial^2 f}{\partial x_i \partial x_j}$; w jednym wymiarze błąd wynosi około $\tfrac12 f''(x_0)\,\Delta x^2$.
+**Jak policzyć gradient i nachylenie kierunkowe, krok po kroku:**
 
-**Różnice skończone** (finite differences). Numerycznie:
+1. **Zróżniczkuj po każdej zmiennej**, traktując pozostałe jako stałe.
+2. **Podstaw punkt** do każdej pochodnej cząstkowej.
+3. **Unormuj kierunek** do jednostkowego $\hat d$.
+4. **Pomnóż skalarnie** gradient przez $\hat d$.
+
+*Prosty przykład.* $f = x^2 + 2y^2$ w $(1;\ 0{,}5)$: $\partial f/\partial x = 2x = 2$ i $\partial f/\partial y = 4y = 2$, więc $\nabla f = (2, 2)$ i $\lVert\nabla f\rVert = 2{,}83$. Wzdłuż $\hat d = (3,4)/5$ nachylenie to $(2\cdot3 + 2\cdot4)/5 = 2{,}8$, nieco poniżej maksimum $2{,}83$.
+
+*Trudniejszy przykład.* $f = x^3 - 3xy + y^2$ w $(1, 2)$. Zamroź $y$: $\partial f/\partial x = 3x^2 - 3y = 3 - 6 = -3$. Zamroź $x$: $\partial f/\partial y = -3x + 2y = -3 + 4 = 1$. Zatem $\nabla f = (-3, 1)$ z $\lVert\nabla f\rVert = \sqrt{10} = 3{,}16$. Wzdłuż $\hat d = (1,1)/\sqrt2$ nachylenie to $(-3 + 1)/\sqrt2 = -1{,}41$, więc w tę stronę $f$ maleje. Najszybszy spadek jest wzdłuż $-\nabla f/\lVert\nabla f\rVert = (3, -1)/\sqrt{10}$.
+
+*Sprawdzenie.* Przesuń się z $(1,2)$ o $0{,}01\cdot(3,-1)/\sqrt{10}$ i policz $f$: spadnie o około $0{,}01\cdot\sqrt{10} = 0{,}0316$, tak jak przewiduje gradient.
+
+#### 3. Jakobian i linearyzacja
+
+Dla funkcji wektorowej $f:\mathbb{R}^n\to\mathbb{R}^m$ **jakobian** (Jacobian) to macierz $m\times n$ wszystkich pochodnych cząstkowych, $J_{ij} = \partial f_i/\partial x_j$. Wiersz $i$ to gradient wyjścia $f_i$. Kolumna $j$ mówi, jak ruszają się wszystkie wyjścia, gdy rusza się tylko wejście $x_j$. Wiersze to wyjścia, kolumny to wejścia: odwzorowanie $\mathbb{R}^3\to\mathbb{R}^2$ ma jakobian $2\times3$.
+
+W pobliżu punktu $x_0$ funkcja zachowuje się jak odwzorowanie liniowe, czyli jej **linearyzacja** (linearisation):
+
+$$f(x_0 + \Delta x) \approx f(x_0) + J(x_0)\,\Delta x .$$
+
+Błąd jest rzędu $\lVert\Delta x\rVert^2$ i zależy od drugich pochodnych, zebranych w **hesjan** (Hessian) $H_{ij} = \partial^2 f/\partial x_i\partial x_j$. Dla odwzorowania płaszczyzny $|\det J|$ to czynnik, przez który skalują się małe pola, dokładnie jak $\det A$ w T0.2. W laboratorium zmniejszaj łatę i obserwuj, jak zakrzywiony obraz staje się równoległobokiem $J$.
+
+<Lab id="math-lab" mode="jacobian" />
+
+**Jak zbudować i użyć jakobianu, krok po kroku:**
+
+1. **Wypisz wyjścia** $f_1, \dots, f_m$ i wejścia $x_1, \dots, x_n$.
+2. **Wypełnij wiersz $i$** wartościami $\partial f_i/\partial x_1, \dots, \partial f_i/\partial x_n$.
+3. **Oblicz** każdy element w punkcie $x_0$.
+4. **Przewiduj** zmianę dla małego kroku: $\Delta f \approx J\,\Delta x$.
+
+*Prosty przykład.* $f(u, v) = (2u,\ u + v)$ ma wszędzie stałe pochodne cząstkowe, więc $J = \begin{bmatrix}2&0\\1&1\end{bmatrix}$ i linearyzacja jest dokładna. Krok $\Delta = (0{,}5; -1)$ daje $\Delta f = (1; -0{,}5)$.
+
+*Trudniejszy przykład.* $f(u,v) = (u + 0{,}4v^2,\ v + 0{,}4u^2)$ (odwzorowanie z laboratorium) w $(u, v) = (1; 0{,}8)$. Elementy to $\partial f_1/\partial u = 1$, $\partial f_1/\partial v = 0{,}8v = 0{,}64$, $\partial f_2/\partial u = 0{,}8u = 0{,}8$ i $\partial f_2/\partial v = 1$, więc $J = \begin{bmatrix}1&0{,}64\\0{,}8&1\end{bmatrix}$ i $\det J = 1 - 0{,}512 = 0{,}488$. Dla $f(1; 0{,}8) = (1{,}256;\ 1{,}2)$ i kroku $\Delta = (0{,}1; -0{,}1)$ przewidywanie to
+
+$$f \approx (1{,}256 + 0{,}1 - 0{,}064;\ \ 1{,}2 + 0{,}08 - 0{,}1) = (1{,}292;\ 1{,}18).$$
+
+*Sprawdzenie.* Dokładna wartość to $f(1{,}1; 0{,}7) = (1{,}296;\ 1{,}184)$. Błąd $0{,}004$ jest drugiego rzędu względem kroku, jak obiecano. Przy dziesięć razy mniejszym kroku błąd spada około sto razy.
+
+#### 4. Różnice skończone
+
+Gdy pochodnej trudno zapisać ręcznie albo chcesz ją sprawdzić, oszacuj ją numerycznie. Dwa wzory **różnic skończonych** (finite differences) z krokiem $h$:
 
 $$\text{w przód: } \frac{f(x+h) - f(x)}{h} = f'(x) + O(h), \qquad \text{centralna: } \frac{f(x+h) - f(x-h)}{2h} = f'(x) + O(h^2).$$
 
-Mniejsze $h$ zmniejsza **błąd obcięcia** (truncation error), ale poniżej pewnego $h$ odejmowanie dwóch prawie równych liczb zmiennoprzecinkowych gubi cyfry i przeważa **błąd zaokrągleń** (round-off error) $\approx \varepsilon/h$ ($\varepsilon \approx 2{,}2\cdot 10^{-16}$). Najlepszy krok to około $\sqrt{\varepsilon} \approx 10^{-8}$ dla różnicy w przód i $\sqrt[3]{\varepsilon} \approx 10^{-5}$ dla różnicy centralnej.
+Symbol $O(h^2)$ oznacza błąd malejący jak $h^2$. Mniejsze $h$ zmniejsza **błąd obcięcia** (truncation error), ale poniżej pewnego $h$ odejmowanie dwóch prawie równych liczb gubi cyfry i przejmuje **błąd zaokrągleń** (round-off error) $\approx \varepsilon/h$, gdzie $\varepsilon \approx 2{,}2\cdot10^{-16}$. Najlepszy krok to około $\sqrt\varepsilon \approx 10^{-8}$ dla różnicy w przód i $\sqrt[3]{\varepsilon}\approx 10^{-5}$ dla centralnej. Dla jakobianu zaburzaj jedno wejście naraz: kolumna $j$ to $\bigl(f(x + he_j) - f(x - he_j)\bigr)/(2h)$.
+
+*Prosty przykład.* $f = x^2$ w $x = 1$ z $h = 0{,}1$. W przód: $(1{,}21 - 1)/0{,}1 = 2{,}1$ (błąd $0{,}1$). Centralna: $(1{,}21 - 0{,}81)/0{,}2 = 2{,}0$, dokładnie, bo błąd drugiego rzędu paraboli się znosi.
+
+*Trudniejszy przykład.* $f = e^x$ w $x = 0$, gdzie prawdziwa pochodna to 1. Błąd różnicy centralnej dla różnych kroków:
+
+| $h$ | $10^{-1}$ | $10^{-3}$ | $10^{-5}$ | $10^{-8}$ | $10^{-12}$ |
+|---|---|---|---|---|---|
+| błąd | $1{,}7\cdot10^{-3}$ | $1{,}7\cdot10^{-7}$ | $1{,}2\cdot10^{-11}$ | $5{,}3\cdot10^{-10}$ | $3{,}3\cdot10^{-5}$ |
+
+*Sprawdzenie.* Błąd maleje z $h$ do około $10^{-5}$, a potem znów rośnie. Lewa część to obcięcie, prawa to zaokrąglenia, a $10^{-5}$ to najlepszy krok.
 
 ### W robotyce
 
-- **Od prędkości przegubów do prędkości chwytaka.** Z kinematyki prostej $x = f(q)$ reguła łańcuchowa daje $\dot x = J(q)\,\dot q$. To jakobian z modułu 2.
-- **Równania ruchu.** $M(q)\ddot q + b(q, \dot q) + g(q) = \tau$ używa $\dot q$ i $\ddot q$; metoda Lagrange'a różniczkuje energie względem $q$ i $\dot q$.
-- **Kinematyka odwrotna i optymalizacja.** Kroki gradientowe $q \leftarrow q - \alpha \nabla e(q)$ zmniejszają błąd $e$.
-- **Sterowanie liniowe.** Sterownik robota balansującego projektuje się na modelu $\dot x \approx A\,\Delta x + B\,\Delta u$, gdzie $A$ i $B$ to jakobiany dynamiki w położeniu pionowym.
-- **Testowanie.** Każdy analityczny jakobian w tym kursie jest sprawdzany różnicami centralnymi z dokładnością około $10^{-6}$.
-
-## Przykład obliczeniowy
-
-Płaskie ramię 2R z $l_1 = l_2 = 1$ m ma chwytak w punkcie
-
-$$x = \cos q_1 + \cos(q_1 + q_2), \qquad y = \sin q_1 + \sin(q_1 + q_2).$$
-
-Przeguby poruszają się po trajektorii; w interesującej nas chwili $q = (0, \pi/2)$ i $\dot q = (1, 2)$ rad/s.
-
-1. **Pochodne cząstkowe x.** Zamroź $q_2$: $\frac{\partial x}{\partial q_1} = -\sin q_1 - \sin(q_1 + q_2)$. Zamroź $q_1$: $\frac{\partial x}{\partial q_2} = -\sin(q_1 + q_2)$.
-2. **Pochodne cząstkowe y.** $\frac{\partial y}{\partial q_1} = \cos q_1 + \cos(q_1 + q_2)$, $\frac{\partial y}{\partial q_2} = \cos(q_1 + q_2)$.
-3. **Podstaw wartości.** Z $\sin 0 = 0$, $\cos 0 = 1$, $\sin\frac{\pi}{2} = 1$, $\cos\frac{\pi}{2} = 0$:
-$$J = \begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}.$$
-4. **Prędkość chwytaka z reguły łańcuchowej.** $\dot x = J\dot q = (-1\cdot 1 - 1\cdot 2,\ 1\cdot 1 + 0\cdot 2) = (-3, 1)$ m/s.
-5. **Sprawdź jeden element numerycznie.** Różnica centralna $x$ po $q_1$ z $h = 10^{-5}$: $\big(x(10^{-5}, \tfrac{\pi}{2}) - x(-10^{-5}, \tfrac{\pi}{2})\big)/(2\cdot 10^{-5}) = -1{,}0000000000$, zgodnie z $-1$ z dokładnością około $10^{-10}$.
-6. **Zlinearyzuj i oszacuj błąd.** Przesuń przeguby o $\Delta q = (0{,}1;\ 0)$. Przewidywanie liniowe to $x \approx 1 + (-1)(0{,}1) = 0{,}9$, prawdziwa wartość to $\cos 0{,}1 + \cos(0{,}1 + \tfrac{\pi}{2}) = 0{,}99500 - 0{,}09983 = 0{,}89517$. Błąd $0{,}0048$ to około $\tfrac12 \cdot 0{,}1^2 \cdot \lvert \partial^2 x/\partial q_1^2\rvert = 0{,}005$ (tu $\partial^2 x/\partial q_1^2 = -\cos q_1 - \cos(q_1+q_2) = -1$): drugi rząd względem kroku, tak jak obiecano.
+- **Od prędkości przegubów do prędkości dłoni.** Kinematyka prosta $x = f(q)$ daje z reguły łańcuchowej $\dot x = J(q)\,\dot q$. To jakobian z Modułu 2.
+- **Równania ruchu.** $M(q)\ddot q + b(q, \dot q) + g(q) = \tau$ używa $\dot q$ i $\ddot q$. Metoda Lagrange'a różniczkuje energie po $q$ i $\dot q$.
+- **Kinematyka odwrotna i optymalizacja.** Kroki gradientowe $q \leftarrow q - \alpha\nabla e(q)$ zmniejszają błąd $e$.
+- **Sterowanie liniowe.** Robota balansującego steruje się przez $\dot x \approx A\,\Delta x + B\,\Delta u$, gdzie $A$ i $B$ to jakobiany dynamiki w pozycji pionowej.
+- **Testowanie.** Każdy analityczny jakobian w tym kursie jest sprawdzany różnicami centralnymi do około $10^{-6}$.
 
 ### Typowe błędy
 
-- **Pominięcie pochodnej wewnętrznej.** $\frac{d}{dt}\sin(q(t)) = \cos(q)\,\dot q$, a nie $\cos q$. To czynnik $\dot q$ czyni z niej pochodną po czasie.
-- **Zamiana wierszy z kolumnami.** Jakobian $\mathbb{R}^n \to \mathbb{R}^m$ ma wymiar $m \times n$: jeden wiersz na każde wyjście.
-- **Czytanie kropki jako „po q”.** $\dot q$ to prędkość w rad/s; w $f'(q)$ nie ma czasu.
-- **Za mały krok różnicy skończonej.** $h = 10^{-12}$ nie daje dokładniejszej pochodnej, tylko gorszą (zaokrąglenia).
-- **Stopnie w pochodnych.** $\frac{d}{dq}\sin q = \cos q$ zachodzi tylko dla $q$ w radianach.
+1. **„Pochodną wewnętrzną można pominąć.”** $\frac{d}{dt}\sin(q(t)) = \cos(q)\,\dot q$, a nie $\cos q$. Czynnik $\dot q$ czyni z tego pochodną po czasie.
+2. **„Wiersze i kolumny jakobianu są wymienne.”** Jakobian $\mathbb{R}^n\to\mathbb{R}^m$ ma wymiar $m\times n$: jeden wiersz na wyjście.
+3. **„Kropka znaczy po $q$.”** $\dot q$ to prędkość w rad/s. $f'(q)$ nie zawiera czasu.
+4. **„Mniejszy krok różnicy skończonej jest zawsze lepszy.”** $h = 10^{-12}$ pogarsza pochodną z powodu zaokrągleń.
+5. **„Pochodne działają w stopniach.”** $\frac{d}{dq}\sin q = \cos q$ obowiązuje tylko dla $q$ w radianach.
+
+## Przykład obliczeniowy
+
+Płaskie ramię 2R ma długości ogniw $l_1 = 1$ m i $l_2 = 0{,}5$ m. Jego dłoń jest w punkcie
+
+$$x = l_1\cos q_1 + l_2\cos(q_1 + q_2), \qquad y = l_1\sin q_1 + l_2\sin(q_1 + q_2).$$
+
+W interesującej chwili $q = (\pi/2,\ -\pi/2)$ i $\dot q = (2, -1)$ rad/s. Znajdź jakobian, prędkość dłoni i błąd przewidywania liniowego.
+
+1. **Pochodne cząstkowe $x$.** Zamroź $q_2$: $\partial x/\partial q_1 = -l_1\sin q_1 - l_2\sin(q_1+q_2)$. Zamroź $q_1$: $\partial x/\partial q_2 = -l_2\sin(q_1+q_2)$.
+2. **Pochodne cząstkowe $y$.** $\partial y/\partial q_1 = l_1\cos q_1 + l_2\cos(q_1+q_2)$ i $\partial y/\partial q_2 = l_2\cos(q_1+q_2)$.
+3. **Oblicz.** Tutaj $q_1 = 90^\circ$ i $q_1 + q_2 = 0$, więc $\sin q_1 = 1$, $\cos q_1 = 0$, $\sin(q_1+q_2) = 0$ i $\cos(q_1+q_2) = 1$:
+   $$J = \begin{bmatrix}-1&0\\0{,}5&0{,}5\end{bmatrix}.$$
+4. **Prędkość dłoni z reguły łańcuchowej.** $\dot x = J\dot q = (-1\cdot2 + 0;\ \ 0{,}5\cdot2 + 0{,}5\cdot(-1)) = (-2;\ 0{,}5)$ m/s.
+5. **Sprawdź jeden element numerycznie.** Różnica centralna $x$ po $q_1$ z $h = 10^{-5}$ daje $-0{,}99999999999$, zgodnie z $-1$ do około $10^{-11}$.
+6. **Linearyzuj.** Przesuń przegub 1 o $\Delta q = (0{,}1; 0)$ rad. Dłoń jest w $(0{,}5;\ 1)$, a $J\Delta q = (-0{,}1;\ 0{,}05)$, więc przewidywanie to $(0{,}4;\ 1{,}05)$.
+7. **Porównaj z dokładną wartością.** $x = \cos(1{,}6708) + 0{,}5\cos(0{,}1) = 0{,}3977$ i $y = \sin(1{,}6708) + 0{,}5\sin(0{,}1) = 1{,}0449$. Błędy, $0{,}0023$ w $x$ i $0{,}0051$ w $y$, są rzędu $\Delta q^2$, jak przewiduje hesjan.
