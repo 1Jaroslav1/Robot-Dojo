@@ -1,12 +1,58 @@
-# Robot Dojo
+<div align="center">
 
-An interactive web course for learning robotics by experimenting, built from
-[`01-Robotics-Curriculum-and-Robot-Dynamics-Plan.md`](../01-Robotics-Curriculum-and-Robot-Dynamics-Plan.md)
-following [`02-Coding-Agent-Prompt.md`](../02-Coding-Agent-Prompt.md). The first subject is
-**Robot Dynamics** (modules M0–M6 + final exam). It runs fully in the browser: static
-export, Python tasks graded in Pyodide, progress in localStorage.
+# 🥋 Robot Dojo
 
-## Run
+**Learn robotics by experimenting.** A browser-only course with interactive 3D labs,
+step-by-step lessons and Python tasks graded right in your browser.
+
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Pyodide](https://img.shields.io/badge/Python-Pyodide-3776ab?logo=python&logoColor=white)](https://pyodide.org)
+[![pnpm](https://img.shields.io/badge/pnpm-workspace-f69220?logo=pnpm&logoColor=white)](https://pnpm.io)
+[![Tests](https://img.shields.io/badge/tests-Vitest%20%2B%20Playwright-6e9f18)](#-run-it)
+
+</div>
+
+---
+
+## ✨ What you get
+
+- **Lessons that can be followed alone.** Every idea has a definition, a numbered recipe, one simple and one hard worked example, and a sanity check.
+- **Labs you can play with.** Drag the joints of a 6-axis arm, change a matrix and watch its determinant, step an ODE with Euler or RK4, see a least-squares fit move, check how shapes broadcast.
+- **Tasks graded in the browser.** Four levels per topic (L1–L4) with visible and hidden tests. Python runs through Pyodide, so there is no server to host.
+- **Quick checks, module tests, interview bank and a final exam,** with belts and spaced review.
+- **Accounts are optional.** Without Firebase, progress stays in the browser. With it, learners sign in with Google or email and progress syncs.
+- **Multilingual by design.** Every page is static and available per language; adding one is a documented, mostly mechanical step.
+
+## 🗺️ The first subject: Robot Dynamics
+
+| Module | Topic |
+|---|---|
+| M0 | Diagnostic and math refresher: vectors, matrices, linear systems, SVD, derivatives, ODEs, mechanics, NumPy |
+| M1 | Rotations, frames and forward kinematics |
+| M2 | Differential kinematics and inverse kinematics |
+| M3 | Dynamics |
+| M4 | Control of fixed-base robots |
+| M5 | Floating-base and legged robots |
+| M6 | Rotorcraft (quadrotor) |
+| Final | Final exam |
+
+More subjects (for example Recursive Estimation) are planned; a new subject is a plan file in the same format plus an overlay folder.
+
+## 🧱 How it is built
+
+| Part | Technology |
+|---|---|
+| Web app | Next.js 16 static export, React, Tailwind 4, Feature-Sliced Design |
+| 3D and plots | three.js scenes through a shared lab kit (`LabShell`, `Scene3D`, `Plot`, `Heatmap`) |
+| Robotics maths | pure TypeScript in `packages/rd-core` (kinematics, dynamics, control, contact, legged, quadrotor) |
+| Grader | Pyodide in a Web Worker, the same runner as the offline `tasks:check` |
+| Content | MDX lessons plus JSON generated from the plan by `tools/plan-to-content` |
+| Quality | Vitest, Playwright, zod-validated content, reference-solution checks for every task |
+
+Details: [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md), [CHANGELOG.md](CHANGELOG.md).
+
+## 🚀 Run it
 
 Needs Node 22+, pnpm 10+, Python 3.11+ with numpy (only for `tasks:check`).
 
