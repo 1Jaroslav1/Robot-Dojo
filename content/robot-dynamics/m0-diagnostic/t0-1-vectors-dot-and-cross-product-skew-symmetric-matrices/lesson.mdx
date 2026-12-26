@@ -1,17 +1,17 @@
 ## Why it matters
 
-Almost every formula in robot kinematics and dynamics is built from two vector operations. The **dot product** (iloczyn skalarny) measures how much of one vector points along another: joint torques from forces, power $F \cdot v$, angles between links. The **cross product** (iloczyn wektorowy) produces rotation effects: the velocity of a point on a rotating link $v = \omega \times r$, the torque of a force $\tau = r \times F$, and every column $n_i \times r_{iE}$ of a revolute-joint Jacobian. Code needs both as matrix products, so the cross product gets a matrix form, the **skew-symmetric matrix** (macierz antysymetryczna, also called skośnie symetryczna) $[a]_\times$. It appears again in angular velocity $\dot C = [\omega]_\times C$, in Rodrigues' rotation formula and in the Coriolis terms of the equations of motion.
+Almost every formula in robot kinematics and dynamics is built from two vector operations. The **dot product** (iloczyn skalarny) measures how much of one vector points along another: power $F \cdot v$, joint torques from forces, angles between links. The **cross product** (iloczyn wektorowy) produces rotation effects: the velocity of a point on a rotating link $v = \omega \times r$, the torque of a force $\tau = r \times F$, and every column $n_i \times r_{iE}$ of a revolute-joint Jacobian. Code needs both as matrix products, so the cross product gets a matrix form, the **skew-symmetric matrix** (macierz antysymetryczna) $[a]_\times$. It returns in angular velocity $\dot C = [\omega]_\times C$, in Rodrigues' rotation formula and in the Coriolis terms of the equations of motion.
 
 ## Concept
 
 ### Intuition
 
-Think of a **vector** (wektor) $a \in \mathbb{R}^3$ as an arrow: a direction and a length, the **norm** (norma) $\lVert a\rVert = \sqrt{a_1^2 + a_2^2 + a_3^2}$. Dividing by the norm gives a **unit vector** (wektor jednostkowy) $\hat a = a / \lVert a \rVert$, which keeps only the direction.
+A **vector** (wektor) $a \in \mathbb{R}^3$ is an arrow: a direction and a length, the **norm** (norma) $\lVert a\rVert = \sqrt{a_1^2 + a_2^2 + a_3^2}$. Dividing by the norm gives a **unit vector** (wektor jednostkowy) $\hat a = a / \lVert a \rVert$, which keeps only the direction.
 
-- The dot product asks: *how much do these two arrows agree?* Drop a perpendicular from $a$ onto the line of $b$. The shadow has signed length $\lVert a\rVert\cos\theta$, and $a \cdot b$ is that shadow times $\lVert b\rVert$. Perpendicular arrows give 0, opposite arrows give a negative number.
-- The cross product asks: *what plane do they span, and how big is the patch?* $a \times b$ is perpendicular to both, its length is the **area of the parallelogram** spanned by $a$ and $b$, and its direction follows the **right-hand rule** (reguła prawej dłoni): curl the fingers of your right hand from $a$ to $b$ and the thumb points along $a \times b$.
+- The dot product asks: *how much do these two arrows agree?* The shadow of $a$ on the line of $b$ has signed length $\lVert a\rVert\cos\theta$. Perpendicular arrows give 0, opposite arrows give a negative number.
+- The cross product asks: *which plane do they span, and how big is the patch?* $a \times b$ is perpendicular to both, its length is the **area of the parallelogram** they span, and its direction follows the **right-hand rule** (reguła prawej dłoni): curl the fingers of your right hand from $a$ to $b$ and the thumb points along $a \times b$.
 
-Try both questions on the figures. Drag the sliders of $b$ until the dot product is 0, then point $b$ away from $a$ and watch it turn negative. In the second figure, watch the parallelogram: when $a$ and $b$ line up it collapses and $a \times b$ shrinks to nothing.
+Drag the sliders of $b$ in the first figure until the dot product is 0, then point $b$ away from $a$ and watch it turn negative. In the second figure watch the parallelogram: when $a$ and $b$ line up it collapses and $a \times b$ shrinks to nothing.
 
 <Lab id="vector-lab" mode="dot" />
 
@@ -19,63 +19,115 @@ Try both questions on the figures. Drag the sliders of $b$ until the dot product
 
 ### Definition
 
-$$a \cdot b = a^\top b = a_1 b_1 + a_2 b_2 + a_3 b_3 = \lVert a\rVert\,\lVert b\rVert \cos\theta,$$
+#### 1. Dot product, angle and projection
+
+$$a \cdot b = a^\top b = a_1 b_1 + a_2 b_2 + a_3 b_3 = \lVert a\rVert\,\lVert b\rVert \cos\theta .$$
+
+In words: multiply matching components and add, or multiply the two lengths by the cosine of the angle $\theta$ between them. The **projection** (rzut) of $a$ onto the direction of $b$ is $\operatorname{proj}_b a = \dfrac{a\cdot b}{b \cdot b}\, b$, and the rest, $a - \operatorname{proj}_b a$, is perpendicular to $b$.
+
+**How to compute, step by step:**
+
+1. **Multiply components** and add: $a\cdot b$.
+2. **Compute the norms** $\lVert a\rVert$ and $\lVert b\rVert$.
+3. **Get the angle** from $\cos\theta = a\cdot b/(\lVert a\rVert\lVert b\rVert)$. Better: $\theta = \operatorname{atan2}(\lVert a\times b\rVert,\ a\cdot b)$, which stays accurate near $0$ and $\pi$ (see mistake 3).
+4. **Project:** $\operatorname{proj}_b a = \frac{a\cdot b}{b\cdot b}b$.
+
+*Simple example.* $a = (3,0,0)$ and $b = (1,2,0)$. Then $a\cdot b = 3$, $\lVert a\rVert = 3$, $\lVert b\rVert = \sqrt5$, so $\cos\theta = 3/(3\sqrt5) = 0.447$ and $\theta = 63.4^\circ$. The projection of $a$ on $b$ is $\frac35(1,2,0) = (0.6,1.2,0)$.
+
+*Harder example.* $a = (2,-1,3)$ and $b = (1,4,-2)$. Then $a\cdot b = 2 - 4 - 6 = -8$, negative, so the angle is obtuse. $\lVert a\rVert = \sqrt{14} = 3.742$ and $\lVert b\rVert = \sqrt{21} = 4.583$, so $\cos\theta = -8/17.15 = -0.467$ and $\theta = 117.8^\circ$. The projection is $\frac{-8}{21}b = (-0.381,\ -1.524,\ 0.762)$.
+
+*Check.* The remainder is perpendicular to $b$: $a - \operatorname{proj}_b a = (2.381,\ 0.524,\ 2.238)$ and its dot product with $b$ is $2.381 + 2.095 - 4.476 = 0$.
+
+#### 2. Cross product
 
 $$a \times b = \begin{bmatrix} a_2 b_3 - a_3 b_2 \\ a_3 b_1 - a_1 b_3 \\ a_1 b_2 - a_2 b_1 \end{bmatrix}, \qquad \lVert a \times b\rVert = \lVert a\rVert\,\lVert b\rVert \sin\theta .$$
 
-The **projection** (rzut) of $a$ onto the direction of $b$ is $\operatorname{proj}_b a = \dfrac{a\cdot b}{b \cdot b}\, b$. The remainder $a - \operatorname{proj}_b a$ is perpendicular to $b$.
+In words: each component uses the two *other* coordinates, in cyclic order. The length is the area of the parallelogram spanned by $a$ and $b$.
 
-Because $a \times b$ is linear in $b$, it can be written as a matrix times $b$:
+**How to compute, step by step:**
+
+1. **Write the three components** from the formula, cycling $x\to y\to z$.
+2. **Check perpendicularity:** $(a\times b)\cdot a = 0$ and $(a\times b)\cdot b = 0$.
+3. **Read the area** as $\lVert a\times b\rVert$.
+
+*Simple example.* $a = (3,0,0)$, $b = (1,2,0)$: $x$: $0\cdot0 - 0\cdot2 = 0$, $y$: $0\cdot1 - 3\cdot0 = 0$, $z$: $3\cdot2 - 0\cdot1 = 6$. So $a\times b = (0,0,6)$: along $z$, with area $6$ (base $3$, height $2$).
+
+*Harder example.* $a = (2,-1,3)$, $b = (1,4,-2)$:
+
+- $x$: $a_2b_3 - a_3b_2 = (-1)(-2) - 3\cdot4 = -10$
+- $y$: $a_3b_1 - a_1b_3 = 3\cdot1 - 2\cdot(-2) = 7$
+- $z$: $a_1b_2 - a_2b_1 = 2\cdot4 - (-1)\cdot1 = 9$
+
+So $a\times b = (-10, 7, 9)$ and the area is $\sqrt{100+49+81} = \sqrt{230} = 15.17$.
+
+*Check.* $(-10,7,9)\cdot a = -20 - 7 + 27 = 0$ and $(-10,7,9)\cdot b = -10 + 28 - 18 = 0$. Also $\theta = \operatorname{atan2}(15.166,\,-8) = 2.056$ rad $= 117.8^\circ$, as in the dot-product route, and swapping the order flips the sign: $b \times a = (10,-7,-9)$.
+
+#### 3. The skew-symmetric matrix
+
+Because $a \times b$ is linear in $b$, it is a matrix times $b$:
 
 $$a \times b = [a]_\times\, b, \qquad [a]_\times = \begin{bmatrix} 0 & -a_3 & a_2 \\ a_3 & 0 & -a_1 \\ -a_2 & a_1 & 0 \end{bmatrix}.$$
 
-Its properties follow from the cross product itself:
+Its properties follow from the cross product:
 
 - $[a]_\times^\top = -[a]_\times$ (skew symmetry), because $a \times b = -\,b \times a$;
-- $[a]_\times a = a \times a = 0$, so the **null space** (przestrzeń zerowa, jądro) of $[a]_\times$ is the line spanned by $a$ and its rank is 2;
-- $[a]_\times [a]_\times = a a^\top - (a^\top a)\, I$, which follows from the **vector triple product** (podwójny iloczyn wektorowy) $a \times (b \times c) = b\,(a\cdot c) - c\,(a \cdot b)$;
-- the **scalar triple product** (iloczyn mieszany) $a \cdot (b \times c) = \det[a\; b\; c]$ is the signed volume of the box spanned by the three vectors.
+- $[a]_\times a = a \times a = 0$, so the **null space** (przestrzeń zerowa) is the line spanned by $a$ and the rank is 2;
+- $[a]_\times [a]_\times = a a^\top - (a^\top a)\, I$, from the **vector triple product** $a \times (b \times c) = b\,(a\cdot c) - c\,(a \cdot b)$;
+- the **scalar triple product** $a \cdot (b \times c) = \det[a\; b\; c]$ is the signed volume of the box on the three vectors.
 
-The inverse map $[a]_\times \mapsto a$ is often called *vee* or `unskew`.
+The inverse map $[a]_\times \mapsto a$ is called *vee* or `unskew`.
 
-The figure shows $[a]_\times$ for the current $a$ and checks that $[a]_\times b$ gives the same vector as $a \times b$. Set $b = a$ to see the null space: the product drops to 0.
+**How to build and use it, step by step:**
+
+1. **Place the entries:** zeros on the diagonal, $-a_3, a_2, -a_1$ above it, and the negatives mirrored below.
+2. **Check one column:** $[a]_\times e_1$ must equal $a\times e_1 = (0, a_3, -a_2)$.
+3. **Multiply** by $b$ as an ordinary matrix product.
+
+The figure shows $[a]_\times$ for the current $a$ and checks that $[a]_\times b$ equals $a\times b$. Set $b = a$ to see the null space: the product drops to 0.
 
 <Lab id="vector-lab" mode="skew" />
+
+*Simple example.* $a = (0,0,2)$ gives $[a]_\times = \begin{bmatrix}0&-2&0\\2&0&0\\0&0&0\end{bmatrix}$. Applied to $b = (1,3,0)$ it gives $(-6, 2, 0)$, which is $a\times b$: a quarter turn of $b$ in the $xy$ plane, scaled by 2.
+
+*Harder example.* For $a = (2,-1,3)$:
+
+$$[a]_\times = \begin{bmatrix}0&-3&-1\\3&0&-2\\1&2&0\end{bmatrix},\qquad [a]_\times\begin{bmatrix}1\\4\\-2\end{bmatrix} = \begin{bmatrix}0-12+2\\3+0+4\\1+8+0\end{bmatrix} = \begin{bmatrix}-10\\7\\9\end{bmatrix}.$$
+
+*Check.* The identity $[a]_\times^2 = aa^\top - 14I$ has trace $14 - 42 = -28 = -2\lVert a\rVert^2$. Its $(1,1)$ entry is $a_1^2 - 14 = -10$, and the row $(0,-3,-1)$ times the column $(0,3,1)$ gives $-9-1 = -10$.
 
 ### In robotics
 
 - **Velocity of a point on a rotating body:** $v = \omega \times r = [\omega]_\times r$.
 - **Jacobian columns:** a revolute joint $i$ with axis $n_i$ through point $p_i$ moves the end effector at $n_i \times (r_E - p_i)$ per unit joint speed. That vector is column $i$ of $J_P$ (T2.1).
-- **Rotation derivative:** $\dot C_{IB} = [\omega]_\times C_{IB}$, and the rotation by angle $\theta$ about unit axis $u$ is $\exp(\theta [u]_\times) = I + \sin\theta\,[u]_\times + (1 - \cos\theta)\,[u]_\times^2$ (Rodrigues, T1.1, T1.3).
-- **Torque and moment:** $\tau = r \times F$; in the Newton–Euler equations the term $\omega \times I\omega$ is a cross product too.
-- **Geometry checks:** collision distances between capsules (links) are point–line and line–line distances, which you build in L4.
+- **Rotation derivative:** $\dot C_{IB} = [\omega]_\times C_{IB}$, and the rotation by angle $\theta$ about unit axis $u$ is $I + \sin\theta\,[u]_\times + (1 - \cos\theta)\,[u]_\times^2$ (Rodrigues, T1.1, T1.3).
+- **Torque:** $\tau = r \times F$, and in the Newton–Euler equations the term $\omega \times I\omega$ is a cross product too (T0.7).
 
-The figure puts three of these on screen. Switch between its tabs: a point on a spinning body ($v = \omega \times r$), a force on a lever ($\tau = r \times F$) and one revolute joint's Jacobian column ($n \times (r_E - p)$). In each, find the setting where the cross product vanishes: a point on the axis, a force along the lever, an end effector on the joint axis.
+The figure puts three of these on screen. Switch between its tabs: a point on a spinning body, a force on a lever and one revolute joint's Jacobian column. In each, find the setting where the cross product vanishes: a point on the axis, a force along the lever, an end effector on the joint axis.
 
 <Lab id="vector-lab" mode="velocity" tabs="velocity,torque,jacobian" />
 
 ### Common mistakes
 
-1. **Transposed skew matrix.** $[a]_\times^\top b = b \times a = -a \times b$. Always check one column: $[a]_\times e_1$ must equal $a \times e_1 = (0, a_3, -a_2)$.
+1. **Transposed skew matrix.** $[a]_\times^\top b = b \times a = -a \times b$. Check one column against $a\times e_1$.
 2. **Order of the cross product.** $a \times b = -\,b \times a$. In $v = \omega \times r$ swapping the factors reverses the velocity.
-3. **Angle with `arccos`.** $\arccos(a\cdot b / (\lVert a\rVert\lVert b\rVert))$ loses about half the digits near $0$ and $\pi$, and the argument can exceed 1 by rounding and return `nan`. Use `atan2(|a × b|, a · b)`.
+3. **Angle with `arccos`.** It loses about half the digits near $0$ and $\pi$, and the argument can exceed 1 by rounding and return `nan`. Use `atan2(|a × b|, a · b)`.
 4. **Expecting $[a]_\times$ to be invertible.** It never is: its null space is the line spanned by $a$.
-5. **Associativity.** $(a \times b) \times c \neq a \times (b \times c)$ in general: $(e_1 \times e_1) \times e_2 = 0$ but $e_1 \times (e_1 \times e_2) = -e_2$.
+5. **Associativity.** $(a \times b) \times c \neq a \times (b \times c)$ in general. Take $a=(1,2,0)$, $b=(0,1,0)$, $c=(0,0,1)$: the left side is $(0,0,1)\times(0,0,1) = 0$, the right side is $(1,2,0)\times(1,0,0) = (0,0,-2)$.
 
 ## Worked example
 
-Take $a = (1, 2, 2)$ and $b = (2, 0, 1)$ (task L1).
+A wrist link spins with angular velocity $\omega = (0.5,\,-1,\,2)$ rad/s. A sensor sits at $r = (0.4,\,0.3,\,0.2)$ m from the rotation centre. Find its velocity and check it.
 
-1. **Dot product:** $a \cdot b = 1\cdot 2 + 2 \cdot 0 + 2 \cdot 1 = 4$.
-2. **Norms:** $\lVert a \rVert = \sqrt{1 + 4 + 4} = 3$, $\lVert b \rVert = \sqrt{4 + 0 + 1} = \sqrt 5 \approx 2.236$.
-3. **Cross product, component by component:**
-   - $x$: $a_2 b_3 - a_3 b_2 = 2 \cdot 1 - 2 \cdot 0 = 2$
-   - $y$: $a_3 b_1 - a_1 b_3 = 2 \cdot 2 - 1 \cdot 1 = 3$
-   - $z$: $a_1 b_2 - a_2 b_1 = 1 \cdot 0 - 2 \cdot 2 = -4$
+1. **Cross product, component by component:**
+   - $x$: $\omega_yr_z - \omega_zr_y = (-1)(0.2) - 2\cdot0.3 = -0.8$
+   - $y$: $\omega_zr_x - \omega_xr_z = 2\cdot0.4 - 0.5\cdot0.2 = 0.7$
+   - $z$: $\omega_xr_y - \omega_yr_x = 0.5\cdot0.3 - (-1)(0.4) = 0.55$
 
-   so $a \times b = (2, 3, -4)$. Check perpendicularity: $(2, 3, -4)\cdot(1, 2, 2) = 2 + 6 - 8 = 0$ and $(2, 3, -4) \cdot (2, 0, 1) = 4 + 0 - 4 = 0$.
-4. **Same result with the skew matrix:**
-   $$[a]_\times b = \begin{bmatrix} 0 & -2 & 2 \\ 2 & 0 & -1 \\ -2 & 1 & 0 \end{bmatrix}\begin{bmatrix} 2 \\ 0 \\ 1\end{bmatrix} = \begin{bmatrix} 0 + 0 + 2 \\ 4 + 0 - 1 \\ -4 + 0 + 0 \end{bmatrix} = \begin{bmatrix} 2 \\ 3 \\ -4 \end{bmatrix}.$$
-5. **Angle, robustly:** $\lVert a\times b\rVert = \sqrt{4 + 9 + 16} = \sqrt{29} \approx 5.385$, so $\theta = \operatorname{atan2}(5.385, 4) \approx 0.932$ rad $\approx 53.4^\circ$. Check: $\cos\theta = 4/(3\sqrt5) \approx 0.596$ and $\sin\theta = \sqrt{29}/(3\sqrt5) \approx 0.803$, and $0.596^2 + 0.803^2 = 1$.
-6. **Area and projection:** the parallelogram spanned by $a$ and $b$ has area $\sqrt{29} \approx 5.39$; the projection of $a$ onto $b$ is $\frac{4}{5}\,(2, 0, 1) = (1.6, 0, 0.8)$.
-7. **Identity check:** $[a]_\times^2 = a a^\top - 9 I$. Its diagonal is $(1 - 9, 4 - 9, 4 - 9) = (-8, -5, -5)$, and the trace $-18 = -2\lVert a\rVert^2$, as the identity predicts.
+   So $v = (-0.8,\ 0.7,\ 0.55)$ m/s.
+2. **Same result with the skew matrix:**
+   $$[\omega]_\times r = \begin{bmatrix}0&-2&-1\\2&0&-0.5\\1&0.5&0\end{bmatrix}\begin{bmatrix}0.4\\0.3\\0.2\end{bmatrix} = \begin{bmatrix}-0.6-0.2\\0.8-0.1\\0.4+0.15\end{bmatrix} = \begin{bmatrix}-0.8\\0.7\\0.55\end{bmatrix}.$$
+3. **Perpendicularity.** $v\cdot\omega = -0.4 - 0.7 + 1.1 = 0$ and $v\cdot r = -0.32 + 0.21 + 0.11 = 0$: the sensor moves perpendicular to both the axis and its radius.
+4. **Speed:** $\lVert v\rVert = \sqrt{0.64 + 0.49 + 0.3025} = 1.197$ m/s.
+5. **Angle between $\omega$ and $r$.** $\omega\cdot r = 0.2 - 0.3 + 0.4 = 0.3$ and $\lVert v\rVert = 1.197$, so $\theta = \operatorname{atan2}(1.197,\ 0.3) = 1.325$ rad $= 75.9^\circ$.
+6. **Check.** $\lVert\omega\rVert\lVert r\rVert\sin\theta = 2.291\cdot0.5385\cdot0.970 = 1.197$, the same speed by the second formula.
+7. **Jacobian column.** The same recipe with axis $n=(0,1,0)$ through $p=(0,0,0.3)$ m and end effector $r_E=(0.6,0,0.7)$ m gives $n\times(r_E-p) = (0,1,0)\times(0.6,0,0.4) = (0.4,\,0,\,-0.6)$. At joint speed $1.5$ rad/s the end effector moves at $(0.6,\,0,\,-0.9)$ m/s.

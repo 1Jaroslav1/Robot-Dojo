@@ -1,79 +1,158 @@
 ## Dlaczego to ważne
 
-Każda liczba w równaniach ruchu robota pochodzi z mechaniki z tej lekcji. Macierz mas $M(q)$ ramienia buduje się z mas, środków mas i tensorów bezwładności jego członów. Moment grawitacji, który musi utrzymać silnik, to $\tau = r \times F$. Pierwszy test każdego symulatora brzmi: „czy energia pozostaje stała, gdy nie ma tarcia?”. Jeśli pomylisz bezwładność jednego członu czterokrotnie (klasyka: pręt względem środka zamiast względem końca), regulator zostanie dostrojony do robota, który nie istnieje.
+Każda liczba w równaniach ruchu robota to mechanika z tej lekcji. Macierz mas $M(q)$ ramienia jest zbudowana z mas, środków mas i tensorów bezwładności jego ogniw. Moment grawitacji, który musi utrzymać silnik, to $\tau = r \times F$. Pierwszy test poprawności każdego symulatora to pytanie: „czy energia pozostaje stała, gdy nie ma tarcia?”. Jeśli pomylisz bezwładność jednego ogniwa czterokrotnie (klasyk: pręt względem środka zamiast względem końca), regulator zostanie nastrojony dla robota, który nie istnieje.
 
 ## Koncepcja
 
 ### Intuicja
 
-- **Masa** przeciwstawia się zmianom ruchu *postępowego*. **Moment bezwładności** (moment of inertia) przeciwstawia się zmianom *obrotu* i zależy od tego, *gdzie* leży masa: masa daleko od osi liczy się z kwadratem odległości.
-- **Środek masy** (centre of mass) to średnie położenie ważone masą. Grawitacja działająca na całe ciało działa tak, jakby ciągnęła tylko w tym punkcie.
-- **Energia** (energy) to jedna liczba, która jest stała w układzie bez tarcia. **Pęd** (momentum) to wektor, który jest stały, gdy nie działa siła zewnętrzna.
+- **Masa** opiera się zmianom ruchu *liniowego*. **Moment bezwładności** (moment of inertia) opiera się zmianom *obrotu* i zależy od tego, *gdzie* jest masa: masa daleko od osi liczy się z kwadratem odległości.
+- **Środek masy** (centre of mass) to średnia położeń ważona masami. Grawitacja działająca na całe ciało działa tak, jakby ciągnęła tylko w tym punkcie.
+- **Energia** (energy) to jedna liczba, która w układzie bez tarcia pozostaje stała. **Pęd** (momentum) to wektor, który pozostaje stały, gdy nie działa siła zewnętrzna.
 
-### Oznaczenia: kropki to pochodne po czasie
+Dwie masy na prostej pokazują to wszystko naraz. Przesuwaj masy i oś obrotu w laboratorium. Zielony punkt (środek masy) idzie za cięższą masą. Moment bezwładności jest najmniejszy, gdy oś przechodzi przez niego.
 
-Kropka nad symbolem oznacza „pochodną względem czasu” (notacja Newtona). Dwie kropki oznaczają drugą pochodną:
+<Lab id="math-lab" mode="inertia" />
 
-$$\dot x = \frac{dx}{dt}, \qquad \ddot x = \frac{d^2x}{dt^2}, \qquad \dot\theta = \omega \ \text{(prędkość kątowa)}, \qquad \ddot\theta \ \text{(przyspieszenie kątowe)}.$$
+Kropka nad symbolem oznacza pochodną po czasie: $\dot x = dx/dt$, $\ddot x = d^2x/dt^2$, a $\dot\theta = \omega$ to prędkość kątowa (rad/s). Dla robota $q$ to kąty przegubów, $\dot q$ prędkości, a $\ddot q$ przyspieszenia.
 
-W robocie $q$ to kąty przegubów, $\dot q$ prędkości przegubów, a $\ddot q$ przyspieszenia przegubów.
+### Definicja
 
-### Definicje
+#### 1. Środek masy i pęd
 
-**Środek masy** mas punktowych $m_i$ w położeniach $r_i$, przy $m = \sum m_i$:
+Dla mas punktowych $m_i$ (kg) w położeniach $r_i$ (m), z masą całkowitą $m = \sum m_i$, **środek masy** to średnia ważona
 
-$$r_C = \frac{1}{m}\sum_i m_i r_i .$$
+$$r_C = \frac1m\sum_i m_i r_i .$$
 
-**Pęd** $p = \sum m_i \dot r_i = m\,\dot r_C$: całkowity pęd to cała masa poruszająca się ze środkiem masy. **Moment pędu** (angular momentum) $L = I\omega$ względem nieruchomej osi; bez zewnętrznego momentu siły jest zachowany, nawet gdy ciało zmienia kształt.
+**Pęd liniowy** (linear momentum) to $p = \sum m_i\dot r_i = m\,\dot r_C$: pęd całkowity równa się całkowitej masie poruszającej się razem ze środkiem masy.
 
-**Energia kinetyczna** (kinetic energy) i **energia potencjalna** (potential energy) w polu grawitacji $g$:
+**Jak policzyć środek masy i pęd, krok po kroku:**
 
-$$T = \tfrac12 m v^2 + \tfrac12 I \omega^2, \qquad V = m g h .$$
+1. **Dodaj masy**, by dostać $m$.
+2. **Pomnóż każde położenie przez jego masę.** Rób to współrzędna po współrzędnej.
+3. **Zsumuj i podziel przez $m$**, by dostać $r_C$.
+4. **Dla pędu** pomnóż każdą prędkość przez masę i dodaj: $p = \sum m_i\dot r_i$. Wtedy $\dot r_C = p/m$.
 
-**Moment bezwładności** względem osi, gdzie $d$ to odległość elementu masy od osi:
+*Prosty przykład.* Masa $3$ kg w $x = -0{,}5$ m i masa $1$ kg w $x = 1{,}5$ m na prostej: $x_C = (3\cdot(-0{,}5) + 1\cdot1{,}5)/4 = 0$. Środek leży bliżej cięższej masy, dokładnie w początku układu.
 
-$$I = \int d^2\, dm \qquad \text{(suma } \textstyle\sum m_i d_i^2 \text{ dla mas punktowych).}$$
+*Trudniejszy przykład.* Trzy masy na płaszczyźnie: $1$ kg w $(0,0)$, $2$ kg w $(3,1)$ i $3$ kg w $(1,4)$ m, o prędkościach $(1,0)$, $(0,1)$ i $(-1,0)$ m/s. Tutaj $m = 6$ kg. W $x$: $(0 + 6 + 3)/6 = 1{,}5$. W $y$: $(0 + 2 + 12)/6 = 2{,}333$. Zatem $r_C = (1{,}5;\ 2{,}333)$ m. Pęd: $p = (1\cdot1 + 0 + 3\cdot(-1);\ 0 + 2\cdot1 + 0) = (-2, 2)$ kg·m/s i $\dot r_C = p/6 = (-0{,}333;\ 0{,}333)$ m/s.
 
-Wyniki standardowe: cienki pręt względem środka $\tfrac{1}{12}mL^2$, względem końca $\tfrac13 mL^2$; pełny krążek względem swojej osi $\tfrac12 mr^2$; cienki pierścień $mr^2$; prostopadłościan o bokach $a, b, c$ względem osi wzdłuż $c$: $\tfrac{1}{12}m(a^2+b^2)$.
+*Sprawdzenie.* Odchylenia od środka masy ważone masami sumują się do zera: w $x$, $1(0 - 1{,}5) + 2(3 - 1{,}5) + 3(1 - 1{,}5) = -1{,}5 + 3 - 1{,}5 = 0$.
 
-**Twierdzenie Steinera** (parallel-axis theorem): jeśli $I_C$ liczono względem osi przez środek masy, to względem osi równoległej w odległości $d$
+#### 2. Moment bezwładności i twierdzenie Steinera
+
+**Moment bezwładności** względem osi to $I = \sum m_i d_i^2$ dla mas punktowych albo $\int d^2\,dm$ dla ciała ciągłego, gdzie $d$ (m) to odległość od osi. Jego jednostka to kg·m². Standardowe wyniki: cienki pręt względem środka $\tfrac1{12}mL^2$, a względem końca $\tfrac13 mL^2$; pełny walec (tarcza) względem osi $\tfrac12mr^2$; cienki pierścień $mr^2$.
+
+**Twierdzenie Steinera** (parallel-axis theorem): jeśli $I_C$ dotyczy osi przez środek masy, to względem osi równoległej w odległości $d$
 
 $$I = I_C + m d^2 .$$
 
-**Tensor bezwładności** (inertia tensor). W 3D obrót wokół dowolnej osi opisuje symetryczna macierz $3\times3$ $\Theta$, przy czym $L = \Theta\,\omega$ i $T = \tfrac12 \omega^\top \Theta\, \omega$. Jeśli tensor ciała w jego własnym układzie to $\Theta_C$, a układ ten jest obrócony o $C$ (konwencja ETH: $C$ przelicza współrzędne z ciała do świata), to w układzie świata $\Theta = C\,\Theta_C\,C^\top$. Twierdzenie Steinera w 3D dla przesunięcia punktu odniesienia o $d$:
+Słowami: odsunięcie osi od środka masy może tylko zwiększyć $I$, o $m d^2$.
 
-$$\Theta_O = \Theta_C + m\,(d^\top d\; E - d\,d^\top), \qquad E = \text{macierz jednostkowa}.$$
+**Jak znaleźć $I$ względem danej osi, krok po kroku:**
 
-**Moment siły** (torque) siły $F$ przyłożonej w punkcie $r$ względem początku układu: $\tau = r \times F$.
+1. **Podziel** ciało na części o znanym $I$ (masy punktowe, pręty, tarcze).
+2. **Przenieś $I$ każdej części na wspólną oś** twierdzeniem Steinera: $I_k + m_kd_k^2$.
+3. **Dodaj** części.
+4. **Sprawdź** twierdzeniem w drugą stronę: $I_C = I - md^2$ musi równać się sumie wprost względem środka masy.
+
+*Prosty przykład.* Dwie masy z poprzedniego przykładu, względem środka masy w $x = 0$: $I_C = 3\cdot0{,}5^2 + 1\cdot1{,}5^2 = 0{,}75 + 2{,}25 = 3{,}0$ kg·m². Względem osi w $x = 1$: wprost $3\cdot1{,}5^2 + 1\cdot0{,}5^2 = 7{,}0$. Ze Steinera $I_C + md^2 = 3 + 4\cdot1^2 = 7{,}0$.
+
+*Trudniejszy przykład.* Jednorodny pręt ($m_r = 1{,}5$ kg, $L = 0{,}8$ m) z masą punktową $0{,}5$ kg na wolnym końcu, obracany wokół drugiego końca. Pręt względem końca to $\tfrac13\cdot1{,}5\cdot0{,}8^2 = 0{,}32$, a masa punktowa to $0{,}5\cdot0{,}8^2 = 0{,}32$, więc $I = 0{,}64$ kg·m². Środek masy jest w $(1{,}5\cdot0{,}4 + 0{,}5\cdot0{,}8)/2 = 0{,}5$ m od osi, więc $I_C = 0{,}64 - 2\cdot0{,}5^2 = 0{,}14$ kg·m².
+
+*Sprawdzenie.* Wprost względem środka masy: pręt daje $\tfrac1{12}\cdot1{,}5\cdot0{,}64 + 1{,}5\cdot0{,}1^2 = 0{,}08 + 0{,}015 = 0{,}095$, a masa punktowa $0{,}5\cdot0{,}3^2 = 0{,}045$. Suma: $0{,}14$.
+
+#### 3. Energia i moment pędu
+
+**Energia kinetyczna** (kinetic energy) i **energia potencjalna** (potential energy) w polu grawitacji $g = 9{,}81$ m/s² to
+
+$$T = \tfrac12 mv^2 + \tfrac12I\omega^2, \qquad V = mgh ,$$
+
+gdzie $h$ to wysokość środka masy nad wybranym poziomem odniesienia. W układzie bez tarcia $T + V$ jest stałe. **Moment pędu** (angular momentum) względem stałej osi to $L = I\omega$. Bez momentu zewnętrznego jest zachowany, nawet gdy ciało zmienia kształt.
+
+**Jak użyć zasad zachowania, krok po kroku:**
+
+1. **Wybierz dwa stany** (początek i koniec) i poziom odniesienia.
+2. **Zapisz energię** obu: $T + V$ na początku równa się $T + V$ na końcu.
+3. **Rozwiąż** na szukaną prędkość, używając $v = \omega r$ dla ciała obracającego się.
+4. **Przy zmianie kształtu lub zderzeniu** zachowuj zamiast tego $L$. $T$ zwykle *nie* jest tam zachowane.
+
+*Prosty przykład.* Kula spada $0{,}8$ m ze spoczynku. Utrata energii potencjalnej $mgh$ zamienia się w $\tfrac12mv^2$, więc $v = \sqrt{2gh} = \sqrt{2\cdot9{,}81\cdot0{,}8} = 3{,}96$ m/s. Masa się skraca.
+
+*Trudniejszy przykład.* Jednorodny pręt ($m = 1{,}2$ kg, $L = 0{,}9$ m) puszczony z poziomu kołysze się wokół końca. Jego środek masy opada o $L/2 = 0{,}45$ m, a $I = \tfrac13mL^2 = 0{,}324$ kg·m². Energia: $\tfrac12I\omega^2 = mg\tfrac L2$, więc $\omega^2 = 3g/L = 32{,}7$ i $\omega = 5{,}72$ rad/s. Koniec porusza się z prędkością $\omega L = 5{,}15$ m/s, szybciej niż masa punktowa na nici o tej samej długości ($\sqrt{2gL} = 4{,}20$ m/s).
+
+*Sprawdzenie.* $T = \tfrac12\cdot0{,}324\cdot32{,}7 = 5{,}297$ J i $mg\tfrac L2 = 1{,}2\cdot9{,}81\cdot0{,}45 = 5{,}297$ J.
+
+Zmiana kształtu pokazuje różnicę między $L$ a $T$. Tarcza o $I_1 = 0{,}5$ kg·m² wiruje z $4$ rad/s. Opuszczamy na nią pierścień o $I_2 = 0{,}3$ kg·m² i kręcą się razem. Moment pędu jest zachowany: $\omega' = 0{,}5\cdot4/(0{,}5+0{,}3) = 2{,}5$ rad/s. Ale $T$ spada z $\tfrac12\cdot0{,}5\cdot16 = 4$ J do $\tfrac12\cdot0{,}8\cdot2{,}5^2 = 2{,}5$ J: $1{,}5$ J zostało stracone na tarcie między nimi.
+
+#### 4. Moment siły
+
+**Moment siły** (torque) siły $F$ przyłożonej w punkcie $r$ względem początku układu to iloczyn wektorowy (T0.1)
+
+$$\tau = r \times F .$$
+
+Słowami: moment jest prostopadły do $r$ i do $F$, a jego długość to siła razy ramię.
+
+**Jak policzyć moment siły, krok po kroku:**
+
+1. **Zapisz $r$ i $F$** w tym samym układzie i jednostkach (m, N).
+2. **Rozpisz iloczyn wektorowy:** $\tau = (r_yF_z - r_zF_y,\ r_zF_x - r_xF_z,\ r_xF_y - r_yF_x)$.
+3. **Sprawdź**, że $\tau\cdot r = 0$ i $\tau\cdot F = 0$.
+
+*Prosty przykład.* Siła ciężkości $F = (0,0,-10)$ N działa w $r = (0{,}6; 0; 0)$ m. Wtedy $\tau = (0\cdot(-10) - 0;\ 0 - 0{,}6\cdot(-10);\ 0) = (0, 6, 0)$ N·m: czysty obrót wokół $y$ o wartości $0{,}6\cdot10$.
+
+*Trudniejszy przykład.* $r = (0{,}2; 0{,}5; 0{,}1)$ m i $F = (3, 0, -4)$ N. Wtedy
+
+$$\tau = \bigl(0{,}5\cdot(-4) - 0{,}1\cdot0;\ \ 0{,}1\cdot3 - 0{,}2\cdot(-4);\ \ 0{,}2\cdot0 - 0{,}5\cdot3\bigr) = (-2;\ 1{,}1;\ -1{,}5)\ \text{N·m}.$$
+
+*Sprawdzenie.* $\tau\cdot r = -0{,}4 + 0{,}55 - 0{,}15 = 0$ i $\tau\cdot F = -6 + 0 + 6 = 0$.
+
+#### 5. Tensor bezwładności w 3D
+
+W 3D obrót wokół dowolnej osi wymaga symetrycznej macierzy $3\times3$, czyli **tensora bezwładności** (inertia tensor) $\Theta$, z $L = \Theta\omega$ i $T = \tfrac12\omega^\top\Theta\omega$. Dwie reguły przenoszą go w inne miejsce. Jeśli tensor w układzie własnym ciała to $\Theta_C$, a układ jest obrócony o $C$ (które przekształca współrzędne ciała na współrzędne świata), to w układzie świata
+
+$$\Theta = C\,\Theta_C\,C^\top .$$
+
+Jeśli punkt odniesienia przesuwa się o $d$ od środka masy, trójwymiarowa reguła Steinera to
+
+$$\Theta_O = \Theta_C + m\bigl(d^\top d\,E - d\,d^\top\bigr), \qquad E = \text{macierz jednostkowa}.$$
+
+**Jak zbudować tensor obróconego i przesuniętego prostopadłościanu, krok po kroku:**
+
+1. **Zacznij od diagonalnego** $\Theta_C$ prostopadłościanu względem środka: $\tfrac{m}{12}(b^2 + c^2)$ względem osi wzdłuż boku $a$ i tak dalej.
+2. **Obróć:** $\Theta = C\Theta_CC^\top$.
+3. **Przesuń:** dodaj $m(d^\top d\,E - dd^\top)$.
+
+*Prosty przykład.* Prostopadłościan $m = 2$ kg o bokach $0{,}2 \times 0{,}1 \times 0{,}3$ m (wzdłuż $x$, $y$, $z$). Względem środka $\Theta_C = \operatorname{diag}\bigl(\tfrac{2}{12}(0{,}01+0{,}09);\ \tfrac2{12}(0{,}04+0{,}09);\ \tfrac2{12}(0{,}04+0{,}01)\bigr) = \operatorname{diag}(0{,}0167;\ 0{,}0217;\ 0{,}0083)$ kg·m².
+
+*Trudniejszy przykład.* Obróć ten sam prostopadłościan o $90^\circ$ wokół $z$, $C = \begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}$, więc $x$ i $y$ się zamieniają: $\Theta = \operatorname{diag}(0{,}0217;\ 0{,}0167;\ 0{,}0083)$. Teraz mierz względem punktu odległego o $d = (0{,}3; 0; 0)$ m. Wtedy $d^\top d = 0{,}09$, a $dd^\top$ ma tylko element $(1,1)$ równy $0{,}09$, więc poprawka to $2\cdot\operatorname{diag}(0;\ 0{,}09;\ 0{,}09) = \operatorname{diag}(0;\ 0{,}18;\ 0{,}18)$:
+
+$$\Theta_O = \operatorname{diag}(0{,}0217;\ 0{,}1967;\ 0{,}1883)\ \text{kg·m}^2 .$$
+
+*Sprawdzenie.* Przesunięcie nic nie dodaje względem prostej łączącej oba punkty (oś $x$), gdzie ramię jest zerowe, i dodaje $md^2 = 0{,}18$ względem dwóch osi prostopadłych, jak dla masy punktowej.
 
 ### W robotyce
 
-- **Równania ruchu.** W $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$ macierz mas $M(q)$ jest sumą po członach $m_i J_{P,i}^\top J_{P,i} + J_{R,i}^\top \Theta_i J_{R,i}$: wchodzi tu masa, środek masy i tensor bezwładności każdego członu (Moduł 3).
-- **Moment grawitacji.** Przegub trzymający człon o masie $m$, którego środek masy leży w $r$ od przegubu, musi dać $\tau = -\,r \times (m g)$; przy poziomym ramieniu to $m g\,|r|$. Od tej liczby zaczyna się dobór silnika.
-- **Kontrola energii.** W symulacji bez tarcia $T + V$ musi być stałe. Jeśli dryfuje, błędny jest integrator albo równania (temat T0.6).
-- **CAD i URDF.** Opis robota podaje dla każdego członu masę, środek masy i tensor bezwładności względem środka masy. Człony złożone (silnik + rura + chwytak) łączy się twierdzeniem Steinera w 3D.
+- **Równania ruchu.** W $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$ macierz mas to suma po ogniwach z $m_iJ_{P,i}^\top J_{P,i} + J_{R,i}^\top\Theta_iJ_{R,i}$. Tu wchodzi masa, środek masy i tensor bezwładności każdego ogniwa (Moduł 3).
+- **Moment grawitacji.** Przegub trzymający ogniwo o masie $m$, którego środek masy jest w $r$ od przegubu, musi dać $\tau = -r\times(mg)$. Przy poziomym ramieniu to $mg\lvert r\rvert$. Dobór silnika zaczyna się od tej liczby.
+- **Kontrola energii.** W symulacji bez tarcia $T + V$ musi być stałe. Jeśli dryfuje, integrator lub równania są błędne (T0.6).
+- **CAD i URDF.** Opis robota podaje dla każdego ogniwa masę, środek masy i tensor bezwładności względem środka masy. Ogniwa złożone (silnik, rura, chwytak) łączy się trójwymiarową regułą Steinera.
 
 ### Typowe błędy
 
-- Użycie $\tfrac1{12}mL^2$ dla członu obracającego się wokół **końca** (przegubu). Względem końca jest $\tfrac13 mL^2$, cztery razy więcej.
-- Stosowanie Steinera między dwiema osiami, z których **żadna** nie przechodzi przez środek masy. Twierdzenie zawsze startuje z osi przez środek masy.
-- Zapis $\Theta = C^\top \Theta_C C$ zamiast $C\,\Theta_C\,C^\top$ (odwrotny kierunek obrotu).
-- Zapominanie, że $L$ jest zachowany, ale $T$ nie, gdy ciało zmienia kształt: łyżwiarka przyciągająca ręce kręci się szybciej, a jej energia kinetyczna *rośnie* (pracę wykonują mięśnie).
-- Mieszanie stopni i radianów w $\cos\theta$ albo pominięcie poziomu odniesienia w $V = mgh$.
+1. **„$I$ pręta względem końca to $\tfrac1{12}mL^2$.”** To wartość względem środka. Względem końca (przegubu) wynosi $\tfrac13mL^2$, czyli cztery razy więcej.
+2. **„Steiner działa między dowolnymi dwiema osiami.”** Twierdzenie zawsze wychodzi od osi przez środek masy.
+3. **„$\Theta = C^\top\Theta_CC$.”** Kolejność to $C\,\Theta_C\,C^\top$, gdy $C$ przekształca współrzędne ciała na współrzędne świata.
+4. **„Jeśli $L$ jest zachowane, to $T$ też.”** Gdy ciało zmienia kształt albo przykleja się do drugiego, $L$ jest zachowane, a $T$ nie.
+5. **„W $\cos\theta$ mogą być stopnie.”** Używaj radianów. Ponadto $V = mgh$ wymaga poziomu odniesienia, a $g = 9{,}81$ m/s².
 
 ## Przykład obliczeniowy
 
-**A. Pręt względem końca na dwa sposoby.** Jednorodny pręt ma masę $m = 2$ kg i długość $L = 1$ m i obraca się wokół jednego końca.
+Bark robota niesie jednorodne ogniwo ramienia ($m_1 = 2{,}4$ kg, długość $L = 0{,}6$ m) i chwytak z ładunkiem ($m_2 = 1{,}0$ kg) na końcu. Ramię jest poziome. Dobierz bark.
 
-1. **Całkowanie.** Oś w $x = 0$. Wycinek o długości $dx$ ma masę $dm = \frac{m}{L}dx$, więc
-   $$I_{\text{koniec}} = \int_0^L x^2 \frac{m}{L}\,dx = \frac{m}{L}\cdot\frac{L^3}{3} = \frac13 mL^2 = \frac{2}{3} \approx 0{,}667\ \text{kg m}^2 .$$
-2. **Steiner.** Względem środka $I_C = \int_{-L/2}^{L/2} x^2 \frac mL dx = \frac{1}{12}mL^2 = \frac{1}{6}$ kg m². Koniec leży $d = L/2 = 0{,}5$ m dalej, więc $I_{\text{koniec}} = \frac16 + 2\cdot 0{,}25 = \frac23$ kg m². Ten sam wynik.
-3. **Energia.** Przy $\omega = 3$ rad/s wokół końca $T = \tfrac12 \cdot \tfrac23 \cdot 9 = 3$ J.
-
-**B. Wahadło.** Masa punktowa $m = 1$ kg na nieważkim pręcie $l = 1$ m zostaje puszczona bez prędkości początkowej z $\theta_0 = 60^\circ$.
-
-1. **Utracona wysokość.** $h = l(1 - \cos\theta_0) = 1 - 0{,}5 = 0{,}5$ m.
-2. **Zasada zachowania energii.** $\tfrac12 m v^2 = m g h \Rightarrow v = \sqrt{2gh} = \sqrt{9{,}81} \approx 3{,}132$ m/s.
-3. **Naciąg pręta w najniższym punkcie.** Masa porusza się po okręgu, więc wypadkowa siła w górę to siła dośrodkowa: $S - mg = m v^2/l$, czyli $S = mg + m\cdot 9{,}81 = 2mg \approx 19{,}62$ N. Ogólnie $S = mg(3 - 2\cos\theta_0)$.
-
-**C. Moment statyczny.** Ten sam człon trzymany poziomo wzdłuż $x$, ze środkiem masy w $r = (0{,}5;\ 0;\ 0)$ m i ciężarem $F = (0;\ 0;\ -19{,}62)$ N: $\tau = r \times F = (0;\ 0{,}5\cdot 19{,}62;\ 0) = (0;\ 9{,}81;\ 0)$ N m. Przegub wokół osi $y$ musi dać $-9{,}81$ N m, aby go utrzymać.
+1. **Środek masy.** $M = 3{,}4$ kg i $r_C = (2{,}4\cdot0{,}3 + 1{,}0\cdot0{,}6)/3{,}4 = 0{,}388$ m od barku.
+2. **Moment trzymający.** Ciężar to $Mg = 33{,}35$ N, więc z $\tau = r\times F$ dla $r = (0{,}388; 0; 0)$ i $F = (0; 0; -33{,}35)$ dostajemy $\tau = (0;\ 12{,}95;\ 0)$ N·m. Sprawdzenie częściami: $2{,}4\cdot9{,}81\cdot0{,}3 + 1{,}0\cdot9{,}81\cdot0{,}6 = 7{,}06 + 5{,}89 = 12{,}95$ N·m.
+3. **Moment bezwładności względem barku.** $I = \tfrac13\cdot2{,}4\cdot0{,}6^2 + 1{,}0\cdot0{,}6^2 = 0{,}288 + 0{,}360 = 0{,}648$ kg·m².
+4. **Przyspieszenie.** Moment silnika $20$ N·m zostawia $20 - 12{,}95 = 7{,}05$ N·m na przyspieszanie, więc $\ddot\theta = 7{,}05/0{,}648 = 10{,}9$ rad/s² w tej chwili.
+5. **Swobodne wahnięcie.** Puszczone ze spoczynku, środek masy opada o $r_C = 0{,}388$ m. Energia daje $\tfrac12I\omega^2 = Mgr_C = 12{,}95$ J, więc $\omega = \sqrt{2\cdot12{,}95/0{,}648} = 6{,}32$ rad/s, a koniec porusza się z $\omega L = 3{,}79$ m/s.
+6. **Sprawdzenie.** Względem środka masy $I_C = I - Mr_C^2 = 0{,}648 - 3{,}4\cdot0{,}388^2 = 0{,}136$ kg·m², a twierdzenie Steinera zwraca $0{,}136 + 3{,}4\cdot0{,}388^2 = 0{,}648$. Samo ramię bez chwytaka miałoby $0{,}288$ kg·m², więc ładunek ponad dwukrotnie zwiększa bezwładność, którą silnik musi poruszyć.

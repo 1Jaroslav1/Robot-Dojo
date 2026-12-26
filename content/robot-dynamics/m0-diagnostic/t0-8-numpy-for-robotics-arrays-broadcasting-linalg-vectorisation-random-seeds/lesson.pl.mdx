@@ -1,88 +1,145 @@
 ## Dlaczego to ważne
 
-Program robota rzadko działa na jednej liczbie. Skan lidaru to chmura 10 000 punktów, planer ruchu sprawdza kolizje dla 100 000 konfiguracji ramienia, a sterownik uczony w symulacji uruchamia tysiące robotów równolegle. Pętle Pythona na takich danych są 50–500× wolniejsze niż ta sama arytmetyka wykonana przez NumPy na całych tablicach. Każdy kolejny moduł kursu (kinematyka prosta, jakobiany, dynamika, symulacja) jest oceniany kodem w NumPy, więc reguły kształtów z tej lekcji to gramatyka, w której będziesz pisać.
+Program robota rzadko pracuje na jednej liczbie. Skan lidarowy to chmura 10 000 punktów, planer ruchu sprawdza 100 000 konfiguracji ramienia pod kątem kolizji, a sterownik uczony maszynowo uruchamia równolegle tysiące symulowanych robotów. Pętle Pythona po takich danych są 50–500 razy wolniejsze niż ta sama arytmetyka wykonana przez NumPy na całych tablicach. Każdy późniejszy moduł tego kursu (kinematyka prosta, jakobiany, dynamika, symulacja) jest oceniany kodem NumPy, więc reguły kształtów to gramatyka, w której będziesz pisać.
 
-W teście diagnostycznym słabymi punktami były rozgłaszanie i `np.linalg.solve`. Ta lekcja naprawia oba i dodaje partie (batch) macierzy, widoki i kopie oraz powtarzalne liczby losowe.
+W diagnostyce słabymi punktami były broadcasting i `np.linalg.solve`. Ta lekcja naprawia oba i dodaje paczki macierzy, widoki i kopie oraz powtarzalne liczby losowe.
 
 ## Koncepcja
 
-### Intuicja: myśl kształtami, nie pętlami
+### Intuicja
 
-Tablica to blok liczb plus **kształt** (shape), np. `(1000, 3)` dla 1000 punktów w 3D. Zamiast „dla każdego punktu, dla każdej współrzędnej” piszesz jedno wyrażenie na całych blokach, a NumPy wykonuje pętlę w C. To jest **wektoryzacja** (vectorisation). Zanim napiszesz wyrażenie, zapisz obok kształt każdego argumentu. Jeśli potrafisz przewidzieć kształt wyniku, kod zwykle jest poprawny.
+Tablica to blok liczb plus **kształt** (shape), na przykład `(1000, 3)` dla 1000 punktów w 3D. Zamiast „dla każdego punktu, dla każdej współrzędnej” piszesz jedno wyrażenie na całych blokach i pozwalasz NumPy wykonać pętlę w C. To **wektoryzacja** (vectorisation).
 
-### Tablice, typy danych i indeksowanie
+Zanim napiszesz wyrażenie, zapisz obok kształt każdego operandu. Jeśli potrafisz przewidzieć kształt wyniku, kod jest zwykle poprawny. Laboratorium poniżej robi to przewidywanie za Ciebie: wybierz dwa kształty i zobacz, czy NumPy je przyjmie i co wyjdzie.
 
-- `a.shape`, `a.ndim`, `a.dtype` (`float64`, `int64`, `bool`). Tablice całkowite pozostają całkowite: `np.arange(12)` ma typ `int64`, a `a / 2` tworzy nową tablicę zmiennoprzecinkową.
-- Oś (axis) $k$ to $k$-ta pozycja kształtu. `P.mean(axis=0)` dla chmury `(1000, 3)` uśrednia po 1000 punktach i zwraca kształt `(3,)`.
-- `a[i, j]`, wycinki `a[1:3, :]`, nowa oś `a[:, None]` (to samo co `a[:, np.newaxis]`) i wielokropek `a[..., 0]` („wszystkie początkowe osie, ostatni indeks 0”).
+<Lab id="math-lab" mode="broadcast" />
 
-### Widoki i kopie
+### Definicja
 
-**Widok** (view) to nowy obiekt tablicy, który patrzy na **tę samą pamięć**. Zapis przez widok zmienia oryginał. **Kopia** (copy) ma własną pamięć.
+#### 1. Kształty, osie i redukcje
+
+Tablica ma `a.shape`, `a.ndim` (liczba osi) i `a.dtype` (`float64`, `int64`, `bool`). Tablice całkowite pozostają całkowite: `np.arange(12)` ma typ `int64`, a `a / 2` tworzy nową tablicę zmiennoprzecinkową. **Oś** (axis) $k$ to $k$-ty element kształtu, licząc od 0. **Redukcja** taka jak `sum`, `mean` czy `max` z `axis=k` zwija tę oś i zachowuje pozostałe.
+
+**Jak przewidzieć redukcję, krok po kroku:**
+
+1. **Zapisz kształt**, na przykład `(2, 3, 4)`.
+2. **Skreśl redukowaną oś.** `sum(axis=1)` usuwa `3`.
+3. **Odczytaj kształt wyniku:** `(2, 4)`. Element `[i, k]` to suma po usuniętym indeksie.
+
+Inne narzędzia indeksowania: wycinek `a[1:3, :]`, nowa oś `a[:, None]` (kształt zyskuje 1) i wielokropek `a[..., 0]`, czyli „wszystkie początkowe osie, ostatni indeks 0”.
+
+*Prosty przykład.* `a = np.arange(6).reshape(2, 3)` to `[[0,1,2],[3,4,5]]`. `a.sum(axis=0)` ma kształt `(3,)` i równa się `[3, 5, 7]` (w dół kolumn). `a.sum(axis=1)` ma kształt `(2,)` i równa się `[3, 12]` (wzdłuż wierszy).
+
+*Trudniejszy przykład.* `x = np.arange(24).reshape(2, 3, 4)`. `x.sum(axis=1)` ma kształt `(2, 4)`: dla pierwszego bloku sumy kolumn `[[0,1,2,3],[4,5,6,7],[8,9,10,11]]` to `[12, 15, 18, 21]`, a dla drugiego `[48, 51, 54, 57]`. `x[..., 0]` ma kształt `(2, 3)` i równa się `[[0, 4, 8], [12, 16, 20]]`.
+
+*Sprawdzenie.* Suma całkowita nie zależy od kolejności redukcji: `x.sum(axis=1).sum() == x.sum() == 276`.
+
+#### 2. Widoki i kopie
+
+**Widok** (view) to nowy obiekt tablicy patrzący na **tę samą pamięć**: zapis przez niego zmienia oryginał. **Kopia** (copy) ma własną pamięć.
 
 | operacja | wynik |
 |---|---|
-| zwykłe wycinanie `a[1:3]`, `a[:, 1]`, `a[::2]` | widok |
-| `a.T`, `a.reshape(...)` ciągłej tablicy, `a.ravel()` ciągłej tablicy | widok |
-| indeksowanie zaawansowane (fancy indexing) `a[[0, 2]]`, maski logiczne `a[a > 3]` | kopia |
+| zwykłe wycinki `a[1:3]`, `a[:, 1]`, `a[::2]` | widok |
+| `a.T` i `a.reshape(...)`, gdy pozwala na to układ pamięci | widok |
+| indeksowanie listą `a[[0, 2]]`, maski logiczne `a[a > 3]` | kopia |
 | `a.flatten()`, `a.copy()`, arytmetyka `a + 1` | kopia |
 
-`np.shares_memory(a, b)` mówi, z którym przypadkiem masz do czynienia.
+**Jak odróżnić widok od kopii, krok po kroku:**
 
-### Reguły rozgłaszania
+1. **Spójrz na operację.** Wycinek lub transpozycja zachowuje pamięć; lista indeksów lub maska buduje nową tablicę.
+2. **Sprawdź:** `np.shares_memory(a, b)` zwraca `True` dla widoku.
+3. **Nie polegaj na zgadywaniu.** Jeśli potrzebujesz niezależności, wywołaj `.copy()`.
 
-**Rozgłaszanie** (broadcasting) pozwala tablicom o różnych kształtach spotkać się w jednej operacji element po elemencie, bez kopiowania danych:
+*Prosty przykład.* Dla `a = np.arange(6).reshape(2, 3)`: `b = a[0]` jest widokiem (`np.shares_memory(a, b)` to `True`), więc `b[0] = 9` zmienia `a[0, 0]`. Ale `c = a[:, [0, 2]]` jest kopią (`False`), więc zmiana `c` nie rusza `a`.
 
-1. Wyrównaj oba kształty **od prawej**. Jeśli jeden ma mniej osi, dopisz mu jedynki z lewej.
-2. Na każdej pozycji rozmiary muszą być **równe** albo jeden z nich musi być **1**.
-3. Oś o rozmiarze 1 jest rozciągana (wirtualnie, bez kopiowania) do drugiego rozmiaru. Wynik ma na każdej pozycji większy rozmiar.
+*Trudniejszy przykład.* `v = a.T` jest widokiem o kształcie `(3, 2)`: po `v[0, 1] = 50` oryginał ma `a[1, 0] == 50`. Ale `a.T.reshape(6)` musi czytać pamięć w innej kolejności, więc NumPy kopiuje i zwraca `[0, 3, 1, 4, 2, 5]`. Zapis do tego wyniku nigdy nie zmienia `a`.
 
-Przykład: `(5, 1, 3) + (4, 1)`. Uzupełnij: `(5, 1, 3)` i `(1, 4, 1)`. Porównaj kolumna po kolumnie: 5 i 1 → 5, 1 i 4 → 4, 3 i 1 → 3. Wynik `(5, 4, 3)`. Natomiast `(3,) + (4,)` daje błąd: 3 i 4, żaden nie jest 1.
+*Sprawdzenie.* `np.shares_memory(a, a.T)` to `True`, a `np.shares_memory(a, a.T.reshape(6))` to `False`.
 
-### Algebra liniowa: rozwiązuj, nie odwracaj
+#### 3. Broadcasting
 
-Układ $A x = b$ rozwiązuj przez `np.linalg.solve(A, b)`. Używa ono rozkładu LU: około 3× mniej działań niż wyznaczenie $A^{-1}$ i większa dokładność, gdy $A$ jest źle uwarunkowana. Inne narzędzia: `np.linalg.lstsq` (najmniejsze kwadraty), `svd`, `eigh` (macierze symetryczne, posortowane rzeczywiste wartości własne) oraz `norm(x, axis=...)`.
+**Broadcasting** (rozgłaszanie) pozwala tablicom o różnych kształtach spotkać się w jednej operacji element po elemencie bez kopiowania danych. Reguła ma trzy linie:
 
-**Partie.** Każda funkcja `np.linalg` i operator `@` traktują **dwie ostatnie osie** jako macierz, a początkowe osie jako partię. Dla $N$ układów `A` ma kształt `(N, 3, 3)`. W NumPy 2.x prawa strona `b` o kształcie `(N, 3)` jest czytana jako jedna macierz `(N, 3)`, która nie pasuje, więc `np.linalg.solve(A, b)` zgłasza błąd. Dodaj oś kolumnową i potem ją usuń:
+1. Wyrównaj oba kształty **do prawej**. Jeśli jeden ma mniej osi, uzupełnij go jedynkami z lewej.
+2. W każdej pozycji rozmiary muszą być **równe** albo jeden z nich musi być **1**.
+3. Oś o rozmiarze 1 jest (wirtualnie) rozciągana do drugiego rozmiaru. Wynik przyjmuje w każdej pozycji większy rozmiar.
 
-```python
-x = np.linalg.solve(A, b[..., None])[..., 0]   # (N,3,3), (N,3,1) -> (N,3,1) -> (N,3)
-```
+**Jak przewidzieć broadcast, krok po kroku:**
 
-`np.einsum` nazywa osie jawnie: `np.einsum("nij,nj->ni", C, v)` to „dla każdego n, $C_n v_n$”, a `np.einsum("nki,nkj->nij", C, C)` to $C_n^\top C_n$ dla każdego n.
+1. **Zapisz oba kształty** jeden pod drugim, wyrównane do prawej.
+2. **Uzupełnij** krótszy jedynkami z lewej.
+3. **Porównuj kolumna po kolumnie.** Równe lub jeden to 1: weź większy. W przeciwnym razie operacja zgłasza `ValueError`.
+4. **Odczytaj kształt wyniku** z ostatniego wiersza.
 
-### Powtarzalne liczby losowe i tolerancje
+*Prosty przykład.* `[[1,2,3],[4,5,6]] + [10,20,30]` ma kształty `(2, 3)` i `(3,)`, uzupełnione do `(2, 3)` i `(1, 3)`. Wynik `(2, 3)`: `[[11,22,33],[14,25,36]]`. Typowe użycie to centrowanie chmury punktów, `P - P.mean(axis=0)` z kształtami `(N, 3)` i `(3,)`.
 
-`rng = np.random.default_rng(seed)` tworzy generator z **ziarna generatora losowego** (random seed). To samo ziarno daje ten sam ciąg (przy tej samej wersji NumPy). Każde wywołanie przesuwa generator, więc dwa wywołania na jednym `rng` dają różne liczby. Przekazuj `rng` do swoich funkcji zamiast używać stanu globalnego, a każdy eksperyment da się dokładnie powtórzyć.
+*Trudniejszy przykład.* Tablica o kształcie `(2, 1, 4)` plus tablica o kształcie `(3, 1)`. Uzupełnij drugą do `(1, 3, 1)`. Kolumna po kolumnie: $2$ wobec $1\to2$, $1$ wobec $3\to3$, $4$ wobec $1\to4$. Wynik ma kształt `(2, 3, 4)`. A `(3,) + (4,)` zawodzi: $3$ wobec $4$, żadne nie jest 1.
 
-Liczby zmiennoprzecinkowe są zaokrąglane binarnie: `0.1 + 0.2 == 0.3` daje `False`. Porównuj przez `np.isclose(a, b)` / `np.allclose(a, b, rtol=..., atol=...)`, które sprawdzają $|a - b| \le \text{atol} + \text{rtol}\,|b|$. W pobliżu zera pomaga tylko `atol`, więc ustawiaj go jawnie dla wielkości takich jak $C^\top C - I$.
+*Sprawdzenie.* Kolumna `[[1],[2],[3]]` plus wiersz `[10,20,30,40]` mają kształty `(3, 1)` i `(4,)`, uzupełnione do `(3, 1)` i `(1, 4)`. Wynik to `(3, 4)`, w którym wiersz $i$ równa się $a_i + [10,20,30,40]$, więc pierwszy wiersz to `[11, 21, 31, 41]`. Częsty błąd: `(N,)` minus `(N, 1)` po cichu daje macierz `(N, N)`.
+
+#### 4. Algebra liniowa i paczki
+
+Do rozwiązania $Ax = b$ używaj `np.linalg.solve(A, b)`. Korzysta z rozkładu LU: około trzy razy mniej operacji niż utworzenie $A^{-1}$ i większa dokładność, gdy $A$ jest źle uwarunkowana (T0.2). Inne narzędzia: `np.linalg.lstsq` (najmniejsze kwadraty, T0.3), `svd` i `eigh` (T0.4) oraz `norm(x, axis=...)`.
+
+**Paczki.** Każda funkcja `np.linalg` i operator `@` traktują **ostatnie dwie osie** jako macierz, a wszystkie wcześniejsze jako paczkę. Dla $N$ układów `A` ma kształt `(N, 3, 3)`. W NumPy 2.x prawa strona `b` o kształcie `(N, 3)` jest czytana jako jedna macierz `(N, 3)`, która nie pasuje, więc `solve(A, b)` zgłasza błąd. Dodaj oś kolumnową i usuń ją z powrotem.
+
+**Jak rozwiązać paczkę, krok po kroku:**
+
+1. **Sprawdź kształty:** `A` `(N, n, n)` i `b` `(N, n)`.
+2. **Daj `b` kolumnę:** `b[..., None]` ma kształt `(N, n, 1)`.
+3. **Rozwiąż:** wynik ma kształt `(N, n, 1)`.
+4. **Usuń kolumnę:** `[..., 0]` daje `(N, n)`.
+
+`np.einsum` nazywa osie wprost. `np.einsum("nij,nj->ni", A, b)` znaczy „dla każdego $n$, $A_nb_n$”, czyli iloczyn w paczce.
+
+*Prosty przykład.* Jeden układ, $A = \begin{bmatrix}2&1\\1&3\end{bmatrix}$ i $b = (3, 5)$: `np.linalg.solve(A, b)` zwraca `[0.8, 1.4]`. Sprawdzenie: $2\cdot0{,}8 + 1{,}4 = 3$ i $0{,}8 + 3\cdot1{,}4 = 5$.
+
+*Trudniejszy przykład.* Dwa układy naraz: `A = np.stack([np.diag([1, 2, 4]), 2 * np.eye(3)])` ma kształt `(2, 3, 3)`, a `b = np.array([[1, 2, 4], [2, 4, 6]])` ma kształt `(2, 3)`. Wywołanie `np.linalg.solve(A, b[..., None])[..., 0]` zwraca `[[1, 1, 1], [1, 2, 3]]` o kształcie `(2, 3)`. Bez `[..., None]` NumPy zgłasza `ValueError: ... size 2 is different from 3`.
+
+*Sprawdzenie.* Zastosuj paczkę z powrotem: `np.einsum("nij,nj->ni", A, x)` daje `[[1, 2, 4], [2, 4, 6]]`, czyli `b`.
+
+#### 5. Liczby losowe i tolerancje
+
+`rng = np.random.default_rng(seed)` tworzy generator z **ziarna** (random seed). To samo ziarno daje ten sam ciąg (dla tej samej wersji NumPy). Każde wywołanie przesuwa generator, więc dwa wywołania na jednym `rng` dają różne liczby. Przekazuj `rng` do funkcji zamiast używać stanu globalnego, by każdy eksperyment dało się powtórzyć dokładnie.
+
+Liczby zmiennoprzecinkowe są zaokrąglane binarnie, więc `0.1 + 0.2 == 0.3` to `False` (różnica $5{,}6\cdot10^{-17}$). Porównuj przez `np.isclose(a, b)` i `np.allclose(a, b, rtol=..., atol=...)`, które sprawdzają $|a - b| \le \text{atol} + \text{rtol}\,|b|$. Blisko zera pomaga tylko `atol`, więc ustaw go jawnie dla wielkości takich jak $C^\top C - I$.
+
+**Jak napisać powtarzalny test numeryczny, krok po kroku:**
+
+1. **Utwórz jeden generator** ze stałego ziarna na początku testu.
+2. **Losuj wszystkie dane z niego.**
+3. **Porównuj z tolerancją** dopasowaną do rozmiaru wielkości.
+
+*Prosty przykład.* `np.random.default_rng(0).normal(size=2)` to za każdym razem `[0.1257, -0.1321]`. Dwa generatory z ziarnem `0` dają identyczne ciągi, ale dwa losowania z jednego generatora się różnią.
+
+*Trudniejszy przykład.* Obrót o $30^\circ$, $C = \begin{bmatrix}\cos30^\circ&-\sin30^\circ\\\sin30^\circ&\cos30^\circ\end{bmatrix}$, powinien spełniać $C^\top C = I$. Test `(C.T @ C == np.eye(2)).all()` zwraca `False`, bo elementy różnią się o około $7\cdot10^{-18}$. Test `np.allclose(C.T @ C, np.eye(2), atol=1e-12)` zwraca `True`.
+
+*Sprawdzenie.* Obrót wymaga też $\det C = +1$: sama ortogonalność dopuszcza także odbicia ($\det = -1$).
 
 ### W robotyce
 
-- **Wektoryzowana kinematyka prosta:** `Q` o kształcie `(N, 3)` zawiera N konfiguracji ramienia 3R; `np.cumsum(Q, axis=1)` daje od razu wszystkie bezwzględne kąty członów, a `L * np.cos(...)` rozgłasza długości członów `(3,)` na całą partię.
-- **Chmury punktów:** `P[:, None, :] - Q[None, :, :]` ma kształt `(N, M, 3)`: wszystkie różnice między dwiema chmurami, początek sprawdzania kolizji i szukania najbliższego sąsiada.
-- **Partie obrotów:** zapis z IMU albo zbiór próbkowanych orientacji ma kształt `(N, 3, 3)`; `C @ v[..., None]` lub `einsum` obraca wszystkie wektory jednym wywołaniem.
-- **Eksperymenty:** generatory z ziarnem sprawiają, że losowy test, który nie przeszedł, da się odtworzyć; tak działają ukryte testy tego kursu.
+- **Wektorowa kinematyka prosta.** Jeśli `Q` o kształcie `(N, 3)` zawiera $N$ konfiguracji ramienia z 3 przegubami, `np.cumsum(Q, axis=1)` daje wszystkie bezwzględne kąty ogniw naraz, a `L * np.cos(...)` rozgłasza długości ogniw `(3,)` na całą paczkę.
+- **Chmury punktów.** `P[:, None, :] - Q[None, :, :]` ma kształt `(N, M, 3)`: wszystkie różnice między dwiema chmurami, początek sprawdzania kolizji i szukania najbliższych sąsiadów.
+- **Paczki obrotów.** Zapis z IMU lub zbiór próbkowanych orientacji to `(N, 3, 3)`. `C @ v[..., None]` lub `einsum` obraca wszystkie wektory jednym wywołaniem.
+- **Eksperymenty.** Generatory z ziarnem czynią padający test losowy powtarzalnym, tak działają ukryte testy tego kursu.
 
 ### Typowe błędy
 
-- Mieszanie `(N,)` i `(N, 1)`: `x - y` o kształtach `(N,)` i `(N, 1)` po cichu daje macierz `(N, N)`.
-- Oczekiwanie, że tablica z indeksowania zaawansowanego zapisze zmiany do oryginału (to kopia), albo zdziwienie, że wycinek to robi (to widok).
-- `np.linalg.inv(A) @ b` zamiast `solve`; `solve(A, b)` z partią `b` o kształcie `(N, 3)`.
-- `==` na liczbach zmiennoprzecinkowych; `np.allclose` bez `atol` dla wartości bliskich zera.
-- Globalne `np.random.seed` albo tworzenie w pętli nowego generatora z tym samym ziarnem (każda iteracja dostaje wtedy te same liczby).
+1. **„`(N,)` i `(N, 1)` to to samo.”** `x - y` dla tych kształtów po cichu daje macierz `(N, N)`.
+2. **„Tablica z indeksowania listą zapisuje z powrotem.”** To kopia. Wycinek natomiast jest widokiem i zapisuje z powrotem.
+3. **„`inv(A) @ b` jest w porządku.”** Używaj `solve`. I nie wywołuj `solve(A, b)` z paczkowym `b` o kształcie `(N, 3)`.
+4. **„`==` działa dla liczb zmiennoprzecinkowych.”** Używaj `np.isclose` i podawaj `atol` dla wartości bliskich zera.
+5. **„Globalne ziarno wystarczy.”** `np.random.seed` dzieli stan w całym programie. Tworzenie nowego generatora z tym samym ziarnem w pętli daje każdej iteracji te same liczby.
 
 ## Przykład obliczeniowy
 
-Oblicz wszystkie odległości między parami 3 punktów $P = \{(0,0,0), (3,4,0), (0,0,1)\}$ bez pętli i przewiduj każdy kształt.
+Kamera głębi zwraca trzy punkty $P = \{(1,0,0),\ (0,2,0),\ (1,1,1)\}$ m w swoim układzie. Kamera jest obrócona o $90^\circ$ wokół $z$ i zamontowana $0{,}5$ m nad podstawą robota: $C = \begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}$ i $t = (0, 0, 0{,}5)$ m. Wyraź wszystkie punkty w układzie podstawy, a potem wycentruj je, bez pętli, i przewidź każdy kształt.
 
-1. **Kształty.** `P` ma kształt `(3, 3)`: 3 punkty, 3 współrzędne.
-2. **Dodaj osie.** `P[:, None, :]` ma kształt `(3, 1, 3)`, a `P[None, :, :]` kształt `(1, 3, 3)`.
-3. **Rozgłoś.** Wyrównaj od prawej: 3 i 3 → 3, 1 i 3 → 3, 3 i 1 → 3. Różnica `D = P[:, None, :] - P[None, :, :]` ma kształt `(3, 3, 3)`; `D[i, j]` $= p_i - p_j$. Na przykład `D[1, 0]` $= (3, 4, 0)$, a `D[1, 2]` $= (3, 4, -1)$.
-4. **Zredukuj.** `np.sqrt((D**2).sum(axis=-1))` sumuje po ostatniej osi i daje kształt `(3, 3)`:
-
-$$\begin{bmatrix} 0 & 5 & 1 \\ 5 & 0 & \sqrt{26} \\ 1 & \sqrt{26} & 0 \end{bmatrix}, \qquad \sqrt{26} \approx 5.099.$$
-
-5. **Sprawdź.** Macierz jest symetryczna i ma dokładnie zerową przekątną (każde $p_i - p_i$ jest dokładnie 0). Podwójna pętla po `i, j` daje te same liczby; dla 1000 punktów wersja z rozgłaszaniem jest zwykle ponad 100× szybsza. Pamięć: tymczasowa tablica `(N, N, 3)` ma $3N^2$ liczb, 24 MB dla N = 1000, więc bardzo duże chmury przetwarza się kawałkami.
-
-6. **Rozwiązanie partii układów.** Dla `A = np.stack([2*np.eye(3), 4*np.eye(3)])` (kształt `(2, 3, 3)`) i `b = np.array([[2, 4, 6], [4, 4, 4]])` (kształt `(2, 3)`) wywołanie `np.linalg.solve(A, b[..., None])[..., 0]` zwraca `[[1, 2, 3], [1, 1, 1]]` o kształcie `(2, 3)`.
+1. **Kształty.** `P` ma `(3, 3)` (3 punkty, 3 współrzędne), `C` ma `(3, 3)`, a `t` ma `(3,)`.
+2. **Przekształć.** Wzór dla jednego punktu to $p' = Cp + t$. Dla stosu wektorów wierszowych to `Q = P @ C.T + t`. Kształty: `(3, 3) @ (3, 3) = (3, 3)`, potem `(3, 3) + (3,)` rozgłasza $t$ na każdy wiersz, dając `(3, 3)`.
+3. **Policz wiersz po wierszu.** $C(1,0,0) = (0,1,0)$, $C(0,2,0) = (-2,0,0)$ i $C(1,1,1) = (-1,1,1)$. Po dodaniu $t$:
+   $$Q = \begin{bmatrix}0&1&0{,}5\\-2&0&0{,}5\\-1&1&1{,}5\end{bmatrix}.$$
+4. **Wycentruj.** `Q.mean(axis=0)` ma kształt `(3,)` i równa się $(-1;\ 0{,}667;\ 0{,}833)$. Wtedy `Q - Q.mean(axis=0)` znowu ma `(3, 3)`, tą samą regułą rozgłaszania.
+5. **Odległości od środka ciężkości.** `np.linalg.norm(Q - Q.mean(axis=0), axis=1)` ma kształt `(3,)`: $(1{,}106;\ 1{,}247;\ 0{,}745)$ m.
+6. **Sprawdzenie.** Obrót zachowuje długości. `np.linalg.norm(P @ C.T, axis=1)` to $(1;\ 2;\ 1{,}732)$, tak samo jak `np.linalg.norm(P, axis=1)`. Do tego porównania użyj `np.allclose`, a nie `==`.

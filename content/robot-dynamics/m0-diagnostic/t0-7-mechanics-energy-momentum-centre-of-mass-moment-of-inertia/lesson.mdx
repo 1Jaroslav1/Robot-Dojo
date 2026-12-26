@@ -1,79 +1,158 @@
 ## Why it matters
 
-Every number in a robot's equations of motion is mechanics from this lesson. The mass matrix $M(q)$ of an arm is built from the masses, centres of mass and inertia tensors of its links. The gravity torque a motor must hold is $\tau = r \times F$. The first sanity check of any simulator is "does the energy stay constant when there is no friction?". If you get the inertia of one link wrong by a factor of 4 (a classic: rod about its centre instead of about its end), the controller is tuned for a robot that does not exist.
+Every number in a robot's equations of motion is mechanics from this lesson. The mass matrix $M(q)$ of an arm is built from the masses, centres of mass and inertia tensors of its links. The gravity torque a motor must hold is $\tau = r \times F$. The first sanity check of any simulator is "does the energy stay constant when there is no friction?". If you get the inertia of one link wrong by a factor of 4 (a classic: a rod about its centre instead of about its end), the controller is tuned for a robot that does not exist.
 
 ## Concept
 
 ### Intuition
 
-- **Mass** resists changes of *linear* motion. **Moment of inertia** (moment bezwładności) resists changes of *rotation*, and it depends on *where* the mass sits: mass far from the axis counts with the square of the distance.
-- **Centre of mass** (środek masy) is the mass-weighted average position. Gravity acting on the whole body acts as if it pulled only at this point.
-- **Energy** (energia) is a single number that stays constant in a frictionless system. **Momentum** (pęd) is a vector that stays constant when no external force acts.
+- **Mass** resists changes of *linear* motion. The **moment of inertia** (moment bezwładności) resists changes of *rotation*, and it depends on *where* the mass sits: mass far from the axis counts with the square of its distance.
+- The **centre of mass** (środek masy) is the mass-weighted average position. Gravity acting on the whole body acts as if it pulled only at this point.
+- **Energy** (energia) is one number that stays constant in a frictionless system. **Momentum** (pęd) is a vector that stays constant when no external force acts.
 
-### Notation: dots are time derivatives
+Two masses on a line show all of this at once. Move the masses and the rotation axis in the lab. The green point (the centre of mass) follows the heavier mass. The moment of inertia is smallest when the axis passes through it.
 
-A dot over a symbol means "derivative with respect to time" (Newton's notation). Two dots mean the second derivative:
+<Lab id="math-lab" mode="inertia" />
 
-$$\dot x = \frac{dx}{dt}, \qquad \ddot x = \frac{d^2x}{dt^2}, \qquad \dot\theta = \omega \ \text{(angular velocity)}, \qquad \ddot\theta \ \text{(angular acceleration)}.$$
+A dot over a symbol means a time derivative: $\dot x = dx/dt$, $\ddot x = d^2x/dt^2$, and $\dot\theta = \omega$ is the angular velocity (rad/s). For a robot, $q$ are the joint angles, $\dot q$ the velocities and $\ddot q$ the accelerations.
 
-For a robot, $q$ are the joint angles, $\dot q$ the joint velocities and $\ddot q$ the joint accelerations.
+### Definition
 
-### Definitions
+#### 1. Centre of mass and momentum
 
-**Centre of mass** of point masses $m_i$ at positions $r_i$, with $m = \sum m_i$:
+For point masses $m_i$ (kg) at positions $r_i$ (m), with total mass $m = \sum m_i$, the **centre of mass** is the weighted average
 
-$$r_C = \frac{1}{m}\sum_i m_i r_i .$$
+$$r_C = \frac1m\sum_i m_i r_i .$$
 
-**Linear momentum** (pęd) $p = \sum m_i \dot r_i = m\,\dot r_C$: the total momentum equals the total mass moving with the centre of mass. **Angular momentum** (moment pędu) $L = I\omega$ about a fixed axis; without external torque it is conserved, even if the body changes shape.
+The **linear momentum** (pęd) is $p = \sum m_i\dot r_i = m\,\dot r_C$: the total momentum equals the total mass moving with the centre of mass.
 
-**Kinetic energy** (energia kinetyczna) and **potential energy** (energia potencjalna) in gravity $g$:
+**How to compute the centre of mass and momentum, step by step:**
 
-$$T = \tfrac12 m v^2 + \tfrac12 I \omega^2, \qquad V = m g h .$$
+1. **Add the masses** to get $m$.
+2. **Multiply each position by its mass.** Do it coordinate by coordinate.
+3. **Sum and divide by $m$** to get $r_C$.
+4. **For momentum,** multiply each velocity by its mass and add: $p = \sum m_i\dot r_i$. Then $\dot r_C = p/m$.
 
-**Moment of inertia** about an axis, with $d$ the distance of each mass element from the axis:
+*Simple example.* A $3$ kg mass at $x = -0.5$ m and a $1$ kg mass at $x = 1.5$ m on a line: $x_C = (3\cdot(-0.5) + 1\cdot1.5)/4 = 0$. The centre sits closer to the heavier mass, exactly at the origin.
 
-$$I = \int d^2\, dm \qquad \text{(sum } \textstyle\sum m_i d_i^2 \text{ for point masses).}$$
+*Harder example.* Three masses in the plane: $1$ kg at $(0,0)$, $2$ kg at $(3,1)$ and $3$ kg at $(1,4)$ m, moving with velocities $(1,0)$, $(0,1)$ and $(-1,0)$ m/s. Here $m = 6$ kg. In $x$: $(0 + 6 + 3)/6 = 1.5$. In $y$: $(0 + 2 + 12)/6 = 2.333$. So $r_C = (1.5,\ 2.333)$ m. Momentum: $p = (1\cdot1 + 0 + 3\cdot(-1),\ 0 + 2\cdot1 + 0) = (-2, 2)$ kg·m/s and $\dot r_C = p/6 = (-0.333,\ 0.333)$ m/s.
 
-Standard results: thin rod about its centre $\tfrac{1}{12}mL^2$, about its end $\tfrac13 mL^2$; solid disc about its axis $\tfrac12 mr^2$; thin ring $mr^2$; box with sides $a, b, c$ about the axis along $c$: $\tfrac{1}{12}m(a^2+b^2)$.
+*Check.* The mass-weighted offsets from the centre of mass add up to zero: in $x$, $1(0 - 1.5) + 2(3 - 1.5) + 3(1 - 1.5) = -1.5 + 3 - 1.5 = 0$.
 
-**Parallel-axis theorem** (twierdzenie Steinera): if $I_C$ is about an axis through the centre of mass, then about a parallel axis at distance $d$
+#### 2. Moment of inertia and the parallel-axis theorem
+
+The **moment of inertia** about an axis is $I = \sum m_i d_i^2$ for point masses, or $\int d^2\,dm$ for a continuous body, where $d$ (m) is the distance from the axis. Its unit is kg·m². Standard results: a thin rod about its centre $\tfrac1{12}mL^2$ and about its end $\tfrac13 mL^2$; a solid disc about its axis $\tfrac12mr^2$; a thin ring $mr^2$.
+
+The **parallel-axis theorem** (twierdzenie Steinera): if $I_C$ is about an axis through the centre of mass, then about a parallel axis at distance $d$
 
 $$I = I_C + m d^2 .$$
 
-**Inertia tensor** (tensor bezwładności). In 3D, rotation about any axis needs a $3\times3$ symmetric matrix $\Theta$ with $L = \Theta\,\omega$ and $T = \tfrac12 \omega^\top \Theta\, \omega$. If a body's tensor is $\Theta_C$ in its own frame and its frame is rotated by $C$ (ETH convention, $C$ maps body to world coordinates), then in the world frame $\Theta = C\,\Theta_C\,C^\top$. The 3D Steiner rule for a shift $d$ of the reference point is
+In words: moving the axis away from the centre of mass can only increase $I$, by $m d^2$.
 
-$$\Theta_O = \Theta_C + m\,(d^\top d\; E - d\,d^\top), \qquad E = \text{identity}.$$
+**How to find $I$ about a given axis, step by step:**
 
-**Torque** (moment siły) of a force $F$ applied at $r$ about the origin: $\tau = r \times F$.
+1. **Split** the body into parts with known $I$ (point masses, rods, discs).
+2. **Move each part's $I$ to the common axis** with the parallel-axis theorem: $I_k + m_kd_k^2$.
+3. **Add** the parts.
+4. **Check** with the theorem the other way: $I_C = I - md^2$ must equal the direct sum about the centre of mass.
+
+*Simple example.* The two masses of the previous example, about the centre of mass at $x = 0$: $I_C = 3\cdot0.5^2 + 1\cdot1.5^2 = 0.75 + 2.25 = 3.0$ kg·m². About an axis at $x = 1$: directly $3\cdot1.5^2 + 1\cdot0.5^2 = 7.0$. By Steiner, $I_C + md^2 = 3 + 4\cdot1^2 = 7.0$.
+
+*Harder example.* A uniform rod ($m_r = 1.5$ kg, $L = 0.8$ m) with a $0.5$ kg point mass at its free end, turning about the other end. The rod about its end is $\tfrac13\cdot1.5\cdot0.8^2 = 0.32$ and the point mass is $0.5\cdot0.8^2 = 0.32$, so $I = 0.64$ kg·m². The centre of mass is at $(1.5\cdot0.4 + 0.5\cdot0.8)/2 = 0.5$ m from the pivot, so $I_C = 0.64 - 2\cdot0.5^2 = 0.14$ kg·m².
+
+*Check.* Directly about the centre of mass: the rod gives $\tfrac1{12}\cdot1.5\cdot0.64 + 1.5\cdot0.1^2 = 0.08 + 0.015 = 0.095$ and the point mass gives $0.5\cdot0.3^2 = 0.045$. Sum: $0.14$.
+
+#### 3. Energy and angular momentum
+
+The **kinetic energy** (energia kinetyczna) and the **potential energy** (energia potencjalna) in gravity $g = 9.81$ m/s² are
+
+$$T = \tfrac12 mv^2 + \tfrac12I\omega^2, \qquad V = mgh ,$$
+
+where $h$ is the height of the centre of mass above a chosen reference. In a frictionless system $T + V$ is constant. The **angular momentum** (moment pędu) about a fixed axis is $L = I\omega$. Without an external torque it is conserved, even when the body changes shape.
+
+**How to use conservation, step by step:**
+
+1. **Choose the two states** (start and end) and a reference height.
+2. **Write the energy** of both: $T + V$ at the start equals $T + V$ at the end.
+3. **Solve** for the unknown speed, using $v = \omega r$ for a rotating body.
+4. **For a change of shape or a collision,** conserve $L$ instead. $T$ is generally *not* conserved there.
+
+*Simple example.* A ball falls $0.8$ m from rest. The loss of potential energy $mgh$ becomes $\tfrac12mv^2$, so $v = \sqrt{2gh} = \sqrt{2\cdot9.81\cdot0.8} = 3.96$ m/s. The mass cancels.
+
+*Harder example.* A uniform rod ($m = 1.2$ kg, $L = 0.9$ m) is released from the horizontal and swings about its end. Its centre of mass drops $L/2 = 0.45$ m and $I = \tfrac13mL^2 = 0.324$ kg·m². Energy: $\tfrac12I\omega^2 = mg\tfrac L2$, so $\omega^2 = 3g/L = 32.7$ and $\omega = 5.72$ rad/s. The tip moves at $\omega L = 5.15$ m/s, faster than a point mass on a string of the same length would ($\sqrt{2gL} = 4.20$ m/s).
+
+*Check.* $T = \tfrac12\cdot0.324\cdot32.7 = 5.297$ J and $mg\tfrac L2 = 1.2\cdot9.81\cdot0.45 = 5.297$ J.
+
+A change of shape shows the difference between $L$ and $T$. A disc with $I_1 = 0.5$ kg·m² spins at $4$ rad/s. A ring with $I_2 = 0.3$ kg·m² is dropped on it and they spin together. Angular momentum is conserved: $\omega' = 0.5\cdot4/(0.5+0.3) = 2.5$ rad/s. But $T$ falls from $\tfrac12\cdot0.5\cdot16 = 4$ J to $\tfrac12\cdot0.8\cdot2.5^2 = 2.5$ J: $1.5$ J was lost to friction between the two.
+
+#### 4. Torque
+
+The **torque** (moment siły) of a force $F$ applied at position $r$ about the origin is the cross product (T0.1)
+
+$$\tau = r \times F .$$
+
+In words: the torque is perpendicular to both $r$ and $F$, and its length is the force times the lever arm.
+
+**How to compute a torque, step by step:**
+
+1. **Write $r$ and $F$** in the same frame and units (m, N).
+2. **Expand the cross product:** $\tau = (r_yF_z - r_zF_y,\ r_zF_x - r_xF_z,\ r_xF_y - r_yF_x)$.
+3. **Check** that $\tau\cdot r = 0$ and $\tau\cdot F = 0$.
+
+*Simple example.* A weight force $F = (0,0,-10)$ N acts at $r = (0.6, 0, 0)$ m. Then $\tau = (0\cdot(-10) - 0,\ 0 - 0.6\cdot(-10),\ 0) = (0, 6, 0)$ N·m: a pure rotation about $y$, with magnitude $0.6\cdot10$.
+
+*Harder example.* $r = (0.2, 0.5, 0.1)$ m and $F = (3, 0, -4)$ N. Then
+
+$$\tau = \bigl(0.5\cdot(-4) - 0.1\cdot0,\ \ 0.1\cdot3 - 0.2\cdot(-4),\ \ 0.2\cdot0 - 0.5\cdot3\bigr) = (-2,\ 1.1,\ -1.5)\ \text{N·m}.$$
+
+*Check.* $\tau\cdot r = -0.4 + 0.55 - 0.15 = 0$ and $\tau\cdot F = -6 + 0 + 6 = 0$.
+
+#### 5. The inertia tensor in 3D
+
+In 3D, rotation about an arbitrary axis needs a symmetric $3\times3$ matrix, the **inertia tensor** (tensor bezwładności) $\Theta$, with $L = \Theta\omega$ and $T = \tfrac12\omega^\top\Theta\omega$. Two rules move it around. If the tensor is $\Theta_C$ in the body's own frame and the frame is rotated by $C$ (which maps body to world coordinates), then in the world frame
+
+$$\Theta = C\,\Theta_C\,C^\top .$$
+
+If the reference point moves by $d$ away from the centre of mass, the 3D parallel-axis rule is
+
+$$\Theta_O = \Theta_C + m\bigl(d^\top d\,E - d\,d^\top\bigr), \qquad E = \text{identity}.$$
+
+**How to build the tensor of a rotated, shifted box, step by step:**
+
+1. **Start from the diagonal** $\Theta_C$ of the box about its centre: $\tfrac{m}{12}(b^2 + c^2)$ about the axis along side $a$, and so on.
+2. **Rotate:** $\Theta = C\Theta_CC^\top$.
+3. **Shift:** add $m(d^\top d\,E - dd^\top)$.
+
+*Simple example.* A box $m = 2$ kg with sides $0.2 \times 0.1 \times 0.3$ m (along $x$, $y$, $z$). About its centre $\Theta_C = \operatorname{diag}\bigl(\tfrac{2}{12}(0.01+0.09),\ \tfrac2{12}(0.04+0.09),\ \tfrac2{12}(0.04+0.01)\bigr) = \operatorname{diag}(0.0167,\ 0.0217,\ 0.0083)$ kg·m².
+
+*Harder example.* Turn the same box by $90^\circ$ about $z$, $C = \begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}$, so $x$ and $y$ swap: $\Theta = \operatorname{diag}(0.0217,\ 0.0167,\ 0.0083)$. Now measure about a point $d = (0.3, 0, 0)$ m away. Then $d^\top d = 0.09$ and $dd^\top$ has only the $(1,1)$ entry $0.09$, so the correction is $2\cdot\operatorname{diag}(0,\ 0.09,\ 0.09) = \operatorname{diag}(0, 0.18, 0.18)$:
+
+$$\Theta_O = \operatorname{diag}(0.0217,\ 0.1967,\ 0.1883)\ \text{kg·m}^2 .$$
+
+*Check.* The shift adds nothing about the line joining the two points (the $x$ axis), where the lever arm is zero, and adds $md^2 = 0.18$ about the two perpendicular axes, as for a point mass.
 
 ### In robotics
 
-- **Equations of motion.** In $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$, the mass matrix $M(q)$ is a sum over links of $m_i J_{P,i}^\top J_{P,i} + J_{R,i}^\top \Theta_i J_{R,i}$: every link mass, centre of mass and inertia tensor enters here (Module 3).
-- **Gravity torque.** A joint holding a link of mass $m$ whose centre of mass is at $r$ from the joint must give $\tau = -\,r \times (m g)$; with the arm horizontal this is $m g\,|r|$. Motor sizing starts with this number.
-- **Energy check.** For a frictionless simulation, $T + V$ must stay constant. If it drifts, the integrator or the equations are wrong (Topic T0.6).
-- **CAD and URDF.** A robot description lists for each link its mass, centre of mass and inertia tensor about the centre of mass. Composite links (motor + tube + gripper) are combined with the 3D Steiner rule.
+- **Equations of motion.** In $M(q)\ddot q + b(q,\dot q) + g(q) = \tau$ the mass matrix is a sum over links of $m_iJ_{P,i}^\top J_{P,i} + J_{R,i}^\top\Theta_iJ_{R,i}$. Every link mass, centre of mass and inertia tensor enters here (Module 3).
+- **Gravity torque.** A joint holding a link of mass $m$ whose centre of mass is at $r$ from the joint must supply $\tau = -r\times(mg)$. With the arm horizontal this is $mg\lvert r\rvert$. Motor sizing starts with this number.
+- **Energy check.** For a frictionless simulation $T + V$ must stay constant. If it drifts, the integrator or the equations are wrong (T0.6).
+- **CAD and URDF.** A robot description lists for each link its mass, centre of mass and inertia tensor about the centre of mass. Composite links (motor, tube, gripper) are combined with the 3D parallel-axis rule.
 
 ### Common mistakes
 
-- Using $\tfrac1{12}mL^2$ for a link that rotates about its **end** (the joint). About the end it is $\tfrac13 mL^2$, four times larger.
-- Applying Steiner between two axes that are **both** away from the centre of mass. The theorem always starts from the axis through the centre of mass.
-- Writing $\Theta = C^\top \Theta_C C$ instead of $C\,\Theta_C\,C^\top$ (wrong direction of the rotation).
-- Forgetting that $L$ is conserved but $T$ is not when a body changes shape: a skater who pulls in her arms spins faster and her kinetic energy *increases* (her muscles do work).
-- Mixing degrees and radians in $\cos\theta$, or forgetting that $g$ is $9.81$ m/s² and $V = mgh$ needs a reference height.
+1. **"A rod's $I$ is $\tfrac1{12}mL^2$ about its end."** That is about its centre. About its end (the joint) it is $\tfrac13mL^2$, four times larger.
+2. **"Steiner works between any two axes."** The theorem always starts from the axis through the centre of mass.
+3. **"$\Theta = C^\top\Theta_CC$."** The order is $C\,\Theta_C\,C^\top$ when $C$ maps body to world coordinates.
+4. **"If $L$ is conserved, $T$ is too."** When a body changes shape or sticks to another, $L$ is conserved and $T$ is not.
+5. **"Degrees are fine in $\cos\theta$."** Use radians. Also $V = mgh$ needs a reference height, and $g = 9.81$ m/s².
 
 ## Worked example
 
-**A. Rod about its end, two ways.** A uniform rod has mass $m = 2$ kg and length $L = 1$ m, and it turns about one end.
+A robot shoulder carries a uniform arm link ($m_1 = 2.4$ kg, length $L = 0.6$ m) and a gripper with payload ($m_2 = 1.0$ kg) at the tip. The arm is horizontal. Size the shoulder.
 
-1. **By integration.** Put the axis at $x = 0$. A slice of length $dx$ has mass $dm = \frac{m}{L}dx$, so
-   $$I_{\text{end}} = \int_0^L x^2 \frac{m}{L}\,dx = \frac{m}{L}\cdot\frac{L^3}{3} = \frac13 mL^2 = \frac{2}{3} \approx 0.667\ \text{kg m}^2 .$$
-2. **By Steiner.** About the centre, $I_C = \int_{-L/2}^{L/2} x^2 \frac mL dx = \frac{1}{12}mL^2 = \frac{1}{6}$ kg m². The end is $d = L/2 = 0.5$ m away, so $I_{\text{end}} = \frac16 + 2\cdot 0.25 = \frac23$ kg m². Same answer.
-3. **Energy.** Spinning at $\omega = 3$ rad/s about the end, $T = \tfrac12 \cdot \tfrac23 \cdot 9 = 3$ J.
-
-**B. Pendulum.** A point mass $m = 1$ kg on a massless rod $l = 1$ m is released from rest at $\theta_0 = 60^\circ$.
-
-1. **Height lost.** $h = l(1 - \cos\theta_0) = 1 - 0.5 = 0.5$ m.
-2. **Energy conservation.** $\tfrac12 m v^2 = m g h \Rightarrow v = \sqrt{2gh} = \sqrt{9.81} \approx 3.132$ m/s.
-3. **Rod tension at the bottom.** The mass moves on a circle, so the net upward force is the centripetal force: $S - mg = m v^2/l$, giving $S = mg + m\cdot 9.81 = 2mg \approx 19.62$ N. In general $S = mg(3 - 2\cos\theta_0)$.
-
-**C. Static torque.** The same link held horizontally along $x$ with its centre of mass at $r = (0.5, 0, 0)$ m and weight $F = (0, 0, -19.62)$ N: $\tau = r \times F = (0,\ 0.5\cdot 19.62,\ 0) = (0, 9.81, 0)$ N m. The joint about $y$ must supply $-9.81$ N m to hold it.
+1. **Centre of mass.** $M = 3.4$ kg and $r_C = (2.4\cdot0.3 + 1.0\cdot0.6)/3.4 = 0.388$ m from the shoulder.
+2. **Holding torque.** The weight is $Mg = 33.35$ N, so by $\tau = r\times F$ with $r = (0.388, 0, 0)$ and $F = (0, 0, -33.35)$ we get $\tau = (0,\ 12.95,\ 0)$ N·m. Check by parts: $2.4\cdot9.81\cdot0.3 + 1.0\cdot9.81\cdot0.6 = 7.06 + 5.89 = 12.95$ N·m.
+3. **Moment of inertia about the shoulder.** $I = \tfrac13\cdot2.4\cdot0.6^2 + 1.0\cdot0.6^2 = 0.288 + 0.360 = 0.648$ kg·m².
+4. **Acceleration.** A motor torque of $20$ N·m leaves $20 - 12.95 = 7.05$ N·m to accelerate, so $\ddot\theta = 7.05/0.648 = 10.9$ rad/s² at this instant.
+5. **Free swing.** Released from rest, the centre of mass falls by $r_C = 0.388$ m. Energy gives $\tfrac12I\omega^2 = Mgr_C = 12.95$ J, so $\omega = \sqrt{2\cdot12.95/0.648} = 6.32$ rad/s and the tip moves at $\omega L = 3.79$ m/s.
+6. **Check.** About the centre of mass $I_C = I - Mr_C^2 = 0.648 - 3.4\cdot0.388^2 = 0.136$ kg·m², and the parallel-axis theorem returns $0.136 + 3.4\cdot0.388^2 = 0.648$. Without the gripper the arm alone would be $0.288$ kg·m², and the payload more than doubles the inertia the motor has to move.

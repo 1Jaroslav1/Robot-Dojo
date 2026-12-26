@@ -1,17 +1,17 @@
 ## Dlaczego to ważne
 
-Prawie każdy wzór kinematyki i dynamiki robotów zbudowany jest z dwóch działań na wektorach. **Iloczyn skalarny** (dot product) mierzy, jaka część jednego wektora leży wzdłuż drugiego: momenty w przegubach od sił, moc $F \cdot v$, kąty między członami. **Iloczyn wektorowy** (cross product) opisuje skutki obrotu: prędkość punktu na obracającym się członie $v = \omega \times r$, moment siły $\tau = r \times F$ i każdą kolumnę $n_i \times r_{iE}$ jakobianu dla przegubu obrotowego. W kodzie potrzebujemy obu w postaci iloczynów macierzowych, dlatego iloczyn wektorowy dostaje postać macierzową: **macierz antysymetryczną** (skew-symmetric matrix; mówi się też: skośnie symetryczną) $[a]_\times$. Wraca ona w prędkości kątowej $\dot C = [\omega]_\times C$, we wzorze Rodriguesa i w członach Coriolisa równań ruchu.
+Prawie każdy wzór kinematyki i dynamiki robotów składa się z dwóch działań na wektorach. **Iloczyn skalarny** (dot product) mierzy, jak bardzo jeden wektor wskazuje wzdłuż drugiego: moc $F \cdot v$, momenty w przegubach z sił, kąty między ogniwami. **Iloczyn wektorowy** (cross product) daje efekty obrotowe: prędkość punktu na obracającym się ogniwie $v = \omega \times r$, moment siły $\tau = r \times F$ i każda kolumna $n_i \times r_{iE}$ jakobianu przegubu obrotowego. Kod potrzebuje obu jako iloczynów macierzy, więc iloczyn wektorowy dostaje postać macierzową, **macierz antysymetryczna** (skew-symmetric matrix) $[a]_\times$. Wraca w prędkości kątowej $\dot C = [\omega]_\times C$, we wzorze Rodriguesa i w wyrazach Coriolisa równań ruchu.
 
 ## Koncepcja
 
 ### Intuicja
 
-Traktuj **wektor** (vector) $a \in \mathbb{R}^3$ jak strzałkę: kierunek i długość, czyli **normę** (norm) $\lVert a\rVert = \sqrt{a_1^2 + a_2^2 + a_3^2}$. Po podzieleniu przez normę dostajemy **wektor jednostkowy** (unit vector) $\hat a = a / \lVert a \rVert$, który zachowuje tylko kierunek.
+**Wektor** (vector) $a \in \mathbb{R}^3$ to strzałka: kierunek i długość, czyli **norma** (norm) $\lVert a\rVert = \sqrt{a_1^2 + a_2^2 + a_3^2}$. Dzielenie przez normę daje **wektor jednostkowy** (unit vector) $\hat a = a / \lVert a \rVert$, który zachowuje tylko kierunek.
 
-- Iloczyn skalarny odpowiada na pytanie: *na ile te dwie strzałki się zgadzają?* Opuść prostopadłą z $a$ na prostą wyznaczoną przez $b$. Cień ma długość ze znakiem $\lVert a\rVert\cos\theta$, a $a \cdot b$ to ten cień razy $\lVert b\rVert$. Strzałki prostopadłe dają 0, przeciwne dają liczbę ujemną.
-- Iloczyn wektorowy odpowiada na pytanie: *jaką płaszczyznę rozpinają i jak duży jest ten kawałek płaszczyzny?* $a \times b$ jest prostopadły do obu wektorów, jego długość to **pole równoległoboku** rozpiętego na $a$ i $b$, a zwrot wyznacza **reguła prawej dłoni** (right-hand rule): zegnij palce prawej dłoni od $a$ do $b$, a kciuk wskaże $a \times b$.
+- Iloczyn skalarny pyta: *jak bardzo te dwie strzałki się zgadzają?* Cień $a$ na prostej wzdłuż $b$ ma długość ze znakiem $\lVert a\rVert\cos\theta$. Strzałki prostopadłe dają 0, przeciwne dają liczbę ujemną.
+- Iloczyn wektorowy pyta: *jaką płaszczyznę rozpinają i jak duże jest pole?* $a \times b$ jest prostopadły do obu, jego długość to **pole równoległoboku** przez nie rozpiętego, a kierunek wyznacza **reguła prawej dłoni** (right-hand rule): zegnij palce prawej dłoni od $a$ do $b$, a kciuk wskaże $a \times b$.
 
-Sprawdź oba pytania na rysunkach. Przesuwaj suwaki wektora $b$, aż iloczyn skalarny spadnie do 0, a potem skieruj $b$ przeciwnie do $a$ i zobacz, jak robi się ujemny. Na drugim rysunku obserwuj równoległobok: gdy $a$ i $b$ leżą na jednej prostej, zapada się, a $a \times b$ maleje do zera.
+W pierwszym rysunku przesuwaj suwaki $b$, aż iloczyn skalarny wyniesie 0, potem skieruj $b$ od $a$ i zobacz, jak robi się ujemny. W drugim obserwuj równoległobok: gdy $a$ i $b$ się pokrywają, zapada się i $a \times b$ maleje do zera.
 
 <Lab id="vector-lab" mode="dot" />
 
@@ -19,63 +19,115 @@ Sprawdź oba pytania na rysunkach. Przesuwaj suwaki wektora $b$, aż iloczyn ska
 
 ### Definicja
 
-$$a \cdot b = a^\top b = a_1 b_1 + a_2 b_2 + a_3 b_3 = \lVert a\rVert\,\lVert b\rVert \cos\theta,$$
+#### 1. Iloczyn skalarny, kąt i rzut
+
+$$a \cdot b = a^\top b = a_1 b_1 + a_2 b_2 + a_3 b_3 = \lVert a\rVert\,\lVert b\rVert \cos\theta .$$
+
+Słowami: pomnóż odpowiadające sobie składowe i dodaj albo pomnóż obie długości przez cosinus kąta $\theta$ między nimi. **Rzut** (projection) $a$ na kierunek $b$ to $\operatorname{proj}_b a = \dfrac{a\cdot b}{b \cdot b}\, b$, a reszta $a - \operatorname{proj}_b a$ jest prostopadła do $b$.
+
+**Jak policzyć, krok po kroku:**
+
+1. **Pomnóż składowe** i dodaj: $a\cdot b$.
+2. **Policz normy** $\lVert a\rVert$ i $\lVert b\rVert$.
+3. **Wyznacz kąt** z $\cos\theta = a\cdot b/(\lVert a\rVert\lVert b\rVert)$. Lepiej: $\theta = \operatorname{atan2}(\lVert a\times b\rVert,\ a\cdot b)$, co pozostaje dokładne blisko $0$ i $\pi$ (patrz błąd 3).
+4. **Zrzutuj:** $\operatorname{proj}_b a = \frac{a\cdot b}{b\cdot b}b$.
+
+*Prosty przykład.* $a = (3,0,0)$ i $b = (1,2,0)$. Wtedy $a\cdot b = 3$, $\lVert a\rVert = 3$, $\lVert b\rVert = \sqrt5$, więc $\cos\theta = 3/(3\sqrt5) = 0{,}447$ i $\theta = 63{,}4^\circ$. Rzut $a$ na $b$ to $\frac35(1,2,0) = (0{,}6;\ 1{,}2;\ 0)$.
+
+*Trudniejszy przykład.* $a = (2,-1,3)$ i $b = (1,4,-2)$. Wtedy $a\cdot b = 2 - 4 - 6 = -8$, ujemny, więc kąt jest rozwarty. $\lVert a\rVert = \sqrt{14} = 3{,}742$ i $\lVert b\rVert = \sqrt{21} = 4{,}583$, więc $\cos\theta = -8/17{,}15 = -0{,}467$ i $\theta = 117{,}8^\circ$. Rzut to $\frac{-8}{21}b = (-0{,}381;\ -1{,}524;\ 0{,}762)$.
+
+*Sprawdzenie.* Reszta jest prostopadła do $b$: $a - \operatorname{proj}_b a = (2{,}381;\ 0{,}524;\ 2{,}238)$ i jej iloczyn skalarny z $b$ to $2{,}381 + 2{,}095 - 4{,}476 = 0$.
+
+#### 2. Iloczyn wektorowy
 
 $$a \times b = \begin{bmatrix} a_2 b_3 - a_3 b_2 \\ a_3 b_1 - a_1 b_3 \\ a_1 b_2 - a_2 b_1 \end{bmatrix}, \qquad \lVert a \times b\rVert = \lVert a\rVert\,\lVert b\rVert \sin\theta .$$
 
-**Rzut** (projection) wektora $a$ na kierunek $b$ to $\operatorname{proj}_b a = \dfrac{a\cdot b}{b \cdot b}\, b$. Reszta $a - \operatorname{proj}_b a$ jest prostopadła do $b$.
+Słowami: każda składowa używa dwóch *pozostałych* współrzędnych, w kolejności cyklicznej. Długość to pole równoległoboku rozpiętego przez $a$ i $b$.
 
-Ponieważ $a \times b$ jest liniowe względem $b$, można je zapisać jako macierz razy $b$:
+**Jak policzyć, krok po kroku:**
+
+1. **Zapisz trzy składowe** ze wzoru, cyklicznie $x\to y\to z$.
+2. **Sprawdź prostopadłość:** $(a\times b)\cdot a = 0$ i $(a\times b)\cdot b = 0$.
+3. **Odczytaj pole** jako $\lVert a\times b\rVert$.
+
+*Prosty przykład.* $a = (3,0,0)$, $b = (1,2,0)$: $x$: $0\cdot0 - 0\cdot2 = 0$, $y$: $0\cdot1 - 3\cdot0 = 0$, $z$: $3\cdot2 - 0\cdot1 = 6$. Zatem $a\times b = (0,0,6)$: wzdłuż $z$, z polem $6$ (podstawa $3$, wysokość $2$).
+
+*Trudniejszy przykład.* $a = (2,-1,3)$, $b = (1,4,-2)$:
+
+- $x$: $a_2b_3 - a_3b_2 = (-1)(-2) - 3\cdot4 = -10$
+- $y$: $a_3b_1 - a_1b_3 = 3\cdot1 - 2\cdot(-2) = 7$
+- $z$: $a_1b_2 - a_2b_1 = 2\cdot4 - (-1)\cdot1 = 9$
+
+Zatem $a\times b = (-10, 7, 9)$, a pole to $\sqrt{100+49+81} = \sqrt{230} = 15{,}17$.
+
+*Sprawdzenie.* $(-10,7,9)\cdot a = -20 - 7 + 27 = 0$ i $(-10,7,9)\cdot b = -10 + 28 - 18 = 0$. Ponadto $\theta = \operatorname{atan2}(15{,}166;\ -8) = 2{,}056$ rad $= 117{,}8^\circ$, tak jak z iloczynu skalarnego, a zamiana kolejności odwraca znak: $b \times a = (10,-7,-9)$.
+
+#### 3. Macierz antysymetryczna
+
+Ponieważ $a \times b$ jest liniowy względem $b$, jest macierzą razy $b$:
 
 $$a \times b = [a]_\times\, b, \qquad [a]_\times = \begin{bmatrix} 0 & -a_3 & a_2 \\ a_3 & 0 & -a_1 \\ -a_2 & a_1 & 0 \end{bmatrix}.$$
 
-Jej własności wynikają z samego iloczynu wektorowego:
+Jej własności wynikają z iloczynu wektorowego:
 
 - $[a]_\times^\top = -[a]_\times$ (antysymetria), bo $a \times b = -\,b \times a$;
-- $[a]_\times a = a \times a = 0$, więc **przestrzeń zerowa** (null space), czyli jądro macierzy $[a]_\times$, to prosta rozpięta przez $a$, a jej rząd wynosi 2;
-- $[a]_\times [a]_\times = a a^\top - (a^\top a)\, I$, co wynika z **podwójnego iloczynu wektorowego** (vector triple product) $a \times (b \times c) = b\,(a\cdot c) - c\,(a \cdot b)$;
-- **iloczyn mieszany** (scalar triple product) $a \cdot (b \times c) = \det[a\; b\; c]$ to objętość ze znakiem równoległościanu rozpiętego na trzech wektorach.
+- $[a]_\times a = a \times a = 0$, więc **przestrzeń zerowa** (null space) to prosta rozpięta przez $a$, a rząd wynosi 2;
+- $[a]_\times [a]_\times = a a^\top - (a^\top a)\, I$, z **podwójnego iloczynu wektorowego** $a \times (b \times c) = b\,(a\cdot c) - c\,(a \cdot b)$;
+- **iloczyn mieszany** $a \cdot (b \times c) = \det[a\; b\; c]$ to objętość ze znakiem prostopadłościanu rozpiętego przez trzy wektory.
 
-Odwzorowanie odwrotne $[a]_\times \mapsto a$ nazywa się często *vee* lub `unskew`.
+Odwrotne odwzorowanie $[a]_\times \mapsto a$ nazywa się *vee* lub `unskew`.
 
-Rysunek pokazuje $[a]_\times$ dla bieżącego $a$ i sprawdza, że $[a]_\times b$ daje ten sam wektor co $a \times b$. Ustaw $b = a$, aby zobaczyć jądro: iloczyn spada do 0.
+**Jak zbudować i użyć, krok po kroku:**
+
+1. **Ustaw elementy:** zera na przekątnej, $-a_3, a_2, -a_1$ nad nią i przeciwne wartości odbite pod nią.
+2. **Sprawdź jedną kolumnę:** $[a]_\times e_1$ musi równać się $a\times e_1 = (0, a_3, -a_2)$.
+3. **Pomnóż** przez $b$ jak zwykły iloczyn macierzy.
+
+Rysunek pokazuje $[a]_\times$ dla bieżącego $a$ i sprawdza, że $[a]_\times b$ równa się $a\times b$. Ustaw $b = a$, by zobaczyć przestrzeń zerową: iloczyn spada do 0.
 
 <Lab id="vector-lab" mode="skew" />
+
+*Prosty przykład.* $a = (0,0,2)$ daje $[a]_\times = \begin{bmatrix}0&-2&0\\2&0&0\\0&0&0\end{bmatrix}$. Zastosowana do $b = (1,3,0)$ daje $(-6, 2, 0)$, czyli $a\times b$: ćwierć obrotu $b$ w płaszczyźnie $xy$, skalowane przez 2.
+
+*Trudniejszy przykład.* Dla $a = (2,-1,3)$:
+
+$$[a]_\times = \begin{bmatrix}0&-3&-1\\3&0&-2\\1&2&0\end{bmatrix},\qquad [a]_\times\begin{bmatrix}1\\4\\-2\end{bmatrix} = \begin{bmatrix}0-12+2\\3+0+4\\1+8+0\end{bmatrix} = \begin{bmatrix}-10\\7\\9\end{bmatrix}.$$
+
+*Sprawdzenie.* Tożsamość $[a]_\times^2 = aa^\top - 14I$ ma ślad $14 - 42 = -28 = -2\lVert a\rVert^2$. Jej element $(1,1)$ to $a_1^2 - 14 = -10$, a wiersz $(0,-3,-1)$ razy kolumna $(0,3,1)$ daje $-9-1 = -10$.
 
 ### W robotyce
 
 - **Prędkość punktu na obracającym się ciele:** $v = \omega \times r = [\omega]_\times r$.
-- **Kolumny jakobianu:** przegub obrotowy $i$ o osi $n_i$ przechodzącej przez punkt $p_i$ porusza efektor końcowy z prędkością $n_i \times (r_E - p_i)$ na jednostkę prędkości przegubu. Ten wektor to kolumna $i$ macierzy $J_P$ (T2.1).
-- **Pochodna macierzy obrotu:** $\dot C_{IB} = [\omega]_\times C_{IB}$, a obrót o kąt $\theta$ wokół osi jednostkowej $u$ to $\exp(\theta [u]_\times) = I + \sin\theta\,[u]_\times + (1 - \cos\theta)\,[u]_\times^2$ (wzór Rodriguesa, T1.1, T1.3).
-- **Moment siły:** $\tau = r \times F$; w równaniach Newtona–Eulera człon $\omega \times I\omega$ to także iloczyn wektorowy.
-- **Geometria i kolizje:** odległości między kapsułami (członami) to odległości punkt–prosta i prosta–prosta, które budujesz w zadaniu L4.
+- **Kolumny jakobianu:** przegub obrotowy $i$ o osi $n_i$ przechodzącej przez punkt $p_i$ porusza efektor z prędkością $n_i \times (r_E - p_i)$ na jednostkę prędkości przegubu. To kolumna $i$ macierzy $J_P$ (T2.1).
+- **Pochodna obrotu:** $\dot C_{IB} = [\omega]_\times C_{IB}$, a obrót o kąt $\theta$ wokół osi jednostkowej $u$ to $I + \sin\theta\,[u]_\times + (1 - \cos\theta)\,[u]_\times^2$ (Rodrigues, T1.1, T1.3).
+- **Moment siły:** $\tau = r \times F$, a w równaniach Newtona–Eulera wyraz $\omega \times I\omega$ też jest iloczynem wektorowym (T0.7).
 
-Rysunek pokazuje trzy z tych zastosowań. Przełączaj jego zakładki: punkt na obracającym się ciele ($v = \omega \times r$), siła na ramieniu ($\tau = r \times F$) i kolumna jakobianu jednego przegubu obrotowego ($n \times (r_E - p)$). W każdej znajdź ustawienie, przy którym iloczyn wektorowy znika: punkt na osi, siła wzdłuż ramienia, efektor na osi przegubu.
+Rysunek pokazuje trzy z tych zastosowań. Przełączaj jego karty: punkt na wirującym ciele, siła na dźwigni i jedna kolumna jakobianu przegubu obrotowego. W każdej znajdź ustawienie, w którym iloczyn wektorowy znika: punkt na osi, siła wzdłuż dźwigni, efektor na osi przegubu.
 
 <Lab id="vector-lab" mode="velocity" tabs="velocity,torque,jacobian" />
 
 ### Typowe błędy
 
-1. **Transponowana macierz antysymetryczna.** $[a]_\times^\top b = b \times a = -a \times b$. Zawsze sprawdź jedną kolumnę: $[a]_\times e_1$ musi być równe $a \times e_1 = (0, a_3, -a_2)$.
-2. **Kolejność czynników.** $a \times b = -\,b \times a$. W $v = \omega \times r$ zamiana czynników odwraca prędkość.
-3. **Kąt przez `arccos`.** $\arccos(a\cdot b / (\lVert a\rVert\lVert b\rVert))$ traci około połowy cyfr znaczących w pobliżu $0$ i $\pi$, a argument może przez zaokrąglenie przekroczyć 1 i dać `nan`. Używaj `atan2(|a × b|, a · b)`.
-4. **Oczekiwanie, że $[a]_\times$ jest odwracalna.** Nigdy nie jest: jej jądro to prosta rozpięta przez $a$.
-5. **Łączność.** W ogólności $(a \times b) \times c \neq a \times (b \times c)$: $(e_1 \times e_1) \times e_2 = 0$, ale $e_1 \times (e_1 \times e_2) = -e_2$.
+1. **Transponowana macierz antysymetryczna.** $[a]_\times^\top b = b \times a = -a \times b$. Sprawdź jedną kolumnę względem $a\times e_1$.
+2. **Kolejność w iloczynie wektorowym.** $a \times b = -\,b \times a$. W $v = \omega \times r$ zamiana czynników odwraca prędkość.
+3. **Kąt przez `arccos`.** Traci około połowy cyfr blisko $0$ i $\pi$, a argument może przez zaokrąglenie przekroczyć 1 i zwrócić `nan`. Użyj `atan2(|a × b|, a · b)`.
+4. **Oczekiwanie, że $[a]_\times$ jest odwracalna.** Nigdy nie jest: jej przestrzeń zerowa to prosta rozpięta przez $a$.
+5. **Łączność.** $(a \times b) \times c \neq a \times (b \times c)$ w ogólności. Weź $a=(1,2,0)$, $b=(0,1,0)$, $c=(0,0,1)$: lewa strona to $(0,0,1)\times(0,0,1) = 0$, prawa to $(1,2,0)\times(1,0,0) = (0,0,-2)$.
 
 ## Przykład obliczeniowy
 
-Weźmy $a = (1, 2, 2)$ i $b = (2, 0, 1)$ (zadanie L1).
+Ogniwo nadgarstka obraca się z prędkością kątową $\omega = (0{,}5;\,-1;\,2)$ rad/s. Czujnik jest w $r = (0{,}4;\,0{,}3;\,0{,}2)$ m od środka obrotu. Znajdź jego prędkość i sprawdź wynik.
 
-1. **Iloczyn skalarny:** $a \cdot b = 1\cdot 2 + 2 \cdot 0 + 2 \cdot 1 = 4$.
-2. **Normy:** $\lVert a \rVert = \sqrt{1 + 4 + 4} = 3$, $\lVert b \rVert = \sqrt{4 + 0 + 1} = \sqrt 5 \approx 2{,}236$.
-3. **Iloczyn wektorowy, składowa po składowej:**
-   - $x$: $a_2 b_3 - a_3 b_2 = 2 \cdot 1 - 2 \cdot 0 = 2$
-   - $y$: $a_3 b_1 - a_1 b_3 = 2 \cdot 2 - 1 \cdot 1 = 3$
-   - $z$: $a_1 b_2 - a_2 b_1 = 1 \cdot 0 - 2 \cdot 2 = -4$
+1. **Iloczyn wektorowy, składowa po składowej:**
+   - $x$: $\omega_yr_z - \omega_zr_y = (-1)(0{,}2) - 2\cdot0{,}3 = -0{,}8$
+   - $y$: $\omega_zr_x - \omega_xr_z = 2\cdot0{,}4 - 0{,}5\cdot0{,}2 = 0{,}7$
+   - $z$: $\omega_xr_y - \omega_yr_x = 0{,}5\cdot0{,}3 - (-1)(0{,}4) = 0{,}55$
 
-   zatem $a \times b = (2, 3, -4)$. Sprawdzenie prostopadłości: $(2, 3, -4)\cdot(1, 2, 2) = 2 + 6 - 8 = 0$ oraz $(2, 3, -4) \cdot (2, 0, 1) = 4 + 0 - 4 = 0$.
-4. **Ten sam wynik z macierzą antysymetryczną:**
-   $$[a]_\times b = \begin{bmatrix} 0 & -2 & 2 \\ 2 & 0 & -1 \\ -2 & 1 & 0 \end{bmatrix}\begin{bmatrix} 2 \\ 0 \\ 1\end{bmatrix} = \begin{bmatrix} 0 + 0 + 2 \\ 4 + 0 - 1 \\ -4 + 0 + 0 \end{bmatrix} = \begin{bmatrix} 2 \\ 3 \\ -4 \end{bmatrix}.$$
-5. **Kąt, w sposób odporny numerycznie:** $\lVert a\times b\rVert = \sqrt{4 + 9 + 16} = \sqrt{29} \approx 5{,}385$, więc $\theta = \operatorname{atan2}(5{,}385;\ 4) \approx 0{,}932$ rad $\approx 53{,}4^\circ$. Sprawdzenie: $\cos\theta = 4/(3\sqrt5) \approx 0{,}596$, $\sin\theta = \sqrt{29}/(3\sqrt5) \approx 0{,}803$ i $0{,}596^2 + 0{,}803^2 = 1$.
-6. **Pole i rzut:** równoległobok rozpięty na $a$ i $b$ ma pole $\sqrt{29} \approx 5{,}39$; rzut $a$ na $b$ to $\frac{4}{5}\,(2, 0, 1) = (1{,}6;\ 0;\ 0{,}8)$.
-7. **Sprawdzenie tożsamości:** $[a]_\times^2 = a a^\top - 9 I$. Jej przekątna to $(1 - 9, 4 - 9, 4 - 9) = (-8, -5, -5)$, a ślad $-18 = -2\lVert a\rVert^2$, zgodnie z tożsamością.
+   Zatem $v = (-0{,}8;\ 0{,}7;\ 0{,}55)$ m/s.
+2. **Ten sam wynik z macierzą antysymetryczną:**
+   $$[\omega]_\times r = \begin{bmatrix}0&-2&-1\\2&0&-0{,}5\\1&0{,}5&0\end{bmatrix}\begin{bmatrix}0{,}4\\0{,}3\\0{,}2\end{bmatrix} = \begin{bmatrix}-0{,}6-0{,}2\\0{,}8-0{,}1\\0{,}4+0{,}15\end{bmatrix} = \begin{bmatrix}-0{,}8\\0{,}7\\0{,}55\end{bmatrix}.$$
+3. **Prostopadłość.** $v\cdot\omega = -0{,}4 - 0{,}7 + 1{,}1 = 0$ i $v\cdot r = -0{,}32 + 0{,}21 + 0{,}11 = 0$: czujnik porusza się prostopadle do osi i do swojego promienia.
+4. **Szybkość:** $\lVert v\rVert = \sqrt{0{,}64 + 0{,}49 + 0{,}3025} = 1{,}197$ m/s.
+5. **Kąt między $\omega$ a $r$.** $\omega\cdot r = 0{,}2 - 0{,}3 + 0{,}4 = 0{,}3$ i $\lVert v\rVert = 1{,}197$, więc $\theta = \operatorname{atan2}(1{,}197;\ 0{,}3) = 1{,}325$ rad $= 75{,}9^\circ$.
+6. **Sprawdzenie.** $\lVert\omega\rVert\lVert r\rVert\sin\theta = 2{,}291\cdot0{,}5385\cdot0{,}970 = 1{,}197$, ta sama szybkość drugim wzorem.
+7. **Kolumna jakobianu.** Ta sama receptura dla osi $n=(0,1,0)$ przez $p=(0;0;0{,}3)$ m i efektora $r_E=(0{,}6;0;0{,}7)$ m daje $n\times(r_E-p) = (0,1,0)\times(0{,}6;0;0{,}4) = (0{,}4;\,0;\,-0{,}6)$. Przy prędkości przegubu $1{,}5$ rad/s efektor porusza się z $(0{,}6;\,0;\,-0{,}9)$ m/s.
