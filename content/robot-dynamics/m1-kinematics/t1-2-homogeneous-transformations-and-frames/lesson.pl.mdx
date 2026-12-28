@@ -1,31 +1,223 @@
 ## Dlaczego to ważne
 
-Ramię Franka chwytające detal potrzebuje pozy detalu z kamery, pozy kamery na kołnierzu i pozy kołnierza wyznaczonej z kątów przegubów, wszystkich złożonych w jeden układ. ANYmal robi to samo, żeby umieścić na mapie świata punkt podparcia stopy zobaczony przez czujniki głębi. Przekształcenia jednorodne to księgowość, dzięki której takie łańcuchy są poprawne.
+Ramię Franka, które podnosi detal, potrzebuje naraz trzech rzeczy. Kamera widzi detal. Kamera siedzi na kołnierzu chwytaka. Kąty przegubów mówią, gdzie jest kołnierz.
+
+Sterownik musi połączyć to w jedną odpowiedź: gdzie leży detal widziany od podstawy robota. ANYmal robi to samo, żeby nanieść punkt podparcia na mapę świata. Przekształcenie jednorodne to narzędzie, dzięki któremu ten łańcuch jest poprawny.
 
 ## Koncepcja
 
-Poza ciała sztywnego łączy obrót i przesunięcie. Przekształcenie z układu B do układu A to
+### Intuicja
 
-$$T_{AB} = \begin{bmatrix} C_{AB} & {}_A r_{AB} \\ 0 & 1 \end{bmatrix},$$
+Przyklej do każdej części mały zestaw trzech strzałek: do kamery, chwytaka, stołu. Każdy zestaw to **układ współrzędnych** (frame). Ma początek i trzy osie.
 
-gdzie ${}_A r_{AB}$ to położenie początku układu B względem początku układu A, zapisane we współrzędnych A. Punkt zapisany w B przenosisz do A wzorem
+Ten sam punkt fizyczny ma w różnych układach różne liczby. Aby przetłumaczyć liczby z układu B na układ A, robisz dwie rzeczy. Najpierw je obracasz, bo osie B wskazują gdzie indziej. Potem przesuwasz, bo początek B jest gdzie indziej.
 
-$${}_A p = C_{AB}\,{}_B p + {}_A r_{AB}, \qquad \begin{bmatrix} {}_A p \\ 1 \end{bmatrix} = T_{AB} \begin{bmatrix} {}_B p \\ 1 \end{bmatrix}.$$
+Przekształcenie przechowuje ten obrót i to przesunięcie razem. Łączenie dwóch przekształceń to jak łączenie dwóch wskazówek: „od kamery do chwytaka”, a potem „od chwytaka do podstawy”.
 
-**Składanie.** Nazwy układów skracają się jak w ułamkach: $T_{AC} = T_{AB}\,T_{BC}$. Jeśli wewnętrzne nazwy się nie zgadzają, iloczyn jest błędny.
+Na rysunku wybierz układ do przesunięcia i poruszaj suwakami. Obserwuj, jak układy potomne idą za nim, a liczby punktu się zmieniają, choć punkt stoi w swoim układzie.
 
-**Odwrotność.** Ponieważ $C^{-1} = C^\top$, odwrotność nigdy nie wymaga numerycznego odwracania macierzy:
+<Lab id="frame-lab" mode="frame-tree" />
 
-$$T_{AB}^{-1} = T_{BA} = \begin{bmatrix} C_{AB}^\top & -C_{AB}^\top\,{}_A r_{AB} \\ 0 & 1 \end{bmatrix}.$$
+### Definicja
 
-**Interpretacja czynna i bierna.** Tę samą macierz można odczytać na dwa sposoby: jako *przesunięcie punktu* w obrębie jednego układu (czynna, active) albo jako *ponowne wyrażenie* nieruchomego punktu w innym układzie (bierna, passive). W tym kursie $T_{AB}$ czytamy biernie: zmienia ono układ, w którym zapisany jest punkt. Pilnuj indeksów, a odczyt pozostanie jednoznaczny.
+#### 1. Poza i notacja układów
+
+**Poza** (pose) układu B względem układu A ma dwie części. Macierz obrotu $C_{AB}$ ($3\times3$, T1.1) daje osie B zapisane w A. Wektor ${}_A r_{AB}$ (m) biegnie od początku A do początku B, zapisany w A.
+
+Notację czytasz tak: ${}_A r_{AB}$ to „wektor od A do B we współrzędnych A”. Punkt $p$ zapisany w układzie B to ${}_B p$. Punkt przenosisz z B do A wzorem:
+
+$${}_A p = C_{AB}\,{}_B p + {}_A r_{AB}$$
+
+Słownie: obróć liczby z B na kierunki układu A, a potem dodaj położenie początku B.
+
+**Jak przenieść punkt krok po kroku**
+
+1. **Obróć.** Oblicz $C_{AB}\,{}_B p$.
+2. **Przesuń.** Dodaj ${}_A r_{AB}$.
+
+*Prosty przykład.* $C_{AB} = I$, ${}_A r_{AB} = (2;\ 0;\ 1)$ m i ${}_B p = (1;\ 1;\ 1)$ m. Obrót nic nie zmienia, więc ${}_A p = (3;\ 1;\ 2)$ m.
+
+*Trudniejszy przykład.* Niech $C_{AB}$ będzie obrotem wokół z z $\cos = 0{,}6$, $\sin = 0{,}8$, a ${}_A r_{AB} = (2;\ 1;\ 0{,}5)$ m:
+
+$$C_{AB} = \begin{bmatrix} 0{,}6 & -0{,}8 & 0 \\ 0{,}8 & 0{,}6 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: obrót o $53{,}13^\circ$ wokół z. Dla ${}_B p = (1;\ 2;\ 0)$ m obrót daje $(0{,}6 - 1{,}6;\ 0{,}8 + 1{,}2;\ 0) = (-1;\ 2;\ 0)$. Przesunięcie daje ${}_A p = (1;\ 3;\ 0{,}5)$ m.
+
+*Sprawdzenie.* Odległość punktu od początku B nie może zależeć od układu. W B to $\sqrt{1 + 4} = \sqrt5$. W A wektor ${}_A p - {}_A r_{AB} = (-1;\ 2;\ 0)$ ma długość $\sqrt5$.
+
+#### 2. Przekształcenie jednorodne
+
+Obrót to mnożenie przez macierz, a przesunięcie to dodawanie. **Przekształcenie jednorodne** (homogeneous transform) $T_{AB}$ ($4\times4$) pakuje oba w jedno mnożenie:
+
+$$T_{AB} = \begin{bmatrix} C_{AB} & {}_A r_{AB} \\ 0\;0\;0 & 1 \end{bmatrix}, \qquad \begin{bmatrix} {}_A p \\ 1 \end{bmatrix} = T_{AB} \begin{bmatrix} {}_B p \\ 1 \end{bmatrix}$$
+
+Słownie: obrót siedzi w lewym górnym bloku, przesunięcie w ostatniej kolumnie, a dolny wiersz jest stały. Punkt dostaje na końcu dodatkową 1. Mnożenie wykonuje wtedy obrót i przesunięcie naraz.
+
+**Jak tego użyć krok po kroku**
+
+1. **Zbuduj.** Zacznij od macierzy jednostkowej $4\times4$. Wstaw $C_{AB}$ w lewy górny blok, a ${}_A r_{AB}$ w ostatnią kolumnę.
+2. **Rozszerz.** Dopisz 1 pod punktem.
+3. **Pomnóż.** Oblicz $T_{AB}$ razy rozszerzony punkt.
+4. **Odetnij.** Usuń końcową 1.
+
+*Prosty przykład.* Dla $C = I$ i $r = (2;\ 0;\ 1)$ pierwszy wiersz $T$ to $(1;\ 0;\ 0;\ 2)$. Daje $1\cdot1 + 0 + 0 + 2 = 3$, jak w idei 1.
+
+*Trudniejszy przykład.* Weź macierz $C_{AB} = \tfrac13\begin{bmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{bmatrix}$ i ${}_A r_{AB} = (0{,}3;\ -0{,}6;\ 0{,}9)$ m:
+
+$$T_{AB} = \begin{bmatrix} 2/3 & -1/3 & 2/3 & 0{,}3 \\ 2/3 & 2/3 & -1/3 & -0{,}6 \\ -1/3 & 2/3 & 2/3 & 0{,}9 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: obrót o $60^\circ$ wokół przekątnej $(1;\ 1;\ 1)$ i przesunięcie. Dla ${}_B p = (0{,}3;\ 0{,}6;\ 0{,}9)$ wiersz 1 daje $0{,}2 - 0{,}2 + 0{,}6 + 0{,}3 = 0{,}9$. Wiersze 2 i 3 dają $-0{,}3$ i $1{,}8$. Zatem ${}_A p = (0{,}9;\ -0{,}3;\ 1{,}8)$ m.
+
+*Sprawdzenie.* Wzór z idei 1: $C_{AB}\,{}_B p = (0{,}6;\ 0{,}3;\ 0{,}9)$. Dodanie $(0{,}3;\ -0{,}6;\ 0{,}9)$ daje $(0{,}9;\ -0{,}3;\ 1{,}8)$.
+
+#### 3. Składanie
+
+**Składanie przekształceń** (composition) łączy układy w łańcuch:
+
+$$T_{AC} = T_{AB}\,T_{BC}$$
+
+Słownie: wewnętrzna litera B pojawia się dwa razy i skraca się jak w ułamku. Jeśli wewnętrzne litery się różnią, iloczyn nie ma sensu. Kolejność ma znaczenie.
+
+**Jak składać krok po kroku**
+
+1. **Nazwij.** Przy każdym przekształceniu zapisz obie nazwy układów.
+2. **Uporządkuj.** Ustaw czynniki tak, żeby sąsiednie nazwy się zgadzały.
+3. **Pomnóż bloki.** $C_{AC} = C_{AB}C_{BC}$ i ${}_A r_{AC} = C_{AB}\,{}_B r_{BC} + {}_A r_{AB}$.
+
+*Prosty przykład.* Dwa czyste przesunięcia $(1;\ 2;\ 0)$ i $(0;\ 3;\ 1)$ dają jedno przesunięcie $(1;\ 5;\ 1)$.
+
+*Trudniejszy przykład.* Weź $T_{AB}$ z idei 1. Niech $C_{BC} = \operatorname{diag}(1;\ -1;\ -1)$, czyli pół obrotu wokół x, a ${}_B r_{BC} = (0;\ 1;\ 0{,}2)$ m. Wtedy:
+
+- $C_{AC} = C_{AB}C_{BC}$: druga i trzecia kolumna $C_{AB}$ zmieniają znak.
+- ${}_A r_{AC} = C_{AB}(0;\ 1;\ 0{,}2) + (2;\ 1;\ 0{,}5) = (-0{,}8;\ 0{,}6;\ 0{,}2) + (2;\ 1;\ 0{,}5) = (1{,}2;\ 1{,}6;\ 0{,}7)$.
+
+$$T_{AC} = \begin{bmatrix} 0{,}6 & 0{,}8 & 0 & 1{,}2 \\ 0{,}8 & -0{,}6 & 0 & 1{,}6 \\ 0 & 0 & -1 & 0{,}7 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: jedna macierz z C prosto do A.
+
+*Sprawdzenie.* Przenieś ${}_C p = (1;\ 1;\ 1)$ w dwóch krokach: najpierw do B, $(1;\ 0;\ -0{,}8)$, potem do A, $(2{,}6;\ 1{,}8;\ -0{,}3)$. $T_{AC}$ daje to samo w jednym kroku.
+
+#### 4. Odwrotność
+
+Odwrotność $T_{BA}$ prowadzi w drugą stronę, z A do B. Wiersze obrotu to prostopadłe wektory jednostkowe, więc $C^{-1} = C^\top$. Numeryczne odwracanie nie jest potrzebne:
+
+$$T_{BA} = T_{AB}^{-1} = \begin{bmatrix} C_{AB}^\top & -C_{AB}^\top\,{}_A r_{AB} \\ 0\;0\;0 & 1 \end{bmatrix}$$
+
+Słownie: transponuj obrót, potem obróć przesunięcie transponowaną macierzą i zmień mu znak. Nowe przesunięcie to ${}_B r_{BA}$: początek A widziany z B.
+
+**Jak odwracać krok po kroku**
+
+1. **Rozdziel** $T_{AB}$ na $C$ i $r$.
+2. **Transponuj** $C$.
+3. **Obróć przesunięcie.** Oblicz $-C^\top r$.
+4. **Złóż** macierz $4\times4$.
+
+*Prosty przykład.* Czyste przesunięcie $(2;\ 0;\ 1)$ ma odwrotne przesunięcie $(-2;\ 0;\ -1)$.
+
+*Trudniejszy przykład.* Odwróć $T_{AB}$ z idei 2. $C^\top = \tfrac13\begin{bmatrix} 2 & 2 & -1 \\ -1 & 2 & 2 \\ 2 & -1 & 2 \end{bmatrix}$. Obróć przesunięcie i zmień znak:
+
+- $C^\top r = \tfrac13(0{,}6 - 1{,}2 - 0{,}9;\ -0{,}3 - 1{,}2 + 1{,}8;\ 0{,}6 + 0{,}6 + 1{,}8) = (-0{,}5;\ 0{,}1;\ 1{,}0)$
+- $-C^\top r = (0{,}5;\ -0{,}1;\ -1{,}0)$ m
+
+*Sprawdzenie.* Przenieś punkt ${}_A p = (0{,}9;\ -0{,}3;\ 1{,}8)$ z powrotem. $C^\top {}_A p = (-0{,}2;\ 0{,}7;\ 1{,}9)$. Dodanie $(0{,}5;\ -0{,}1;\ -1{,}0)$ daje $(0{,}3;\ 0{,}6;\ 0{,}9)$, czyli pierwotne ${}_B p$.
+
+#### 5. Interpretacja czynna i bierna
+
+Tę samą macierz można czytać na dwa sposoby. **Interpretacja bierna** (passive): punkt stoi, a ty zapisujesz jego liczby w innym układzie. **Interpretacja czynna** (active): układ stoi, a porusza się sam punkt.
+
+W tym kursie $T_{AB}$ czytamy biernie: ${}_A p = T_{AB}\,{}_B p$ zmienia układ, w którym zapisane są liczby. Czynne czytanie $C$ przesuwa punkt wewnątrz jednego układu: $p' = C p$, gdzie $p'$ to nowe położenie.
+
+$$\text{biernie: } {}_A p = C_{AB}\,{}_B p \qquad \text{czynnie: } {}_A p' = C\,{}_A p$$
+
+Słownie: indeksy po obu stronach pokazują, o które czytanie chodzi. W biernym wzorze litera układu się zmienia, w czynnym nie.
+
+**Jak je odróżnić krok po kroku**
+
+1. **Spójrz na układy** na wejściu i wyjściu.
+2. **Różne układy** oznaczają czytanie bierne: jeden punkt, dwa opisy.
+3. **Ten sam układ** oznacza czytanie czynne: dwa punkty, jeden opis.
+
+*Prosty przykład.* Obrót o $180^\circ$ wokół z zastosowany czynnie do $(1;\ 0;\ 0)$ daje $(-1;\ 0;\ 0)$: punkt przeszedł na drugą stronę.
+
+*Trudniejszy przykład.* Weź obrót wokół z z $\cos = 0{,}6$, $\sin = 0{,}8$ i $(1;\ 2;\ 0)$. Czynnie: $(-1;\ 2;\ 0)$, punkt obrócony o $+53{,}13^\circ$. Z $C^\top$ zamiast tego wychodzi $(2{,}2;\ 0{,}4;\ 0)$: punkt obrócony o $-53{,}13^\circ$.
+
+*Sprawdzenie.* Oba wyniki mają długość $\sqrt5$, jak wejście.
+
+### W robotyce
+
+- **Kamera na chwytaku:** łańcuch $T_{IB}\,T_{BE}\,T_{EK}$ umieszcza widziany obiekt w świecie.
+- **Kinematyka ramienia:** każdy przegub dodaje jedno przekształcenie do łańcucha (T1.4).
+- **Chwytanie:** odwrotność daje podstawę robota widzianą od obiektu.
+- **Kalibracja ręka–oko:** zadanie L4 rozwiązuje $AX = XB$, gdzie $X$ to nieznana poza kamery na kołnierzu.
+- **Roboty kroczące:** pozycje stóp składa się od układu tułowia do układu mapy.
+
+### Typowe błędy
+
+1. **Odwrotne przesunięcie to $-r$.** To $-C^\top r$. Równa się $-r$ tylko wtedy, gdy $C = I$.
+2. **Dowolna kolejność iloczynów działa.** Sąsiednie nazwy układów muszą się zgadzać.
+3. **Dolny wiersz może być dowolny.** To zawsze $(0, 0, 0, 1)$.
+4. **Użycie `np.linalg.inv`.** Jest wolniejsze i mniej dokładne niż wzór zamknięty.
+5. **Zapomnienie dodatkowej 1 dla punktów.** Kierunek dostaje 0, więc przesunięcie go nie rusza.
 
 ## Przykład obliczeniowy
 
-Układ kamery K jest zamocowany na układzie narzędzia E. Dane jest $T_{EK}$ z $C_{EK} = R_z(90^\circ)$ i ${}_E r_{EK} = (0.1, 0, 0.05)$ m oraz punkt ${}_K p = (0.2, 0, 0.3)$ m. Wyznacz ten punkt w układzie narzędzia, a potem wróć.
+Kamera K jest przymocowana do narzędzia E na ramieniu o podstawie B w układzie pokoju I. Wszystkie długości w metrach.
 
-1. **Obrót.** $R_z(90^\circ)\,(0.2, 0, 0.3) = (0, 0.2, 0.3)$, bo oś x przechodzi na oś y.
-2. **Przesunięcie.** ${}_E p = (0, 0.2, 0.3) + (0.1, 0, 0.05) = (0.1, 0.2, 0.35)$.
-3. **Odwrócenie.** $C_{EK}^\top = R_z(-90^\circ)$ oraz $-C_{EK}^\top\,{}_E r_{EK} = -R_z(-90^\circ)(0.1, 0, 0.05) = -(0, -0.1, 0.05) = (0, 0.1, -0.05)$.
-4. **Sprawdzenie drogi w obie strony.** ${}_K p = R_z(-90^\circ)(0.1, 0.2, 0.35) + (0, 0.1, -0.05) = (0.2, -0.1, 0.35) + (0, 0.1, -0.05) = (0.2, 0, 0.3)$. Punkt wraca niezmieniony.
-5. **Łańcuch.** Jeśli narzędzie ma w świecie pozę $T_{IE}$, poza kamery w świecie to $T_{IK} = T_{IE}\,T_{EK}$: wewnętrzne E się skraca.
+- $T_{IB}$: obrót wokół z z $\cos = 0{,}8$, $\sin = 0{,}6$; przesunięcie $(2;\ 1;\ 0{,}4)$.
+- $T_{BE}$: pół obrotu wokół y, $\operatorname{diag}(-1;\ 1;\ -1)$; przesunięcie $(0{,}5;\ 0{,}2;\ 0{,}6)$.
+- $T_{EK}$: pół obrotu wokół z, $\operatorname{diag}(-1;\ -1;\ 1)$; przesunięcie $(0;\ 0{,}05;\ 0{,}1)$.
+
+Kamera widzi pudełko w ${}_K p = (0{,}1;\ -0{,}2;\ 0{,}7)$. Znajdź je w pokoju, a potem sprawdź.
+
+1. **Do układu narzędzia.** Obrót daje $(-0{,}1;\ 0{,}2;\ 0{,}7)$; przesunięcie daje ${}_E p = (-0{,}1;\ 0{,}25;\ 0{,}8)$.
+2. **Do układu podstawy.** Obrót daje $(0{,}1;\ 0{,}25;\ -0{,}8)$; przesunięcie daje ${}_B p = (0{,}6;\ 0{,}45;\ -0{,}2)$.
+3. **Do pokoju.** Obrót daje $(0{,}8\cdot0{,}6 - 0{,}6\cdot0{,}45;\ 0{,}6\cdot0{,}6 + 0{,}8\cdot0{,}45;\ -0{,}2) = (0{,}21;\ 0{,}72;\ -0{,}2)$; przesunięcie daje ${}_I p = (2{,}21;\ 1{,}72;\ 0{,}2)$.
+4. **Jedna macierz.** Pomnożenie trzech przekształceń daje:
+
+$$T_{IK} = \begin{bmatrix} 0{,}8 & 0{,}6 & 0 & 2{,}25 \\ 0{,}6 & -0{,}8 & 0 & 1{,}5 \\ 0 & 0 & -1 & 0{,}9 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: poza kamery w pokoju.
+
+5. **Odwróć.** Tutaj $C^\top = C$, a $-C^\top r = (-2{,}7;\ -0{,}15;\ 0{,}9)$.
+6. **Sprawdzenie.** $T_{KI}\,{}_I p$: wiersz 1 daje $0{,}8\cdot2{,}21 + 0{,}6\cdot1{,}72 - 2{,}7 = 0{,}1$. Wiersze 2 i 3 dają $-0{,}2$ i $0{,}7$. To pierwotny punkt.
+
+### Polecenia Pythona
+
+Biblioteka to **numpy**.
+
+| Obliczenie | Polecenie | Wynik |
+|---|---|---|
+| Macierz jednostkowa $4\times4$ | `np.eye(4)` | $I$ |
+| Wstaw obrót | `T[:3, :3] = C` | lewy górny blok |
+| Wstaw przesunięcie | `T[:3, 3] = r` | ostatnia kolumna |
+| Przenieś punkt | `C @ p + r` | ${}_A p$ |
+| Iloczyn jednorodny | `T @ np.append(p, 1)` | ${}_A p$ i 1 |
+| Złożenie | `T_AB @ T_BC` | $T_{AC}$ |
+| Odwrotność, wzór zamknięty | `C.T` i `-C.T @ r` | bloki $T_{BA}$ |
+| Odwrotność, jako sprawdzenie | `np.linalg.inv(T)` | $T_{BA}$ |
+
+```python
+import numpy as np
+
+def make(C, r):
+    T = np.eye(4)
+    T[:3, :3] = C
+    T[:3, 3] = r
+    return T
+
+T_IB = make([[0.8, -0.6, 0], [0.6, 0.8, 0], [0, 0, 1]], [2, 1, 0.4])
+T_BE = make(np.diag([-1, 1, -1]), [0.5, 0.2, 0.6])
+T_EK = make(np.diag([-1, -1, 1]), [0, 0.05, 0.1])
+
+p_K = np.array([0.1, -0.2, 0.7, 1])
+print(T_EK @ p_K)                  # [-0.1   0.25  0.8   1.  ]
+print(T_BE @ T_EK @ p_K)           # [ 0.6   0.45 -0.2   1.  ]
+T_IK = T_IB @ T_BE @ T_EK
+print(T_IK @ p_K)                  # [2.21 1.72 0.2  1.  ]
+
+C, r = T_IK[:3, :3], T_IK[:3, 3]
+T_KI = make(C.T, -C.T @ r)
+print(T_KI @ T_IK @ p_K)           # [ 0.1 -0.2  0.7  1. ]
+```
+
+Zadanie L2 blokuje w ukrytych testach `np.linalg.inv`, `np.linalg.pinv` i `np.linalg.solve`. Używaj `np.linalg.inv` tylko do sprawdzenia własnej odpowiedzi.

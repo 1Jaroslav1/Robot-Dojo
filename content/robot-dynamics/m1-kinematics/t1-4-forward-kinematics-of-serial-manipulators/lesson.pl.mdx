@@ -1,35 +1,238 @@
 ## Dlaczego to ważne
 
-Za każdym razem, gdy ramię Franka podaje, gdzie jest jego chwytak, wykonuje kinematykę prostą: na wejściu odczyty enkoderów przegubów, na wyjściu poza narzędzia. ANYmal robi to samo dla każdej nogi, żeby wiedzieć, gdzie są jego stopy. Kinematyka prosta (forward kinematics, FK) jest podstawą wszystkiego, co pojawi się dalej w kursie: jakobiany, kinematyka odwrotna i dynamika zaczynają się właśnie od niej.
+Ramię Franka zna kąty swoich przegubów z enkoderów. Nie mierzy bezpośrednio, gdzie jest jego chwytak. Oblicza to położenie z kątów. ANYmal robi to samo dla każdej nogi, żeby wiedzieć, gdzie są jego stopy.
+
+To obliczenie to **kinematyka prosta** (forward kinematics), w skrócie FK. Od niej zaczynają się jakobiany, kinematyka odwrotna i dynamika. Błędna FK psuje każdy późniejszy wynik.
 
 ## Koncepcja
 
-Manipulator szeregowy to łańcuch sztywnych członów połączonych przegubami. Każdemu członowi przypisz układ współrzędnych; każdy przegub dodaje jedno przekształcenie, które zależy od jego własnego kąta:
+### Intuicja
 
-$$T_{0E}(q) = T_{01}(q_1)\,T_{12}(q_2)\cdots T_{n-1,n}(q_n)\,T_{nE}.$$
+Ramię robota to łańcuch sztywnych prętów, **członów** (links), połączonych zawiasami, **przegubami** (joints). Obróć jeden zawias, a wszystko za nim porusza się razem.
 
-**Płaskie ramię 2R** (płaszczyzna x–y, człony $l_1$, $l_2$, kąt $q_2$ mierzony względem członu 1):
+Położenie narzędzia znajdujesz więc, idąc wzdłuż łańcucha. Zacznij od podstawy, przejdź pierwszy człon, skręć, przejdź następny i tak dalej. Każdy krok dodaje mały ruch.
 
-$$x = l_1\cos q_1 + l_2\cos(q_1 + q_2), \qquad y = l_1\sin q_1 + l_2\sin(q_1 + q_2).$$
+Zbiór wszystkich miejsc, do których narzędzie może dotrzeć, to **przestrzeń robocza** (workspace). Dla dwóch członów na płaszczyźnie to pierścień.
 
-Płaskie ramię 3R dodaje trzeci składnik, a kąt narzędzia to $\varphi = q_1 + q_2 + q_3$.
+Na rysunku przesuwaj dwa suwaki przegubów i obserwuj liczby narzędzia. Potem naciśnij „Rysuj przestrzeń roboczą” i porównaj pierścień z długościami członów.
 
-**Klasyczne parametry Denavita–Hartenberga (DH).** Cztery liczby na przegub wyznaczają każde przekształcenie:
+<Lab id="arm-lab" mode="forward-kinematics" robots={["2R", "3R"]} l2={[0.7, 0.4]} q={[0.5, 1.2]} />
 
-$$T_{i-1,i} = R_z(\theta_i)\,T_z(d_i)\,T_x(a_i)\,R_x(\alpha_i),$$
+### Definicja
 
-gdzie $\theta_i$ to kąt przegubu wokół $z_{i-1}$, $d_i$ to przesunięcie wzdłuż $z_{i-1}$, $a_i$ to długość członu wzdłuż $x_i$ (wspólnej normalnej osi $z_{i-1}$ i $z_i$), a $\alpha_i$ to skręcenie wokół $x_i$. *Zmodyfikowana* notacja DH wykonuje najpierw ruch wzdłuż $x$ i inaczej umieszcza układy; nigdy nie mieszaj obu konwencji w jednej tabeli.
+#### 1. Łańcuch przekształceń
 
-**Iloczyn eksponent** (product of exponentials). Alternatywa, która nie wymaga układów DH: $T(q) = e^{[S_1]q_1}\cdots e^{[S_n]q_n} M$, gdzie $M$ to poza w położeniu bazowym, a $S_i$ to osie śrubowe przegubów w tym położeniu.
+Nadaj każdemu członowi układ: układ 0 to podstawa, a układ $n$ to ostatni człon. Układ narzędzia to E. Przegub $i$ ma kąt $q_i$ (rad), a $T_{i-1,i}(q_i)$ to przekształcenie (T1.2) z układu $i$ do układu $i-1$.
 
-**Przestrzeń robocza.** Ramię 2R sięga każdego punktu w odległości $r$ od podstawy, dla której $|l_1 - l_2| \le r \le l_1 + l_2$: to pierścień kołowy (pełne koło tylko wtedy, gdy $l_1 = l_2$).
+$$T_{0E}(q) = T_{01}(q_1)\,T_{12}(q_2)\cdots T_{n-1,n}(q_n)\,T_{nE}$$
+
+Słownie: mnóż przekształcenia przegubów po kolei od podstawy do narzędzia. $T_{nE}$ to stałe przesunięcie narzędzia. Wynik to poza $4\times4$: obrót i położenie narzędzia.
+
+**Jak obliczyć FK krok po kroku**
+
+1. **Wypisz** jedno przekształcenie na przegub i narzędzie.
+2. **Wstaw** bieżące kąty.
+3. **Pomnóż** od podstawy do narzędzia.
+4. **Odczytaj** położenie z ostatniej kolumny, a obrót z lewego górnego bloku.
+
+*Prosty przykład.* Jeden człon o długości 2 m przy $q_1 = 90^\circ$: narzędzie jest w $(0;\ 2;\ 0)$.
+
+*Trudniejszy przykład.* Dwa człony na płaszczyźnie, 1 m i 0,5 m. Przegub 1 ma $\cos q_1 = 0{,}6$, $\sin q_1 = 0{,}8$, a $q_2 = 180^\circ$. $T_{01}$ stawia układ 1 w $(0{,}6;\ 0{,}8;\ 0)$. $T_{12}$ stawia układ 2 w $(-0{,}5;\ 0;\ 0)$ w układzie 1. Iloczyn daje $(0{,}6;\ 0{,}8) + (0{,}6\cdot(-0{,}5);\ 0{,}8\cdot(-0{,}5)) = (0{,}3;\ 0{,}4)$ m.
+
+*Sprawdzenie.* Drugi człon składa się z powrotem na pierwszy, więc odległość od podstawy to $1 - 0{,}5 = 0{,}5 = \sqrt{0{,}3^2 + 0{,}4^2}$.
+
+#### 2. Ramię płaskie
+
+**Ramię płaskie** (planar arm) porusza się w płaszczyźnie x–y. Długości członów to $l_i$ (m). Każde $q_i$ mierzy się od poprzedniego członu. Kierunek członu $i$ w świecie to więc suma $q_1 + \dots + q_i$.
+
+$$x = \sum_{i} l_i \cos(q_1+\dots+q_i), \qquad y = \sum_{i} l_i \sin(q_1+\dots+q_i), \qquad \varphi = \sum_i q_i$$
+
+Słownie: dodaj jedną strzałkę na człon, każdą pod jej łącznym kątem. $(x, y)$ to położenie narzędzia, a $\varphi$ to jego kąt. Ramię 2R ma dwa przeguby obrotowe, ramię 3R trzy.
+
+**Jak obliczyć krok po kroku**
+
+1. **Kąty łączne.** Dodawaj kąty przegubów jeden po drugim.
+2. **Strzałka na człon.** Oblicz $l_i\cos$ i $l_i\sin$ jego kąta łącznego.
+3. **Dodaj** wszystkie części x i wszystkie części y.
+4. **Kąt narzędzia.** To ostatni kąt łączny.
+
+*Prosty przykład.* 2R, $l = (2;\ 1)$, $q = (90^\circ;\ 0)$. Oba człony idą w górę: narzędzie jest w $(0;\ 3)$.
+
+*Trudniejszy przykład.* 3R, $l = (0{,}5;\ 0{,}4;\ 0{,}2)$ m, $q = (20^\circ;\ 45^\circ;\ -30^\circ)$. Kąty łączne: $20^\circ, 65^\circ, 35^\circ$.
+
+| Człon | część x | część y |
+|---|---|---|
+| 1 | $0{,}470$ | $0{,}171$ |
+| 2 | $0{,}169$ | $0{,}363$ |
+| 3 | $0{,}164$ | $0{,}115$ |
+
+Narzędzie jest w $(0{,}803;\ 0{,}648)$ m przy $\varphi = 35^\circ$.
+
+*Sprawdzenie.* Żaden punkt nie może być dalej niż $0{,}5+0{,}4+0{,}2 = 1{,}1$ m. Tutaj $\sqrt{0{,}803^2+0{,}648^2} = 1{,}03$.
+
+#### 3. Przestrzeń robocza ramienia 2R
+
+Odległość $d$ od podstawy do narzędzia zależy tylko od $q_2$. Daje ją twierdzenie cosinusów:
+
+$$d^2 = l_1^2 + l_2^2 + 2\,l_1 l_2\cos q_2, \qquad |l_1 - l_2| \le d \le l_1 + l_2$$
+
+Słownie: złożone ramię sięga na $|l_1-l_2|$, wyprostowane na $l_1+l_2$. Obracanie $q_1$ zatacza te odległości dookoła. Przestrzeń robocza to pierścień (annulus). Pełne koło powstaje tylko, gdy $l_1 = l_2$.
+
+**Jak sprawdzić punkt $(x,y)$ krok po kroku**
+
+1. **Odległość.** $d = \sqrt{x^2+y^2}$.
+2. **Cosinus.** $\cos q_2 = (d^2 - l_1^2 - l_2^2)/(2 l_1 l_2)$.
+3. **Rozstrzygnij.** Punkt jest osiągalny, gdy $\lvert\cos q_2\rvert \le 1$.
+
+*Prosty przykład.* $l = (2;\ 1)$: pierścień od 1 do 3 m. Punkt $(0;\ 3)$ leży na jego zewnętrznym brzegu.
+
+*Trudniejszy przykład.* $l = (0{,}7;\ 0{,}4)$, więc pierścień to od $0{,}3$ do $1{,}1$. Dla $(0{,}6;\ 0{,}5)$: $d^2 = 0{,}61$, $\cos q_2 = -0{,}04/0{,}56 = -0{,}0714$, więc $q_2 = \pm 94{,}1^\circ$. Sięgają tam dwie pozycje. Dla $(0{,}1;\ 0{,}2)$: $\cos q_2 = -1{,}07$, czyli poza zasięgiem.
+
+*Sprawdzenie.* $\sqrt{0{,}61} = 0{,}78$ leży między $0{,}3$ a $1{,}1$.
+
+#### 4. Klasyczne parametry DH
+
+Ramię przestrzenne potrzebuje reguły, gdzie umieścić układy. Parametry **Denavita–Hartenberga** (DH) to cztery liczby na przegub. $\operatorname{Rot}_z$ to czysty obrót $4\times4$, a $\operatorname{Trans}_x$ to czyste przesunięcie.
+
+$$T_{i-1,i} = \operatorname{Rot}_z(\theta_i)\,\operatorname{Trans}_z(d_i)\,\operatorname{Trans}_x(a_i)\,\operatorname{Rot}_x(\alpha_i)$$
+
+Słownie: obróć wokół z, przesuń wzdłuż z, przesuń wzdłuż x, obróć wokół x. Kąt przegubu to $\theta_i = q_i + $ stałe przesunięcie kątowe. $d_i$ (m) to przesunięcie wzdłuż $z_{i-1}$. $a_i$ (m) to długość członu wzdłuż $x_i$. $\alpha_i$ to skręcenie wokół $x_i$.
+
+Po wymnożeniu, z $c = \cos\theta_i$, $s = \sin\theta_i$:
+
+$$T_{i-1,i} = \begin{bmatrix} c & -s\cos\alpha_i & s\sin\alpha_i & a_i c \\ s & c\cos\alpha_i & -c\sin\alpha_i & a_i s \\ 0 & \sin\alpha_i & \cos\alpha_i & d_i \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: ostatnia kolumna to położenie następnego układu.
+
+**Zmodyfikowana notacja DH** (modified DH) używa $\operatorname{Rot}_x(\alpha)\,\operatorname{Trans}_x(a)\,\operatorname{Rot}_z(\theta)\,\operatorname{Trans}_z(d)$ i inaczej umieszcza układy. Nigdy nie mieszaj obu.
+
+**Jak użyć tabeli DH krok po kroku**
+
+1. **Odczytaj** wiersz $(a, \alpha, d, \text{offset})$ przegubu $i$.
+2. **Kąt.** $\theta_i = q_i + \text{offset}$.
+3. **Macierz.** Wypełnij wzór powyżej.
+4. **Połącz.** Pomnóż wiersze od pierwszego do ostatniego.
+
+*Prosty przykład.* $a = 0{,}5$, $\alpha = d = 0$, $\theta = 180^\circ$: następny układ jest w $(-0{,}5;\ 0;\ 0)$, obrócony o pół obrotu.
+
+*Trudniejszy przykład.* $a = 0{,}3$, $\alpha = 90^\circ$, $d = 0{,}2$, $\theta = 60^\circ$:
+
+$$T_{01} = \begin{bmatrix} 0{,}5 & 0 & 0{,}866 & 0{,}15 \\ 0{,}866 & 0 & -0{,}5 & 0{,}26 \\ 0 & 1 & 0 & 0{,}2 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: układ 1 leży w $(0{,}15;\ 0{,}26;\ 0{,}2)$. Z drugim przegubem $(a,\alpha,d,\theta) = (0{,}25;\ 0;\ 0;\ 30^\circ)$ narzędzie jest w $(0{,}258;\ 0{,}447;\ 0{,}325)$.
+
+*Sprawdzenie.* W zmodyfikowanej DH te same cztery liczby dają układ 1 w $(0{,}3;\ -0{,}2;\ 0)$. Konwencje się różnią.
+
+#### 5. Iloczyn eksponent
+
+**Iloczyn eksponent** (product of exponentials) nie wymaga układów DH. $M$ to poza narzędzia przy zerowych kątach. Dla przegubu $i$ wektor $\omega_i$ to jego oś jednostkowa, a $p_i$ to punkt na niej, oba w pozie zerowej. **Oś śrubowa** (screw axis) to $S_i = (\omega_i, -\omega_i\times p_i)$.
+
+$$T_{0E}(q) = e^{[S_1]q_1}\cdots e^{[S_n]q_n}\,M, \qquad e^{[S_i]q_i} = \begin{bmatrix} R & (I-R)\,p_i \\ 0 & 1 \end{bmatrix}$$
+
+Słownie: $R$ to obrót o $q_i$ wokół $\omega_i$ (Rodrigues, T1.1). Każdy czynnik obraca całą pozę bazową wokół stałej prostej w przestrzeni.
+
+**Jak obliczyć krok po kroku**
+
+1. **Poza bazowa.** Zapisz $M$.
+2. **Osie.** Zapisz $\omega_i$ i $p_i$ dla każdego przegubu.
+3. **Czynniki.** Zbuduj każdy czynnik $4\times4$.
+4. **Pomnóż** je po kolei, z $M$ na końcu.
+
+*Prosty przykład.* Jeden przegub wokół z przez $(0{,}5;\ 0;\ 0)$, $q = 180^\circ$, $M$ w $(0{,}8;\ 0;\ 0)$. Wynik stawia narzędzie w $(0{,}2;\ 0;\ 0)$.
+
+*Trudniejszy przykład.* Ramię 2R z $l = (0{,}7;\ 0{,}4)$ i $q = (35^\circ;\ 65^\circ)$. $M$ to przesunięcie do $(1{,}1;\ 0;\ 0)$, $p_1 = 0$, $p_2 = (0{,}7;\ 0;\ 0)$. Iloczyn stawia narzędzie w $(0{,}504;\ 0{,}795;\ 0)$.
+
+*Sprawdzenie.* Wzór płaski daje $x = 0{,}7\cos35^\circ + 0{,}4\cos100^\circ = 0{,}504$ i $y = 0{,}795$.
+
+#### 6. FK z tabeli członów (URDF)
+
+Plik **URDF** to tabela XML członów i przegubów. Każdy przegub ma stałe przesunięcie `xyz` i `rpy` (przechylenie, pochylenie, odchylenie) oraz oś.
+
+$$T_{\text{parent,child}}(q_j) = \operatorname{Trans}(\text{xyz})\,\operatorname{Rot}(\text{rpy})\,\operatorname{Rot}(\text{axis}, q_j)$$
+
+Słownie: przesuń się do przegubu, zorientuj go, a potem obróć wokół jego osi. Obrót `rpy` to $R_z(\text{yaw})R_y(\text{pitch})R_x(\text{roll})$. Przegub stały nie ma ostatniego czynnika.
+
+**Jak obliczyć krok po kroku**
+
+1. **Korzeń.** To człon, który nigdy nie jest dzieckiem.
+2. **Przejdź** łańcuch od korzenia do ostatniego członu.
+3. **Przekształcenie** każdego przegubu, po jednym $q_j$ na przegub ruchomy.
+4. **Pomnóż** w kolejności łańcucha.
+
+*Prosty przykład.* Jeden przegub obrotowy z `xyz` $(0;\ 0;\ 0{,}3)$ i osią z: przy $q = 0$ dziecko jest 0,3 m nad rodzicem.
+
+*Trudniejszy przykład.* Przegub 1: `xyz` $(0;\ 0;\ 0{,}3)$, oś z, $q_1 = 90^\circ$. Przegub 2: `xyz` $(0{,}2;\ 0;\ 0)$, roll $90^\circ$, oś z, $q_2 = 30^\circ$. Stałe narzędzie: `xyz` $(0{,}1;\ 0;\ 0)$. Narzędzie jest w $(0;\ 0{,}287;\ 0{,}35)$.
+
+*Sprawdzenie.* Przegub 2 jest w $(0;\ 0{,}2;\ 0{,}3)$, a narzędzie 0,1 m od niego: $\sqrt{0{,}087^2 + 0{,}05^2} = 0{,}1$.
+
+### W robotyce
+
+- **Pętla sterowania:** FK wiele razy na sekundę zamienia odczyty enkoderów w pozę narzędzia.
+- **Jakobiany:** ich kolumny używają położeń przegubów liczonych przez FK (T2.1).
+- **Kinematyka odwrotna:** szuka $q$, dla którego FK zwraca zadaną pozę (T2.2).
+- **Roboty kroczące:** FK nogi daje pozycje stóp do utrzymania równowagi.
+- **Projekt 1:** budujesz bibliotekę FK dla ramienia 6-DoF z tabeli członów.
+
+### Typowe błędy
+
+1. **$q_2$ to kąt bezwzględny.** Mierzy się go od członu 1. Dodaj kąty.
+2. **Stopnie w kodzie.** `np.cos` przyjmuje radiany.
+3. **Mieszanie klasycznej i zmodyfikowanej DH.** Te same liczby dają różne układy.
+4. **Odwrócona kolejność mnożenia.** Najpierw podstawa, na końcu narzędzie.
+5. **Przestrzeń robocza 2R to zawsze koło.** Ma dziurę o promieniu $\lvert l_1 - l_2\rvert$.
 
 ## Przykład obliczeniowy
 
-Ramię 2R ma $l_1 = l_2 = 1$ m oraz $q = (0, 90^\circ)$.
+Płaskie ramię 3R ma $l = (0{,}6;\ 0{,}45;\ 0{,}15)$ m i $q = (50^\circ;\ -80^\circ;\ 45^\circ)$. Wyznacz pozę narzędzia dwiema metodami.
 
-1. **Człon 1.** Leży wzdłuż osi x: łokieć jest w punkcie $(l_1\cos 0, l_1\sin 0) = (1, 0)$.
-2. **Człon 2.** Jego kąt bezwzględny to $q_1 + q_2 = 90^\circ$, więc dodaje $(\cos 90^\circ, \sin 90^\circ) = (0, 1)$.
-3. **Narzędzie.** $(1, 0) + (0, 1) = (1, 1)$ m.
-4. **To samo w notacji DH.** Wiersze $(a, \alpha, d, \theta) = (1, 0, 0, q_1)$ oraz $(1, 0, 0, q_2)$. $T_{01} = R_z(0)\,T_x(1)$ umieszcza układ 1 w punkcie $(1, 0)$; $T_{12} = R_z(90^\circ)\,T_x(1)$ przesuwa o 1 m wzdłuż obróconej osi x, która wskazuje kierunek osi y świata. Iloczyn znów umieszcza narzędzie w $(1, 1)$.
-5. **Sprawdzenie przestrzeni roboczej.** $r = \sqrt2 \approx 1.414$ leży między $|1 - 1| = 0$ a $2$, więc punkt jest osiągalny.
+1. **Kąty łączne.** $50^\circ$, $-30^\circ$, $15^\circ$.
+2. **Strzałki członów.** $(0{,}386;\ 0{,}460)$, $(0{,}390;\ -0{,}225)$, $(0{,}145;\ 0{,}039)$.
+3. **Suma.** $x = 0{,}920$, $y = 0{,}273$, $\varphi = 15^\circ$.
+4. **DH.** Wiersze to $(l_i, 0, 0, q_i)$. Po dwóch przegubach układ jest w $(0{,}775;\ 0{,}235)$, obrócony o $-30^\circ$. Trzeci przegub daje:
+
+$$T_{0E} = \begin{bmatrix} 0{,}966 & -0{,}259 & 0 & 0{,}920 \\ 0{,}259 & 0{,}966 & 0 & 0{,}273 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: obrót o $15^\circ$ wokół z i położenie z kroku 3.
+
+5. **Przestrzeń robocza.** Drugi układ, $(0{,}775;\ 0{,}235)$, leży w odległości $0{,}810$. Mieści się między $0{,}15$ a $1{,}05$, jak powinien.
+6. **Sprawdzenie.** Iloczyn eksponent z osiami w $x = 0$, $0{,}6$, $1{,}05$ i $M$ w $(1{,}2;\ 0;\ 0)$ daje tę samą macierz.
+
+### Polecenia Pythona
+
+Biblioteka to **numpy**.
+
+| Obliczenie | Polecenie | Wynik |
+|---|---|---|
+| Kąty łączne | `np.cumsum(q)` | $50, -30, 15$ stopni |
+| Stopnie na radiany | `np.radians(q_deg)` | radiany |
+| x narzędzia | `np.sum(l * np.cos(a))` | $0{,}920$ |
+| y narzędzia | `np.sum(l * np.sin(a))` | $0{,}273$ |
+| Łańcuch macierzy | `T @ A` | następny układ |
+| Odległość od podstawy | `np.hypot(x, y)` | $0{,}960$ |
+| Kąt łokcia ramienia 2R | `np.arccos((d**2 - l1**2 - l2**2) / (2*l1*l2))` | $1{,}642$ rad |
+
+```python
+import numpy as np
+
+l = np.array([0.6, 0.45, 0.15])
+q = np.radians([50, -80, 45])
+
+a = np.cumsum(q)                               # total angles
+x, y = np.sum(l * np.cos(a)), np.sum(l * np.sin(a))
+print(x.round(3), y.round(3), np.degrees(a[-1]).round(1))   # 0.92 0.273 15.0
+
+def dh(a_, alpha, d, th):
+    c, s, ca, sa = np.cos(th), np.sin(th), np.cos(alpha), np.sin(alpha)
+    return np.array([[c, -s * ca, s * sa, a_ * c],
+                     [s, c * ca, -c * sa, a_ * s],
+                     [0, sa, ca, d],
+                     [0, 0, 0, 1]])
+
+T = np.eye(4)
+for li, qi in zip(l, q):
+    T = T @ dh(li, 0, 0, qi)
+print(T[:2, 3].round(3))                       # [0.92  0.273]
+print(np.hypot(x, y).round(3))                 # 0.96
+```
+
+Numpy nie ma gotowego polecenia FK; FK to pętla powyżej. Biblioteki robotyczne, takie jak Pinocchio, je mają, ale działają tylko na twoim komputerze.

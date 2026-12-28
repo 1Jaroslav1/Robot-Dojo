@@ -1,40 +1,346 @@
 ## Why it matters
 
-A Franka arm's controller, ANYmal's state estimator and a drone's attitude loop all store orientation, but each picks a different representation: matrices for chaining frames, quaternions for filtering and interpolation, Euler angles for what a human reads on a dashboard. Bugs at the borders between them (a transposed matrix, a wrong angle order, a quaternion with flipped sign) are among the most common causes of a robot that turns the wrong way.
+A robot must know which way its gripper, body or camera points. A Franka arm, the ANYmal state estimator and a drone's attitude loop all store this orientation. Each picks a different format: a matrix, three angles, an axis with an angle, or a quaternion.
+
+Bugs appear where one format is converted into another. A transposed matrix, a wrong angle order or a flipped quaternion sign makes the robot turn the wrong way. This topic teaches each format and each conversion.
 
 ## Concept
 
-A **rotation matrix** $C_{AB}$ takes the coordinates of a vector in frame B and returns its coordinates in frame A: ${}_A r = C_{AB}\, {}_B r$. Its columns are the axes of B written in A. Every rotation matrix satisfies
+### Intuition
 
-$$C^\top C = I, \qquad \det C = +1,$$
+A rotation turns every arrow about one fixed line, the **rotation axis** (oś obrotu). Lengths do not change, and angles between arrows do not change.
 
-so it has 9 numbers but only 3 degrees of freedom, and its inverse is its transpose: $C_{BA} = C_{AB}^\top$.
+Attach three perpendicular arrows of length 1 to the robot part. They form frame B. A second set of arrows, frame A, stays fixed in the room. The orientation is the answer to one question: where do the arrows of B point, seen from A?
 
-The elementary rotations about the coordinate axes are
+Only three numbers are free: two say where the axis points and one says how far you turn. Every format below is another way to store these three numbers.
 
-$$R_z(\psi) = \begin{bmatrix} \cos\psi & -\sin\psi & 0 \\ \sin\psi & \cos\psi & 0 \\ 0 & 0 & 1 \end{bmatrix},$$
+In the figure, move one slider and watch the frame, the quaternion `q` and `det C`. Then switch the representation: the frame stays, only the numbers change.
 
-and similarly $R_x$, $R_y$ (for $R_y$ the minus sign sits in the bottom-left entry).
+<Lab id="frame-lab" mode="representations" representations={["euler-zyx", "euler-xyz", "angle-axis", "rotation-vector", "quaternion", "rotmat"]} gimbalLockButton={true} C={[1, 0, 0, 0, 1, 0, 0, 0, 1]} M={[1, 0, 0, 0, 1, 0, 0, 0, 1]} zyx={[0, 0, 0]} />
 
-**Euler angles (ZYX).** Three numbers $\chi = (z, y, x)$, yaw, pitch and roll, with $C = R_z(z)\,R_y(y)\,R_x(x)$. Easy to read, but at pitch $y = \pm 90^\circ$ the first and last rotations turn about the same physical axis and one degree of freedom disappears. This is **gimbal lock**: near it, small orientation changes need huge angle changes. XYZ angles have the same problem at a different place.
+### Definition
 
-**Angle–axis and rotation vector.** Any rotation is a turn by an angle $\theta$ about a unit axis $u$. The rotation vector $\phi = \theta u$ packs both into three numbers, and Rodrigues' formula turns it into a matrix:
+#### 1. Rotation matrix
 
-$$C = I + \sin\theta\,[u]_\times + (1 - \cos\theta)\,[u]_\times^2 .$$
+A **rotation matrix** (macierz obrotu) $C_{AB}$ ($3\times3$) turns the coordinates of a vector in frame B into its coordinates in frame A:
 
-**Unit quaternions.** Four numbers, scalar first, with one constraint $\lVert q \rVert = 1$:
+$${}_A r = C_{AB}\; {}_B r$$
 
-$$q = \left(\cos\tfrac{\theta}{2},\; u \sin\tfrac{\theta}{2}\right).$$
+In words: the matrix times the numbers seen in B gives the numbers seen in A. Here $r$ is any vector, and the small letter on its left names the frame of its coordinates.
 
-They have no singularity and compose with the Hamilton product $q_{AC} = q_{AB} \otimes q_{BC}$. Because of the half angle, $q$ and $-q$ give the same rotation (the **double cover**); this course returns the representative with $w \ge 0$. Converting a matrix back to a quaternion is where precision is lost near $180^\circ$, which Shepperd's method fixes.
+The columns of $C_{AB}$ are the three axes of B, written in A. A matrix is a rotation matrix only if it passes two tests:
+
+$$C^\top C = I, \qquad \det C = +1$$
+
+In words: the columns have length 1 and are perpendicular, and the frame stays right-handed. $I$ is the $3\times3$ identity matrix. It follows that the reverse direction is the transpose: $C_{BA} = C_{AB}^\top$.
+
+**How to build $C_{AB}$, step by step:**
+
+1. **Write the axes.** Write the x, y and z axes of B in the coordinates of A.
+2. **Fill the columns.** Put them as columns 1, 2 and 3.
+3. **Test.** Check $C^\top C = I$ and $\det C = +1$.
+
+*Simple example.* The x axis of B points along $-x$ of A, the y axis along $-y$, and the z axis along $z$. Then $C_{AB} = \operatorname{diag}(-1, -1, 1)$, a half turn about z. The determinant is $(-1)(-1)(1) = 1$.
+
+*Harder example.* The axes of B in A are $\tfrac13(2, 2, -1)$, $\tfrac13(-1, 2, 2)$ and $\tfrac13(2, -1, 2)$. As columns:
+
+$$C_{AB} = \frac13\begin{bmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{bmatrix}$$
+
+In words: each column is one axis of B. Column 1 has length $\tfrac13\sqrt{4+4+1} = 1$. Columns 1 and 2 give $\tfrac19(-2 + 4 - 2) = 0$, so they are perpendicular. The vector ${}_B r = (0.3, 0.6, 0.9)$ becomes ${}_A r = (0.6, 0.3, 0.9)$.
+
+*Check.* A rotation keeps lengths. Both vectors have squared length $0.09 + 0.36 + 0.81 = 1.26$.
+
+#### 2. Elementary rotations
+
+An **elementary rotation** (obrót elementarny) turns about one coordinate axis by an angle $\alpha$ (rad). Positive $\alpha$ is counter-clockwise when the axis points at you.
+
+$$R_x(\alpha) = \begin{bmatrix} 1 & 0 & 0 \\ 0 & \cos\alpha & -\sin\alpha \\ 0 & \sin\alpha & \cos\alpha \end{bmatrix}, \quad R_y(\alpha) = \begin{bmatrix} \cos\alpha & 0 & \sin\alpha \\ 0 & 1 & 0 \\ -\sin\alpha & 0 & \cos\alpha \end{bmatrix}, \quad R_z(\alpha) = \begin{bmatrix} \cos\alpha & -\sin\alpha & 0 \\ \sin\alpha & \cos\alpha & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+
+In words: the row and column of the turning axis stay as in $I$, and the other four entries hold cosine and sine. In $R_y$ the minus sign sits bottom-left, not top-right.
+
+**How to write one, step by step:**
+
+1. **Keep the axis.** Put 1 on the diagonal of the turning axis and zeros in its row and column.
+2. **Place the cosines.** Put $\cos\alpha$ on the two other diagonal places.
+3. **Place the sines.** Put $\pm\sin\alpha$ in the two other places, as shown above.
+
+*Simple example.* $R_y(180^\circ) = \operatorname{diag}(-1, 1, -1)$. It maps $(0, 2, 1)$ to $(0, 2, -1)$.
+
+*Harder example.* For $\alpha = 40^\circ$ we have $\cos\alpha = 0.7660$ and $\sin\alpha = 0.6428$. Apply $R_y(40^\circ)$ to $(0.5, 0.2, 1.0)$:
+
+- x: $0.7660\cdot0.5 + 0.6428\cdot1.0 = 1.0258$
+- y: $0.2$, unchanged, because y is the axis
+- z: $-0.6428\cdot0.5 + 0.7660\cdot1.0 = 0.4446$
+
+*Check.* The length before is $\sqrt{0.25+0.04+1} = 1.1358$. After, it is $\sqrt{1.0522+0.04+0.1977} = 1.1358$.
+
+#### 3. Euler angles
+
+**Euler angles** (kąty Eulera) store an orientation as three elementary rotations in a fixed order. The order **ZYX** uses $\chi = (\chi_z, \chi_y, \chi_x)$, called yaw, pitch and roll:
+
+$$C = R_z(\chi_z)\,R_y(\chi_y)\,R_x(\chi_x)$$
+
+In words: turn about z, then about the new y, then about the newest x. Read the same product from right to left and the turns are about the fixed axes x, y, z.
+
+The order **XYZ** uses the other sequence: $C = R_x(\chi_x)\,R_y(\chi_y)\,R_z(\chi_z)$. The same orientation has different numbers in the two orders.
+
+To go from angles to a matrix, you multiply. To go back, you read single entries $C_{ij}$ (row $i$, column $j$). Below, $\operatorname{atan2}(y, x)$ is the angle of the point $(x, y)$, with the correct quadrant.
+
+$$\chi_y = \operatorname{atan2}\!\left(-C_{31}, \sqrt{C_{11}^2 + C_{21}^2}\right), \quad \chi_z = \operatorname{atan2}(C_{21}, C_{11}), \quad \chi_x = \operatorname{atan2}(C_{32}, C_{33})$$
+
+In words: pitch comes from the bottom-left entry, yaw from the first column, roll from the last row. These are the ZYX formulas. For XYZ they are $\chi_y = \operatorname{atan2}\!\left(C_{13}, \sqrt{C_{11}^2+C_{12}^2}\right)$, $\chi_x = \operatorname{atan2}(-C_{23}, C_{33})$ and $\chi_z = \operatorname{atan2}(-C_{12}, C_{11})$.
+
+**How to convert, step by step:**
+
+1. **Angles to matrix.** Write the three elementary matrices, then multiply from the right: first $R_y R_x$, then $R_z$ times it (for ZYX).
+2. **Matrix to pitch.** Compute $\chi_y$ first.
+3. **Matrix to the other two.** Use the two remaining formulas of the same order.
+4. **Test.** Rebuild the matrix from your angles.
+
+*Simple example.* XYZ with $(\chi_x, \chi_y, \chi_z) = (90^\circ, 90^\circ, 0)$ gives $R_x(90^\circ)\,R_y(90^\circ)$:
+
+$$\begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{bmatrix}\begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 0 \end{bmatrix} = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}$$
+
+In words: the x axis goes to y, y goes to z, and z goes to x.
+
+*Harder example.* Take $\chi = (40^\circ, -25^\circ, 60^\circ)$. First multiply $R_y R_x$, then multiply by $R_z$:
+
+$$R_y R_x = \begin{bmatrix} 0.9063 & -0.3660 & -0.2113 \\ 0 & 0.5 & -0.8660 \\ 0.4226 & 0.7849 & 0.4532 \end{bmatrix}, \qquad C = \begin{bmatrix} 0.6943 & -0.6018 & 0.3948 \\ 0.5826 & 0.1478 & -0.7992 \\ 0.4226 & 0.7849 & 0.4532 \end{bmatrix}$$
+
+In words: the first matrix is pitch and roll, the second adds yaw.
+
+*Check.* Go back. $\sqrt{0.6943^2 + 0.5826^2} = 0.9063$, so $\chi_y = \operatorname{atan2}(-0.4226, 0.9063) = -25^\circ$. Then $\chi_z = \operatorname{atan2}(0.5826, 0.6943) = 40^\circ$ and $\chi_x = \operatorname{atan2}(0.7849, 0.4532) = 60^\circ$.
+
+#### 4. Angle–axis and rotation vector
+
+**Angle–axis** (oś i kąt) stores a unit vector $u$ along the rotation axis and the angle $\theta$ (rad), with $0 \le \theta \le \pi$. The **rotation vector** (wektor obrotu) is $\varphi = \theta u$: three numbers whose direction is the axis and whose length is the angle.
+
+The matrix $[u]_\times$ is the skew matrix of $u = (u_1, u_2, u_3)$ from T0.1:
+
+$$[u]_\times = \begin{bmatrix} 0 & -u_3 & u_2 \\ u_3 & 0 & -u_1 \\ -u_2 & u_1 & 0 \end{bmatrix}$$
+
+In words: it is the matrix that does "u cross". **Rodrigues' formula** (wzór Rodriguesa) turns angle and axis into the matrix:
+
+$$C = I + \sin\theta\,[u]_\times + (1 - \cos\theta)\,[u]_\times^2$$
+
+In words: start with "do nothing", then add two corrections that depend on the angle. For the way back, define $s = (C_{32} - C_{23},\; C_{13} - C_{31},\; C_{21} - C_{12})$. Here $\operatorname{tr} C$ is the sum of the diagonal.
+
+$$\theta = \operatorname{atan2}\!\left(\tfrac12\lVert s\rVert,\; \tfrac12(\operatorname{tr}C - 1)\right), \qquad u = \frac{s}{\lVert s\rVert}$$
+
+In words: the trace gives the cosine, the differences of mirrored entries give the sine and the axis. This formula for $u$ fails when $s = 0$, at $\theta = 0$ or $\theta = \pi$. Idea 6 handles $\pi$.
+
+**How to convert, step by step:**
+
+1. **Normalise the axis.** Divide it by its length.
+2. **Build** $[u]_\times$ and $[u]_\times^2$.
+3. **Add** the three terms of Rodrigues' formula.
+4. **Way back.** Compute $s$, then $\theta$, then $u$. The rotation vector is $\theta u$.
+
+*Simple example.* Take the matrix $C$ of the simple Euler example. Its trace is 0 and $s = (1, 1, 1)$. So $\theta = \operatorname{atan2}(0.8660, -0.5) = 120^\circ$ and $u = (1,1,1)/\sqrt3$.
+
+*Harder example.* Take $\theta = 75^\circ$ and $u = \tfrac13(2, -1, 2)$. Then $\sin\theta = 0.9659$ and $1-\cos\theta = 0.7412$.
+
+$$[u]_\times = \frac13\begin{bmatrix} 0 & -2 & -1 \\ 2 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}, \qquad [u]_\times^2 = \frac19\begin{bmatrix} -5 & -2 & 4 \\ -2 & -8 & -2 \\ 4 & -2 & -5 \end{bmatrix}$$
+
+In words: these are the two correction matrices. Adding the three terms gives:
+
+$$C = \begin{bmatrix} 0.5882 & -0.8087 & 0.0074 \\ 0.4792 & 0.3412 & -0.8087 \\ 0.6514 & 0.4792 & 0.5882 \end{bmatrix}$$
+
+In words: a turn of $75^\circ$ about $u$. The rotation vector is $\varphi = \theta u = 1.3090\,u = (0.8727, -0.4363, 0.8727)$.
+
+*Check.* The axis does not move: $C u = u$. The trace is $0.5882+0.3412+0.5882 = 1.5176 = 1 + 2\cos 75^\circ$.
+
+#### 5. Unit quaternions
+
+A **unit quaternion** (kwaternion jednostkowy) is four numbers $q = (w, e)$, scalar first, with $e = (x, y, z)$ and length 1:
+
+$$q = \left(\cos\tfrac{\theta}{2},\; u \sin\tfrac{\theta}{2}\right), \qquad w^2 + x^2 + y^2 + z^2 = 1$$
+
+In words: half the angle goes into $w$ as a cosine, and the axis scaled by the sine of the half angle goes into $e$. The matrix of a unit quaternion is:
+
+$$C(q) = \begin{bmatrix} 1 - 2(y^2+z^2) & 2(xy - wz) & 2(xz + wy) \\ 2(xy + wz) & 1 - 2(x^2+z^2) & 2(yz - wx) \\ 2(xz - wy) & 2(yz + wx) & 1 - 2(x^2+y^2) \end{bmatrix}$$
+
+In words: diagonal entries subtract two squares from 1, and mirrored entries differ only in the sign of the $w$ term.
+
+Because of the half angle, $q$ and $-q$ give the same matrix. This is the **double cover** (podwójne pokrycie). The course returns the one with $w \ge 0$.
+
+**How to build one, step by step:**
+
+1. **Halve the angle.**
+2. **Scalar part.** $w = \cos(\theta/2)$.
+3. **Vector part.** $e = u\sin(\theta/2)$.
+4. **Sign.** If $w < 0$, negate all four numbers.
+
+*Simple example.* A half turn about y: $\theta = 180^\circ$, so $q = (0, 0, 1, 0)$. The formula for $C(q)$ then gives $\operatorname{diag}(-1, 1, -1)$.
+
+*Harder example.* For $\theta = 75^\circ$, $u = \tfrac13(2,-1,2)$: $\cos 37.5^\circ = 0.7934$ and $\sin 37.5^\circ = 0.6088$. So $q = (0.7934, 0.4058, -0.2029, 0.4058)$.
+
+*Check.* Entry $(1,2)$ is $2(xy - wz) = 2(-0.0823 - 0.3220) = -0.8087$. It matches the Rodrigues matrix above. Also, turning $285^\circ$ about $-u$ gives $-q$, the same orientation.
+
+#### 6. Matrix to quaternion
+
+The trace of $C(q)$ is $4w^2 - 1$. So the direct way is:
+
+$$w = \tfrac12\sqrt{1 + \operatorname{tr}C}, \qquad x = \frac{C_{32}-C_{23}}{4w}, \quad y = \frac{C_{13}-C_{31}}{4w}, \quad z = \frac{C_{21}-C_{12}}{4w}$$
+
+In words: get $w$ from the trace, then the rest from the differences of mirrored entries. Near a half turn $w$ is near 0, and the division fails.
+
+**Shepperd's method** (metoda Shepperda) computes the largest component first. Compare the four numbers $\operatorname{tr}C$, $C_{11}$, $C_{22}$, $C_{33}$. The largest one points to $w$, $x$, $y$ or $z$.
+
+**How to convert, step by step:**
+
+1. **Pick.** Find the largest of $\operatorname{tr}C$, $C_{11}$, $C_{22}$, $C_{33}$.
+2. **Root.** For the trace use the $w$ formula above. For $C_{11}$ use $x = \tfrac12\sqrt{1 + 2C_{11} - \operatorname{tr}C}$, and likewise $y$ with $C_{22}$, $z$ with $C_{33}$.
+3. **Rest.** Divide by four times the known component. The differences above contain $w$. The sums $C_{12}+C_{21} = 4xy$, $C_{13}+C_{31} = 4xz$, $C_{23}+C_{32} = 4yz$ link the other pairs.
+4. **Sign.** If $w < 0$, negate $q$.
+
+*Simple example.* For the matrix of the simple Euler example the trace is 0. So $w = \tfrac12$ and each difference is 1, which gives $q = (0.5, 0.5, 0.5, 0.5)$.
+
+*Harder example.* Take:
+
+$$C = \begin{bmatrix} -1 & 0 & 0 \\ 0 & -0.28 & 0.96 \\ 0 & 0.96 & 0.28 \end{bmatrix}$$
+
+In words: the trace is $-1$, so the direct formula divides by zero. The largest of $(-1, -1, -0.28, 0.28)$ is $C_{33}$, so start with $z$:
+
+- $z = \tfrac12\sqrt{1 + 0.56 + 1} = 0.8$
+- $y = (C_{23}+C_{32})/(4z) = 1.92/3.2 = 0.6$
+- $x = (C_{13}+C_{31})/(4z) = 0$
+- $w = (C_{21}-C_{12})/(4z) = 0$
+
+*Check.* $q = (0, 0, 0.6, 0.8)$ has length $\sqrt{0.36+0.64} = 1$. From $C(q)$, entry $(2,2)$ is $1 - 2(0 + 0.64) = -0.28$.
+
+#### 7. Composing and interpolating quaternions
+
+The **Hamilton product** (iloczyn Hamiltona) chains two rotations, $C(p \otimes q) = C(p)\,C(q)$. For $p = (p_w, p_e)$ and $q = (q_w, q_e)$:
+
+$$p \otimes q = \left(p_w q_w - p_e\cdot q_e,\;\; p_w q_e + q_w p_e + p_e \times q_e\right)$$
+
+In words: the scalar part subtracts a dot product, and the vector part adds two scaled vectors and a cross product. The order matters.
+
+**SLERP** (interpolacja sferyczna) moves from $q_0$ to $q_1$ at constant angular speed. Here $t$ runs from 0 to 1 and $\delta$ is the angle between the two quaternions, with $\cos\delta = q_0\cdot q_1$.
+
+$$q(t) = \frac{\sin((1-t)\delta)\, q_0 + \sin(t\delta)\, q_1}{\sin\delta}$$
+
+In words: mix the two quaternions with weights that keep the length equal to 1.
+
+**How to interpolate, step by step:**
+
+1. **Short way.** If $q_0\cdot q_1 < 0$, replace $q_1$ with $-q_1$.
+2. **Angle.** $\delta = \arccos(q_0 \cdot q_1)$.
+3. **Weights.** Compute the two sine fractions.
+4. **Mix.** Add the weighted quaternions. If $\delta$ is almost 0, mix linearly and normalise.
+
+*Simple example.* With $j = (0,0,1,0)$ and $k = (0,0,0,1)$ the product is $j \otimes k = (0, 1, 0, 0)$. Both scalar parts are 0 and $(0,1,0)\times(0,0,1) = (1,0,0)$.
+
+*Harder example.* Let $p = (0.5, 0.5, 0.5, 0.5)$ and $q = (0.866, 0.5, 0, 0)$, a turn of $60^\circ$ about x.
+
+- Scalar: $0.5\cdot0.866 - 0.5\cdot0.5 = 0.183$
+- $p_w q_e = (0.25, 0, 0)$ and $q_w p_e = (0.433, 0.433, 0.433)$
+- $p_e \times q_e = (0, 0.25, -0.25)$
+- $p\otimes q = (0.183, 0.683, 0.683, 0.183)$
+
+Now interpolate from $p$ to $q$ at $t = 0.25$. $p\cdot q = 0.683$, so $\delta = 46.9^\circ$. The weights are $0.789$ and $0.278$, so $q(0.25) = (0.636, 0.534, 0.395, 0.395)$.
+
+*Check.* The length of $q(0.25)$ is 1. A plain average $0.75p + 0.25q$ has length $0.939$, so it is not a rotation.
+
+#### 8. Singularities: gimbal lock
+
+At pitch $\chi_y = \pm 90^\circ$ the first and third rotations turn about the same physical axis. Yaw and roll then do one job, and one degree of freedom is lost. This is **gimbal lock** (blokada przegubu Cardana).
+
+$$\chi_y = +90^\circ:\;\; C \text{ depends only on } \chi_z - \chi_x, \qquad \chi_y = -90^\circ:\;\; C \text{ depends only on } \chi_z + \chi_x$$
+
+In words: only one combination of yaw and roll survives. XYZ angles lock too, at their own pitch $\pm90^\circ$. Rotation matrices and quaternions never lock.
+
+Press the gimbal lock button in the figure above, then move yaw and roll. Both turn the frame about the same line.
+
+**How to handle it, step by step:**
+
+1. **Detect.** Pitch is singular when $\sqrt{C_{11}^2 + C_{21}^2}$ is close to 0.
+2. **Fix one angle.** Set $\chi_x = 0$.
+3. **Solve the other.** $\chi_z = \operatorname{atan2}(-C_{12}, C_{22})$.
+
+*Simple example.* $\chi = (20^\circ, 90^\circ, 20^\circ)$ and $\chi = (0, 90^\circ, 0)$ give the same matrix, because $\chi_z - \chi_x = 0$ in both.
+
+*Harder example.* With angles in radians, take $(0.7, \pi/2, 0.2)$ and $(0.5, \pi/2, 0)$. Both have $\chi_z - \chi_x = 0.5$, and both give:
+
+$$C = \begin{bmatrix} 0 & -0.4794 & 0.8776 \\ 0 & 0.8776 & 0.4794 \\ -1 & 0 & 0 \end{bmatrix}$$
+
+In words: one matrix, two sets of angles. The formula $\chi_z = \operatorname{atan2}(0.4794, 0.8776)$ returns $0.5$ rad.
+
+*Check.* Entry $(1,2)$ equals $-\sin(0.5) = -0.4794$.
+
+### In robotics
+
+- **Frame chains:** a matrix is used to move vectors between camera, tool and base frames (T1.2).
+- **State estimation:** filters on ANYmal and drones keep a quaternion, because it never locks.
+- **Human interfaces:** dashboards and teach pendants show Euler angles.
+- **Orientation control:** the rotation vector of an error rotation says which way to turn and how far (T2.3).
+- **Trajectories:** SLERP gives a smooth motion between two tool orientations.
+
+### Common mistakes
+
+1. **Transposed matrix.** $C_{AB}$ maps B to A. Its transpose maps A to B.
+2. **Angle order.** ZYX and XYZ give different matrices for the same three numbers.
+3. **Degrees in code.** `np.cos` and `np.sin` take radians.
+4. **Quaternion layout.** This course is scalar first $(w,x,y,z)$. Some libraries put $w$ last.
+5. **Comparing quaternions entry by entry.** $q$ and $-q$ are the same orientation. Compare $\lvert p\cdot q\rvert$ with 1.
+6. **Averaging quaternions linearly.** The result is shorter than 1. Use SLERP, or normalise.
 
 ## Worked example
 
-Rotate by $90^\circ$ about z and express the result in every representation.
+A camera mount has ZYX angles $\chi = (120^\circ, 35^\circ, -50^\circ)$. Express it in every format.
 
-1. **Matrix.** With $\cos 90^\circ = 0$ and $\sin 90^\circ = 1$: $R_z = \begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}$. Check: $R_z\,[1, 0, 0]^\top = [0, 1, 0]^\top$, so the x axis turns onto y. $\det R_z = 0\cdot 0 - (-1)\cdot 1 = 1$.
-2. **ZYX Euler.** $\chi = (\pi/2, 0, 0)$.
-3. **Angle–axis.** $u = (0, 0, 1)$, $\theta = \pi/2 \approx 1.5708$; rotation vector $(0, 0, 1.5708)$.
-4. **Quaternion.** $\cos(\pi/4) = \sin(\pi/4) = \sqrt2/2 \approx 0.7071$, so $q = (0.7071, 0, 0, 0.7071)$. The vector $-q$ is the same rotation.
-5. **Back to the matrix.** From the quaternion, $C_{12} = 2(xy - wz) = 2(0 - 0.7071 \cdot 0.7071) = -1$ and $C_{21} = 2(xy + wz) = 1$, matching step 1.
-6. **Gimbal lock check.** Take $\chi = (0.3, \pi/2, 0)$ and $\chi = (0, \pi/2, -0.3)$. Both give the same matrix: at pitch $90^\circ$, yaw and roll trade off against each other.
+1. **Sines and cosines.** $\cos 120^\circ = -0.5$, $\sin 120^\circ = 0.8660$; $\cos 35^\circ = 0.8192$, $\sin 35^\circ = 0.5736$; $\cos(-50^\circ) = 0.6428$, $\sin(-50^\circ) = -0.7660$.
+2. **Matrix.** Multiply $R_y R_x$, then $R_z$ times the result:
+
+$$C = \begin{bmatrix} -0.4096 & -0.3370 & -0.8478 \\ 0.7094 & -0.7019 & -0.0637 \\ -0.5736 & -0.6275 & 0.5265 \end{bmatrix}$$
+
+In words: this is the orientation of the mount.
+
+3. **Quaternion.** $\operatorname{tr}C = -0.5850$. It is smaller than $C_{33} = 0.5265$, so Shepperd starts with $z = \tfrac12\sqrt{1 + 2\cdot0.5265 + 0.5850} = 0.8121$.
+4. **Other components.** $w = (C_{21}-C_{12})/(4z) = 1.0464/3.2484 = 0.3221$, $x = (C_{13}+C_{31})/(4z) = -0.4375$, $y = (C_{23}+C_{32})/(4z) = -0.2128$. So $q = (0.3221, -0.4375, -0.2128, 0.8121)$.
+5. **Angle and axis.** $s = (-0.5638, -0.2742, 1.0464)$, so $\theta = \operatorname{atan2}(0.6096, -0.7925) = 142.42^\circ$ and $u = (-0.4622, -0.2248, 0.8578)$.
+6. **Rotation vector.** $\varphi = \theta u = 2.4857\,u = (-1.149, -0.559, 2.132)$.
+7. **XYZ angles.** From the XYZ formulas: $\chi_x = 6.9^\circ$, $\chi_y = -58.0^\circ$, $\chi_z = 140.6^\circ$.
+8. **Check.** $\cos(142.42^\circ/2) = 0.3221 = w$. Entry $(3,1)$ of $C(q)$ is $2(xz - wy) = 2(-0.3553 + 0.0685) = -0.5736$, as in step 2.
+
+### Python commands
+
+The library is **numpy**; `scipy` is used once, and it runs only on your computer.
+
+| Calculation | Command | Result |
+|---|---|---|
+| Angle in radians | `np.radians(120)` | $2.0944$ |
+| Matrix from ZYX angles | `Rz(z) @ Ry(y) @ Rx(x)` | matrix of step 2 |
+| Determinant | `np.linalg.det(C)` | $1.0$ |
+| ZYX pitch from the matrix | `np.arctan2(-C[2,0], np.hypot(C[0,0], C[1,0]))` | $35^\circ$ |
+| Largest of the four | `np.argmax([np.trace(C), C[0,0], C[1,1], C[2,2]])` | $3$, so start with z |
+| Angle from the trace and s | `np.arctan2(np.linalg.norm(s)/2, (np.trace(C)-1)/2)` | $2.4857$ rad |
+| Unit axis | `s / np.linalg.norm(s)` | $(-0.4622, -0.2248, 0.8578)$ |
+| Dot product of quaternions | `p @ q` | $0.683$ |
+| All formats at once | `Rotation.from_euler('ZYX', [120, 35, -50], degrees=True)` | scipy object |
+
+```python
+import numpy as np
+
+def Rx(a): return np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
+def Ry(a): return np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
+def Rz(a): return np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]])
+
+z, y, x = np.radians([120, 35, -50])
+C = Rz(z) @ Ry(y) @ Rx(x)
+print(C.round(4))                 # first row [-0.4096 -0.337  -0.8478]
+print(np.linalg.det(C))           # 1.0
+
+qz = 0.5 * np.sqrt(1 + 2 * C[2, 2] - np.trace(C))                    # 0.8121
+w = (C[1, 0] - C[0, 1]) / (4 * qz)                                   # 0.3221
+qx = (C[0, 2] + C[2, 0]) / (4 * qz)                                  # -0.4375
+qy = (C[1, 2] + C[2, 1]) / (4 * qz)                                  # -0.2128
+
+s = np.array([C[2, 1] - C[1, 2], C[0, 2] - C[2, 0], C[1, 0] - C[0, 1]])
+theta = np.arctan2(np.linalg.norm(s) / 2, (np.trace(C) - 1) / 2)     # 2.4857
+u = s / np.linalg.norm(s)                                            # [-0.4622 -0.2248  0.8578]
+phi = theta * u                                                      # [-1.149 -0.559  2.132]
+```
+
+With `scipy` you can check everything: `from scipy.spatial.transform import Rotation`, then `r.as_quat()`, `r.as_rotvec()` and `r.as_euler('XYZ', degrees=True)`. Its quaternion is scalar **last**.

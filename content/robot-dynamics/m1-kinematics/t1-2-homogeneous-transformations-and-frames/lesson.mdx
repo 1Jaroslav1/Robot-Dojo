@@ -1,31 +1,223 @@
 ## Why it matters
 
-A Franka arm picking a part needs the part's pose from a camera, the camera's pose on the flange, and the flange pose from the joint angles, all chained into one frame. ANYmal does the same to place a foothold seen by its depth sensors into the world map. Homogeneous transforms are the bookkeeping that makes those chains correct.
+A Franka arm that picks up a part needs three things at once. The camera sees the part. The camera sits on the gripper flange. The joint angles say where the flange is.
+
+The controller must combine these into one answer: where the part is, seen from the robot base. ANYmal does the same to place a foothold into its world map. A homogeneous transform is the tool that keeps this chain correct.
 
 ## Concept
 
-A rigid-body pose combines a rotation and a translation. The transform from frame B to frame A is
+### Intuition
 
-$$T_{AB} = \begin{bmatrix} C_{AB} & {}_A r_{AB} \\ 0 & 1 \end{bmatrix},$$
+Stick a small set of three arrows onto every part: the camera, the gripper, the table. Each set is a **frame** (układ współrzędnych). It has an origin and three axes.
 
-where ${}_A r_{AB}$ is the position of B's origin relative to A's origin, written in A coordinates. A point written in B is moved into A with
+The same physical point has different numbers in different frames. To translate the numbers from frame B to frame A, you do two things. First you turn them, because the axes of B point elsewhere. Then you shift them, because the origin of B is elsewhere.
 
-$${}_A p = C_{AB}\,{}_B p + {}_A r_{AB}, \qquad \begin{bmatrix} {}_A p \\ 1 \end{bmatrix} = T_{AB} \begin{bmatrix} {}_B p \\ 1 \end{bmatrix}.$$
+A transform stores this turn and this shift together. Chaining two transforms is like chaining two directions: "from camera to gripper", then "from gripper to base".
 
-**Composition.** Frame names cancel like fractions: $T_{AC} = T_{AB}\,T_{BC}$. If the inner names do not match, the product is wrong.
+In the figure, pick a frame to move and drag its sliders. Watch the child frames follow and the point's numbers change while the point stays put in its own frame.
 
-**Inverse.** Because $C^{-1} = C^\top$, the inverse never needs a numeric matrix inversion:
+<Lab id="frame-lab" mode="frame-tree" />
 
-$$T_{AB}^{-1} = T_{BA} = \begin{bmatrix} C_{AB}^\top & -C_{AB}^\top\,{}_A r_{AB} \\ 0 & 1 \end{bmatrix}.$$
+### Definition
 
-**Active vs passive.** The same matrix can be read two ways: as *moving a point* inside one frame (active) or as *re-expressing* a fixed point in another frame (passive). This course reads $T_{AB}$ passively: it changes the frame a point is written in. Keep the subscripts and the reading stays unambiguous.
+#### 1. Pose and frame notation
+
+The **pose** (poza) of frame B relative to frame A has two parts. The rotation matrix $C_{AB}$ ($3\times3$, T1.1) gives the axes of B written in A. The vector ${}_A r_{AB}$ (m) goes from the origin of A to the origin of B, written in A.
+
+The notation reads like this: ${}_A r_{AB}$ is "the vector from A to B, in A coordinates". A point $p$ written in frame B is ${}_B p$. A point is moved from B to A by:
+
+$${}_A p = C_{AB}\,{}_B p + {}_A r_{AB}$$
+
+In words: turn the B numbers into A directions, then add where B's origin sits.
+
+**How to move a point, step by step:**
+
+1. **Turn.** Compute $C_{AB}\,{}_B p$.
+2. **Shift.** Add ${}_A r_{AB}$.
+
+*Simple example.* $C_{AB} = I$, ${}_A r_{AB} = (2, 0, 1)$ m and ${}_B p = (1, 1, 1)$ m. The turn changes nothing, so ${}_A p = (3, 1, 2)$ m.
+
+*Harder example.* Let $C_{AB}$ be a turn about z with $\cos = 0.6$, $\sin = 0.8$, and ${}_A r_{AB} = (2, 1, 0.5)$ m:
+
+$$C_{AB} = \begin{bmatrix} 0.6 & -0.8 & 0 \\ 0.8 & 0.6 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+
+In words: a turn of $53.13^\circ$ about z. For ${}_B p = (1, 2, 0)$ m the turn gives $(0.6 - 1.6,\ 0.8 + 1.2,\ 0) = (-1, 2, 0)$. The shift gives ${}_A p = (1, 3, 0.5)$ m.
+
+*Check.* The distance from B's origin to the point must not depend on the frame. In B it is $\sqrt{1 + 4} = \sqrt5$. In A, ${}_A p - {}_A r_{AB} = (-1, 2, 0)$, with length $\sqrt5$.
+
+#### 2. Homogeneous transform
+
+A turn is a matrix product, but a shift is an addition. A **homogeneous transform** (przekształcenie jednorodne) $T_{AB}$ ($4\times4$) packs both into one product:
+
+$$T_{AB} = \begin{bmatrix} C_{AB} & {}_A r_{AB} \\ 0\;0\;0 & 1 \end{bmatrix}, \qquad \begin{bmatrix} {}_A p \\ 1 \end{bmatrix} = T_{AB} \begin{bmatrix} {}_B p \\ 1 \end{bmatrix}$$
+
+In words: the rotation sits top-left, the shift sits in the last column, and the bottom row is fixed. A point gets an extra 1 at the end. Multiplying then does the turn and the shift at once.
+
+**How to use it, step by step:**
+
+1. **Build.** Start from the $4\times4$ identity. Put $C_{AB}$ top-left and ${}_A r_{AB}$ in the last column.
+2. **Extend.** Add a 1 under the point.
+3. **Multiply.** Compute $T_{AB}$ times the extended point.
+4. **Drop.** Remove the final 1.
+
+*Simple example.* With $C = I$ and $r = (2, 0, 1)$, the first row of $T$ is $(1, 0, 0, 2)$. It gives $1\cdot1 + 0 + 0 + 2 = 3$, the same as idea 1.
+
+*Harder example.* Take the matrix $C_{AB} = \tfrac13\begin{bmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{bmatrix}$ and ${}_A r_{AB} = (0.3, -0.6, 0.9)$ m:
+
+$$T_{AB} = \begin{bmatrix} 2/3 & -1/3 & 2/3 & 0.3 \\ 2/3 & 2/3 & -1/3 & -0.6 \\ -1/3 & 2/3 & 2/3 & 0.9 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+In words: a turn of $60^\circ$ about the diagonal $(1,1,1)$ and a shift. For ${}_B p = (0.3, 0.6, 0.9)$, row 1 gives $0.2 - 0.2 + 0.6 + 0.3 = 0.9$. Rows 2 and 3 give $-0.3$ and $1.8$. So ${}_A p = (0.9, -0.3, 1.8)$ m.
+
+*Check.* The formula of idea 1: $C_{AB}\,{}_B p = (0.6, 0.3, 0.9)$. Adding $(0.3, -0.6, 0.9)$ gives $(0.9, -0.3, 1.8)$.
+
+#### 3. Composition
+
+**Composition** (składanie przekształceń) chains frames:
+
+$$T_{AC} = T_{AB}\,T_{BC}$$
+
+In words: the inner letter B appears twice and cancels, like in a fraction. If the inner letters differ, the product has no meaning. The order matters.
+
+**How to compose, step by step:**
+
+1. **Name.** Write both frame names on every transform.
+2. **Order.** Arrange the factors so that neighbouring names match.
+3. **Multiply blocks.** $C_{AC} = C_{AB}C_{BC}$ and ${}_A r_{AC} = C_{AB}\,{}_B r_{BC} + {}_A r_{AB}$.
+
+*Simple example.* Two pure shifts $(1, 2, 0)$ and $(0, 3, 1)$ give one pure shift $(1, 5, 1)$.
+
+*Harder example.* Take $T_{AB}$ from idea 1. Let $C_{BC} = \operatorname{diag}(1, -1, -1)$, a half turn about x, and ${}_B r_{BC} = (0, 1, 0.2)$ m. Then:
+
+- $C_{AC} = C_{AB}C_{BC}$: the second and third columns of $C_{AB}$ change sign.
+- ${}_A r_{AC} = C_{AB}(0,1,0.2) + (2,1,0.5) = (-0.8, 0.6, 0.2) + (2, 1, 0.5) = (1.2, 1.6, 0.7)$.
+
+$$T_{AC} = \begin{bmatrix} 0.6 & 0.8 & 0 & 1.2 \\ 0.8 & -0.6 & 0 & 1.6 \\ 0 & 0 & -1 & 0.7 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+In words: one matrix from C straight to A.
+
+*Check.* Move ${}_C p = (1,1,1)$ in two steps: first to B, $(1, 0, -0.8)$, then to A, $(2.6, 1.8, -0.3)$. $T_{AC}$ gives the same in one step.
+
+#### 4. Inverse
+
+The inverse $T_{BA}$ goes the other way, from A to B. The rows of a rotation are perpendicular unit vectors, so $C^{-1} = C^\top$. No numeric inversion is needed:
+
+$$T_{BA} = T_{AB}^{-1} = \begin{bmatrix} C_{AB}^\top & -C_{AB}^\top\,{}_A r_{AB} \\ 0\;0\;0 & 1 \end{bmatrix}$$
+
+In words: transpose the rotation, then turn the shift with the transposed rotation and flip its sign. The new shift is ${}_B r_{BA}$: A's origin seen from B.
+
+**How to invert, step by step:**
+
+1. **Split** $T_{AB}$ into $C$ and $r$.
+2. **Transpose** $C$.
+3. **Turn the shift.** Compute $-C^\top r$.
+4. **Assemble** the $4\times4$ matrix.
+
+*Simple example.* A pure shift $(2, 0, 1)$ has inverse shift $(-2, 0, -1)$.
+
+*Harder example.* Invert the $T_{AB}$ of idea 2. $C^\top = \tfrac13\begin{bmatrix} 2 & 2 & -1 \\ -1 & 2 & 2 \\ 2 & -1 & 2 \end{bmatrix}$. Then turn the shift and flip its sign:
+
+- $C^\top r = \tfrac13(0.6 - 1.2 - 0.9,\ -0.3 - 1.2 + 1.8,\ 0.6 + 0.6 + 1.8) = (-0.5, 0.1, 1.0)$
+- $-C^\top r = (0.5, -0.1, -1.0)$ m
+
+*Check.* Move the point ${}_A p = (0.9, -0.3, 1.8)$ back. $C^\top {}_A p = (-0.2, 0.7, 1.9)$. Adding $(0.5, -0.1, -1.0)$ gives $(0.3, 0.6, 0.9)$, the original ${}_B p$.
+
+#### 5. Active and passive reading
+
+The same matrix can be read in two ways. **Passive** (interpretacja bierna): the point stays, and you re-express its numbers in another frame. **Active** (interpretacja czynna): the frame stays, and the point itself moves.
+
+This course reads $T_{AB}$ passively: ${}_A p = T_{AB}\,{}_B p$ changes the frame of the numbers. The active reading of $C$ moves a point inside one frame: $p' = C p$, where $p'$ is the new position.
+
+$$\text{passive: } {}_A p = C_{AB}\,{}_B p \qquad \text{active: } {}_A p' = C\,{}_A p$$
+
+In words: with the subscripts on both sides you see which reading is meant. In the passive formula the frame letter changes; in the active one it does not.
+
+**How to tell them apart, step by step:**
+
+1. **Look at the frames** on the input and the output.
+2. **Different frames** mean passive: one point, two descriptions.
+3. **Same frame** means active: two points, one description.
+
+*Simple example.* A turn by $180^\circ$ about z applied actively to $(1, 0, 0)$ gives $(-1, 0, 0)$: the point moved to the other side.
+
+*Harder example.* Take the z turn with $\cos = 0.6$, $\sin = 0.8$ and $(1, 2, 0)$. Active: $(-1, 2, 0)$, the point rotated by $+53.13^\circ$. With $C^\top$ instead it is $(2.2, 0.4, 0)$: the point rotated by $-53.13^\circ$.
+
+*Check.* Both results have length $\sqrt5$, like the input.
+
+### In robotics
+
+- **Camera on a gripper:** chain $T_{IB}\,T_{BE}\,T_{EK}$ to place a seen object in the world.
+- **Arm kinematics:** every joint adds one transform to the chain (T1.4).
+- **Grasping:** the inverse gives the robot base as seen from the object.
+- **Hand-eye calibration:** task L4 solves $AX = XB$, where $X$ is the unknown camera pose on the flange.
+- **Legged robots:** foot positions are chained from the trunk frame to the map frame.
+
+### Common mistakes
+
+1. **The inverse shift is $-r$.** It is $-C^\top r$. It equals $-r$ only when $C = I$.
+2. **Any order of products works.** Neighbouring frame names must match.
+3. **The bottom row can be anything.** It is always $(0, 0, 0, 1)$.
+4. **Using `np.linalg.inv`.** It is slower and less exact than the closed form.
+5. **Forgetting the extra 1 for points.** A direction gets 0 instead, so the shift does not touch it.
 
 ## Worked example
 
-A camera frame K sits on a tool frame E. Given $T_{EK}$ with $C_{EK} = R_z(90^\circ)$ and ${}_E r_{EK} = (0.1, 0, 0.05)$ m, and a point ${}_K p = (0.2, 0, 0.3)$ m, find the point in the tool frame and then go back.
+A camera K is fixed on a tool E, mounted on an arm with base B in a room frame I. All lengths are in metres.
 
-1. **Rotate.** $R_z(90^\circ)\,(0.2, 0, 0.3) = (0, 0.2, 0.3)$, because x turns onto y.
-2. **Translate.** ${}_E p = (0, 0.2, 0.3) + (0.1, 0, 0.05) = (0.1, 0.2, 0.35)$.
-3. **Invert.** $C_{EK}^\top = R_z(-90^\circ)$ and $-C_{EK}^\top\,{}_E r_{EK} = -R_z(-90^\circ)(0.1, 0, 0.05) = -(0, -0.1, 0.05) = (0, 0.1, -0.05)$.
-4. **Check the round trip.** ${}_K p = R_z(-90^\circ)(0.1, 0.2, 0.35) + (0, 0.1, -0.05) = (0.2, -0.1, 0.35) + (0, 0.1, -0.05) = (0.2, 0, 0.3)$. The point comes back unchanged.
-5. **Chain.** If the tool is at $T_{IE}$ in the world, the camera's world pose is $T_{IK} = T_{IE}\,T_{EK}$: the inner E cancels.
+- $T_{IB}$: turn about z with $\cos = 0.8$, $\sin = 0.6$; shift $(2, 1, 0.4)$.
+- $T_{BE}$: half turn about y, $\operatorname{diag}(-1, 1, -1)$; shift $(0.5, 0.2, 0.6)$.
+- $T_{EK}$: half turn about z, $\operatorname{diag}(-1, -1, 1)$; shift $(0, 0.05, 0.1)$.
+
+The camera sees a box at ${}_K p = (0.1, -0.2, 0.7)$. Find it in the room, then check.
+
+1. **Into the tool frame.** The turn gives $(-0.1, 0.2, 0.7)$; the shift gives ${}_E p = (-0.1, 0.25, 0.8)$.
+2. **Into the base frame.** The turn gives $(0.1, 0.25, -0.8)$; the shift gives ${}_B p = (0.6, 0.45, -0.2)$.
+3. **Into the room.** The turn gives $(0.8\cdot0.6 - 0.6\cdot0.45,\ 0.6\cdot0.6 + 0.8\cdot0.45,\ -0.2) = (0.21, 0.72, -0.2)$; the shift gives ${}_I p = (2.21, 1.72, 0.2)$.
+4. **One matrix.** Multiplying the three transforms gives:
+
+$$T_{IK} = \begin{bmatrix} 0.8 & 0.6 & 0 & 2.25 \\ 0.6 & -0.8 & 0 & 1.5 \\ 0 & 0 & -1 & 0.9 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+In words: the camera's pose in the room.
+
+5. **Invert.** $C^\top = C$ here, and $-C^\top r = (-2.7, -0.15, 0.9)$.
+6. **Check.** $T_{KI}\,{}_I p$: row 1 gives $0.8\cdot2.21 + 0.6\cdot1.72 - 2.7 = 0.1$. Rows 2 and 3 give $-0.2$ and $0.7$. This is the original point.
+
+### Python commands
+
+The library is **numpy**.
+
+| Calculation | Command | Result |
+|---|---|---|
+| $4\times4$ identity | `np.eye(4)` | $I$ |
+| Put in the rotation | `T[:3, :3] = C` | top-left block |
+| Put in the shift | `T[:3, 3] = r` | last column |
+| Move a point | `C @ p + r` | ${}_A p$ |
+| Homogeneous product | `T @ np.append(p, 1)` | ${}_A p$ and a 1 |
+| Compose | `T_AB @ T_BC` | $T_{AC}$ |
+| Inverse, closed form | `C.T` and `-C.T @ r` | blocks of $T_{BA}$ |
+| Inverse, as a check | `np.linalg.inv(T)` | $T_{BA}$ |
+
+```python
+import numpy as np
+
+def make(C, r):
+    T = np.eye(4)
+    T[:3, :3] = C
+    T[:3, 3] = r
+    return T
+
+T_IB = make([[0.8, -0.6, 0], [0.6, 0.8, 0], [0, 0, 1]], [2, 1, 0.4])
+T_BE = make(np.diag([-1, 1, -1]), [0.5, 0.2, 0.6])
+T_EK = make(np.diag([-1, -1, 1]), [0, 0.05, 0.1])
+
+p_K = np.array([0.1, -0.2, 0.7, 1])
+print(T_EK @ p_K)                  # [-0.1   0.25  0.8   1.  ]
+print(T_BE @ T_EK @ p_K)           # [ 0.6   0.45 -0.2   1.  ]
+T_IK = T_IB @ T_BE @ T_EK
+print(T_IK @ p_K)                  # [2.21 1.72 0.2  1.  ]
+
+C, r = T_IK[:3, :3], T_IK[:3, 3]
+T_KI = make(C.T, -C.T @ r)
+print(T_KI @ T_IK @ p_K)           # [ 0.1 -0.2  0.7  1. ]
+```
+
+Task L2 blocks `np.linalg.inv`, `np.linalg.pinv` and `np.linalg.solve` in its hidden tests. Use `np.linalg.inv` only to check your own answer.

@@ -1,35 +1,238 @@
 ## Why it matters
 
-Every time a Franka arm reports where its gripper is, it runs forward kinematics: joint encoders in, tool pose out. ANYmal does the same for each leg to know where its feet are. Forward kinematics (FK) is the base of everything later in the course: Jacobians, inverse kinematics and dynamics all start from it.
+A Franka arm knows its joint angles from its encoders. It does not directly measure where its gripper is. It computes that position from the angles. ANYmal does the same for each leg to know where its feet are.
+
+This computation is **forward kinematics** (kinematyka prosta), or FK. Jacobians, inverse kinematics and dynamics all start from it. A wrong FK makes every later result wrong.
 
 ## Concept
 
-A serial arm is a chain of rigid links joined by joints. Give every link a frame; each joint adds one transform that depends on its own angle:
+### Intuition
 
-$$T_{0E}(q) = T_{01}(q_1)\,T_{12}(q_2)\cdots T_{n-1,n}(q_n)\,T_{nE}.$$
+A robot arm is a chain of stiff bars, the **links** (człony), joined by hinges, the **joints** (przeguby). Turn one hinge and everything after it moves together.
 
-**Planar 2R arm** (x–y plane, links $l_1$, $l_2$, $q_2$ relative to link 1):
+So the tool position is found by walking along the chain. Start at the base, go along the first link, turn, go along the next one, and so on. Each step adds one small move.
 
-$$x = l_1\cos q_1 + l_2\cos(q_1 + q_2), \qquad y = l_1\sin q_1 + l_2\sin(q_1 + q_2).$$
+The set of all places the tool can reach is the **workspace** (przestrzeń robocza). For two links in a plane it is a ring.
 
-A 3R planar arm adds a third term, and the tool angle is $\varphi = q_1 + q_2 + q_3$.
+In the figure, move the two joint sliders and watch the tool numbers. Then press Draw workspace and compare the ring with the link lengths.
 
-**Classic DH parameters.** Four numbers per joint fix each transform:
+<Lab id="arm-lab" mode="forward-kinematics" robots={["2R", "3R"]} l2={[0.7, 0.4]} q={[0.5, 1.2]} />
 
-$$T_{i-1,i} = R_z(\theta_i)\,T_z(d_i)\,T_x(a_i)\,R_x(\alpha_i),$$
+### Definition
 
-where $\theta_i$ is the joint angle about $z_{i-1}$, $d_i$ the offset along $z_{i-1}$, $a_i$ the link length along $x_i$ (the common normal between $z_{i-1}$ and $z_i$), and $\alpha_i$ the twist about $x_i$. *Modified* DH applies the $x$ motion first and attaches frames differently; never mix the two in one table.
+#### 1. A chain of transforms
 
-**Product of exponentials.** An alternative needing no DH frames: $T(q) = e^{[S_1]q_1}\cdots e^{[S_n]q_n} M$, with $M$ the home pose and $S_i$ the joint screw axes at home.
+Give every link a frame: frame 0 is the base and frame $n$ is the last link. The tool frame is E. Joint $i$ has angle $q_i$ (rad), and $T_{i-1,i}(q_i)$ is the transform (T1.2) from frame $i$ to frame $i-1$.
 
-**Workspace.** A 2R arm reaches every point at distance $r$ from its base with $|l_1 - l_2| \le r \le l_1 + l_2$: an annulus (a full disc only if $l_1 = l_2$).
+$$T_{0E}(q) = T_{01}(q_1)\,T_{12}(q_2)\cdots T_{n-1,n}(q_n)\,T_{nE}$$
+
+In words: multiply the joint transforms in order from base to tool. $T_{nE}$ is the fixed tool offset. The result is a $4\times4$ pose: rotation and position of the tool.
+
+**How to compute FK, step by step:**
+
+1. **List** one transform per joint, plus the tool.
+2. **Insert** the current angles.
+3. **Multiply** from the base to the tool.
+4. **Read** the position from the last column and the rotation from the top-left block.
+
+*Simple example.* One link of length 2 m at $q_1 = 90^\circ$: the tool is at $(0, 2, 0)$.
+
+*Harder example.* Two links in a plane, 1 m and 0.5 m. Joint 1 has $\cos q_1 = 0.6$, $\sin q_1 = 0.8$, and $q_2 = 180^\circ$. $T_{01}$ puts frame 1 at $(0.6, 0.8, 0)$. $T_{12}$ puts frame 2 at $(-0.5, 0, 0)$ in frame 1. The product puts it at $(0.6, 0.8) + (0.6\cdot(-0.5),\ 0.8\cdot(-0.5)) = (0.3, 0.4)$ m.
+
+*Check.* The second link folds back on the first, so the distance from the base is $1 - 0.5 = 0.5 = \sqrt{0.3^2 + 0.4^2}$.
+
+#### 2. Planar arm
+
+A **planar arm** (manipulator płaski) moves in the x–y plane. The link lengths are $l_i$ (m). Each $q_i$ is measured from the previous link. So the direction of link $i$ in the world is the sum $q_1 + \dots + q_i$.
+
+$$x = \sum_{i} l_i \cos(q_1+\dots+q_i), \qquad y = \sum_{i} l_i \sin(q_1+\dots+q_i), \qquad \varphi = \sum_i q_i$$
+
+In words: add one arrow per link, each at its total angle. $(x, y)$ is the tool position and $\varphi$ is the tool angle. A 2R arm has two revolute joints; a 3R arm has three.
+
+**How to compute, step by step:**
+
+1. **Total angles.** Add the joint angles one after another.
+2. **One arrow per link.** Compute $l_i\cos$ and $l_i\sin$ of its total angle.
+3. **Add** all x parts and all y parts.
+4. **Tool angle.** It is the last total angle.
+
+*Simple example.* 2R, $l = (2, 1)$, $q = (90^\circ, 0)$. Both links point up: the tool is at $(0, 3)$.
+
+*Harder example.* 3R, $l = (0.5, 0.4, 0.2)$ m, $q = (20^\circ, 45^\circ, -30^\circ)$. Total angles: $20^\circ, 65^\circ, 35^\circ$.
+
+| Link | x part | y part |
+|---|---|---|
+| 1 | $0.470$ | $0.171$ |
+| 2 | $0.169$ | $0.363$ |
+| 3 | $0.164$ | $0.115$ |
+
+The tool is at $(0.803, 0.648)$ m with $\varphi = 35^\circ$.
+
+*Check.* No point can be farther than $0.5+0.4+0.2 = 1.1$ m. Here $\sqrt{0.803^2+0.648^2} = 1.03$.
+
+#### 3. Workspace of a 2R arm
+
+The distance $d$ from the base to the tool depends only on $q_2$. It comes from the law of cosines:
+
+$$d^2 = l_1^2 + l_2^2 + 2\,l_1 l_2\cos q_2, \qquad |l_1 - l_2| \le d \le l_1 + l_2$$
+
+In words: folded, the arm reaches $|l_1-l_2|$; stretched, it reaches $l_1+l_2$. Turning $q_1$ sweeps these distances around. The workspace is a ring (an annulus). It is a full disc only if $l_1 = l_2$.
+
+**How to test a point $(x,y)$, step by step:**
+
+1. **Distance.** $d = \sqrt{x^2+y^2}$.
+2. **Cosine.** $\cos q_2 = (d^2 - l_1^2 - l_2^2)/(2 l_1 l_2)$.
+3. **Decide.** The point is reachable if $\lvert\cos q_2\rvert \le 1$.
+
+*Simple example.* $l = (2,1)$: the ring runs from 1 to 3 m. The point $(0, 3)$ is on its outer edge.
+
+*Harder example.* $l = (0.7, 0.4)$, so the ring is $0.3$ to $1.1$. For $(0.6, 0.5)$: $d^2 = 0.61$, $\cos q_2 = -0.04/0.56 = -0.0714$, so $q_2 = \pm 94.1^\circ$. Two poses reach it. For $(0.1, 0.2)$: $\cos q_2 = -1.07$, so it is out of reach.
+
+*Check.* $\sqrt{0.61} = 0.78$ lies between $0.3$ and $1.1$.
+
+#### 4. Classic DH parameters
+
+A spatial arm needs a rule for where to put the frames. **Denavit–Hartenberg** (DH) parameters are four numbers per joint. $\operatorname{Rot}_z$ is a $4\times4$ pure rotation and $\operatorname{Trans}_x$ a pure shift.
+
+$$T_{i-1,i} = \operatorname{Rot}_z(\theta_i)\,\operatorname{Trans}_z(d_i)\,\operatorname{Trans}_x(a_i)\,\operatorname{Rot}_x(\alpha_i)$$
+
+In words: turn about z, slide along z, slide along x, turn about x. The joint angle is $\theta_i = q_i + $ a fixed offset. $d_i$ (m) is the slide along $z_{i-1}$. $a_i$ (m) is the link length along $x_i$. $\alpha_i$ is the twist about $x_i$.
+
+Multiplied out, with $c = \cos\theta_i$, $s = \sin\theta_i$:
+
+$$T_{i-1,i} = \begin{bmatrix} c & -s\cos\alpha_i & s\sin\alpha_i & a_i c \\ s & c\cos\alpha_i & -c\sin\alpha_i & a_i s \\ 0 & \sin\alpha_i & \cos\alpha_i & d_i \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+In words: the last column is the position of the next frame.
+
+The **modified DH** convention uses $\operatorname{Rot}_x(\alpha)\,\operatorname{Trans}_x(a)\,\operatorname{Rot}_z(\theta)\,\operatorname{Trans}_z(d)$ and places frames differently. Never mix the two.
+
+**How to use a DH table, step by step:**
+
+1. **Read** the row $(a, \alpha, d, \text{offset})$ of joint $i$.
+2. **Angle.** $\theta_i = q_i + \text{offset}$.
+3. **Matrix.** Fill the formula above.
+4. **Chain.** Multiply the rows from the first to the last.
+
+*Simple example.* $a = 0.5$, $\alpha = d = 0$, $\theta = 180^\circ$: the next frame is at $(-0.5, 0, 0)$, turned half a turn.
+
+*Harder example.* $a = 0.3$, $\alpha = 90^\circ$, $d = 0.2$, $\theta = 60^\circ$:
+
+$$T_{01} = \begin{bmatrix} 0.5 & 0 & 0.866 & 0.15 \\ 0.866 & 0 & -0.5 & 0.26 \\ 0 & 1 & 0 & 0.2 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+In words: frame 1 sits at $(0.15, 0.26, 0.2)$. With a second joint $(a,\alpha,d,\theta) = (0.25, 0, 0, 30^\circ)$ the tool position is $(0.258, 0.447, 0.325)$.
+
+*Check.* In modified DH the same four numbers put frame 1 at $(0.3, -0.2, 0)$. The two conventions differ.
+
+#### 5. Product of exponentials
+
+The **product of exponentials** (iloczyn eksponent) needs no DH frames. $M$ is the tool pose when all angles are zero. For joint $i$, $\omega_i$ is its unit axis and $p_i$ a point on it, both measured at zero pose. The **screw axis** (oś śrubowa) is $S_i = (\omega_i, -\omega_i\times p_i)$.
+
+$$T_{0E}(q) = e^{[S_1]q_1}\cdots e^{[S_n]q_n}\,M, \qquad e^{[S_i]q_i} = \begin{bmatrix} R & (I-R)\,p_i \\ 0 & 1 \end{bmatrix}$$
+
+In words: $R$ is the rotation by $q_i$ about $\omega_i$ (Rodrigues, T1.1). Each factor turns the whole home pose about a fixed line in space.
+
+**How to compute, step by step:**
+
+1. **Home pose.** Write $M$.
+2. **Axes.** Write $\omega_i$ and $p_i$ for each joint.
+3. **Factors.** Build each $4\times4$ factor.
+4. **Multiply** them in order, with $M$ last.
+
+*Simple example.* One joint about z through $(0.5, 0, 0)$, $q = 180^\circ$, $M$ at $(0.8, 0, 0)$. The result puts the tool at $(0.2, 0, 0)$.
+
+*Harder example.* The 2R arm with $l = (0.7, 0.4)$ and $q = (35^\circ, 65^\circ)$. $M$ is a shift to $(1.1, 0, 0)$, $p_1 = 0$, $p_2 = (0.7, 0, 0)$. The product puts the tool at $(0.504, 0.795, 0)$.
+
+*Check.* The planar formula gives $x = 0.7\cos35^\circ + 0.4\cos100^\circ = 0.504$ and $y = 0.795$.
+
+#### 6. FK from a link table (URDF)
+
+A **URDF** file is an XML table of links and joints. Each joint has a fixed offset `xyz` and `rpy` (roll, pitch, yaw), and an axis.
+
+$$T_{\text{parent,child}}(q_j) = \operatorname{Trans}(\text{xyz})\,\operatorname{Rot}(\text{rpy})\,\operatorname{Rot}(\text{axis}, q_j)$$
+
+In words: move to the joint, orient it, then turn about its axis. The `rpy` rotation is $R_z(\text{yaw})R_y(\text{pitch})R_x(\text{roll})$. A fixed joint has no last factor.
+
+**How to compute, step by step:**
+
+1. **Root.** It is the link that is never a child.
+2. **Walk** the chain from root to the last link.
+3. **Transform** of each joint, taking one $q_j$ per movable joint.
+4. **Multiply** in chain order.
+
+*Simple example.* One revolute joint with `xyz` $(0, 0, 0.3)$ and axis z: at $q = 0$ the child is 0.3 m above its parent.
+
+*Harder example.* Joint 1: `xyz` $(0,0,0.3)$, axis z, $q_1 = 90^\circ$. Joint 2: `xyz` $(0.2,0,0)$, roll $90^\circ$, axis z, $q_2 = 30^\circ$. Fixed tool: `xyz` $(0.1,0,0)$. The tool is at $(0, 0.287, 0.35)$.
+
+*Check.* Joint 2 is at $(0, 0.2, 0.3)$, and the tool is 0.1 m from it: $\sqrt{0.087^2 + 0.05^2} = 0.1$.
+
+### In robotics
+
+- **Control loop:** FK turns encoder readings into the tool pose many times a second.
+- **Jacobians:** their columns use the joint positions that FK computes (T2.1).
+- **Inverse kinematics:** searches for $q$ such that FK returns the wanted pose (T2.2).
+- **Legged robots:** leg FK gives foot positions for balance.
+- **Project 1:** you build an FK library for a 6-DoF arm from a link table.
+
+### Common mistakes
+
+1. **$q_2$ is an absolute angle.** It is measured from link 1. Add the angles.
+2. **Degrees in code.** `np.cos` takes radians.
+3. **Mixing classic and modified DH.** The same numbers give different frames.
+4. **Reversed order of multiplication.** Base first, tool last.
+5. **A 2R workspace is always a disc.** It has a hole of radius $\lvert l_1 - l_2\rvert$.
 
 ## Worked example
 
-A 2R arm has $l_1 = l_2 = 1$ m and $q = (0, 90^\circ)$.
+A 3R planar arm has $l = (0.6, 0.45, 0.15)$ m and $q = (50^\circ, -80^\circ, 45^\circ)$. Find the tool pose with two methods.
 
-1. **Link 1.** It lies along x: elbow at $(l_1\cos 0, l_1\sin 0) = (1, 0)$.
-2. **Link 2.** Its absolute angle is $q_1 + q_2 = 90^\circ$, so it adds $(\cos 90^\circ, \sin 90^\circ) = (0, 1)$.
-3. **Tool.** $(1, 0) + (0, 1) = (1, 1)$ m.
-4. **Same with DH.** Rows $(a, \alpha, d, \theta) = (1, 0, 0, q_1)$ and $(1, 0, 0, q_2)$. $T_{01} = R_z(0)\,T_x(1)$ puts frame 1 at $(1, 0)$; $T_{12} = R_z(90^\circ)\,T_x(1)$ moves 1 m along the rotated x, which points along world y. The product puts the tool at $(1, 1)$ again.
-5. **Workspace check.** $r = \sqrt2 \approx 1.414$ lies between $|1 - 1| = 0$ and $2$, so the point is reachable.
+1. **Total angles.** $50^\circ$, $-30^\circ$, $15^\circ$.
+2. **Link arrows.** $(0.386, 0.460)$, $(0.390, -0.225)$, $(0.145, 0.039)$.
+3. **Sum.** $x = 0.920$, $y = 0.273$, $\varphi = 15^\circ$.
+4. **DH.** The rows are $(l_i, 0, 0, q_i)$. After two joints, the frame is at $(0.775, 0.235)$, turned by $-30^\circ$. The third joint gives:
+
+$$T_{0E} = \begin{bmatrix} 0.966 & -0.259 & 0 & 0.920 \\ 0.259 & 0.966 & 0 & 0.273 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+In words: a turn of $15^\circ$ about z and the position of step 3.
+
+5. **Workspace.** The second frame, $(0.775, 0.235)$, is at distance $0.810$. It lies between $0.15$ and $1.05$, as it must.
+6. **Check.** The product of exponentials with axes at $x = 0$, $0.6$, $1.05$ and $M$ at $(1.2, 0, 0)$ gives the same matrix.
+
+### Python commands
+
+The library is **numpy**.
+
+| Calculation | Command | Result |
+|---|---|---|
+| Total angles | `np.cumsum(q)` | $50, -30, 15$ degrees |
+| Degrees to radians | `np.radians(q_deg)` | radians |
+| Tool x | `np.sum(l * np.cos(a))` | $0.920$ |
+| Tool y | `np.sum(l * np.sin(a))` | $0.273$ |
+| Chain of matrices | `T @ A` | next frame |
+| Distance from base | `np.hypot(x, y)` | $0.960$ |
+| Elbow angle of 2R | `np.arccos((d**2 - l1**2 - l2**2) / (2*l1*l2))` | $1.642$ rad |
+
+```python
+import numpy as np
+
+l = np.array([0.6, 0.45, 0.15])
+q = np.radians([50, -80, 45])
+
+a = np.cumsum(q)                               # total angles
+x, y = np.sum(l * np.cos(a)), np.sum(l * np.sin(a))
+print(x.round(3), y.round(3), np.degrees(a[-1]).round(1))   # 0.92 0.273 15.0
+
+def dh(a_, alpha, d, th):
+    c, s, ca, sa = np.cos(th), np.sin(th), np.cos(alpha), np.sin(alpha)
+    return np.array([[c, -s * ca, s * sa, a_ * c],
+                     [s, c * ca, -c * sa, a_ * s],
+                     [0, sa, ca, d],
+                     [0, 0, 0, 1]])
+
+T = np.eye(4)
+for li, qi in zip(l, q):
+    T = T @ dh(li, 0, 0, qi)
+print(T[:2, 3].round(3))                       # [0.92  0.273]
+print(np.hypot(x, y).round(3))                 # 0.96
+```
+
+A ready FK command does not exist in numpy; the loop above is the FK. Robotics libraries such as Pinocchio have one, but they run only on your computer.

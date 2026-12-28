@@ -1,35 +1,259 @@
 ## Why it matters
 
-A drone's IMU measures angular velocity hundreds of times a second, and the flight controller must turn those readings into an attitude without it slowly going wrong. ANYmal's state estimator does the same with its body IMU. How you integrate ω decides whether the orientation stays a valid rotation, and Euler-angle rates blow up exactly when a drone pitches straight up.
+A drone's gyroscope measures how fast the body turns, hundreds of times a second. The flight controller must add up these readings to know which way the drone points. ANYmal does the same with the sensor in its trunk.
+
+If the adding-up is done carelessly, the orientation slowly stops being a rotation and the estimate drifts. Three yaw, pitch and roll rates also behave badly when the drone points straight up. This topic shows how to do it correctly.
 
 ## Concept
 
-**Skew matrix.** The cross product with $\omega$ is a linear map, written as a matrix:
+### Intuition
 
-$$[\omega]_\times = \begin{bmatrix} 0 & -\omega_3 & \omega_2 \\ \omega_3 & 0 & -\omega_1 \\ -\omega_2 & \omega_1 & 0 \end{bmatrix}, \qquad [\omega]_\times v = \omega \times v.$$
+A spinning body turns about some line at each moment. The **angular velocity** (prędkość kątowa) $\omega$ is an arrow along that line. Its length says how fast the body turns, in rad/s.
 
-It is skew-symmetric ($[\omega]_\times^\top = -[\omega]_\times$) and $[\omega]_\times \omega = 0$.
+A point on the body moves at right angles to this arrow and to its own position. The farther the point is from the axis, the faster it moves.
 
-**Rotation-matrix derivative.** For a body frame B moving in the inertial frame I,
+The orientation itself is a rotation matrix or a quaternion. Its rate of change is found from $\omega$. To predict the orientation, you take small time steps and add.
 
-$$\dot C_{IB} = [{}_I\omega]_\times\, C_{IB} = C_{IB}\,[{}_B\omega]_\times ,$$
+In the figure, press Play. Watch the body run on straight steps grow out of shape, while the other copies stay rigid. The plot of `det C − 1` shows the damage.
 
-with ${}_I\omega = C_{IB}\,{}_B\omega$. Gyros measure the body-frame ${}_B\omega$.
+<Lab id="frame-lab" mode="angular-velocity" integrators={["rotmat", "quaternion"]} C={[1, 0, 0, 0, 1, 0, 0, 0, 1]} />
 
-**Euler-angle rates are not ω.** For ZYX angles $\chi = (z, y, x)$ the relation is linear but configuration-dependent:
+### Definition
 
-$${}_I\omega = E(\chi)\,\dot\chi, \qquad E(\chi) = \begin{bmatrix} 0 & -\sin z & \cos y \cos z \\ 0 & \cos z & \cos y \sin z \\ 1 & 0 & -\sin y \end{bmatrix}.$$
+#### 1. Angular velocity and the skew matrix
 
-The columns are the yaw, pitch and roll axes written in I. $\det E = -\cos y$, so $E$ is singular at pitch $\pm 90^\circ$, which is the gimbal lock of the previous topic seen through rates.
+A point at position $r$ (m) from the axis origin moves with velocity $v = \omega \times r$ (m/s). The cross product with $\omega = (\omega_1, \omega_2, \omega_3)$ is a matrix product. Its matrix is the **skew matrix** (macierz skośnie symetryczna) from T0.1:
 
-**Quaternion kinematics.** $\dot q = \tfrac12\, q \otimes (0, {}_B\omega)$. A plain Euler step $q \leftarrow q + \Delta t\,\dot q$ always increases $\lVert q \rVert$, and a step on $C$ breaks $C^\top C = I$. Fixes: renormalise $q$, re-orthonormalise $C$ with an SVD, or step with the exact exponential $C_{k+1} = C_k \exp([{}_B\omega]_\times \Delta t)$, which stays a rotation.
+$$[\omega]_\times = \begin{bmatrix} 0 & -\omega_3 & \omega_2 \\ \omega_3 & 0 & -\omega_1 \\ -\omega_2 & \omega_1 & 0 \end{bmatrix}, \qquad [\omega]_\times r = \omega \times r$$
+
+In words: the matrix times $r$ gives the velocity of the point. It is $3\times3$, its transpose is its negative, and $[\omega]_\times\,\omega = 0$.
+
+**How to use it, step by step:**
+
+1. **Zeros** on the diagonal.
+2. **Fill above** the diagonal with $-\omega_3$, $\omega_2$, $-\omega_1$.
+3. **Mirror** below with the opposite signs.
+4. **Multiply** by $r$.
+
+*Simple example.* $\omega = (0, 2, 0)$ rad/s and $r = (0, 0, 1)$ m. The point moves with $v = (2, 0, 0)$ m/s: spinning about y carries the z direction towards x.
+
+*Harder example.* $\omega = (2, -1, 0.5)$, $r = (1, 1, 4)$:
+
+$$[\omega]_\times = \begin{bmatrix} 0 & -0.5 & -1 \\ 0.5 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}, \qquad v = [\omega]_\times r = \begin{bmatrix} -4.5 \\ -7.5 \\ 3 \end{bmatrix}$$
+
+In words: the velocity of this point is $(-4.5, -7.5, 3)$ m/s.
+
+*Check.* $v$ is perpendicular to $\omega$ and to $r$: $v\cdot\omega = -9 + 7.5 + 1.5 = 0$ and $v\cdot r = -4.5 - 7.5 + 12 = 0$.
+
+#### 2. Rate of change of a rotation matrix
+
+Let body frame B turn relative to the fixed inertial frame I. The matrix $C_{IB}$ changes with time. Its **time derivative** (pochodna po czasie) $\dot C_{IB}$ is the change per second.
+
+$$\dot C_{IB} = [{}_I\omega]_\times\, C_{IB} = C_{IB}\,[{}_B\omega]_\times$$
+
+In words: ${}_I\omega$ is the angular velocity written in I and goes on the left. ${}_B\omega$ is the same arrow written in B and goes on the right. They satisfy ${}_I\omega = C_{IB}\,{}_B\omega$. A gyroscope measures ${}_B\omega$.
+
+Why this holds: each column of $C_{IB}$ is an axis of B. The tip of each axis is a point on the body, so it moves with $\omega\times$ axis.
+
+**How to compute $\dot C$, step by step:**
+
+1. **Know the frame** of your $\omega$ readings.
+2. **Build** $[\omega]_\times$.
+3. **Multiply** on the right for ${}_B\omega$, on the left for ${}_I\omega$.
+
+*Simple example.* At $C_{IB} = I$ with $\omega = (0,0,3)$, $\dot C = [\omega]_\times$. The first column is $(0, 3, 0)$: the x axis starts moving towards y.
+
+*Harder example.* Take $C_{IB} = \tfrac13\begin{bmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{bmatrix}$ and ${}_B\omega = (2, -1, 0.5)$:
+
+$$\dot C_{IB} = C_{IB}\,[{}_B\omega]_\times = \begin{bmatrix} 0.5 & 1 & 0 \\ 0 & -1 & -2 \\ 1 & 1.5 & -1 \end{bmatrix}$$
+
+In words: these are the velocities of the three body axes.
+
+*Check.* The other side gives the same. ${}_I\omega = C_{IB}\,{}_B\omega = (2, 0.5, -1)$. Entry $(1,1)$ of $[{}_I\omega]_\times C_{IB}$ is $1\cdot\tfrac23 + 0.5\cdot(-\tfrac13) = 0.5$.
+
+#### 3. Euler-angle rates are not the angular velocity
+
+ZYX Euler angles are $\chi = (\chi_z, \chi_y, \chi_x)$ with $C_{IB} = R_z(\chi_z)R_y(\chi_y)R_x(\chi_x)$ (T1.1). Their rates $\dot\chi$ are turning speeds about three different axes. The matrix $E(\chi)$ ($3\times3$) adds them up:
+
+$${}_I\omega = E(\chi)\,\dot\chi$$
+
+In words: each column of $E$ is the axis of one angle, written in I. Derive them one at a time:
+
+1. **Yaw** turns about the fixed z axis: $(0, 0, 1)$.
+2. **Pitch** turns about y after the yaw: $R_z(\chi_z)\,(0,1,0) = (-\sin\chi_z, \cos\chi_z, 0)$.
+3. **Roll** turns about x after yaw and pitch: $R_z R_y\,(1,0,0) = (\cos\chi_y\cos\chi_z, \cos\chi_y\sin\chi_z, -\sin\chi_y)$.
+
+$$E(\chi) = \begin{bmatrix} 0 & -\sin\chi_z & \cos\chi_y \cos\chi_z \\ 0 & \cos\chi_z & \cos\chi_y \sin\chi_z \\ 1 & 0 & -\sin\chi_y \end{bmatrix}$$
+
+In words: the three axes stacked as columns. Its determinant is $-\cos\chi_y$, so $E$ cannot be inverted at pitch $\pm90^\circ$. This is gimbal lock seen through rates.
+
+**How to convert, step by step:**
+
+1. **Build** $E$ from the current angles.
+2. **Rates to $\omega$:** multiply $E\,\dot\chi$.
+3. **$\omega$ to rates:** solve $E\,\dot\chi = \omega$ as a linear system (T0.3).
+
+*Simple example.* At $\chi = (0,0,0)$ the columns are the z, y and x axes. So rates $(0, 0, 2)$ give $\omega = (2, 0, 0)$.
+
+*Harder example.* Take $\chi_z = 60^\circ$, $\chi_y = 30^\circ$ and $\dot\chi = (0.5, -0.4, 1.0)$ rad/s:
+
+$$E = \begin{bmatrix} 0 & -0.866 & 0.433 \\ 0 & 0.5 & 0.75 \\ 1 & 0 & -0.5 \end{bmatrix}, \qquad {}_I\omega = \begin{bmatrix} 0.779 \\ 0.55 \\ 0 \end{bmatrix}$$
+
+In words: three angle rates combine into one arrow with no z part.
+
+*Check.* Near the lock the rates explode. At $\chi_z = 0$ and ${}_I\omega = (1,0,0)$, pitch $30^\circ$ gives $\dot\chi = (0.58, 0, 1.15)$. Pitch $89^\circ$ gives $(57.3, 0, 57.3)$.
+
+#### 4. Quaternion kinematics
+
+For a unit quaternion $q$ (T1.1) of $C_{IB}$, and body angular velocity ${}_B\omega$:
+
+$$\dot q = \tfrac12\, q \otimes (0, {}_B\omega)$$
+
+In words: write $\omega$ as a quaternion with zero scalar part, multiply on the right by the Hamilton product (T1.1), and halve. The half comes from the half angle inside $q$.
+
+**How to compute $\dot q$, step by step:**
+
+1. **Build** the pure quaternion $(0, \omega)$.
+2. **Multiply** $q \otimes (0,\omega)$.
+3. **Halve** all four numbers.
+
+*Simple example.* $q = (1,0,0,0)$ and $\omega = (2,0,0)$: $\dot q = (0, 1, 0, 0)$.
+
+*Harder example.* $q = (0.5, 0.5, 0.5, 0.5)$ and $\omega = (2, -1, 0.5)$. The scalar part of the product is $-e\cdot\omega = -0.75$. The vector part is $w\,\omega + e\times\omega = (1.75, 0.25, -1.25)$. Halving gives $\dot q = (-0.375, 0.875, 0.125, -0.625)$.
+
+*Check.* A unit quaternion can only move along the sphere, so $q\cdot\dot q = 0$: $0.5\,(-0.375 + 0.875 + 0.125 - 0.625) = 0$.
+
+#### 5. Integration with straight steps, and the repair
+
+To predict the orientation after a small time $\Delta t$ (s), add the rate times the step. This is the **Euler method** (metoda Eulera):
+
+$$C_{k+1} = C_k + \Delta t\, C_k [{}_B\omega]_\times, \qquad q_{k+1} = q_k + \Delta t\,\dot q_k$$
+
+In words: $k$ counts the steps. A straight step leaves the curved set of rotations, so $C^\top C \ne I$ and $\lVert q\rVert > 1$. The **orthogonality error** (błąd ortogonalności) is $\lVert C^\top C - I\rVert_F$, the root of the sum of squared entries.
+
+Two repairs exist. For a quaternion, divide by its length. For a matrix, use the **SVD** (rozkład według wartości osobliwych, T0.4): write $C = U\Sigma V^\top$ and replace it with $UV^\top$, the nearest rotation. If $\det(UV^\top) = -1$, flip the sign of the last column of $U$ first.
+
+**How to step, step by step:**
+
+1. **Rate.** Compute $\dot C$ or $\dot q$.
+2. **Step.** Add $\Delta t$ times the rate.
+3. **Repair.** Normalise $q$, or re-orthonormalise $C$.
+
+*Simple example.* $C = I$, $\omega = (2,0,0)$, $\Delta t = 0.2$:
+
+$$C_1 = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & -0.4 \\ 0 & 0.4 & 1 \end{bmatrix}, \qquad C_1^\top C_1 = \operatorname{diag}(1, 1.16, 1.16)$$
+
+In words: the two turned columns became too long. The error is $\sqrt2\cdot0.16 = 0.226$.
+
+*Harder example.* $C = I$, $\omega = (2,-1,2)$, $\Delta t = 0.1$:
+
+$$C_1 = \begin{bmatrix} 1 & -0.2 & -0.1 \\ 0.2 & 1 & -0.2 \\ 0.1 & 0.2 & 1 \end{bmatrix}$$
+
+In words: $\det C_1 = 1.09$ and the orthogonality error is $0.127$. For the quaternion, $q_1 = (1, 0.1, -0.05, 0.1)$ has length $1.0112$. Dividing gives $(0.989, 0.099, -0.049, 0.099)$.
+
+*Check.* $\det C_1 = 1 + \Delta t^2\lVert\omega\rVert^2 = 1 + 0.01\cdot9 = 1.09$.
+
+#### 6. The exact step: exponential map
+
+A constant $\omega$ during $\Delta t$ turns the body by $\theta = \lVert\omega\rVert\Delta t$ about $u = \omega/\lVert\omega\rVert$. That is a rotation, so Rodrigues' formula (T1.1) gives it exactly. It is called the **exponential map** (odwzorowanie wykładnicze):
+
+$$\exp([\omega]_\times\Delta t) = I + \sin\theta\,[u]_\times + (1-\cos\theta)\,[u]_\times^2, \qquad C_{k+1} = C_k\exp([{}_B\omega]_\times\Delta t)$$
+
+In words: multiply by the true rotation of one step. $C$ stays a rotation forever, whatever the step size.
+
+**How to compute, step by step:**
+
+1. **Angle.** $\theta = \lVert\omega\rVert\,\Delta t$. If $\theta$ is below $10^{-8}$, use $I + S + \tfrac12 S^2$ with $S = [\omega]_\times\Delta t$.
+2. **Axis.** $u = \omega/\lVert\omega\rVert$.
+3. **Rodrigues.** Add the three terms.
+4. **Apply** on the right of $C_k$.
+
+*Simple example.* $\omega = (0, \pi, 0)$, $\Delta t = 1$ s gives $\operatorname{diag}(-1,1,-1)$, exactly half a turn about y.
+
+*Harder example.* $\omega = (2,-1,2)$, $\Delta t = 0.25$, so $\theta = 0.75$ and $u = \tfrac13(2,-1,2)$:
+
+$$\exp = \begin{bmatrix} 0.8509 & -0.5141 & -0.1080 \\ 0.3948 & 0.7615 & -0.5141 \\ 0.3465 & 0.3948 & 0.8509 \end{bmatrix}$$
+
+In words: the exact turn of one step.
+
+*Check.* The axis does not move, $\exp\cdot u = u$, and $\exp^\top\exp = I$.
+
+### In robotics
+
+- **State estimation:** IMU readings ${}_B\omega$ are integrated into orientation on drones and ANYmal.
+- **Simulation:** simulators step rigid bodies with the exponential map or renormalised quaternions.
+- **Jacobians:** ${}_I\omega$ of the tool is what the rotation Jacobian returns (T2.1).
+- **Orientation control:** the controller commands $\omega$, not Euler rates (T2.3).
+- **Dynamics:** $\omega$ appears in the equations of motion of every rigid body (T3.1).
+
+### Common mistakes
+
+1. **Euler rates equal $\omega$.** They do not. ${}_I\omega = E(\chi)\dot\chi$.
+2. **The side does not matter.** ${}_B\omega$ multiplies on the right, ${}_I\omega$ on the left.
+3. **A small enough step keeps $C$ a rotation.** The error shrinks but accumulates.
+4. **Normalising a quaternion makes it exact.** It only repairs the length, not the angle.
+5. **Inverting $E$ near $\pm90^\circ$ pitch.** Rates grow without bound. Integrate $q$ or $C$ instead.
 
 ## Worked example
 
-A body spins at ${}_B\omega = (0, 0, 1)$ rad/s. Take one Euler step of $\Delta t = 0.1$ s from $C = I$ and $q = (1, 0, 0, 0)$.
+A body starts with $q_0 = (0.5, 0.5, 0.5, 0.5)$, so $C_0 = \begin{bmatrix}0&0&1\\1&0&0\\0&1&0\end{bmatrix}$. The gyroscope reads ${}_B\omega = (0.6, -1.2, 0.4)$ rad/s. Take one step of $\Delta t = 0.5$ s.
 
-1. **Matrix step.** $C_1 = I + 0.1\,[\omega]_\times = \begin{bmatrix} 1 & -0.1 & 0 \\ 0.1 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}$.
-2. **Orthogonality error.** Each of the first two columns has length $\sqrt{1 + 0.01} \approx 1.005$, so $C_1^\top C_1 = \mathrm{diag}(1.01, 1.01, 1)$ and $\lVert C_1^\top C_1 - I \rVert_F = \sqrt{2}\cdot 0.01 \approx 0.0141$.
-3. **Quaternion step.** $\tfrac12\, q \otimes (0, 0, 0, 1) = (0, 0, 0, 0.5)$, so $q_1 = (1, 0, 0, 0.05)$ with norm $\sqrt{1.0025} \approx 1.00125$.
-4. **Exact answer.** The true rotation after 0.1 s is $R_z(0.1)$, i.e. $q = (\cos 0.05, 0, 0, \sin 0.05) \approx (0.99875, 0, 0, 0.04998)$. Normalising $q_1$ gives $(0.99875, 0, 0, 0.04994)$: close, but the error grows every step.
-5. **Euler rates.** At $\chi = (0, 0.5, 0)$ the yaw rate needed for ${}_I\omega = (0, 0, 1)$ is found from $E\dot\chi = \omega$. At $y = \pi/2$ the third column becomes $(0, 0, -1)$, parallel to the first, and there is no unique answer.
+1. **Skew matrix.**
+
+$$[{}_B\omega]_\times = \begin{bmatrix} 0 & -0.4 & -1.2 \\ 0.4 & 0 & -0.6 \\ 1.2 & 0.6 & 0 \end{bmatrix}$$
+
+In words: the gyroscope reading as a matrix.
+
+2. **Rate.** $\dot C = C_0[{}_B\omega]_\times = \begin{bmatrix}1.2&0.6&0\\0&-0.4&-1.2\\0.4&0&-0.6\end{bmatrix}$. In the world frame ${}_I\omega = C_0\,{}_B\omega = (0.4, 0.6, -1.2)$.
+3. **Straight step.** $C_1 = C_0 + 0.5\,\dot C = \begin{bmatrix}0.6&0.3&1\\1&-0.2&-0.6\\0.2&1&-0.3\end{bmatrix}$. Its determinant is $1.49$, not 1.
+4. **Exact step.** $\lVert\omega\rVert = 1.4$, so $\theta = 0.7$, $\sin\theta = 0.6442$ and $1-\cos\theta = 0.2352$. Then:
+
+$$C_0\exp = \begin{bmatrix} 0.581 & 0.219 & 0.784 \\ 0.808 & -0.270 & -0.523 \\ 0.098 & 0.938 & -0.334 \end{bmatrix}$$
+
+In words: the true orientation after 0.5 s.
+
+5. **Quaternion step.** $\dot q = \tfrac12 q_0\otimes(0,\omega) = (0.05, 0.55, -0.25, -0.35)$, so $q_1 = (0.525, 0.775, 0.375, 0.325)$ with length $1.0595$.
+6. **Repair.** $q_1/\lVert q_1\rVert = (0.496, 0.731, 0.354, 0.307)$.
+7. **Check.** The exact quaternion is $(0.494, 0.739, 0.347, 0.298)$. The repaired one is off by $1.5^\circ$, because one step of 0.5 s is large.
+
+### Python commands
+
+The library is **numpy**; `scipy.linalg.expm` runs only on your computer.
+
+| Calculation | Command | Result |
+|---|---|---|
+| Cross product | `np.cross(w, r)` | velocity $v$ |
+| Skew matrix | `np.cross(np.eye(3), w)` | $[\omega]_\times$ |
+| Matrix rate | `C @ S` | $\dot C$ |
+| Solve for Euler rates | `np.linalg.solve(E, w_I)` | $\dot\chi$ |
+| Determinant | `np.linalg.det(C1)` | $1.49$ |
+| Orthogonality error | `np.linalg.norm(C1.T @ C1 - np.eye(3))` | $0.693$ |
+| Quaternion length | `np.linalg.norm(q1)` | $1.0595$ |
+| Nearest rotation | `U, _, Vt = np.linalg.svd(C1); U @ Vt` | a rotation |
+| Matrix exponential | `scipy.linalg.expm(S * dt)` | exact step |
+
+```python
+import numpy as np
+
+w = np.array([0.6, -1.2, 0.4])
+C0 = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]])
+S = np.array([[0, -w[2], w[1]], [w[2], 0, -w[0]], [-w[1], w[0], 0]])
+dt = 0.5
+
+C1 = C0 + dt * C0 @ S
+print(np.linalg.det(C1))                          # 1.49
+print(np.linalg.norm(C1.T @ C1 - np.eye(3)))      # 0.693
+
+theta = np.linalg.norm(w) * dt                    # 0.7
+K = S / np.linalg.norm(w)
+C_exact = C0 @ (np.eye(3) + np.sin(theta) * K + (1 - np.cos(theta)) * K @ K)
+print(C_exact.round(3))                           # first row [0.581 0.219 0.784]
+
+qw, e = 0.5, np.array([0.5, 0.5, 0.5])
+q_dot = 0.5 * np.r_[-e @ w, qw * w + np.cross(e, w)]   # [ 0.05  0.55 -0.25 -0.35]
+q1 = np.r_[qw, e] + dt * q_dot
+print(np.linalg.norm(q1))                         # 1.0595
+print(q1 / np.linalg.norm(q1))                    # [0.496 0.731 0.354 0.307]
+```
+
+The **skew matrix** has no command of its own; `np.cross(np.eye(3), w)` builds it. The pure quaternion product has none either, so the code writes it out. Task L1 asks you to write `skew` yourself: use `np.cross` only to check.

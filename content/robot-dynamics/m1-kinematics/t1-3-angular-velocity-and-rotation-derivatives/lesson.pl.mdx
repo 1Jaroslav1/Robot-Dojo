@@ -1,35 +1,259 @@
 ## Dlaczego to ważne
 
-Jednostka IMU drona mierzy prędkość kątową setki razy na sekundę, a kontroler lotu musi zamienić te odczyty na orientację tak, żeby powoli się ona nie rozjeżdżała. Estymator stanu robota ANYmal robi to samo z IMU umieszczonym w korpusie. Sposób całkowania ω decyduje o tym, czy orientacja pozostaje poprawnym obrotem, a pochodne kątów Eulera eksplodują dokładnie wtedy, gdy dron pochyla się pionowo w górę.
+Żyroskop drona setki razy na sekundę mierzy, jak szybko obraca się korpus. Sterownik lotu musi sumować te odczyty, żeby wiedzieć, w którą stronę patrzy dron. ANYmal robi to samo z czujnikiem w tułowiu.
+
+Jeśli sumuje się niedbale, orientacja powoli przestaje być obrotem i estymata dryfuje. Trzy prędkości odchylenia, pochylenia i przechylenia zachowują się też źle, gdy dron patrzy pionowo w górę. Ten temat pokazuje, jak robić to poprawnie.
 
 ## Koncepcja
 
-**Macierz skośnie symetryczna.** Iloczyn wektorowy z $\omega$ jest odwzorowaniem liniowym, które zapisujesz jako macierz:
+### Intuicja
 
-$$[\omega]_\times = \begin{bmatrix} 0 & -\omega_3 & \omega_2 \\ \omega_3 & 0 & -\omega_1 \\ -\omega_2 & \omega_1 & 0 \end{bmatrix}, \qquad [\omega]_\times v = \omega \times v.$$
+Wirujące ciało w każdej chwili obraca się wokół jakiejś prostej. **Prędkość kątowa** (angular velocity) $\omega$ to strzałka wzdłuż tej prostej. Jej długość mówi, jak szybko ciało się obraca, w rad/s.
 
-Jest ona skośnie symetryczna ($[\omega]_\times^\top = -[\omega]_\times$) oraz $[\omega]_\times \omega = 0$.
+Punkt na ciele porusza się prostopadle do tej strzałki i do swojego położenia. Im dalej od osi, tym szybciej się porusza.
 
-**Pochodna macierzy obrotu.** Dla układu ciała B poruszającego się w układzie inercjalnym I
+Sama orientacja to macierz obrotu albo kwaternion. Jej tempo zmian wyznacza się z $\omega$. Aby przewidzieć orientację, robisz małe kroki czasowe i dodajesz.
 
-$$\dot C_{IB} = [{}_I\omega]_\times\, C_{IB} = C_{IB}\,[{}_B\omega]_\times ,$$
+Na rysunku naciśnij Start. Obserwuj, jak ciało liczone prostymi krokami traci kształt, a pozostałe kopie zostają sztywne. Wykres `det C − 1` pokazuje szkodę.
 
-przy czym ${}_I\omega = C_{IB}\,{}_B\omega$. Żyroskopy mierzą ${}_B\omega$ w układzie ciała.
+<Lab id="frame-lab" mode="angular-velocity" integrators={["rotmat", "quaternion"]} C={[1, 0, 0, 0, 1, 0, 0, 0, 1]} />
 
-**Pochodne kątów Eulera to nie ω.** Dla kątów ZYX $\chi = (z, y, x)$ związek jest liniowy, ale zależy od konfiguracji:
+### Definicja
 
-$${}_I\omega = E(\chi)\,\dot\chi, \qquad E(\chi) = \begin{bmatrix} 0 & -\sin z & \cos y \cos z \\ 0 & \cos z & \cos y \sin z \\ 1 & 0 & -\sin y \end{bmatrix}.$$
+#### 1. Prędkość kątowa i macierz skośnie symetryczna
 
-Kolumny to osie odchylenia, pochylenia i przechylenia zapisane w I. $\det E = -\cos y$, więc $E$ jest osobliwa przy pochyleniu $\pm 90^\circ$; to blokada przegubu Cardana z poprzedniego tematu, widziana przez pochodne.
+Punkt w położeniu $r$ (m) od początku osi porusza się z prędkością $v = \omega \times r$ (m/s). Iloczyn wektorowy z $\omega = (\omega_1, \omega_2, \omega_3)$ jest mnożeniem przez macierz. To **macierz skośnie symetryczna** (skew matrix) z T0.1:
 
-**Kinematyka kwaternionów.** $\dot q = \tfrac12\, q \otimes (0, {}_B\omega)$. Zwykły krok metody Eulera $q \leftarrow q + \Delta t\,\dot q$ zawsze zwiększa $\lVert q \rVert$, a krok wykonany na $C$ łamie warunek $C^\top C = I$. Sposoby naprawy: normalizuj ponownie $q$, przywracaj ortonormalność $C$ za pomocą SVD albo wykonuj krok dokładną eksponentą $C_{k+1} = C_k \exp([{}_B\omega]_\times \Delta t)$, która zawsze daje obrót.
+$$[\omega]_\times = \begin{bmatrix} 0 & -\omega_3 & \omega_2 \\ \omega_3 & 0 & -\omega_1 \\ -\omega_2 & \omega_1 & 0 \end{bmatrix}, \qquad [\omega]_\times r = \omega \times r$$
+
+Słownie: macierz razy $r$ daje prędkość punktu. Ma rozmiar $3\times3$, jej transpozycja to jej liczba przeciwna, a $[\omega]_\times\,\omega = 0$.
+
+**Jak jej użyć krok po kroku**
+
+1. **Zera** na przekątnej.
+2. **Wypełnij nad** przekątną: $-\omega_3$, $\omega_2$, $-\omega_1$.
+3. **Odbij** pod przekątną z przeciwnymi znakami.
+4. **Pomnóż** przez $r$.
+
+*Prosty przykład.* $\omega = (0;\ 2;\ 0)$ rad/s i $r = (0;\ 0;\ 1)$ m. Punkt porusza się z $v = (2;\ 0;\ 0)$ m/s: obrót wokół y przenosi kierunek z w stronę x.
+
+*Trudniejszy przykład.* $\omega = (2;\ -1;\ 0{,}5)$, $r = (1;\ 1;\ 4)$:
+
+$$[\omega]_\times = \begin{bmatrix} 0 & -0{,}5 & -1 \\ 0{,}5 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}, \qquad v = [\omega]_\times r = \begin{bmatrix} -4{,}5 \\ -7{,}5 \\ 3 \end{bmatrix}$$
+
+Słownie: prędkość tego punktu to $(-4{,}5;\ -7{,}5;\ 3)$ m/s.
+
+*Sprawdzenie.* $v$ jest prostopadłe do $\omega$ i do $r$: $v\cdot\omega = -9 + 7{,}5 + 1{,}5 = 0$ i $v\cdot r = -4{,}5 - 7{,}5 + 12 = 0$.
+
+#### 2. Tempo zmian macierzy obrotu
+
+Niech układ ciała B obraca się względem nieruchomego układu inercjalnego I. Macierz $C_{IB}$ zmienia się w czasie. Jej **pochodna po czasie** (time derivative) $\dot C_{IB}$ to zmiana na sekundę.
+
+$$\dot C_{IB} = [{}_I\omega]_\times\, C_{IB} = C_{IB}\,[{}_B\omega]_\times$$
+
+Słownie: ${}_I\omega$ to prędkość kątowa zapisana w I i stoi po lewej. ${}_B\omega$ to ta sama strzałka zapisana w B i stoi po prawej. Zachodzi ${}_I\omega = C_{IB}\,{}_B\omega$. Żyroskop mierzy ${}_B\omega$.
+
+Dlaczego tak jest: każda kolumna $C_{IB}$ to oś układu B. Koniec każdej osi to punkt ciała, więc porusza się z $\omega\times$ oś.
+
+**Jak obliczyć $\dot C$ krok po kroku**
+
+1. **Ustal układ** swoich odczytów $\omega$.
+2. **Zbuduj** $[\omega]_\times$.
+3. **Pomnóż** z prawej dla ${}_B\omega$, z lewej dla ${}_I\omega$.
+
+*Prosty przykład.* Dla $C_{IB} = I$ i $\omega = (0;\ 0;\ 3)$ mamy $\dot C = [\omega]_\times$. Pierwsza kolumna to $(0;\ 3;\ 0)$: oś x zaczyna iść w stronę y.
+
+*Trudniejszy przykład.* Weź $C_{IB} = \tfrac13\begin{bmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{bmatrix}$ i ${}_B\omega = (2;\ -1;\ 0{,}5)$:
+
+$$\dot C_{IB} = C_{IB}\,[{}_B\omega]_\times = \begin{bmatrix} 0{,}5 & 1 & 0 \\ 0 & -1 & -2 \\ 1 & 1{,}5 & -1 \end{bmatrix}$$
+
+Słownie: to prędkości trzech osi ciała.
+
+*Sprawdzenie.* Druga strona daje to samo. ${}_I\omega = C_{IB}\,{}_B\omega = (2;\ 0{,}5;\ -1)$. Element $(1,1)$ macierzy $[{}_I\omega]_\times C_{IB}$ to $1\cdot\tfrac23 + 0{,}5\cdot(-\tfrac13) = 0{,}5$.
+
+#### 3. Prędkości kątów Eulera to nie prędkość kątowa
+
+Kąty Eulera ZYX to $\chi = (\chi_z, \chi_y, \chi_x)$ z $C_{IB} = R_z(\chi_z)R_y(\chi_y)R_x(\chi_x)$ (T1.1). Ich pochodne $\dot\chi$ to prędkości obrotu wokół trzech różnych osi. Macierz $E(\chi)$ ($3\times3$) je sumuje:
+
+$${}_I\omega = E(\chi)\,\dot\chi$$
+
+Słownie: każda kolumna $E$ to oś jednego kąta zapisana w I. Wyprowadź je po kolei:
+
+1. **Odchylenie** obraca wokół stałej osi z: $(0, 0, 1)$.
+2. **Pochylenie** obraca wokół y po odchyleniu: $R_z(\chi_z)\,(0,1,0) = (-\sin\chi_z, \cos\chi_z, 0)$.
+3. **Przechylenie** obraca wokół x po odchyleniu i pochyleniu: $R_z R_y\,(1,0,0) = (\cos\chi_y\cos\chi_z, \cos\chi_y\sin\chi_z, -\sin\chi_y)$.
+
+$$E(\chi) = \begin{bmatrix} 0 & -\sin\chi_z & \cos\chi_y \cos\chi_z \\ 0 & \cos\chi_z & \cos\chi_y \sin\chi_z \\ 1 & 0 & -\sin\chi_y \end{bmatrix}$$
+
+Słownie: trzy osie ułożone jako kolumny. Wyznacznik to $-\cos\chi_y$, więc $E$ nie da się odwrócić przy pochyleniu $\pm90^\circ$. To blokada przegubu Cardana widziana przez pochodne.
+
+**Jak przeliczać krok po kroku**
+
+1. **Zbuduj** $E$ z bieżących kątów.
+2. **Pochodne na $\omega$:** pomnóż $E\,\dot\chi$.
+3. **$\omega$ na pochodne:** rozwiąż $E\,\dot\chi = \omega$ jako układ liniowy (T0.3).
+
+*Prosty przykład.* Dla $\chi = (0, 0, 0)$ kolumny to osie z, y i x. Zatem pochodne $(0;\ 0;\ 2)$ dają $\omega = (2;\ 0;\ 0)$.
+
+*Trudniejszy przykład.* Weź $\chi_z = 60^\circ$, $\chi_y = 30^\circ$ i $\dot\chi = (0{,}5;\ -0{,}4;\ 1{,}0)$ rad/s:
+
+$$E = \begin{bmatrix} 0 & -0{,}866 & 0{,}433 \\ 0 & 0{,}5 & 0{,}75 \\ 1 & 0 & -0{,}5 \end{bmatrix}, \qquad {}_I\omega = \begin{bmatrix} 0{,}779 \\ 0{,}55 \\ 0 \end{bmatrix}$$
+
+Słownie: trzy prędkości kątów łączą się w jedną strzałkę bez składowej z.
+
+*Sprawdzenie.* Blisko blokady pochodne eksplodują. Dla $\chi_z = 0$ i ${}_I\omega = (1;\ 0;\ 0)$ pochylenie $30^\circ$ daje $\dot\chi = (0{,}58;\ 0;\ 1{,}15)$. Pochylenie $89^\circ$ daje $(57{,}3;\ 0;\ 57{,}3)$.
+
+#### 4. Kinematyka kwaternionów
+
+Dla kwaternionu jednostkowego $q$ (T1.1) macierzy $C_{IB}$ i prędkości kątowej w układzie ciała ${}_B\omega$:
+
+$$\dot q = \tfrac12\, q \otimes (0, {}_B\omega)$$
+
+Słownie: zapisz $\omega$ jako kwaternion z zerową częścią skalarną, pomnóż z prawej iloczynem Hamiltona (T1.1) i podziel na pół. Połówka bierze się z połowy kąta w $q$.
+
+**Jak obliczyć $\dot q$ krok po kroku**
+
+1. **Zbuduj** czysty kwaternion $(0, \omega)$.
+2. **Pomnóż** $q \otimes (0,\omega)$.
+3. **Podziel na pół** wszystkie cztery liczby.
+
+*Prosty przykład.* $q = (1;\ 0;\ 0;\ 0)$ i $\omega = (2;\ 0;\ 0)$: $\dot q = (0;\ 1;\ 0;\ 0)$.
+
+*Trudniejszy przykład.* $q = (0{,}5;\ 0{,}5;\ 0{,}5;\ 0{,}5)$ i $\omega = (2;\ -1;\ 0{,}5)$. Część skalarna iloczynu to $-e\cdot\omega = -0{,}75$. Część wektorowa to $w\,\omega + e\times\omega = (1{,}75;\ 0{,}25;\ -1{,}25)$. Po podzieleniu na pół $\dot q = (-0{,}375;\ 0{,}875;\ 0{,}125;\ -0{,}625)$.
+
+*Sprawdzenie.* Kwaternion jednostkowy może się ruszać tylko po sferze, więc $q\cdot\dot q = 0$: $0{,}5\,(-0{,}375 + 0{,}875 + 0{,}125 - 0{,}625) = 0$.
+
+#### 5. Całkowanie prostymi krokami i naprawa
+
+Aby przewidzieć orientację po małym czasie $\Delta t$ (s), dodaj tempo razy krok. To **metoda Eulera** (Euler method):
+
+$$C_{k+1} = C_k + \Delta t\, C_k [{}_B\omega]_\times, \qquad q_{k+1} = q_k + \Delta t\,\dot q_k$$
+
+Słownie: $k$ liczy kroki. Prosty krok schodzi z zakrzywionego zbioru obrotów, więc $C^\top C \ne I$ i $\lVert q\rVert > 1$. **Błąd ortogonalności** (orthogonality error) to $\lVert C^\top C - I\rVert_F$, pierwiastek z sumy kwadratów elementów.
+
+Są dwie naprawy. Kwaternion dzielisz przez jego długość. Dla macierzy użyj **rozkładu SVD** (singular value decomposition, T0.4): zapisz $C = U\Sigma V^\top$ i zastąp ją przez $UV^\top$, czyli najbliższy obrót. Jeśli $\det(UV^\top) = -1$, najpierw zmień znak ostatniej kolumny $U$.
+
+**Jak robić kroki krok po kroku**
+
+1. **Tempo.** Oblicz $\dot C$ albo $\dot q$.
+2. **Krok.** Dodaj $\Delta t$ razy tempo.
+3. **Naprawa.** Znormalizuj $q$ albo przywróć ortonormalność $C$.
+
+*Prosty przykład.* $C = I$, $\omega = (2;\ 0;\ 0)$, $\Delta t = 0{,}2$:
+
+$$C_1 = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & -0{,}4 \\ 0 & 0{,}4 & 1 \end{bmatrix}, \qquad C_1^\top C_1 = \operatorname{diag}(1;\ 1{,}16;\ 1{,}16)$$
+
+Słownie: dwie obracane kolumny stały się za długie. Błąd to $\sqrt2\cdot0{,}16 = 0{,}226$.
+
+*Trudniejszy przykład.* $C = I$, $\omega = (2;\ -1;\ 2)$, $\Delta t = 0{,}1$:
+
+$$C_1 = \begin{bmatrix} 1 & -0{,}2 & -0{,}1 \\ 0{,}2 & 1 & -0{,}2 \\ 0{,}1 & 0{,}2 & 1 \end{bmatrix}$$
+
+Słownie: $\det C_1 = 1{,}09$, a błąd ortogonalności to $0{,}127$. Dla kwaternionu $q_1 = (1;\ 0{,}1;\ -0{,}05;\ 0{,}1)$ ma długość $1{,}0112$. Po podzieleniu wychodzi $(0{,}989;\ 0{,}099;\ -0{,}049;\ 0{,}099)$.
+
+*Sprawdzenie.* $\det C_1 = 1 + \Delta t^2\lVert\omega\rVert^2 = 1 + 0{,}01\cdot9 = 1{,}09$.
+
+#### 6. Dokładny krok: odwzorowanie wykładnicze
+
+Stała $\omega$ przez czas $\Delta t$ obraca ciało o $\theta = \lVert\omega\rVert\Delta t$ wokół $u = \omega/\lVert\omega\rVert$. To obrót, więc wzór Rodriguesa (T1.1) daje go dokładnie. Nazywa się **odwzorowaniem wykładniczym** (exponential map):
+
+$$\exp([\omega]_\times\Delta t) = I + \sin\theta\,[u]_\times + (1-\cos\theta)\,[u]_\times^2, \qquad C_{k+1} = C_k\exp([{}_B\omega]_\times\Delta t)$$
+
+Słownie: mnożysz przez prawdziwy obrót jednego kroku. $C$ zostaje obrotem na zawsze, przy każdej długości kroku.
+
+**Jak obliczyć krok po kroku**
+
+1. **Kąt.** $\theta = \lVert\omega\rVert\,\Delta t$. Jeśli $\theta$ jest poniżej $10^{-8}$, użyj $I + S + \tfrac12 S^2$, gdzie $S = [\omega]_\times\Delta t$.
+2. **Oś.** $u = \omega/\lVert\omega\rVert$.
+3. **Rodrigues.** Dodaj trzy składniki.
+4. **Zastosuj** z prawej strony $C_k$.
+
+*Prosty przykład.* $\omega = (0;\ \pi;\ 0)$, $\Delta t = 1$ s daje $\operatorname{diag}(-1;\ 1;\ -1)$, dokładnie pół obrotu wokół y.
+
+*Trudniejszy przykład.* $\omega = (2;\ -1;\ 2)$, $\Delta t = 0{,}25$, więc $\theta = 0{,}75$ i $u = \tfrac13(2;\ -1;\ 2)$:
+
+$$\exp = \begin{bmatrix} 0{,}8509 & -0{,}5141 & -0{,}1080 \\ 0{,}3948 & 0{,}7615 & -0{,}5141 \\ 0{,}3465 & 0{,}3948 & 0{,}8509 \end{bmatrix}$$
+
+Słownie: dokładny obrót jednego kroku.
+
+*Sprawdzenie.* Oś się nie porusza, $\exp\cdot u = u$, i $\exp^\top\exp = I$.
+
+### W robotyce
+
+- **Estymacja stanu:** odczyty IMU ${}_B\omega$ są całkowane w orientację na dronach i w ANYmalu.
+- **Symulacja:** symulatory liczą bryły sztywne odwzorowaniem wykładniczym albo normalizowanymi kwaternionami.
+- **Jakobiany:** ${}_I\omega$ narzędzia to wynik jakobianu obrotowego (T2.1).
+- **Sterowanie orientacją:** sterownik zadaje $\omega$, a nie prędkości kątów Eulera (T2.3).
+- **Dynamika:** $\omega$ pojawia się w równaniach ruchu każdej bryły sztywnej (T3.1).
+
+### Typowe błędy
+
+1. **Prędkości kątów Eulera to $\omega$.** Nie. ${}_I\omega = E(\chi)\dot\chi$.
+2. **Strona mnożenia nie ma znaczenia.** ${}_B\omega$ mnoży z prawej, ${}_I\omega$ z lewej.
+3. **Dostatecznie mały krok utrzyma $C$ jako obrót.** Błąd maleje, ale się kumuluje.
+4. **Normalizacja kwaternionu daje wynik dokładny.** Naprawia tylko długość, nie kąt.
+5. **Odwracanie $E$ blisko pochylenia $\pm90^\circ$.** Pochodne rosną bez granic. Całkuj $q$ albo $C$.
 
 ## Przykład obliczeniowy
 
-Ciało obraca się z prędkością ${}_B\omega = (0, 0, 1)$ rad/s. Wykonaj jeden krok metody Eulera $\Delta t = 0.1$ s, zaczynając od $C = I$ i $q = (1, 0, 0, 0)$.
+Ciało startuje z $q_0 = (0{,}5;\ 0{,}5;\ 0{,}5;\ 0{,}5)$, więc $C_0 = \begin{bmatrix}0&0&1\\1&0&0\\0&1&0\end{bmatrix}$. Żyroskop wskazuje ${}_B\omega = (0{,}6;\ -1{,}2;\ 0{,}4)$ rad/s. Wykonaj jeden krok $\Delta t = 0{,}5$ s.
 
-1. **Krok dla macierzy.** $C_1 = I + 0.1\,[\omega]_\times = \begin{bmatrix} 1 & -0.1 & 0 \\ 0.1 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}$.
-2. **Błąd ortogonalności.** Każda z dwóch pierwszych kolumn ma długość $\sqrt{1 + 0.01} \approx 1.005$, więc $C_1^\top C_1 = \mathrm{diag}(1.01, 1.01, 1)$ oraz $\lVert C_1^\top C_1 - I \rVert_F = \sqrt{2}\cdot 0.01 \approx 0.0141$.
-3. **Krok dla kwaternionu.** $\tfrac12\, q \otimes (0, 0, 0, 1) = (0, 0, 0, 0.5)$, więc $q_1 = (1, 0, 0, 0.05)$ o normie $\sqrt{1.0025} \approx 1.00125$.
-4. **Dokładna odpowiedź.** Prawdziwy obrót po 0.1 s to $R_z(0.1)$, czyli $q = (\cos 0.05, 0, 0, \sin 0.05) \approx (0.99875, 0, 0, 0.04998)$. Normalizacja $q_1$ daje $(0.99875, 0, 0, 0.04994)$: blisko, ale błąd rośnie z każdym krokiem.
-5. **Pochodne kątów Eulera.** Przy $\chi = (0, 0.5, 0)$ pochodną odchylenia potrzebną do uzyskania ${}_I\omega = (0, 0, 1)$ wyznaczasz z $E\dot\chi = \omega$. Przy $y = \pi/2$ trzecia kolumna staje się równa $(0, 0, -1)$, czyli równoległa do pierwszej, i nie ma jednoznacznego rozwiązania.
+1. **Macierz skośna.**
+
+$$[{}_B\omega]_\times = \begin{bmatrix} 0 & -0{,}4 & -1{,}2 \\ 0{,}4 & 0 & -0{,}6 \\ 1{,}2 & 0{,}6 & 0 \end{bmatrix}$$
+
+Słownie: odczyt żyroskopu jako macierz.
+
+2. **Tempo.** $\dot C = C_0[{}_B\omega]_\times = \begin{bmatrix}1{,}2&0{,}6&0\\0&-0{,}4&-1{,}2\\0{,}4&0&-0{,}6\end{bmatrix}$. W układzie świata ${}_I\omega = C_0\,{}_B\omega = (0{,}4;\ 0{,}6;\ -1{,}2)$.
+3. **Prosty krok.** $C_1 = C_0 + 0{,}5\,\dot C = \begin{bmatrix}0{,}6&0{,}3&1\\1&-0{,}2&-0{,}6\\0{,}2&1&-0{,}3\end{bmatrix}$. Wyznacznik to $1{,}49$, a nie 1.
+4. **Dokładny krok.** $\lVert\omega\rVert = 1{,}4$, więc $\theta = 0{,}7$, $\sin\theta = 0{,}6442$ i $1-\cos\theta = 0{,}2352$. Wtedy:
+
+$$C_0\exp = \begin{bmatrix} 0{,}581 & 0{,}219 & 0{,}784 \\ 0{,}808 & -0{,}270 & -0{,}523 \\ 0{,}098 & 0{,}938 & -0{,}334 \end{bmatrix}$$
+
+Słownie: prawdziwa orientacja po 0,5 s.
+
+5. **Krok kwaternionu.** $\dot q = \tfrac12 q_0\otimes(0,\omega) = (0{,}05;\ 0{,}55;\ -0{,}25;\ -0{,}35)$, więc $q_1 = (0{,}525;\ 0{,}775;\ 0{,}375;\ 0{,}325)$ o długości $1{,}0595$.
+6. **Naprawa.** $q_1/\lVert q_1\rVert = (0{,}496;\ 0{,}731;\ 0{,}354;\ 0{,}307)$.
+7. **Sprawdzenie.** Dokładny kwaternion to $(0{,}494;\ 0{,}739;\ 0{,}347;\ 0{,}298)$. Naprawiony różni się o $1{,}5^\circ$, bo krok 0,5 s jest duży.
+
+### Polecenia Pythona
+
+Biblioteka to **numpy**; `scipy.linalg.expm` działa tylko na twoim komputerze.
+
+| Obliczenie | Polecenie | Wynik |
+|---|---|---|
+| Iloczyn wektorowy | `np.cross(w, r)` | prędkość $v$ |
+| Macierz skośna | `np.cross(np.eye(3), w)` | $[\omega]_\times$ |
+| Tempo macierzy | `C @ S` | $\dot C$ |
+| Prędkości kątów Eulera | `np.linalg.solve(E, w_I)` | $\dot\chi$ |
+| Wyznacznik | `np.linalg.det(C1)` | $1{,}49$ |
+| Błąd ortogonalności | `np.linalg.norm(C1.T @ C1 - np.eye(3))` | $0{,}693$ |
+| Długość kwaternionu | `np.linalg.norm(q1)` | $1{,}0595$ |
+| Najbliższy obrót | `U, _, Vt = np.linalg.svd(C1); U @ Vt` | obrót |
+| Eksponenta macierzy | `scipy.linalg.expm(S * dt)` | dokładny krok |
+
+```python
+import numpy as np
+
+w = np.array([0.6, -1.2, 0.4])
+C0 = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]])
+S = np.array([[0, -w[2], w[1]], [w[2], 0, -w[0]], [-w[1], w[0], 0]])
+dt = 0.5
+
+C1 = C0 + dt * C0 @ S
+print(np.linalg.det(C1))                          # 1.49
+print(np.linalg.norm(C1.T @ C1 - np.eye(3)))      # 0.693
+
+theta = np.linalg.norm(w) * dt                    # 0.7
+K = S / np.linalg.norm(w)
+C_exact = C0 @ (np.eye(3) + np.sin(theta) * K + (1 - np.cos(theta)) * K @ K)
+print(C_exact.round(3))                           # first row [0.581 0.219 0.784]
+
+qw, e = 0.5, np.array([0.5, 0.5, 0.5])
+q_dot = 0.5 * np.r_[-e @ w, qw * w + np.cross(e, w)]   # [ 0.05  0.55 -0.25 -0.35]
+q1 = np.r_[qw, e] + dt * q_dot
+print(np.linalg.norm(q1))                         # 1.0595
+print(q1 / np.linalg.norm(q1))                    # [0.496 0.731 0.354 0.307]
+```
+
+**Macierz skośna** nie ma własnego polecenia; buduje ją `np.cross(np.eye(3), w)`. Iloczyn czystego kwaternionu też go nie ma, więc kod zapisuje go wprost. W zadaniu L1 piszesz `skew` samodzielnie: używaj `np.cross` tylko do sprawdzenia.
