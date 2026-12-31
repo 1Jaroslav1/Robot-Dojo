@@ -20,6 +20,8 @@ jobs:
     name: Check and build
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # The variables and Cloudflare secrets live in the "dev" environment.
+    environment: dev
     env:
       # Public by design (firestore.rules protects the data). Unset means the site builds without accounts.
       NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
@@ -68,7 +70,7 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     environment:
-      name: production
+      name: dev
       url: https://robot-dojo.pages.dev
     steps:
       - uses: actions/download-artifact@v5
