@@ -33,7 +33,11 @@ def solve_qp(H, f, A_eq=None, b_eq=None, A_in=None, b_in=None, iters=60, tol=1e-
             rhs1 = -(rd + A_in.T @ ((z * ri - rc) / s))
             KKT = np.block([[K, A_eq.T], [A_eq, np.zeros((me, me))]]) if me else K
             KKT = KKT + 1e-12 * np.eye(KKT.shape[0])
-            sol = np.linalg.solve(KKT, np.concatenate([rhs1, -rp]) if me else rhs1)
+            rhs = np.concatenate([rhs1, -rp]) if me else rhs1
+            try:
+                sol = np.linalg.solve(KKT, rhs)
+            except np.linalg.LinAlgError:  # exactly singular near convergence
+                sol = np.linalg.lstsq(KKT, rhs, rcond=None)[0]
             dx, dy = sol[:n], sol[n:]
             ds = -ri - A_in @ dx
             dz = -(rc + z * ds) / s
