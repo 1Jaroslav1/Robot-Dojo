@@ -111,7 +111,7 @@ export function framesFromParams(p: unknown): string[] {
   return list.length >= 2 ? list.slice(0, 8) : DEFAULT_FRAMES;
 }
 
-const CHI0: Vec3 = [30, 20, 10];
+const CHI0: Vec3 = [25, 35, -15];
 const C0 = eulerZYXToRotmat(CHI0.map((v) => v * RAD));
 
 export const FRAME_DEFAULTS = {

@@ -1,0 +1,95 @@
+{
+  "id": "rl.m7",
+  "slug": "m7-jepa",
+  "number": 7,
+  "kind": "standard",
+  "title": "Self-supervised learning and JEPA",
+  "estimated_hours": 14,
+  "topics": [
+    "t7-1-energy-joint-embedding-and-prediction",
+    "t7-2-collapse-variance-and-covariance",
+    "t7-3-stop-gradient-predictor-and-slow-targets",
+    "t7-4-masked-prediction-from-i-jepa-to-v-jepa",
+    "t7-5-sigreg-lejepa-and-leworldmodel"
+  ],
+  "project": {
+    "id": "rl.m7.project",
+    "title": "Project 7: Learn features without labels",
+    "statement": "Train a small encoder on images of a moving dot by predicting the features of the next frame. Prevent collapse, and test the features with a linear probe for the position.",
+    "pass_criteria": [
+      {
+        "id": "pc1",
+        "text": "the effective rank of the features is at least 2",
+        "metrics": []
+      },
+      {
+        "id": "pc2",
+        "text": "the linear probe has an R² of at least 0.9 on new images",
+        "metrics": []
+      },
+      {
+        "id": "pc3",
+        "text": "a run without the anti-collapse terms is reported next to it",
+        "metrics": []
+      }
+    ],
+    "widget": null,
+    "files": {
+      "statement_mdx": null,
+      "starters": [],
+      "tests_hidden": null,
+      "solution": null
+    },
+    "status": "todo"
+  },
+  "test": {
+    "id": "rl.m7.test",
+    "duration_minutes": 60,
+    "pass_threshold": 0.8,
+    "quick_questions": {
+      "count": 10,
+      "from_pools": [
+        "rl.m7.t7-1",
+        "rl.m7.t7-2",
+        "rl.m7.t7-3",
+        "rl.m7.t7-4",
+        "rl.m7.t7-5"
+      ],
+      "randomised": true
+    },
+    "graded_tasks": [
+      {
+        "id": "rl.m7.test.a",
+        "label": "a",
+        "statement": "Implement the variance and covariance terms.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": null,
+          "starter": null,
+          "tests_visible": null,
+          "tests_hidden": null,
+          "solution": null
+        },
+        "status": "todo"
+      },
+      {
+        "id": "rl.m7.test.b",
+        "label": "b",
+        "statement": "Implement a moving-average target update.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": null,
+          "starter": null,
+          "tests_visible": null,
+          "tests_hidden": null,
+          "solution": null
+        },
+        "status": "todo"
+      }
+    ]
+  },
+  "diagnostic": null,
+  "notes": [
+    "plan heading: \"Self-supervised learning and JEPA (≈14 h)\""
+  ]
+}

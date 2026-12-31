@@ -1,0 +1,72 @@
+{
+  "id": "rl.m4",
+  "slug": "m4-modern-imitation",
+  "number": 4,
+  "kind": "standard",
+  "title": "Modern imitation policies",
+  "estimated_hours": 9,
+  "topics": [
+    "t4-1-action-chunking-and-temporal-ensembling",
+    "t4-2-act-and-diffusion-policy",
+    "t4-3-action-tokens-from-binning-to-fast"
+  ],
+  "project": {
+    "id": "rl.m4.project",
+    "title": "Project 4: Chunked policy under latency",
+    "statement": "Take the flow policy of Project 3, make it predict chunks, and run it on a system with a fixed inference delay. Compare three execution horizons.",
+    "pass_criteria": [
+      {
+        "id": "pc1",
+        "text": "the report compares three execution horizons with success intervals",
+        "metrics": []
+      },
+      {
+        "id": "pc2",
+        "text": "the best setting succeeds in at least 80% of 100 rollouts",
+        "metrics": []
+      }
+    ],
+    "widget": null,
+    "files": {
+      "statement_mdx": null,
+      "starters": [],
+      "tests_hidden": null,
+      "solution": null
+    },
+    "status": "todo"
+  },
+  "test": {
+    "id": "rl.m4.test",
+    "duration_minutes": 45,
+    "pass_threshold": 0.8,
+    "quick_questions": {
+      "count": 8,
+      "from_pools": [
+        "rl.m4.t4-1",
+        "rl.m4.t4-2",
+        "rl.m4.t4-3"
+      ],
+      "randomised": true
+    },
+    "graded_tasks": [
+      {
+        "id": "rl.m4.test.a",
+        "label": "a",
+        "statement": "Implement a cosine-transform codec for an action chunk.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": null,
+          "starter": null,
+          "tests_visible": null,
+          "tests_hidden": null,
+          "solution": null
+        },
+        "status": "todo"
+      }
+    ]
+  },
+  "diagnostic": null,
+  "notes": [
+    "plan heading: \"Modern imitation policies (≈9 h)\""
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "id": "rl.m8",
+  "slug": "m8-jepa-for-robots",
+  "number": 8,
+  "kind": "standard",
+  "title": "JEPA for robots, hybrids and honest comparison",
+  "estimated_hours": 12,
+  "topics": [
+    "t8-1-action-conditioned-jepa",
+    "t8-2-features-that-are-useful-for-control",
+    "t8-3-hybrids-of-vla-and-jepa",
+    "t8-4-comparing-policies-and-open-problems"
+  ],
+  "project": {
+    "id": "rl.m8.project",
+    "title": "Project 8: A small JEPA world model that plans",
+    "statement": "Train an encoder and an action-conditioned predictor from images of a moving dot, without a pixel loss. Plan to goal images with the cross-entropy method and compare the result with the fixed encoder of Project 6.",
+    "pass_criteria": [
+      {
+        "id": "pc1",
+        "text": "the planner succeeds in at least 14 of 20 episodes",
+        "metrics": []
+      },
+      {
+        "id": "pc2",
+        "text": "the result is compared with the fixed encoder using success intervals",
+        "metrics": []
+      },
+      {
+        "id": "pc3",
+        "text": "the report names one failure and tests one explanation for it",
+        "metrics": []
+      }
+    ],
+    "widget": null,
+    "files": {
+      "statement_mdx": null,
+      "starters": [],
+      "tests_hidden": null,
+      "solution": null
+    },
+    "status": "todo"
+  },
+  "test": {
+    "id": "rl.m8.test",
+    "duration_minutes": 60,
+    "pass_threshold": 0.8,
+    "quick_questions": {
+      "count": 8,
+      "from_pools": [
+        "rl.m8.t8-1",
+        "rl.m8.t8-2",
+        "rl.m8.t8-3",
+        "rl.m8.t8-4"
+      ],
+      "randomised": true
+    },
+    "graded_tasks": [
+      {
+        "id": "rl.m8.test.a",
+        "label": "a",
+        "statement": "Implement a latent rollout with an action-conditioned predictor.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": null,
+          "starter": null,
+          "tests_visible": null,
+          "tests_hidden": null,
+          "solution": null
+        },
+        "status": "todo"
+      },
+      {
+        "id": "rl.m8.test.b",
+        "label": "b",
+        "statement": "Implement a sequential test for two policies.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": null,
+          "starter": null,
+          "tests_visible": null,
+          "tests_hidden": null,
+          "solution": null
+        },
+        "status": "todo"
+      }
+    ]
+  },
+  "diagnostic": null,
+  "notes": [
+    "plan heading: \"JEPA for robots, hybrids and honest comparison (≈12 h)\""
+  ]
+}

@@ -6,6 +6,19 @@ Błędy powstają tam, gdzie jeden format zamienia się w drugi. Transponowana m
 
 ## Koncepcja
 
+### Najpierw zgadnij
+
+Poświęć minutę i odpowiedz, zanim przeczytasz dalej. Błędna odpowiedź nic nie szkodzi.
+
+Połóż książkę płasko na stole. Obróć ją o ćwierć obrotu wokół osi pionowej, a potem o ćwierć obrotu wokół osi skierowanej w prawo. Czy po zamianie kolejności tych obrotów książka ułoży się tak samo?
+
+<details>
+<summary>Odpowiedź</summary>
+
+Nie. Książka ułoży się inaczej, bo kolejność obrotów ma znaczenie. Dlatego każdy format w tej lekcji ustala kolejność.
+
+</details>
+
 ### Intuicja
 
 Obrót kręci każdą strzałką wokół jednej stałej prostej, czyli **osi obrotu** (rotation axis). Długości się nie zmieniają i kąty między strzałkami też nie.
@@ -17,6 +30,24 @@ Swobodne są tylko trzy liczby: dwie mówią, gdzie wskazuje oś, a jedna, o ile
 Na rysunku przesuń jeden suwak i obserwuj układ, kwaternion `q` i `det C`. Potem zmień reprezentację: układ zostaje, zmieniają się tylko liczby.
 
 <Lab id="frame-lab" mode="representations" representations={["euler-zyx", "euler-xyz", "angle-axis", "rotation-vector", "quaternion", "rotmat"]} gimbalLockButton={true} C={[1, 0, 0, 0, 1, 0, 0, 0, 1]} M={[1, 0, 0, 0, 1, 0, 0, 0, 1]} zyx={[0, 0, 0]} />
+
+**Do czego służą te formaty.** Obrót odpowiada na jedno pytanie: w którą stronę to coś jest skierowane? Robot potrzebuje tej odpowiedzi do trzech zadań. Przenosi pomiar z jednego układu do drugiego, określa, gdzie ma patrzeć narzędzie, i wylicza, jak obrócić się stąd tam. Każdy format jest dobry do czegoś innego.
+
+| Format | Dobry do | Gdzie go spotkasz | Słaba strona |
+|---|---|---|---|
+| **Macierz obrotu** (rotation matrix): tabela 3x3 liczb | Obracanie punktów i łączenie układów | Kinematyka, kalibracja kamery, pozycja chwytaka ramienia Franka (wewnątrz macierzy 4x4) | 9 liczb, które po wielu mnożeniach przestają tworzyć dokładny obrót |
+| **Kąty Eulera** (Euler angles): trzy obroty w ustalonej kolejności | Czytanie i wpisywanie przez człowieka | `rpy` w pliku URDF, `A B C` w robotach KUKA, przechylenie, pochylenie i odchylenie na ekranach dronów | Blokada przegubu Cardana i wiele konwencji kolejności |
+| **Oś i kąt** (angle–axis) lub **wektor obrotu** (rotation vector): jedna oś i jeden kąt | Określanie, w którą stronę i o ile obrócić | Błąd orientacji w regulatorze, pozycje `p[x,y,z,rx,ry,rz]` w robotach Universal Robots | Niejednoznaczność przy 180° |
+| **Kwaternion** (quaternion): cztery liczby o łącznej długości 1 | Przechowywanie, całkowanie i interpolacja | Wiadomości ROS, filtry IMU, drony, silniki gier | Trudny do odczytania, a `q` i `−q` oznaczają tę samą orientację |
+
+**Jedno zadanie, które używa wszystkich czterech.** Kamera widzi kubek, a ramię ma go chwycić.
+
+1. **Ustaw kamerę.** Wpisujesz sposób jej zamocowania jako przechylenie, pochylenie i odchylenie, odczytane z rysunku. To kąty Eulera.
+2. **Znajdź kubek.** Kamera podaje kubek we własnym układzie. Łączysz kamerę, nadgarstek i podstawę, aby dostać go w układzie podstawy. To macierze obrotu.
+3. **Obróć chwytak.** Regulator porównuje orientację obecną z docelową. Różnica to oś i kąt, więc wiadomo, w którą stronę i jak szybko obracać. To wektor obrotu.
+4. **Poruszaj się płynnie.** Orientacje między startem a celem uzupełnia SLERP i trafiają one do reszty systemu. To kwaterniony.
+
+W praktyce ludzie czytają kąty Eulera, komputery przechowują kwaterniony, liczysz na macierzach, a błędy poprawiasz wektorami obrotu. Jeden program często dostaje jeden format, a potrzebuje innego, dlatego ten temat uczy każdej konwersji.
 
 ### Definicja
 
@@ -40,15 +71,41 @@ Słownie: kolumny mają długość 1 i są prostopadłe, a układ pozostaje praw
 2. **Wypełnij kolumny.** Wstaw je jako kolumny 1, 2 i 3.
 3. **Sprawdź.** Zweryfikuj $C^\top C = I$ i $\det C = +1$.
 
-*Prosty przykład.* Oś x układu B wskazuje wzdłuż $-x$ układu A, oś y wzdłuż $-y$, a oś z wzdłuż $z$. Wtedy $C_{AB} = \operatorname{diag}(-1;\ -1;\ 1)$, czyli pół obrotu wokół z. Wyznacznik to $(-1)(-1)(1) = 1$.
+*Prosty przykład.* Układ B jest obrócony o pół obrotu wokół osi z układu A.
 
-*Trudniejszy przykład.* Osie B w A to $\tfrac13(2;\ 2;\ -1)$, $\tfrac13(-1;\ 2;\ 2)$ i $\tfrac13(2;\ -1;\ 2)$. Jako kolumny:
+**Krok 1, zapisz osie.** Oś x układu B wskazuje wzdłuż $-x$ układu A, więc to $(-1;\ 0;\ 0)$. Oś y to $(0;\ -1;\ 0)$. Oś z to $(0;\ 0;\ 1)$.
+
+**Krok 2, wypełnij kolumny.** Trzy osie stają się kolumnami 1, 2 i 3:
+
+$$C_{AB} = \begin{bmatrix} -1 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+
+**Krok 3, sprawdź.** Każda kolumna ma długość 1, a iloczyn skalarny każdej pary kolumn to 0, więc $C^\top C = I$. Wyznacznik macierzy diagonalnej to iloczyn przekątnej: $(-1)(-1)(1) = 1$.
+
+*Trudniejszy przykład.* Przechylony układ B.
+
+**Krok 1, zapisz osie.** W układzie A osie to $x_B = \tfrac13(2;\ 2;\ -1)$, $y_B = \tfrac13(-1;\ 2;\ 2)$ i $z_B = \tfrac13(2;\ -1;\ 2)$.
+
+**Krok 2, wypełnij kolumny.**
 
 $$C_{AB} = \frac13\begin{bmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{bmatrix}$$
 
-Słownie: każda kolumna to jedna oś układu B. Kolumna 1 ma długość $\tfrac13\sqrt{4+4+1} = 1$. Kolumny 1 i 2 dają $\tfrac19(-2 + 4 - 2) = 0$, więc są prostopadłe. Wektor ${}_B r = (0{,}3;\ 0{,}6;\ 0{,}9)$ staje się ${}_A r = (0{,}6;\ 0{,}3;\ 0{,}9)$.
+**Krok 3, sprawdź.** $C^\top C$ zawiera iloczyny skalarne kolumn. Najpierw trzy długości:
 
-*Sprawdzenie.* Obrót zachowuje długości. Oba wektory mają kwadrat długości $0{,}09 + 0{,}36 + 0{,}81 = 1{,}26$.
+$$x_B\cdot x_B = \tfrac19(4+4+1) = 1, \quad y_B\cdot y_B = \tfrac19(1+4+4) = 1, \quad z_B\cdot z_B = \tfrac19(4+1+4) = 1$$
+
+Potem trzy pary:
+
+$$x_B\cdot y_B = \tfrac19(-2+4-2) = 0, \quad x_B\cdot z_B = \tfrac19(4-2-2) = 0, \quad y_B\cdot z_B = \tfrac19(-2-2+4) = 0$$
+
+Wszystkie elementy przekątnej to 1, a pozostałe to 0. Wyznacznik rozwiń względem pierwszego wiersza:
+
+$$\det C = \tfrac1{27}\big[2(2\cdot2 - (-1)\cdot2) - (-1)(2\cdot2 - (-1)(-1)) + 2(2\cdot2 - 2\cdot(-1))\big] = \tfrac1{27}(12+3+12) = 1$$
+
+*Sprawdzenie.* Przelicz ${}_B r = (0{,}3;\ 0{,}6;\ 0{,}9)$, wiersz po wierszu:
+
+$$\tfrac13(2\cdot0{,}3 - 1\cdot0{,}6 + 2\cdot0{,}9) = 0{,}6, \quad \tfrac13(2\cdot0{,}3 + 2\cdot0{,}6 - 1\cdot0{,}9) = 0{,}3, \quad \tfrac13(-1\cdot0{,}3 + 2\cdot0{,}6 + 2\cdot0{,}9) = 0{,}9$$
+
+Zatem ${}_A r = (0{,}6;\ 0{,}3;\ 0{,}9)$. Obrót zachowuje długości, a oba wektory mają kwadrat długości $0{,}09 + 0{,}36 + 0{,}81 = 1{,}26$.
 
 #### 2. Obroty elementarne
 
@@ -58,19 +115,48 @@ $$R_x(\alpha) = \begin{bmatrix} 1 & 0 & 0 \\ 0 & \cos\alpha & -\sin\alpha \\ 0 &
 
 Słownie: wiersz i kolumna osi obrotu zostają jak w $I$, a pozostałe cztery pola zawierają cosinus i sinus. W $R_y$ minus stoi w lewym dolnym rogu, a nie w prawym górnym.
 
-**Jak zapisać taką macierz krok po kroku**
+**Jak zapisać taką macierz i jej użyć krok po kroku**
 
 1. **Zachowaj oś.** Wstaw 1 na przekątnej osi obrotu i zera w jej wierszu i kolumnie.
 2. **Wstaw cosinusy.** Wstaw $\cos\alpha$ na dwóch pozostałych miejscach przekątnej.
 3. **Wstaw sinusy.** Wstaw $\pm\sin\alpha$ na dwóch pozostałych miejscach, jak wyżej.
+4. **Zastosuj.** Każda nowa współrzędna to jeden wiersz macierzy razy wektor.
 
-*Prosty przykład.* $R_y(180^\circ) = \operatorname{diag}(-1;\ 1;\ -1)$. Przekształca $(0;\ 2;\ 1)$ w $(0;\ 2;\ -1)$.
+*Prosty przykład.* Obróć $(0;\ 2;\ 1)$ o $180^\circ$ wokół y. Tutaj $\cos 180^\circ = -1$ i $\sin 180^\circ = 0$.
 
-*Trudniejszy przykład.* Dla $\alpha = 40^\circ$ mamy $\cos\alpha = 0{,}7660$ i $\sin\alpha = 0{,}6428$. Zastosuj $R_y(40^\circ)$ do $(0{,}5;\ 0{,}2;\ 1{,}0)$:
+**Krok 1, zachowaj oś.** Osią jest y, więc wiersz 2 to $(0;\ 1;\ 0)$ i kolumna 2 tak samo.
 
-- x: $0{,}7660\cdot0{,}5 + 0{,}6428\cdot1{,}0 = 1{,}0258$
-- y: $0{,}2$, bez zmian, bo y to oś obrotu
-- z: $-0{,}6428\cdot0{,}5 + 0{,}7660\cdot1{,}0 = 0{,}4446$
+**Krok 2, wstaw cosinusy.** Elementy $(1,1)$ i $(3,3)$ to $-1$.
+
+**Krok 3, wstaw sinusy.** Elementy $(1,3)$ i $(3,1)$ to $0$:
+
+$$R_y(180^\circ) = \begin{bmatrix} -1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -1 \end{bmatrix}$$
+
+**Krok 4, zastosuj.**
+
+$$x' = -1\cdot0 + 0\cdot2 + 0\cdot1 = 0, \quad y' = 0\cdot0 + 1\cdot2 + 0\cdot1 = 2, \quad z' = 0\cdot0 + 0\cdot2 - 1\cdot1 = -1$$
+
+*Trudniejszy przykład.* Obróć $(0{,}5;\ 0{,}2;\ 1{,}0)$ o $40^\circ$ wokół y. Tutaj $\cos 40^\circ = 0{,}7660$ i $\sin 40^\circ = 0{,}6428$.
+
+**Krok 1, zachowaj oś.** Wiersz 2 i kolumna 2 to $(0;\ 1;\ 0)$.
+
+**Krok 2, wstaw cosinusy.** Elementy $(1,1)$ i $(3,3)$ to $0{,}7660$.
+
+**Krok 3, wstaw sinusy.** Element $(1,3)$ to $+0{,}6428$, a element $(3,1)$ to $-0{,}6428$:
+
+$$R_y(40^\circ) = \begin{bmatrix} 0{,}7660 & 0 & 0{,}6428 \\ 0 & 1 & 0 \\ -0{,}6428 & 0 & 0{,}7660 \end{bmatrix}$$
+
+**Krok 4, zastosuj.**
+
+$$x' = 0{,}7660\cdot0{,}5 + 0\cdot0{,}2 + 0{,}6428\cdot1{,}0 = 1{,}0258$$
+
+To wiersz 1. Wiersz 2 zachowuje y, bo y to oś obrotu:
+
+$$y' = 0\cdot0{,}5 + 1\cdot0{,}2 + 0\cdot1{,}0 = 0{,}2$$
+
+Wiersz 3 daje nowe z:
+
+$$z' = -0{,}6428\cdot0{,}5 + 0\cdot0{,}2 + 0{,}7660\cdot1{,}0 = 0{,}4446$$
 
 *Sprawdzenie.* Długość przed obrotem to $\sqrt{0{,}25+0{,}04+1} = 1{,}1358$. Po obrocie to $\sqrt{1{,}0522+0{,}04+0{,}1977} = 1{,}1358$.
 
@@ -84,32 +170,114 @@ Słownie: obróć wokół z, potem wokół nowej osi y, potem wokół najnowszej
 
 Kolejność **XYZ** używa innej sekwencji: $C = R_x(\chi_x)\,R_y(\chi_y)\,R_z(\chi_z)$. Ta sama orientacja ma w obu kolejnościach inne liczby.
 
-Aby przejść od kątów do macierzy, mnożysz. Aby wrócić, odczytujesz pojedyncze elementy $C_{ij}$ (wiersz $i$, kolumna $j$). Poniżej $\operatorname{atan2}(y, x)$ to kąt punktu $(x, y)$ z właściwą ćwiartką.
+Oba kierunki to osobne zadania, każde z własnym przepisem.
+
+**Jak zbudować macierz z kątów krok po kroku**
+
+1. **Zapisz trzy macierze.** Po jednej macierzy elementarnej na każdy kąt.
+2. **Pomnóż prawą parę.** Pomnóż dwie macierze po prawej. Dla ZYX to $M = R_y R_x$.
+3. **Pomnóż przez lewą.** Dla ZYX to $C = R_z M$.
+
+W każdym iloczynie element $(i,j)$ to wiersz $i$ lewej macierzy razy kolumna $j$ prawej.
+
+*Prosty przykład.* ZYX z $(\chi_z;\ \chi_y;\ \chi_x) = (90^\circ;\ 0;\ 90^\circ)$.
+
+**Krok 1, zapisz trzy macierze.**
+
+$$R_z(90^\circ) = \begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}, \quad R_y(0) = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}, \quad R_x(90^\circ) = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{bmatrix}$$
+
+**Krok 2, pomnóż prawą parę.** $R_y(0)$ to macierz jednostkowa, więc $M = R_x(90^\circ)$.
+
+**Krok 3, pomnóż przez lewą.** Kolumny $M$ to $(1;\ 0;\ 0)$, $(0;\ 0;\ 1)$ i $(0;\ -1;\ 0)$. Wiersz 1 macierzy $R_z$ to $(0;\ -1;\ 0)$. Element $(1,3)$ to:
+
+$$C_{13} = 0\cdot0 + (-1)\cdot(-1) + 0\cdot0 = 1$$
+
+Wszystkie dziewięć elementów powstaje tak samo:
+
+$$C = R_z M = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}$$
+
+*Trudniejszy przykład.* ZYX z $(\chi_z;\ \chi_y;\ \chi_x) = (40^\circ;\ -25^\circ;\ 60^\circ)$.
+
+**Krok 1, zapisz trzy macierze.**
+
+$$R_z(40^\circ) = \begin{bmatrix} 0{,}7660 & -0{,}6428 & 0 \\ 0{,}6428 & 0{,}7660 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+
+$$R_y(-25^\circ) = \begin{bmatrix} 0{,}9063 & 0 & -0{,}4226 \\ 0 & 1 & 0 \\ 0{,}4226 & 0 & 0{,}9063 \end{bmatrix}, \quad R_x(60^\circ) = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0{,}5 & -0{,}8660 \\ 0 & 0{,}8660 & 0{,}5 \end{bmatrix}$$
+
+**Krok 2, pomnóż prawą parę.** Oblicz $M = R_y R_x$. Wiersz 1 macierzy $R_y$ razy kolumny 1, 2 i 3 macierzy $R_x$:
+
+$$M_{11} = 0{,}9063\cdot1 + 0\cdot0 - 0{,}4226\cdot0 = 0{,}9063$$
+
+$$M_{12} = 0{,}9063\cdot0 + 0\cdot0{,}5 - 0{,}4226\cdot0{,}8660 = -0{,}3660$$
+
+$$M_{13} = 0{,}9063\cdot0 + 0\cdot(-0{,}8660) - 0{,}4226\cdot0{,}5 = -0{,}2113$$
+
+Wiersz 2 macierzy $R_y$ to $(0;\ 1;\ 0)$, więc wiersz 2 macierzy $M$ to wiersz 2 macierzy $R_x$. Wiersz 3 macierzy $R_y$ daje:
+
+$$M_{31} = 0{,}4226\cdot1 = 0{,}4226, \quad M_{32} = 0{,}9063\cdot0{,}8660 = 0{,}7849, \quad M_{33} = 0{,}9063\cdot0{,}5 = 0{,}4532$$
+
+$$M = \begin{bmatrix} 0{,}9063 & -0{,}3660 & -0{,}2113 \\ 0 & 0{,}5 & -0{,}8660 \\ 0{,}4226 & 0{,}7849 & 0{,}4532 \end{bmatrix}$$
+
+**Krok 3, pomnóż przez lewą.** Wiersz 1 macierzy $R_z$ to $(0{,}7660;\ -0{,}6428;\ 0)$:
+
+$$C_{11} = 0{,}7660\cdot0{,}9063 - 0{,}6428\cdot0 = 0{,}6943$$
+
+$$C_{12} = 0{,}7660\cdot(-0{,}3660) - 0{,}6428\cdot0{,}5 = -0{,}6018$$
+
+$$C_{13} = 0{,}7660\cdot(-0{,}2113) - 0{,}6428\cdot(-0{,}8660) = 0{,}3948$$
+
+Wiersz 2 macierzy $R_z$ to $(0{,}6428;\ 0{,}7660;\ 0)$:
+
+$$C_{21} = 0{,}6428\cdot0{,}9063 + 0{,}7660\cdot0 = 0{,}5826$$
+
+$$C_{22} = 0{,}6428\cdot(-0{,}3660) + 0{,}7660\cdot0{,}5 = 0{,}1478$$
+
+$$C_{23} = 0{,}6428\cdot(-0{,}2113) + 0{,}7660\cdot(-0{,}8660) = -0{,}7992$$
+
+Wiersz 3 macierzy $R_z$ to $(0;\ 0;\ 1)$, więc wiersz 3 macierzy $C$ to wiersz 3 macierzy $M$:
+
+$$C = \begin{bmatrix} 0{,}6943 & -0{,}6018 & 0{,}3948 \\ 0{,}5826 & 0{,}1478 & -0{,}7992 \\ 0{,}4226 & 0{,}7849 & 0{,}4532 \end{bmatrix}$$
+
+*Sprawdzenie.* Kolumna 1 ma długość 1: $0{,}6943^2 + 0{,}5826^2 + 0{,}4226^2 = 1{,}000$.
+
+**Droga powrotna: skąd się biorą wzory.** Wykonaj to samo mnożenie na literach, gdzie $c_y = \cos\chi_y$, $s_y = \sin\chi_y$ i tak dalej:
+
+$$C = \begin{bmatrix} c_z c_y & c_z s_y s_x - s_z c_x & c_z s_y c_x + s_z s_x \\ s_z c_y & s_z s_y s_x + c_z c_x & s_z s_y c_x - c_z s_x \\ -s_y & c_y s_x & c_y c_x \end{bmatrix}$$
+
+Słownie: kilka elementów jest krótkich i zawiera mało kątów. $C_{31} = -\sin\chi_y$ zawiera tylko pochylenie. $C_{21}$ i $C_{11}$ to sinus i cosinus odchylenia, oba razy $\cos\chi_y$. $C_{32}$ i $C_{33}$ robią to samo dla przechylenia. Tutaj $\operatorname{atan2}(y, x)$ to kąt punktu $(x, y)$ z właściwą ćwiartką. Zatem:
 
 $$\chi_y = \operatorname{atan2}\!\left(-C_{31}, \sqrt{C_{11}^2 + C_{21}^2}\right), \quad \chi_z = \operatorname{atan2}(C_{21}, C_{11}), \quad \chi_x = \operatorname{atan2}(C_{32}, C_{33})$$
 
-Słownie: pochylenie pochodzi z lewego dolnego elementu, odchylenie z pierwszej kolumny, przechylenie z ostatniego wiersza. To wzory dla ZYX. Dla XYZ są to $\chi_y = \operatorname{atan2}\!\left(C_{13}, \sqrt{C_{11}^2+C_{12}^2}\right)$, $\chi_x = \operatorname{atan2}(-C_{23}, C_{33})$ i $\chi_z = \operatorname{atan2}(-C_{12}, C_{11})$.
+Słownie: pochylenie pochodzi z lewego dolnego elementu, odchylenie z pierwszej kolumny, przechylenie z ostatniego wiersza. To wzory dla ZYX. Iloczyn XYZ daje w ten sam sposób $\chi_y = \operatorname{atan2}\!\left(C_{13}, \sqrt{C_{11}^2+C_{12}^2}\right)$, $\chi_x = \operatorname{atan2}(-C_{23}, C_{33})$ i $\chi_z = \operatorname{atan2}(-C_{12}, C_{11})$.
 
-**Jak przeliczać krok po kroku**
+**Jak odczytać kąty ZYX z macierzy krok po kroku**
 
-1. **Kąty na macierz.** Zapisz trzy macierze elementarne i mnóż od prawej: najpierw $R_y R_x$, potem $R_z$ razy wynik (dla ZYX).
-2. **Macierz na pochylenie.** Najpierw oblicz $\chi_y$.
-3. **Macierz na pozostałe dwa.** Użyj dwóch pozostałych wzorów tej samej kolejności.
-4. **Sprawdź.** Odbuduj macierz ze swoich kątów.
+1. **Odczytaj elementy.** Zapisz $C_{11}$, $C_{21}$, $C_{31}$, $C_{32}$ i $C_{33}$.
+2. **Pochylenie.** Oblicz $\chi_y$.
+3. **Odchylenie.** Oblicz $\chi_z$.
+4. **Przechylenie.** Oblicz $\chi_x$.
 
-*Prosty przykład.* XYZ z $(\chi_x, \chi_y, \chi_z) = (90^\circ;\ 90^\circ;\ 0)$ daje $R_x(90^\circ)\,R_y(90^\circ)$:
+*Prosty przykład.* Weź macierz z prostego przykładu powyżej.
 
-$$\begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{bmatrix}\begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 0 \end{bmatrix} = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}$$
+**Krok 1, odczytaj elementy.** $C_{11} = 0$, $C_{21} = 1$, $C_{31} = 0$, $C_{32} = 1$, $C_{33} = 0$.
 
-Słownie: oś x przechodzi na y, y na z, a z na x.
+**Krok 2, pochylenie.** $\chi_y = \operatorname{atan2}(0;\ \sqrt{0 + 1}) = 0$.
 
-*Trudniejszy przykład.* Weź $\chi = (40^\circ;\ -25^\circ;\ 60^\circ)$. Najpierw pomnóż $R_y R_x$, potem pomnóż przez $R_z$:
+**Krok 3, odchylenie.** $\chi_z = \operatorname{atan2}(1;\ 0) = 90^\circ$.
 
-$$R_y R_x = \begin{bmatrix} 0{,}9063 & -0{,}3660 & -0{,}2113 \\ 0 & 0{,}5 & -0{,}8660 \\ 0{,}4226 & 0{,}7849 & 0{,}4532 \end{bmatrix}, \qquad C = \begin{bmatrix} 0{,}6943 & -0{,}6018 & 0{,}3948 \\ 0{,}5826 & 0{,}1478 & -0{,}7992 \\ 0{,}4226 & 0{,}7849 & 0{,}4532 \end{bmatrix}$$
+**Krok 4, przechylenie.** $\chi_x = \operatorname{atan2}(1;\ 0) = 90^\circ$.
 
-Słownie: pierwsza macierz to pochylenie i przechylenie, druga dodaje odchylenie.
+*Trudniejszy przykład.* Weź macierz z trudniejszego przykładu powyżej.
 
-*Sprawdzenie.* Wróć. $\sqrt{0{,}6943^2 + 0{,}5826^2} = 0{,}9063$, więc $\chi_y = \operatorname{atan2}(-0{,}4226;\ 0{,}9063) = -25^\circ$. Dalej $\chi_z = \operatorname{atan2}(0{,}5826;\ 0{,}6943) = 40^\circ$ i $\chi_x = \operatorname{atan2}(0{,}7849;\ 0{,}4532) = 60^\circ$.
+**Krok 1, odczytaj elementy.** $C_{11} = 0{,}6943$, $C_{21} = 0{,}5826$, $C_{31} = 0{,}4226$, $C_{32} = 0{,}7849$, $C_{33} = 0{,}4532$.
+
+**Krok 2, pochylenie.** Najpierw pierwiastek: $\sqrt{0{,}6943^2 + 0{,}5826^2} = 0{,}9063$. Potem $\chi_y = \operatorname{atan2}(-0{,}4226;\ 0{,}9063) = -25^\circ$.
+
+**Krok 3, odchylenie.** $\chi_z = \operatorname{atan2}(0{,}5826;\ 0{,}6943) = 40^\circ$.
+
+**Krok 4, przechylenie.** $\chi_x = \operatorname{atan2}(0{,}7849;\ 0{,}4532) = 60^\circ$.
+
+*Sprawdzenie.* Trzy kąty to te, od których zaczęliśmy: $40^\circ$, $-25^\circ$, $60^\circ$.
 
 #### 4. Oś i kąt oraz wektor obrotu
 
@@ -129,26 +297,88 @@ $$\theta = \operatorname{atan2}\!\left(\tfrac12\lVert s\rVert,\; \tfrac12(\opera
 
 Słownie: ślad daje cosinus, a różnice elementów symetrycznie położonych dają sinus i oś. Ten wzór na $u$ zawodzi, gdy $s = 0$, czyli przy $\theta = 0$ lub $\theta = \pi$. Przypadek $\pi$ obsługuje idea 6.
 
-**Jak przeliczać krok po kroku**
+**Jak zbudować macierz z osi i kąta krok po kroku**
 
 1. **Znormalizuj oś.** Podziel ją przez jej długość.
-2. **Zbuduj** $[u]_\times$ i $[u]_\times^2$.
-3. **Dodaj** trzy składniki wzoru Rodriguesa.
-4. **Droga powrotna.** Oblicz $s$, potem $\theta$, potem $u$. Wektor obrotu to $\theta u$.
+2. **Zbuduj dwie macierze.** Zapisz $[u]_\times$, potem pomnóż ją przez siebie.
+3. **Dodaj trzy składniki** wzoru Rodriguesa.
 
-*Prosty przykład.* Weź macierz $C$ z prostego przykładu Eulera. Jej ślad to 0, a $s = (1;\ 1;\ 1)$. Zatem $\theta = \operatorname{atan2}(0{,}8660;\ -0{,}5) = 120^\circ$ i $u = (1;\ 1;\ 1)/\sqrt3$.
+**Jak wrócić od macierzy krok po kroku**
 
-*Trudniejszy przykład.* Weź $\theta = 75^\circ$ i $u = \tfrac13(2;\ -1;\ 2)$. Wtedy $\sin\theta = 0{,}9659$, a $1-\cos\theta = 0{,}7412$.
+1. **Odczytaj macierz.** Oblicz $\operatorname{tr}C$ i $s$.
+2. **Kąt.** Wstaw je do wzoru na $\theta$.
+3. **Oś.** Podziel $s$ przez jego długość.
+4. **Wektor obrotu.** Pomnóż: $\varphi = \theta u$.
 
-$$[u]_\times = \frac13\begin{bmatrix} 0 & -2 & -1 \\ 2 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}, \qquad [u]_\times^2 = \frac19\begin{bmatrix} -5 & -2 & 4 \\ -2 & -8 & -2 \\ 4 & -2 & -5 \end{bmatrix}$$
+*Prosty przykład.* Zbuduj macierz dla $90^\circ$ wokół x.
 
-Słownie: to dwie macierze poprawek. Suma trzech składników daje:
+**Krok 1, znormalizuj oś.** $u = (1;\ 0;\ 0)$, ma już długość 1.
+
+**Krok 2, zbuduj dwie macierze.**
+
+$$[u]_\times = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{bmatrix}, \quad [u]_\times^2 = \begin{bmatrix} 0 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & -1 \end{bmatrix}$$
+
+**Krok 3, dodaj trzy składniki.** $\sin 90^\circ = 1$ i $1 - \cos 90^\circ = 1$:
+
+$$C = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix} + 1\cdot\begin{bmatrix} 0 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{bmatrix} + 1\cdot\begin{bmatrix} 0 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & -1 \end{bmatrix} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{bmatrix}$$
+
+Teraz wróć od macierzy z prostego przykładu Eulera, $C = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}$.
+
+**Krok 1, odczytaj macierz.** Przekątna to $0;\ 0;\ 0$, więc $\operatorname{tr}C = 0$. $s = (1 - 0;\ 1 - 0;\ 1 - 0) = (1;\ 1;\ 1)$.
+
+**Krok 2, kąt.** $\lVert s\rVert = \sqrt3 = 1{,}7321$. $\theta = \operatorname{atan2}(0{,}8660;\ -0{,}5) = 120^\circ$.
+
+**Krok 3, oś.** $u = (1;\ 1;\ 1)/\sqrt3$.
+
+**Krok 4, wektor obrotu.** $\varphi = 2{,}0944\,u = (1{,}209;\ 1{,}209;\ 1{,}209)$.
+
+*Trudniejszy przykład.* Zbuduj macierz dla $\theta = 75^\circ$ i osi $(2;\ -1;\ 2)$.
+
+**Krok 1, znormalizuj oś.** Długość to $\sqrt{4+1+4} = 3$, więc $u = \tfrac13(2;\ -1;\ 2)$.
+
+**Krok 2, zbuduj dwie macierze.** Wzorzec $[u]_\times$ z $u_1 = \tfrac23$, $u_2 = -\tfrac13$, $u_3 = \tfrac23$ daje:
+
+$$[u]_\times = \frac13\begin{bmatrix} 0 & -2 & -1 \\ 2 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}$$
+
+Aby dostać kwadrat, pomnóż tę macierz przez siebie. Element $(1,2)$ to wiersz 1 razy kolumna 2:
+
+$$\tfrac19\big(0\cdot(-2) + (-2)\cdot0 + (-1)\cdot2\big) = -\tfrac29$$
+
+Kwadrat jest symetryczny, więc wystarczy jeszcze pięć różnych elementów:
+
+$$(1,1) = \tfrac19(0-4-1) = -\tfrac59, \quad (1,3) = \tfrac19(0+4+0) = \tfrac49, \quad (2,2) = \tfrac19(-4+0-4) = -\tfrac89$$
+
+$$(2,3) = \tfrac19(-2+0+0) = -\tfrac29, \quad (3,3) = \tfrac19(-1-4+0) = -\tfrac59$$
+
+$$[u]_\times^2 = \frac19\begin{bmatrix} -5 & -2 & 4 \\ -2 & -8 & -2 \\ 4 & -2 & -5 \end{bmatrix}$$
+
+**Krok 3, dodaj trzy składniki.** $\sin 75^\circ = 0{,}9659$ i $1-\cos 75^\circ = 0{,}7412$. Każdy element to $I + 0{,}9659\,[u]_\times + 0{,}7412\,[u]_\times^2$ w tym miejscu:
+
+$$C_{11} = 1 + 0 + 0{,}7412\cdot(-\tfrac59) = 0{,}5882, \quad C_{12} = 0{,}9659\cdot(-\tfrac23) + 0{,}7412\cdot(-\tfrac29) = -0{,}8087$$
+
+$$C_{13} = 0{,}9659\cdot(-\tfrac13) + 0{,}7412\cdot\tfrac49 = 0{,}0074, \quad C_{21} = 0{,}9659\cdot\tfrac23 + 0{,}7412\cdot(-\tfrac29) = 0{,}4792$$
+
+$$C_{22} = 1 + 0 + 0{,}7412\cdot(-\tfrac89) = 0{,}3412, \quad C_{23} = 0{,}9659\cdot(-\tfrac23) + 0{,}7412\cdot(-\tfrac29) = -0{,}8087$$
+
+$$C_{31} = 0{,}9659\cdot\tfrac13 + 0{,}7412\cdot\tfrac49 = 0{,}6514, \quad C_{32} = 0{,}9659\cdot\tfrac23 + 0{,}7412\cdot(-\tfrac29) = 0{,}4792$$
+
+$$C_{33} = 1 + 0 + 0{,}7412\cdot(-\tfrac59) = 0{,}5882$$
 
 $$C = \begin{bmatrix} 0{,}5882 & -0{,}8087 & 0{,}0074 \\ 0{,}4792 & 0{,}3412 & -0{,}8087 \\ 0{,}6514 & 0{,}4792 & 0{,}5882 \end{bmatrix}$$
 
-Słownie: obrót o $75^\circ$ wokół $u$. Wektor obrotu to $\varphi = \theta u = 1{,}3090\,u = (0{,}8727;\ -0{,}4363;\ 0{,}8727)$.
+Teraz wróć od tej macierzy.
 
-*Sprawdzenie.* Oś się nie porusza: $C u = u$. Ślad to $0{,}5882+0{,}3412+0{,}5882 = 1{,}5176 = 1 + 2\cos 75^\circ$.
+**Krok 1, odczytaj macierz.** $\operatorname{tr}C = 0{,}5882 + 0{,}3412 + 0{,}5882 = 1{,}5176$.
+
+$$s = (0{,}4792 - (-0{,}8087);\ 0{,}0074 - 0{,}6514;\ 0{,}4792 - (-0{,}8087)) = (1{,}2879;\ -0{,}6440;\ 1{,}2879)$$
+
+**Krok 2, kąt.** $\lVert s\rVert = 1{,}9319$. $\theta = \operatorname{atan2}(0{,}9659;\ 0{,}2588) = 75^\circ$.
+
+**Krok 3, oś.** $u = s / 1{,}9319 = (0{,}6667;\ -0{,}3333;\ 0{,}6667)$.
+
+**Krok 4, wektor obrotu.** $\varphi = 1{,}3090\,u = (0{,}8727;\ -0{,}4363;\ 0{,}8727)$.
+
+*Sprawdzenie.* Oś nie może się poruszyć, więc $C u = u$. Wiersz 1 daje $0{,}5882\cdot\tfrac23 + 0{,}8087\cdot\tfrac13 + 0{,}0074\cdot\tfrac23 = 0{,}667$, czyli $u_1$.
 
 #### 5. Kwaterniony jednostkowe
 
@@ -171,11 +401,29 @@ Z powodu połowy kąta $q$ i $-q$ dają tę samą macierz. To **podwójne pokryc
 3. **Część wektorowa.** $e = u\sin(\theta/2)$.
 4. **Znak.** Jeśli $w < 0$, zaneguj wszystkie cztery liczby.
 
-*Prosty przykład.* Pół obrotu wokół y: $\theta = 180^\circ$, więc $q = (0;\ 0;\ 1;\ 0)$. Wzór na $C(q)$ daje wtedy $\operatorname{diag}(-1;\ 1;\ -1)$.
+*Prosty przykład.* Pół obrotu wokół y.
 
-*Trudniejszy przykład.* Dla $\theta = 75^\circ$, $u = \tfrac13(2;\ -1;\ 2)$: $\cos 37{,}5^\circ = 0{,}7934$ i $\sin 37{,}5^\circ = 0{,}6088$. Zatem $q = (0{,}7934;\ 0{,}4058;\ -0{,}2029;\ 0{,}4058)$.
+**Krok 1, podziel kąt na pół.** $\theta/2 = 90^\circ$.
 
-*Sprawdzenie.* Element $(1,2)$ to $2(xy - wz) = 2(-0{,}0823 - 0{,}3220) = -0{,}8087$. Zgadza się z macierzą Rodriguesa powyżej. Obrót o $285^\circ$ wokół $-u$ daje $-q$, czyli tę samą orientację.
+**Krok 2, część skalarna.** $w = \cos 90^\circ = 0$.
+
+**Krok 3, część wektorowa.** $e = (0;\ 1;\ 0)\sin 90^\circ = (0;\ 1;\ 0)$.
+
+**Krok 4, znak.** $w$ nie jest ujemne, więc $q = (0;\ 0;\ 1;\ 0)$.
+
+*Trudniejszy przykład.* $\theta = 75^\circ$, $u = \tfrac13(2;\ -1;\ 2)$.
+
+**Krok 1, podziel kąt na pół.** $\theta/2 = 37{,}5^\circ$.
+
+**Krok 2, część skalarna.** $w = \cos 37{,}5^\circ = 0{,}7934$.
+
+**Krok 3, część wektorowa.** $\sin 37{,}5^\circ = 0{,}6088$, więc
+
+$$e = 0{,}6088\cdot\tfrac13(2;\ -1;\ 2) = (0{,}4058;\ -0{,}2029;\ 0{,}4058)$$
+
+**Krok 4, znak.** $w$ jest dodatnie, więc $q = (0{,}7934;\ 0{,}4058;\ -0{,}2029;\ 0{,}4058)$.
+
+*Sprawdzenie.* Element $(1,2)$ macierzy $C(q)$ to $2(xy - wz) = 2(-0{,}0823 - 0{,}3220) = -0{,}8087$. Zgadza się z macierzą Rodriguesa powyżej. Obrót o $285^\circ$ wokół $-u$ daje $-q$, czyli tę samą orientację.
 
 #### 6. Z macierzy na kwaternion
 
@@ -194,20 +442,35 @@ Słownie: weź $w$ ze śladu, a resztę z różnic elementów symetrycznych. Bli
 3. **Reszta.** Dziel przez czterokrotność znanej składowej. Różnice powyżej zawierają $w$. Sumy $C_{12}+C_{21} = 4xy$, $C_{13}+C_{31} = 4xz$, $C_{23}+C_{32} = 4yz$ łączą pozostałe pary.
 4. **Znak.** Jeśli $w < 0$, zaneguj $q$.
 
-*Prosty przykład.* Dla macierzy z prostego przykładu Eulera ślad to 0. Zatem $w = \tfrac12$, każda różnica to 1, co daje $q = (0{,}5;\ 0{,}5;\ 0{,}5;\ 0{,}5)$.
+*Prosty przykład.* Macierz z prostego przykładu Eulera, $C = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}$.
+
+**Krok 1, wybierz.** $\operatorname{tr}C = 0$ i $C_{11} = C_{22} = C_{33} = 0$. Wszystkie cztery są równe, więc weź ślad, czyli $w$.
+
+**Krok 2, pierwiastek.** $w = \tfrac12\sqrt{1 + 0} = 0{,}5$.
+
+**Krok 3, reszta.** Tutaj $4w = 2$:
+
+$$x = \frac{C_{32}-C_{23}}{2} = \frac{1-0}{2} = 0{,}5, \quad y = \frac{C_{13}-C_{31}}{2} = \frac{1-0}{2} = 0{,}5, \quad z = \frac{C_{21}-C_{12}}{2} = \frac{1-0}{2} = 0{,}5$$
+
+**Krok 4, znak.** $w > 0$, więc $q = (0{,}5;\ 0{,}5;\ 0{,}5;\ 0{,}5)$.
 
 *Trudniejszy przykład.* Weź:
 
 $$C = \begin{bmatrix} -1 & 0 & 0 \\ 0 & -0{,}28 & 0{,}96 \\ 0 & 0{,}96 & 0{,}28 \end{bmatrix}$$
 
-Słownie: ślad to $-1$, więc wzór bezpośredni dzieli przez zero. Największa z $(-1;\ -1;\ -0{,}28;\ 0{,}28)$ to $C_{33}$, więc zacznij od $z$:
+Słownie: ślad to $-1$, więc wzór bezpośredni dzieli przez zero.
 
-- $z = \tfrac12\sqrt{1 + 0{,}56 + 1} = 0{,}8$
-- $y = (C_{23}+C_{32})/(4z) = 1{,}92/3{,}2 = 0{,}6$
-- $x = (C_{13}+C_{31})/(4z) = 0$
-- $w = (C_{21}-C_{12})/(4z) = 0$
+**Krok 1, wybierz.** Cztery liczby to $\operatorname{tr}C,\ C_{11},\ C_{22},\ C_{33} = (-1;\ -1;\ -0{,}28;\ 0{,}28)$. Największa to $C_{33}$, więc zacznij od $z$.
 
-*Sprawdzenie.* $q = (0;\ 0;\ 0{,}6;\ 0{,}8)$ ma długość $\sqrt{0{,}36+0{,}64} = 1$. Z $C(q)$ element $(2,2)$ to $1 - 2(0 + 0{,}64) = -0{,}28$.
+**Krok 2, pierwiastek.** $z = \tfrac12\sqrt{1 + 2\cdot0{,}28 - (-1)} = \tfrac12\sqrt{2{,}56} = 0{,}8$.
+
+**Krok 3, reszta.** Odczytaj $C_{23} = C_{32} = 0{,}96$. $C_{13}$, $C_{31}$, $C_{12}$, $C_{21}$ to 0. Tutaj $4z = 3{,}2$:
+
+$$y = \frac{0{,}96+0{,}96}{3{,}2} = 0{,}6, \quad x = \frac{0+0}{3{,}2} = 0, \quad w = \frac{C_{21}-C_{12}}{3{,}2} = 0$$
+
+**Krok 4, znak.** $w$ nie jest ujemne, więc $q = (0;\ 0;\ 0{,}6;\ 0{,}8)$.
+
+*Sprawdzenie.* Długość to $\sqrt{0{,}36+0{,}64} = 1$. Z $C(q)$ element $(2,2)$ to $1 - 2(0 + 0{,}64) = -0{,}28$.
 
 #### 7. Składanie i interpolacja kwaternionów
 
@@ -216,6 +479,35 @@ Słownie: ślad to $-1$, więc wzór bezpośredni dzieli przez zero. Największa
 $$p \otimes q = \left(p_w q_w - p_e\cdot q_e,\;\; p_w q_e + q_w p_e + p_e \times q_e\right)$$
 
 Słownie: część skalarna odejmuje iloczyn skalarny, a wektorowa dodaje dwa przeskalowane wektory i iloczyn wektorowy. Kolejność ma znaczenie.
+
+**Jak mnożyć krok po kroku**
+
+1. **Rozdziel.** Zapisz $p_w$, $p_e$, $q_w$, $q_e$.
+2. **Część skalarna.** $p_w q_w - p_e\cdot q_e$.
+3. **Składniki wektorowe.** Oblicz $p_w q_e$, $q_w p_e$ i $p_e \times q_e$.
+4. **Dodaj** trzy wektory i wstaw skalar na początek.
+
+*Prosty przykład.* $j = (0;\ 0;\ 1;\ 0)$ razy $k = (0;\ 0;\ 0;\ 1)$.
+
+**Krok 1, rozdziel.** $p_w = 0$, $p_e = (0;\ 1;\ 0)$, $q_w = 0$, $q_e = (0;\ 0;\ 1)$.
+
+**Krok 2, część skalarna.** $0\cdot0 - (0 + 0 + 0) = 0$.
+
+**Krok 3, składniki wektorowe.** Dwa pierwsze to zero, a $p_e \times q_e = (1;\ 0;\ 0)$.
+
+**Krok 4, dodaj.** $j \otimes k = (0;\ 1;\ 0;\ 0)$.
+
+*Trudniejszy przykład.* $p = (0{,}5;\ 0{,}5;\ 0{,}5;\ 0{,}5)$, $q = (0{,}866;\ 0{,}5;\ 0;\ 0)$, czyli obrót o $60^\circ$ wokół x.
+
+**Krok 1, rozdziel.** $p_w = 0{,}5$, $p_e = (0{,}5;\ 0{,}5;\ 0{,}5)$, $q_w = 0{,}866$, $q_e = (0{,}5;\ 0;\ 0)$.
+
+**Krok 2, część skalarna.** $0{,}5\cdot0{,}866 - (0{,}5\cdot0{,}5 + 0 + 0) = 0{,}183$.
+
+**Krok 3, składniki wektorowe.** $p_w q_e = (0{,}25;\ 0;\ 0)$, $q_w p_e = (0{,}433;\ 0{,}433;\ 0{,}433)$.
+
+$$p_e \times q_e = (0{,}5\cdot0 - 0{,}5\cdot0;\ 0{,}5\cdot0{,}5 - 0{,}5\cdot0;\ 0{,}5\cdot0 - 0{,}5\cdot0{,}5) = (0;\ 0{,}25;\ -0{,}25)$$
+
+**Krok 4, dodaj.** Część wektorowa to $(0{,}683;\ 0{,}683;\ 0{,}183)$, więc $p\otimes q = (0{,}183;\ 0{,}683;\ 0{,}683;\ 0{,}183)$.
 
 **SLERP** (interpolacja sferyczna) przesuwa od $q_0$ do $q_1$ ze stałą prędkością kątową. Tutaj $t$ biegnie od 0 do 1, a $\delta$ to kąt między kwaternionami, przy czym $\cos\delta = q_0\cdot q_1$.
 
@@ -230,16 +522,29 @@ Słownie: mieszasz dwa kwaterniony z wagami, które utrzymują długość równ�
 3. **Wagi.** Oblicz oba ułamki z sinusami.
 4. **Zmieszaj.** Dodaj kwaterniony z wagami. Jeśli $\delta$ jest prawie 0, mieszaj liniowo i normalizuj.
 
-*Prosty przykład.* Dla $j = (0;\ 0;\ 1;\ 0)$ i $k = (0;\ 0;\ 0;\ 1)$ iloczyn to $j \otimes k = (0;\ 1;\ 0;\ 0)$. Obie części skalarne to 0, a $(0;\ 1;\ 0)\times(0;\ 0;\ 1) = (1;\ 0;\ 0)$.
+*Prosty przykład.* Przejdź połowę drogi, $t = 0{,}5$, od $q_0 = (1;\ 0;\ 0;\ 0)$ do $q_1 = (0;\ 1;\ 0;\ 0)$.
 
-*Trudniejszy przykład.* Niech $p = (0{,}5;\ 0{,}5;\ 0{,}5;\ 0{,}5)$ i $q = (0{,}866;\ 0{,}5;\ 0;\ 0)$, czyli obrót o $60^\circ$ wokół x.
+**Krok 1, krótsza droga.** $q_0\cdot q_1 = 0$, czyli nie jest ujemne.
 
-- Skalar: $0{,}5\cdot0{,}866 - 0{,}5\cdot0{,}5 = 0{,}183$
-- $p_w q_e = (0{,}25;\ 0;\ 0)$ i $q_w p_e = (0{,}433;\ 0{,}433;\ 0{,}433)$
-- $p_e \times q_e = (0;\ 0{,}25;\ -0{,}25)$
-- $p\otimes q = (0{,}183;\ 0{,}683;\ 0{,}683;\ 0{,}183)$
+**Krok 2, kąt.** $\delta = \arccos 0 = 90^\circ$.
 
-Teraz interpoluj od $p$ do $q$ dla $t = 0{,}25$. $p\cdot q = 0{,}683$, więc $\delta = 46{,}9^\circ$. Wagi to $0{,}789$ i $0{,}278$, więc $q(0{,}25) = (0{,}636;\ 0{,}534;\ 0{,}395;\ 0{,}395)$.
+**Krok 3, wagi.** Obie to $\sin 45^\circ / \sin 90^\circ = 0{,}707$.
+
+**Krok 4, zmieszaj.** $q(0{,}5) = 0{,}707\,q_0 + 0{,}707\,q_1 = (0{,}707;\ 0{,}707;\ 0;\ 0)$.
+
+*Trudniejszy przykład.* Przejdź od $p$ do $q$ z przykładu mnożenia, do $t = 0{,}25$.
+
+**Krok 1, krótsza droga.** $p\cdot q = 0{,}5\cdot0{,}866 + 0{,}5\cdot0{,}5 + 0 + 0 = 0{,}683$, czyli dodatnie.
+
+**Krok 2, kąt.** $\delta = \arccos 0{,}683 = 46{,}9^\circ$.
+
+**Krok 3, wagi.**
+
+$$\frac{\sin(0{,}75\cdot46{,}9^\circ)}{\sin 46{,}9^\circ} = \frac{0{,}5762}{0{,}7304} = 0{,}789, \qquad \frac{\sin(0{,}25\cdot46{,}9^\circ)}{\sin 46{,}9^\circ} = \frac{0{,}2034}{0{,}7304} = 0{,}278$$
+
+**Krok 4, zmieszaj.**
+
+$$q(0{,}25) = 0{,}789\,p + 0{,}278\,q = (0{,}636;\ 0{,}534;\ 0{,}395;\ 0{,}395)$$
 
 *Sprawdzenie.* Długość $q(0{,}25)$ to 1. Zwykła średnia $0{,}75p + 0{,}25q$ ma długość $0{,}939$, więc nie jest obrotem.
 
@@ -255,19 +560,40 @@ Naciśnij na rysunku powyżej przycisk blokady przegubu Cardana, a potem przesuw
 
 **Jak sobie z tym radzić krok po kroku**
 
-1. **Wykryj.** Pochylenie jest osobliwe, gdy $\sqrt{C_{11}^2 + C_{21}^2}$ jest bliskie 0.
-2. **Ustal jeden kąt.** Przyjmij $\chi_x = 0$.
-3. **Wyznacz drugi.** $\chi_z = \operatorname{atan2}(-C_{12}, C_{22})$.
+1. **Wykryj.** Oblicz $\sqrt{C_{11}^2 + C_{21}^2}$. Wartość bliska 0 oznacza osobliwe pochylenie.
+2. **Pochylenie.** Użyj zwykłego wzoru na $\chi_y$.
+3. **Ustal jeden kąt.** Przyjmij $\chi_x = 0$.
+4. **Wyznacz drugi.** $\chi_z = \operatorname{atan2}(-C_{12}, C_{22})$.
 
-*Prosty przykład.* $\chi = (20^\circ;\ 90^\circ;\ 20^\circ)$ i $\chi = (0;\ 90^\circ;\ 0)$ dają tę samą macierz, bo w obu $\chi_z - \chi_x = 0$.
+Krok 4 wynika z macierzy zapisanej literami w idei 3. Przy $\chi_x = 0$ mamy $c_x = 1$ i $s_x = 0$, więc $C_{12} = -s_z$, a $C_{22} = c_z$.
 
-*Trudniejszy przykład.* Kąty w radianach: weź $(0{,}7;\ \pi/2;\ 0{,}2)$ i $(0{,}5;\ \pi/2;\ 0)$. Oba mają $\chi_z - \chi_x = 0{,}5$ i oba dają:
+*Prosty przykład.* $\chi = (20^\circ;\ 90^\circ;\ 20^\circ)$ daje poniższą macierz, taką samą jak $R_y(90^\circ)$.
+
+$$C = \begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 0 \end{bmatrix}$$
+
+**Krok 1, wykryj.** $C_{11} = C_{21} = 0$, więc pierwiastek to 0: przypadek osobliwy.
+
+**Krok 2, pochylenie.** $\chi_y = \operatorname{atan2}(1;\ 0) = 90^\circ$.
+
+**Krok 3, ustal jeden kąt.** $\chi_x = 0$.
+
+**Krok 4, wyznacz drugi.** $C_{12} = 0$ i $C_{22} = 1$, więc $\chi_z = \operatorname{atan2}(0;\ 1) = 0$.
+
+Wynik to $(0;\ 90^\circ;\ 0)$. Różni się od kątów początkowych, ale daje tę samą macierz, bo w obu $\chi_z - \chi_x = 0$.
+
+*Trudniejszy przykład.* Kąty $(0{,}7;\ \pi/2;\ 0{,}2)$, w radianach, dają:
 
 $$C = \begin{bmatrix} 0 & -0{,}4794 & 0{,}8776 \\ 0 & 0{,}8776 & 0{,}4794 \\ -1 & 0 & 0 \end{bmatrix}$$
 
-Słownie: jedna macierz, dwa zestawy kątów. Wzór $\chi_z = \operatorname{atan2}(0{,}4794;\ 0{,}8776)$ zwraca $0{,}5$ rad.
+**Krok 1, wykryj.** $C_{11} = C_{21} = 0$: przypadek osobliwy.
 
-*Sprawdzenie.* Element $(1,2)$ równa się $-\sin(0{,}5) = -0{,}4794$.
+**Krok 2, pochylenie.** $C_{31} = -1$, więc $\chi_y = \operatorname{atan2}(1;\ 0) = \pi/2$.
+
+**Krok 3, ustal jeden kąt.** $\chi_x = 0$.
+
+**Krok 4, wyznacz drugi.** $C_{12} = -0{,}4794$ i $C_{22} = 0{,}8776$, więc $\chi_z = \operatorname{atan2}(0{,}4794;\ 0{,}8776) = 0{,}5$ rad.
+
+*Sprawdzenie.* Kąty początkowe miały $\chi_z - \chi_x = 0{,}7 - 0{,}2 = 0{,}5$, tak jak wynik.
 
 ### W robotyce
 
@@ -290,19 +616,108 @@ Słownie: jedna macierz, dwa zestawy kątów. Wzór $\chi_z = \operatorname{atan
 
 Uchwyt kamery ma kąty ZYX $\chi = (120^\circ;\ 35^\circ;\ -50^\circ)$. Zapisz je w każdym formacie.
 
+**Cel A: zapisać orientację jako jedną macierz.**
+
 1. **Sinusy i cosinusy.** $\cos 120^\circ = -0{,}5$, $\sin 120^\circ = 0{,}8660$; $\cos 35^\circ = 0{,}8192$, $\sin 35^\circ = 0{,}5736$; $\cos(-50^\circ) = 0{,}6428$, $\sin(-50^\circ) = -0{,}7660$.
-2. **Macierz.** Pomnóż $R_y R_x$, a potem $R_z$ razy wynik:
+**Krok 2, macierz.** Najpierw zapisz trzy macierze elementarne:
+
+$$R_z = \begin{bmatrix} -0{,}5 & -0{,}8660 & 0 \\ 0{,}8660 & -0{,}5 & 0 \\ 0 & 0 & 1 \end{bmatrix}, \quad R_y = \begin{bmatrix} 0{,}8192 & 0 & 0{,}5736 \\ 0 & 1 & 0 \\ -0{,}5736 & 0 & 0{,}8192 \end{bmatrix}$$
+
+$$R_x = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0{,}6428 & 0{,}7660 \\ 0 & -0{,}7660 & 0{,}6428 \end{bmatrix}$$
+
+Pomnóż $M = R_y R_x$. Na przykład element $(1,2)$ to $0{,}8192\cdot0 + 0\cdot0{,}6428 + 0{,}5736\cdot(-0{,}7660) = -0{,}4394$:
+
+$$M_{13} = 0{,}5736\cdot0{,}6428 = 0{,}3687, \quad M_{32} = 0{,}8192\cdot(-0{,}7660) = -0{,}6275, \quad M_{33} = 0{,}8192\cdot0{,}6428 = 0{,}5265$$
+
+$$M = \begin{bmatrix} 0{,}8192 & -0{,}4394 & 0{,}3687 \\ 0 & 0{,}6428 & 0{,}7660 \\ -0{,}5736 & -0{,}6275 & 0{,}5265 \end{bmatrix}$$
+
+Potem $C = R_z M$. Wiersz 1 macierzy $R_z$ to $(-0{,}5;\ -0{,}8660;\ 0)$, wiersz 2 to $(0{,}8660;\ -0{,}5;\ 0)$:
+
+$$C_{11} = -0{,}5\cdot0{,}8192 = -0{,}4096, \quad C_{12} = -0{,}5\cdot(-0{,}4394) - 0{,}8660\cdot0{,}6428 = -0{,}3370$$
+
+$$C_{13} = -0{,}5\cdot0{,}3687 - 0{,}8660\cdot0{,}7660 = -0{,}8478, \quad C_{21} = 0{,}8660\cdot0{,}8192 = 0{,}7094$$
+
+$$C_{22} = 0{,}8660\cdot(-0{,}4394) - 0{,}5\cdot0{,}6428 = -0{,}7019, \quad C_{23} = 0{,}8660\cdot0{,}3687 - 0{,}5\cdot0{,}7660 = -0{,}0637$$
+
+Wiersz 3 macierzy $C$ to wiersz 3 macierzy $M$:
 
 $$C = \begin{bmatrix} -0{,}4096 & -0{,}3370 & -0{,}8478 \\ 0{,}7094 & -0{,}7019 & -0{,}0637 \\ -0{,}5736 & -0{,}6275 & 0{,}5265 \end{bmatrix}$$
 
-Słownie: to orientacja uchwytu.
+**Cel B: przechować ją jako kwaternion.**
 
 3. **Kwaternion.** $\operatorname{tr}C = -0{,}5850$. Jest mniejszy niż $C_{33} = 0{,}5265$, więc Shepperd zaczyna od $z = \tfrac12\sqrt{1 + 2\cdot0{,}5265 + 0{,}5850} = 0{,}8121$.
 4. **Pozostałe składowe.** $w = (C_{21}-C_{12})/(4z) = 1{,}0464/3{,}2484 = 0{,}3221$, $x = (C_{13}+C_{31})/(4z) = -0{,}4375$, $y = (C_{23}+C_{32})/(4z) = -0{,}2128$. Zatem $q = (0{,}3221;\ -0{,}4375;\ -0{,}2128;\ 0{,}8121)$.
-5. **Kąt i oś.** $s = (-0{,}5638;\ -0{,}2742;\ 1{,}0464)$, więc $\theta = \operatorname{atan2}(0{,}6096;\ -0{,}7925) = 142{,}42^\circ$ i $u = (-0{,}4622;\ -0{,}2248;\ 0{,}8578)$.
+
+**Cel C: opisać ją jako jeden obrót.**
+
+5. **Kąt i oś.** Z macierzy: $C_{32}-C_{23} = -0{,}6275+0{,}0637$, $C_{13}-C_{31} = -0{,}8478+0{,}5736$ i $C_{21}-C_{12} = 0{,}7094+0{,}3370$. Zatem $s = (-0{,}5638;\ -0{,}2742;\ 1{,}0464)$, więc $\theta = \operatorname{atan2}(0{,}6096;\ -0{,}7925) = 142{,}42^\circ$ i $u = (-0{,}4622;\ -0{,}2248;\ 0{,}8578)$.
 6. **Wektor obrotu.** $\varphi = \theta u = 2{,}4857\,u = (-1{,}149;\ -0{,}559;\ 2{,}132)$.
-7. **Kąty XYZ.** Ze wzorów XYZ: $\chi_x = 6{,}9^\circ$, $\chi_y = -58{,}0^\circ$, $\chi_z = 140{,}6^\circ$.
+
+**Cel D: odczytać inne kąty i potwierdzić wynik.**
+
+7. **Kąty XYZ.** Odczytaj $C_{13} = -0{,}8478$, $C_{11} = -0{,}4096$, $C_{12} = -0{,}3370$, $C_{23} = -0{,}0637$, $C_{33} = 0{,}5265$. Ze wzorów XYZ: $\chi_x = 6{,}9^\circ$, $\chi_y = -58{,}0^\circ$, $\chi_z = 140{,}6^\circ$.
 8. **Sprawdzenie.** $\cos(142{,}42^\circ/2) = 0{,}3221 = w$. Element $(3,1)$ macierzy $C(q)$ to $2(xz - wy) = 2(-0{,}3553 + 0{,}0685) = -0{,}5736$, jak w kroku 2.
+
+### Ćwiczenia
+
+Każde zadanie pokazuje mniej niż poprzednie. Licz na kartce, potem otwórz odpowiedź.
+
+#### Ćwiczenie 1: dokończ ostatni krok
+
+Znajdź kwaternion z $w \ge 0$ dla obrotu o $\theta = 240^\circ$ wokół $u = (1;\ 0;\ 0)$.
+
+**Cel: wziąć połowę obrotu.** $\theta/2 = 120^\circ$.
+
+**Cel: wypełnić cztery liczby.** $w = \cos 120^\circ = -0{,}5$, $e = u \sin 120^\circ = (0{,}866;\ 0;\ 0)$.
+
+**Cel: wybrać znak. Ten krok należy do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+$w < 0$, więc zmień znak wszystkich czterech liczb: $q = (0{,}5;\ -0{,}866;\ 0;\ 0)$.
+
+</details>
+
+#### Ćwiczenie 2: dokończ dwa ostatnie kroki
+
+Znajdź oś i wektor obrotu tej macierzy.
+
+$$C = \begin{bmatrix} 0 & 0 & -1 \\ -1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}$$
+
+Słownie: obrót, który przenosi każdą oś na inną.
+
+**Cel: odczytać, co mówi macierz.** $\operatorname{tr}C = 0$, $s = (1 - 0;\ -1 - 0;\ -1 - 0) = (1;\ -1;\ -1)$.
+
+**Cel: znaleźć kąt.** $\theta = \operatorname{atan2}(0{,}866;\ -0{,}5) = 120^\circ$.
+
+**Cel: znaleźć oś i wektor obrotu. Oba kroki należą do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+Podziel $s$ przez jego długość $\sqrt3$: $u = (0{,}577;\ -0{,}577;\ -0{,}577)$. Pomnóż przez kąt w radianach: $\varphi = 2{,}0944\,u = (1{,}209;\ -1{,}209;\ -1{,}209)$.
+
+</details>
+
+#### Ćwiczenie 3: samodzielnie
+
+Znajdź kąty ZYX tej macierzy.
+
+$$C = \begin{bmatrix} 0 & -1 & 0 \\ 0{,}866 & 0 & 0{,}5 \\ -0{,}5 & 0 & 0{,}866 \end{bmatrix}$$
+
+Słownie: obrót łączący odchylenie i pochylenie.
+
+<details>
+<summary>Odpowiedź</summary>
+
+**Cel: odczytać elementy.** $C_{11} = 0$, $C_{21} = 0{,}866$, $C_{31} = -0{,}5$, $C_{32} = 0$, $C_{33} = 0{,}866$.
+
+**Cel: znaleźć trzy kąty.** $\chi_y = \operatorname{atan2}(0{,}5;\ 0{,}866) = 30^\circ$, $\chi_z = \operatorname{atan2}(0{,}866;\ 0) = 90^\circ$, $\chi_x = \operatorname{atan2}(0;\ 0{,}866) = 0$.
+
+**Cel: sprawdzić.** $-\sin 30^\circ = -0{,}5 = C_{31}$, a także $\sin 90^\circ \cos 30^\circ = 0{,}866 = C_{21}$.
+
+</details>
 
 ### Polecenia Pythona
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **New subject, Robot Learning: VLA and JEPA (outline):** 9 modules and 36 topics with objectives, acceptance criteria, task statements, 108 quick-check questions, an 8-question diagnostic, 8 projects, module tests and a final exam. Lessons, code tasks and test files are not written yet and show as coming soon. Polish covers the titles and the subject summary.
 - **Accounts (optional):** sign in with Google or email + password; progress follows you across browsers and devices, merged with what was done before signing in. Email verification, password reset, account deletion and a `/privacy` page in both languages.
 - **Header:** on narrow screens the navigation has its own row.
 - **Test cases:** every coding task has LeetCode-style cases with a field per argument; add your own, run one or all, and compare with the reference solution.

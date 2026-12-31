@@ -61,29 +61,34 @@ export function ProgressDashboard({ questions }: { questions: QuestionRef[] }) {
         const m0 = moduleZero(s);
         return (
           <div key={s.id} className="space-y-8">
-            <section aria-labelledby={`belts-${s.id}`} className="space-y-3">
-              <h2 id={`belts-${s.id}`} className="text-xl font-semibold">
-                {t("beltsHeading", { subject: s.title })}
-              </h2>
-              <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7" data-testid="belts">
-                {belts.map(({ belt, earned }) => (
-                  <li key={belt.id} data-belt={belt.id} data-earned={earned ? "true" : "false"}>
-                    <Card className={cn("flex flex-col items-center gap-2 p-3 text-center", earned ? "border-success" : "border-dashed")}>
-                      <span aria-hidden className={cn("h-3 w-full rounded-full border border-border", BELT_CLASS[belt.id] ?? "bg-muted", !earned && "opacity-40")} />
-                      <span className="text-sm font-semibold">{t(`belts.${belt.id}`)}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {belt.requirement.kind === "diagnostic_passed"
-                          ? t("requirements.diagnostic")
-                          : belt.requirement.kind === "modules_done"
-                            ? t("requirements.modules", { list: belt.requirement.modules.map((m) => `M${s.modules.find((x) => x.id === m)?.number ?? m}`).join(" + ") })
-                            : t("requirements.final")}
-                      </span>
-                      <span className="sr-only">{earned ? t("earned") : t("notEarned")}</span>
-                    </Card>
-                  </li>
-                ))}
-              </ol>
-            </section>
+            {belts.length > 0 ? (
+              <section aria-labelledby={`belts-${s.id}`} className="space-y-3">
+                <h2 id={`belts-${s.id}`} className="text-xl font-semibold">
+                  {t("beltsHeading", { subject: s.title })}
+                </h2>
+                <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7" data-testid="belts">
+                  {belts.map(({ belt, earned }) => (
+                    <li key={belt.id} data-belt={belt.id} data-earned={earned ? "true" : "false"}>
+                      <Card className={cn("flex flex-col items-center gap-2 p-3 text-center", earned ? "border-success" : "border-dashed")}>
+                        <span aria-hidden className={cn("h-3 w-full rounded-full border border-border", BELT_CLASS[belt.id] ?? "bg-muted", !earned && "opacity-40")} />
+                        <span className="text-sm font-semibold">{t(`belts.${belt.id}`)}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {belt.requirement.kind === "diagnostic_passed"
+                            ? t("requirements.diagnostic")
+                            : belt.requirement.kind === "modules_done"
+                              ? t("requirements.modules", { list: belt.requirement.modules.map((m) => `M${s.modules.find((x) => x.id === m)?.number ?? m}`).join(" + ") })
+                              : t("requirements.final")}
+                        </span>
+                        <span className="sr-only">{earned ? t("earned") : t("notEarned")}</span>
+                      </Card>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : (
+              // belts are defined per subject; without them the title still has to name the subject
+              <h2 className="text-xl font-semibold">{s.title}</h2>
+            )}
 
             <section aria-labelledby={`badges-${s.id}`} className="space-y-3">
               <h2 id={`badges-${s.id}`} className="text-xl font-semibold">

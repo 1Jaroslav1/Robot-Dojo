@@ -143,7 +143,9 @@ function main() {
     for (const s of cur.subjects) if (active.has(s.id)) s.status = "active";
     out.set("curriculum.json", json(cur));
   }
-  out.set("_conversion-report.md", report(r, rel(planPath), `${rel(overlayPath)} [${sources.join(", ")}]`));
+  // one report per subject, so that converting one subject never overwrites the report of another
+  const reportName = r.subjectId === "robot-dynamics" ? "_conversion-report.md" : `_conversion-report.${r.subjectId}.md`;
+  out.set(reportName, report(r, rel(planPath), `${rel(overlayPath)} [${sources.join(", ")}]`));
 
   if (checkOnly) {
     let diff = 0;

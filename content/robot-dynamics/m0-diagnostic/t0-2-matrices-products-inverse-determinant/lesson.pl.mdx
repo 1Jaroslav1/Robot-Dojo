@@ -4,6 +4,19 @@ Robot to łańcuch układów współrzędnych, a każde ogniwo tego łańcucha t
 
 ## Koncepcja
 
+### Najpierw zgadnij
+
+Poświęć minutę i odpowiedz, zanim przeczytasz dalej. Błędna odpowiedź nic nie szkodzi.
+
+Obracasz mapę o ćwierć obrotu, a potem rozciągasz ją na podwójną szerokość. Kolega najpierw rozciąga, a potem obraca. Czy dostaniecie ten sam obraz?
+
+<details>
+<summary>Odpowiedź</summary>
+
+Nie. Jedna mapa zostaje rozciągnięta wzdłuż dawnej szerokości, a druga wzdłuż dawnej wysokości. Iloczyny macierzy opisują takie łańcuchy, więc ich kolejność ma znaczenie.
+
+</details>
+
 ### Intuicja
 
 Macierz to **odwzorowanie liniowe** (linear map): przesuwa każdy wektor, zachowuje początek układu i zachowuje proste jako proste. Jej kolumny to obrazy wektorów bazowych: $A e_1$ to kolumna 1, $A e_2$ to kolumna 2. Wszystko inne wynika z liniowości.
@@ -32,7 +45,42 @@ $$(AB)_{ij} = \sum_{k=1}^{n} A_{ik} B_{kj}.$$
 
 Słowami: pomnóż wiersz $i$ macierzy $A$ przez kolumnę $j$ macierzy $B$ element po elemencie i dodaj wyniki. Wymaga to, by liczba kolumn $A$ była równa liczbie wierszy $B$.
 
-*Przykład.* Dla $A = \begin{bmatrix}1&2\\3&4\end{bmatrix}$ i $B = \begin{bmatrix}0&1\\1&0\end{bmatrix}$: $(AB)_{11} = 1\cdot0 + 2\cdot1 = 2$, $(AB)_{12} = 1\cdot1 + 2\cdot0 = 1$, $(AB)_{21} = 3\cdot0 + 4\cdot1 = 4$, $(AB)_{22} = 3\cdot1 + 4\cdot0 = 3$, więc $AB = \begin{bmatrix}2&1\\4&3\end{bmatrix}$. Ta sama procedura daje $BA = \begin{bmatrix}3&4\\1&2\end{bmatrix}$, czyli nie $AB$: kolejność ma znaczenie.
+**Jak policzyć $AB$, krok po kroku:**
+
+1. **Sprawdź** wymiary: liczba kolumn $A$ musi równać się liczbie wierszy $B$.
+2. **Weź** wiersz $i$ macierzy $A$ i kolumnę $j$ macierzy $B$.
+3. **Pomnóż** odpowiadające sobie elementy i dodaj. To jest $(AB)_{ij}$.
+
+*Prosty przykład.* $A = \begin{bmatrix}1&2\\3&4\end{bmatrix}$, $B = \begin{bmatrix}0&1\\1&0\end{bmatrix}$.
+
+**Krok 1, sprawdź.** $A$ ma wymiar $2\times2$ i $B$ ma $2\times2$, więc $AB$ ma $2\times2$.
+
+**Krok 2, weź.** Dla elementu $(1,1)$: wiersz $(1;\ 2)$ i kolumna $(0;\ 1)$.
+
+**Krok 3, pomnóż.** $(AB)_{11} = 1\cdot0 + 2\cdot1 = 2$, $(AB)_{12} = 1\cdot1 + 2\cdot0 = 1$, $(AB)_{21} = 3\cdot0 + 4\cdot1 = 4$, $(AB)_{22} = 3\cdot1 + 4\cdot0 = 3$.
+
+$$AB = \begin{bmatrix}2&1\\4&3\end{bmatrix}$$
+
+Słownie: ta macierz $B$ zamienia kolumny $A$ miejscami.
+
+*Trudniejszy przykład.* $A = \begin{bmatrix}1&2&0\\3&-1&4\end{bmatrix}$, $B = \begin{bmatrix}2&1\\0&3\\-1&2\end{bmatrix}$.
+
+**Krok 1, sprawdź.** $A$ ma wymiar $2\times3$, a $B$ ma $3\times2$, więc $AB$ ma $2\times2$.
+
+**Krok 2, weź.** Dla elementu $(2,1)$: wiersz $(3;\ -1;\ 4)$ i kolumna $(2;\ 0;\ -1)$.
+
+**Krok 3, pomnóż.**
+
+- $(AB)_{11} = 1\cdot2 + 2\cdot0 + 0\cdot(-1) = 2$
+- $(AB)_{12} = 1\cdot1 + 2\cdot3 + 0\cdot2 = 7$
+- $(AB)_{21} = 3\cdot2 + (-1)\cdot0 + 4\cdot(-1) = 2$
+- $(AB)_{22} = 3\cdot1 + (-1)\cdot3 + 4\cdot2 = 8$
+
+$$AB = \begin{bmatrix}2&7\\2&8\end{bmatrix}$$
+
+Słownie: macierz $2\times3$ razy $3\times2$ daje $2\times2$.
+
+*Sprawdzenie.* Dla prostej pary $BA = \begin{bmatrix}3&4\\1&2\end{bmatrix}$, czyli nie $AB$: kolejność ma znaczenie.
 
 #### 2. Transpozycja
 
@@ -57,16 +105,36 @@ Słowami: każdy element wybranego wiersza pomnóż przez jego dopełnienie i do
 
 Jak to policzyć, krok po kroku:
 
-1. **Wybierz wiersz** (najlepiej ten z największą liczbą zer, bo zerowy element nie wymaga liczenia minora).
-2. **Dla każdego niezerowego elementu** $A_{ij}$ skreśl jego wiersz i kolumnę i policz minor $\mu_{ij}$ (mniejszy wyznacznik).
-3. **Dodaj znak** $(-1)^{i+j}$, żeby dostać $K_{ij}$.
+1. **Wybierz wiersz**, najlepiej ten z największą liczbą zer, bo przy zerze minor nie jest potrzebny.
+2. **Wyznacz minory** $\mu_{ij}$ niezerowych elementów: skreśl wiersz i kolumnę.
+3. **Dopisz znak** $(-1)^{i+j}$, aby dostać $K_{ij}$.
 4. **Pomnóż i dodaj:** $\sum_j A_{ij}K_{ij}$.
 
-*Prosty przykład.* Przypadek $2\times2$ powyżej: $\det\begin{bmatrix}3&1\\2&4\end{bmatrix} = 10$.
+*Prosty przykład.* $A = \begin{bmatrix}3&1\\2&4\end{bmatrix}$.
 
-*Trudniejszy przykład, $3\times3$.* Dla $P = \begin{bmatrix}1&2&3\\0&4&5\\1&0&6\end{bmatrix}$ wybierz wiersz 2, w którym jest zero, więc jednego minora nie trzeba liczyć. Dwa minory to $\mu_{22} = \det\begin{bmatrix}1&3\\1&6\end{bmatrix} = 3$ i $\mu_{23} = \det\begin{bmatrix}1&2\\1&0\end{bmatrix} = -2$. Znaki to $(-1)^{2+2} = +$ i $(-1)^{2+3} = -$, więc $K_{22} = 3$, $K_{23} = 2$ i $\det P = 0\cdot K_{21} + 4\cdot3 + 5\cdot2 = 22$.
+**Krok 1, wiersz.** Wiersz 1: $(3;\ 1)$.
 
-*Sprawdzenie inną drogą.* Rozwinięcie względem wiersza 1 używa minorów $24$, $-5$, $-4$ i znaków $+,-,+$: $1\cdot24 - 2\cdot(-5) + 3\cdot(-4) = 24 + 10 - 12 = 22$.
+**Krok 2, minory.** Po skreśleniu wiersza 1 i kolumny 1 zostaje $\mu_{11} = 4$. Po skreśleniu wiersza 1 i kolumny 2 zostaje $\mu_{12} = 2$.
+
+**Krok 3, znak.** $K_{11} = +4$, $K_{12} = -2$.
+
+**Krok 4, dodaj.** $\det A = 3\cdot4 + 1\cdot(-2) = 10$.
+
+*Trudniejszy przykład.* $P = \begin{bmatrix}1&2&3\\0&4&5\\1&0&6\end{bmatrix}$.
+
+**Krok 1, wiersz.** Wiersz 2 to $(0;\ 4;\ 5)$. Zero oszczędza jeden minor.
+
+**Krok 2, minory.**
+
+$$\mu_{22} = \det\begin{bmatrix}1&3\\1&6\end{bmatrix} = 6 - 3 = 3, \qquad \mu_{23} = \det\begin{bmatrix}1&2\\1&0\end{bmatrix} = 0 - 2 = -2$$
+
+Słownie: każdy to to, co zostaje po skreśleniu wiersza i kolumny.
+
+**Krok 3, znak.** $K_{22} = (+1)\cdot3 = 3$, $K_{23} = (-1)\cdot(-2) = 2$.
+
+**Krok 4, dodaj.** $\det P = 0 + 4\cdot3 + 5\cdot2 = 22$.
+
+*Sprawdzenie.* Rozwinięcie względem wiersza 1 używa minorów $24$, $-5$, $-4$ i znaków $+,-,+$: $1\cdot24 - 2\cdot(-5) + 3\cdot(-4) = 22$.
 
 Reguły: $\det(AB) = \det A\,\det B$, $\det A^\top = \det A$, $\det(cA) = c^n \det A$ dla macierzy $n\times n$ i liczby $c$, a zamiana dwóch wierszy zmienia znak.
 
@@ -78,18 +146,48 @@ $$A^{-1} = \frac{1}{\det A}\operatorname{adj} A, \qquad \operatorname{adj}A = K^
 
 gdzie $K$ to **macierz dopełnień algebraicznych** (cofactor matrix): macierz $n\times n$, której element w wierszu $i$ i kolumnie $j$ to dopełnienie $K_{ij}$ z poprzedniego punktu, a $\operatorname{adj}A$ to **macierz dołączona** (adjugate). W wielu podręcznikach macierz dopełnień oznacza się $C$; tutaj $C$ jest zarezerwowane dla obrotów. $K^\top$ to $K$ z zamienionymi wierszami i kolumnami, $(K^\top)_{ij} = K_{ji}$.
 
-**Jak policzyć $\operatorname{adj}A$, krok po kroku** (dla macierzy $A$ o wymiarach $n\times n$):
+**Jak policzyć $A^{-1}$, krok po kroku** (dla macierzy $A$ o wymiarze $n\times n$):
 
-1. **Minory.** Dla każdego miejsca $(i,j)$ skreśl wiersz $i$ i kolumnę $j$ i policz wyznacznik tego, co zostało. To jest $\mu_{ij}$.
-2. **Macierz dopełnień $K$.** Przed każdym minorem postaw znak $(-1)^{i+j}$: $K_{ij} = (-1)^{i+j}\mu_{ij}$. Znaki układają się w szachownicę, $\begin{bmatrix}+&-&+\\-&+&-\\+&-&+\end{bmatrix}$, z $+$ na głównej przekątnej.
-3. **Transpozycja.** $\operatorname{adj}A = K^\top$: dopełnienie elementu z miejsca $(j,i)$ trafia na miejsce $(i,j)$.
-4. **Podziel** przez $\det A$, żeby dostać $A^{-1}$.
+1. **Minory.** Dla każdego miejsca $(i,j)$ skreśl wiersz $i$ i kolumnę $j$ i policz wyznacznik reszty, $\mu_{ij}$.
+2. **Dopełnienia.** $K_{ij} = (-1)^{i+j}\mu_{ij}$. Znaki tworzą szachownicę z $+$ na przekątnej.
+3. **Transponuj.** $\operatorname{adj}A = K^\top$.
+4. **Podziel** przez $\det A$.
 
-*Prosty przykład, $2\times2$.* Dla $A = \begin{bmatrix}a&b\\c&d\end{bmatrix}$ każdy minor to pojedynczy element, więc $K = \begin{bmatrix}d&-c\\-b&a\end{bmatrix}$ i $\operatorname{adj}A = K^\top = \begin{bmatrix}d&-b\\-c&a\end{bmatrix}$. Stąd $A^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$: zamień miejscami elementy przekątnej, a przy pozostałych dwóch zmień znak. Dla $A = \begin{bmatrix}3&1\\2&4\end{bmatrix}$ mamy $\det A = 10$ i $A^{-1} = \dfrac{1}{10}\begin{bmatrix}4&-1\\-2&3\end{bmatrix}$. Sprawdzenie: $\begin{bmatrix}3&1\\2&4\end{bmatrix}\begin{bmatrix}4&-1\\-2&3\end{bmatrix} = \begin{bmatrix}10&0\\0&10\end{bmatrix}$.
+*Prosty przykład.* $A = \begin{bmatrix}3&1\\2&4\end{bmatrix}$, $\det A = 10$.
 
-*Trudniejszy przykład, $3\times3$.* Dla $P$ z poprzedniego punktu minory to $\begin{bmatrix}24&-5&-4\\12&3&-2\\-2&5&4\end{bmatrix}$. Po nałożeniu znaków szachownicy $K = \begin{bmatrix}24&5&-4\\-12&3&2\\-2&-5&4\end{bmatrix}$, a $\operatorname{adj}P = K^\top = \begin{bmatrix}24&-12&-2\\5&3&-5\\-4&2&4\end{bmatrix}$. Ponieważ $\det P = 22$, mamy $P^{-1} = \tfrac1{22}\operatorname{adj}P$.
+**Krok 1, minory.** $\mu_{11} = 4$, $\mu_{12} = 2$, $\mu_{21} = 1$, $\mu_{22} = 3$.
 
-*Sprawdzenie.* Wiersz 1 macierzy $P$ razy kolumna 1 macierzy $\operatorname{adj}P$ to $1\cdot24+2\cdot5+3\cdot(-4) = 22 = \det P$, a wiersz 1 razy kolumna 2 to $1\cdot(-12)+2\cdot3+3\cdot2 = 0$, tak jak powinno być. Ogólnie $A\operatorname{adj}A = (\det A)\,I$: wiersz $i$ macierzy $A$ razy kolumna $j$ macierzy $K^\top$ to $\sum_k A_{ik}K_{jk}$; dla $i=j$ jest to dokładnie rozwinięcie Laplace'a wyznacznika $\det A$, a dla $i\neq j$ rozwinięcie macierzy o dwóch jednakowych wierszach, czyli $0$.
+**Krok 2, dopełnienia.** $K = \begin{bmatrix}4&-2\\-1&3\end{bmatrix}$.
+
+**Krok 3, transponuj.** $\operatorname{adj}A = \begin{bmatrix}4&-1\\-2&3\end{bmatrix}$.
+
+**Krok 4, podziel.** $A^{-1} = \dfrac{1}{10}\begin{bmatrix}4&-1\\-2&3\end{bmatrix}$.
+
+Dla każdej macierzy $2\times2$ oznacza to: zamień elementy przekątnej, zmień znak dwóch pozostałych, podziel przez $ad - bc$.
+
+*Trudniejszy przykład.* $P$ z części 3, gdzie $\det P = 22$.
+
+**Krok 1, minory.**
+
+$$\begin{bmatrix}\mu_{11}&\mu_{12}&\mu_{13}\\\mu_{21}&\mu_{22}&\mu_{23}\\\mu_{31}&\mu_{32}&\mu_{33}\end{bmatrix} = \begin{bmatrix}24&-5&-4\\12&3&-2\\-2&5&4\end{bmatrix}$$
+
+Słownie: na przykład $\mu_{11} = 4\cdot6 - 5\cdot0 = 24$, a $\mu_{12} = 0\cdot6 - 5\cdot1 = -5$.
+
+**Krok 2, dopełnienia.**
+
+$$K = \begin{bmatrix}24&5&-4\\-12&3&2\\-2&-5&4\end{bmatrix}$$
+
+Słownie: cztery elementy z nieparzystym $i+j$ zmieniły znak.
+
+**Krok 3, transponuj.**
+
+$$\operatorname{adj}P = K^\top = \begin{bmatrix}24&-12&-2\\5&3&-5\\-4&2&4\end{bmatrix}$$
+
+Słownie: wiersze $K$ stały się kolumnami.
+
+**Krok 4, podziel.** $P^{-1} = \tfrac1{22}\operatorname{adj}P$.
+
+*Sprawdzenie.* Wiersz 1 macierzy $P$ razy kolumna 1 macierzy $\operatorname{adj}P$ to $1\cdot24 + 2\cdot5 + 3\cdot(-4) = 22$. Wiersz 1 razy kolumna 2 to $1\cdot(-12) + 2\cdot3 + 3\cdot2 = 0$. Zatem $P\operatorname{adj}P = (\det P)\,I$, tak jak być powinno.
 
 Odwrotność iloczynu: $(AB)^{-1} = B^{-1}A^{-1}$, kolejność znów się odwraca. Wzór z macierzą dołączoną jest dobry w teorii oraz dla $2\times2$ i $3\times3$. W praktyce macierze odwraca się (a jeszcze lepiej: rozwiązuje się układy) **eliminacją Gaussa** (Gaussian elimination) z **częściowym wyborem elementu głównego** (partial pivoting).
 
@@ -151,6 +249,8 @@ Reguła praktyczna: w podwójnej precyzji (około 16 cyfr) tracisz około $\log_
 
 $A = \begin{bmatrix}2&0\\0&1\end{bmatrix}$ (rozciągnięcie $x$ dwukrotnie) i $B = \begin{bmatrix}1&0\\1&1\end{bmatrix}$ (ścinanie: $(x,y)\mapsto(x,\,x+y)$).
 
+**Cel A: pomnożyć dwa przekształcenia.**
+
 1. **$AB$ element po elemencie:**
    - $(1,1)$: wiersz $(2, 0)$ · kolumna $(1, 1)$ $= 2$
    - $(1,2)$: $(2, 0)\cdot(0, 1) = 0$
@@ -159,7 +259,113 @@ $A = \begin{bmatrix}2&0\\0&1\end{bmatrix}$ (rozciągnięcie $x$ dwukrotnie) i $B
 
    zatem $AB = \begin{bmatrix}2&0\\1&1\end{bmatrix}$. Tak samo $BA = \begin{bmatrix}2&0\\2&1\end{bmatrix}$.
 2. **Geometria.** Śledź narożnik $(1,1)$ kwadratu jednostkowego. $AB$ najpierw stosuje $B$: $(1,1)$ przechodzi w $(1,2)$, potem $A$ rozciąga to do $(2,2)$. $BA$ najpierw stosuje $A$: $(1,1)$ przechodzi w $(2,1)$, a ścinanie daje $(2,3)$. Inne narożniki, więc $AB \neq BA$. Komutator to $AB - BA = \begin{bmatrix}0&0\\-1&0\end{bmatrix}$.
+
+**Cel B: zmierzyć i cofnąć wynik.**
+
 3. **Wyznaczniki.** $\det A = 2\cdot1 - 0\cdot0 = 2$, $\det B = 1\cdot1 - 0\cdot1 = 1$, a $\det(AB) = 2\cdot1 - 0\cdot1 = 2 = \det A\,\det B$. Oba iloczyny podwajają pole, choć są różnymi odwzorowaniami.
 4. **Odwrotność wzorem dla $2\times2$.** $(AB)^{-1} = \dfrac12\begin{bmatrix}1&0\\-1&2\end{bmatrix} = \begin{bmatrix}0{,}5&0\\-0{,}5&1\end{bmatrix}$. Sprawdzenie: $\begin{bmatrix}2&0\\1&1\end{bmatrix}\begin{bmatrix}0{,}5&0\\-0{,}5&1\end{bmatrix} = \begin{bmatrix}1&0\\0&1\end{bmatrix}$. Jest to też $B^{-1}A^{-1} = \begin{bmatrix}1&0\\-1&1\end{bmatrix}\operatorname{diag}(0{,}5;\ 1)$ (kolejność się odwraca).
+
+**Cel C: sprawdzić trudniejsze macierze.**
+
 5. **Trójkątny wyznacznik $3\times3$.** Dla $T = \begin{bmatrix}2&5&1\\0&3&4\\0&0&-1\end{bmatrix}$ rozwijamy względem kolumny 1, która ma tylko jeden niezerowy element: $\det T = 2\cdot\det\begin{bmatrix}3&4\\0&-1\end{bmatrix} = 2\cdot(-3) = -6$. To iloczyn elementów przekątnej $2\cdot3\cdot(-1)$, jak dla każdej macierzy trójkątnej.
 6. **Uwarunkowanie.** Dla $\begin{bmatrix}1&1\\1&1+10^{-10}\end{bmatrix}$ wyznacznik to $10^{-10}$, a $\kappa \approx 4\cdot 10^{10}$. Zmiana $b$ na 11. cyfrze może zmienić $x$ już na pierwszej: spodziewaj się około 6 poprawnych cyfr, a nie 16.
+
+### Ćwiczenia
+
+Każde zadanie pokazuje mniej niż poprzednie. Licz na kartce, potem otwórz odpowiedź.
+
+#### Ćwiczenie 1: dokończ ostatni krok
+
+Policz $\det M$ dla
+
+$$M = \begin{bmatrix}2&0&0\\4&3&1\\5&2&2\end{bmatrix}$$
+
+Słownie: wiersz 1 ma dwa zera.
+
+**Cel: wybrać najtańszy wiersz.** Wiersz 1: liczy się tylko $M_{11} = 2$.
+
+**Cel: otrzymać jego dopełnienie.** $K_{11} = 3\cdot2 - 1\cdot2 = 4$.
+
+**Cel: dokończyć wyznacznik. Ten krok należy do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+$\det M = 2\cdot4 = 8$.
+
+</details>
+
+#### Ćwiczenie 2: dokończ dwa ostatnie kroki
+
+Odwróć $M = \begin{bmatrix}5&2\\2&1\end{bmatrix}$.
+
+**Cel: zobaczyć, że odwrotność istnieje.** $\det M = 5 - 4 = 1$.
+
+**Cel: otrzymać dopełnienia.** $K = \begin{bmatrix}1&-2\\-2&5\end{bmatrix}$.
+
+**Cel: dokończyć odwrotność i ją sprawdzić. Oba kroki należą do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+Transponuj i podziel przez 1: $M^{-1} = \begin{bmatrix}1&-2\\-2&5\end{bmatrix}$. Sprawdzenie: wiersz 1 razy kolumna 1 to $5\cdot1 + 2\cdot(-2) = 1$, wiersz 1 razy kolumna 2 to $5\cdot(-2) + 2\cdot5 = 0$.
+
+</details>
+
+#### Ćwiczenie 3: samodzielnie
+
+Dla $E = \begin{bmatrix}1&2\\0&1\end{bmatrix}$ i $F = \begin{bmatrix}3&0\\0&2\end{bmatrix}$ znajdź $EF$ i jego wyznacznik, a potem sprawdź.
+
+<details>
+<summary>Odpowiedź</summary>
+
+**Cel: pomnożyć.** $EF = \begin{bmatrix}3&4\\0&2\end{bmatrix}$.
+
+**Cel: zmierzyć czynnik skalowania pola.** $\det(EF) = 3\cdot2 - 4\cdot0 = 6$.
+
+**Cel: sprawdzić.** $\det E\cdot\det F = 1\cdot6 = 6$.
+
+</details>
+
+### Polecenia Pythona
+
+Wszystkie pochodzą z biblioteki **numpy**, importowanej jako `np`. Macierz to tablica wierszy, na przykład `np.array([[2, 0], [0, 1]])`.
+
+| Obliczenie | Polecenie | Wynik |
+|---|---|---|
+| Iloczyn $AB$ | `A @ B` | $\begin{bmatrix}2&0\\1&1\end{bmatrix}$ |
+| Transpozycja $A^\top$ | `A.T` | zamienione wiersze i kolumny |
+| Wyznacznik | `np.linalg.det(T)` | $-6$ |
+| Odwrotność $(AB)^{-1}$ | `np.linalg.inv(A @ B)` | $\begin{bmatrix}0{,}5&0\\-0{,}5&1\end{bmatrix}$ |
+| Rozwiązanie $Ax=b$ | `np.linalg.solve(A, b)` | $x$, bez liczenia $A^{-1}$ |
+| Macierz jednostkowa $I$ | `np.eye(2)` | $\begin{bmatrix}1&0\\0&1\end{bmatrix}$ |
+| Iloczyn elementów przekątnej | `np.prod(np.diag(T))` | $-6$ |
+| Norma macierzy $\begin{bmatrix}2&1\\0&2\end{bmatrix}$ | `np.linalg.norm(A, 2)` | $2{,}562$ |
+| Współczynnik uwarunkowania $\kappa$ tej samej macierzy | `np.linalg.cond(A)` | $1{,}640$ |
+| Porównanie z zaokrągleniem | `np.allclose(X, Y)` | `True` albo `False` |
+
+```python
+import numpy as np
+
+A = np.array([[2, 0], [0, 1]])
+B = np.array([[1, 0], [1, 1]])
+
+A @ B                       # [[2 0] [1 1]]
+B @ A                       # [[2 0] [2 1]]
+A @ B - B @ A               # [[ 0  0] [-1  0]]
+np.linalg.det(A @ B)        # 2.0
+
+M = np.linalg.inv(A @ B)    # [[ 0.5  0. ] [-0.5  1. ]]
+np.allclose(M @ (A @ B), np.eye(2))   # True
+
+T = np.array([[2, 5, 1], [0, 3, 4], [0, 0, -1]])
+np.linalg.det(T)            # -6.0
+np.prod(np.diag(T))         # -6
+
+N = np.array([[1, 1], [1, 1 + 1e-10]])
+np.linalg.cond(N)           # about 4e10
+```
+
+`A * B` to **nie** iloczyn macierzy: mnoży element przez element. **Macierz dołączona** nie ma polecenia w numpy. Dla macierzy odwracalnej użyj `np.linalg.det(A) * np.linalg.inv(A)`.
+
+Zadania od L1 do L3 blokują polecenia mnożenia i `np.linalg`, bo tam piszesz algorytmy samodzielnie. Używaj ich tylko do sprawdzenia wyniku.

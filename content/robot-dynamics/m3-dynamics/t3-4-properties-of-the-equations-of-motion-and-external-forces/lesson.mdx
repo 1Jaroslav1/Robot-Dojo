@@ -1,25 +1,202 @@
 ## Why it matters
 
-A Franka arm wiping a table, or an ANYmal leg pushing on the ground, has to know which joint torques produce which contact force. That mapping is $J^\top$. The structural properties of the equations of motion are what make passivity-based and impedance controllers provably stable: $M$ is positive definite, and $\dot M - 2C$ is skew-symmetric.
+An arm wipes a table, or a leg pushes on the ground. The robot must know which joint torques produce which contact force.
+
+The equations of motion also have a fixed structure. Stable force and impedance controllers are proved with it.
 
 ## Concept
 
-- **$M(q)$ is symmetric positive definite**, because kinetic energy $\tfrac12\dot q^\top M\dot q$ is positive for any motion.
-- **Skew-symmetry.** With $b = C(q,\dot q)\dot q$ and $C$ built from Christoffel symbols, $N = \dot M - 2C$ satisfies $z^\top N z = 0$ for every $z$. As a result, the energy balance is $\dot E = \dot q^\top(\tau + J^\top F_{ext})$.
-- **External wrenches.** A force $F_{ext}$ (applied by the environment on the robot) at a point with Jacobian $J$ enters as $J^\top F_{ext}$. Holding still against it needs
+### Intuition
 
-$$\tau = g(q) - J^\top F_{ext}.$$
+Push against a wall with a bent arm and then with a straight one. With the straight arm you hardly use your muscles, because the bones carry the load.
 
-- **Force ellipsoid.** Joint torques $\lVert\tau\rVert \le 1$ yield end-effector forces with $F^\top JJ^\top F \le 1$. Its axes are those of the velocity ellipsoid, with reciprocal lengths.
-- **Contacts as constraints.** $J_c\ddot q + \dot J_c\dot q = 0$, solved together with $M\ddot q + h = \tau + J_c^\top\lambda$.
+So the same force at the hand costs different torques in different poses. In directions where the hand moves fast it pushes weakly.
+
+Inside the arm, the changing inertia never creates energy. It only moves energy between joints.
+
+In the lab, add a payload and move the arm. Watch the holding torques change with the pose.
+
+<Lab id="dynamics-lab" mode="arm" robot="2R" am1={2} am2={1} a1={20} a2={50} payload={true} payloadMass={0.8} />
+
+### Definition
+
+#### 1. The mass matrix is positive definite
+
+A symmetric matrix is **positive definite** (dodatnio określona) if $z^\top M z > 0$ for every $z \ne 0$. All its eigenvalues are then positive.
+
+$$T = \tfrac12\,\dot q^\top M\dot q > 0 \quad \text{for } \dot q \ne 0$$
+
+In words: any motion has positive kinetic energy. So $M$ can always be inverted.
+
+**How to check**
+
+1. **Check** that $M = M^\top$.
+2. **Compute** its eigenvalues.
+3. **Confirm** that all are positive.
+
+*Simple example.* $\operatorname{diag}(3, 1)$ has eigenvalues 3 and 1.
+
+*Harder example.* $M = \begin{bmatrix} 2.57 & 0.45 \\ 0.45 & 0.25 \end{bmatrix}$ (T3.2) has eigenvalues $0.166$ and $2.654$.
+
+*Check.* Their product equals $\det M = 0.44$.
+
+#### 2. Christoffel matrix and skew symmetry
+
+The velocity term can be written $b = C(q,\dot q)\,\dot q$. Many matrices $C$ do this. The one built from **Christoffel symbols** (symbole Christoffela) is
+
+$$C_{ij} = \sum_k \tfrac12\left(\frac{\partial M_{ij}}{\partial q_k} + \frac{\partial M_{ik}}{\partial q_j} - \frac{\partial M_{jk}}{\partial q_i}\right)\dot q_k$$
+
+In words: $C$ collects how $M$ changes with the pose. With it, $N = \dot M - 2C$ is **skew-symmetric** (skośnie symetryczna): $N^\top = -N$.
+
+For the 2R arm, with $h = m_2 l_1 l_2 \sin q_2$:
+
+$$C = \begin{bmatrix} -h\dot q_2 & -h(\dot q_1+\dot q_2) \\ h\dot q_1 & 0 \end{bmatrix}$$
+
+**How to check the property**
+
+1. **Compute** $\dot M$ by differentiating $M$ in time.
+2. **Form** $N = \dot M - 2C$.
+3. **Confirm** $N + N^\top = 0$.
+
+*Simple example.* A constant $M$ has $C = 0$ and $\dot M = 0$.
+
+*Harder example.* $q_2 = 60^\circ$, $\dot q = (1, 0.5)$: $h = 0.346$,
+
+$$C = \begin{bmatrix} -0.173 & -0.520 \\ 0.346 & 0 \end{bmatrix}, \qquad N = \begin{bmatrix} 0 & 0.866 \\ -0.866 & 0 \end{bmatrix}$$
+
+In words: the diagonal is zero and the two other entries are opposite.
+
+*Check.* $C\dot q = (-0.433, 0.346)$, the $b$ of T3.2.
+
+#### 3. Energy balance
+
+Let $E = T + U$ be the total energy. Skew symmetry gives
+
+$$\dot E = \dot q^\top\left(\tau + J^\top F_{ext}\right)$$
+
+In words: energy changes only by the power of motors and outside forces. $J$ is the Jacobian of the point of contact.
+
+**How to use it**
+
+1. **Compute** the motor power $\dot q^\top\tau$.
+2. **Add** the outside power.
+3. **Compare** with the change of energy.
+
+*Simple example.* No motors and no forces: $E$ is constant.
+
+*Harder example.* $\tau = (4, -2)$ N·m and $\dot q = (1, 0.5)$: $\dot E = 4 - 1 = 3$ W.
+
+*Check.* A simulator whose energy drifts without motors has an error (T3.5).
+
+#### 4. External forces
+
+A force $F_{ext}$ that the environment applies at the tip enters as $J^\top F_{ext}$. At rest this gives
+
+$$\tau = g(q) - J^\top F_{ext}$$
+
+In words: the motors carry the arm's weight, minus the help of the outside force.
+
+**How to compute holding torques**
+
+1. **Compute** $g(q)$.
+2. **Build** the tip Jacobian.
+3. **Write** the force the environment applies.
+4. **Subtract** $J^\top F_{ext}$.
+
+*Simple example.* A force that points straight at the base of a stretched arm needs no torque.
+
+*Harder example.* $q = (30^\circ, 60^\circ)$, payload 0.5 kg, $F_{ext} = (0, -4.905)$. With $J$ from T2.1, $J^\top F_{ext} = (-3.398, 0)$. So $\tau = (23.79, 0)$ N·m.
+
+*Check.* The payload adds $4.905\cdot0.693 = 3.4$ N·m at the shoulder.
+
+#### 5. The force ellipsoid
+
+Take all torques with $\lVert\tau\rVert \le 1$. The tip forces they produce form the **force ellipsoid** (elipsoida sił). With the SVD $J = U\Sigma V^\top$ (T2.2):
+
+$$\text{force radius}_i = \frac{1}{\sigma_i} \quad \text{along } u_i$$
+
+In words: the axes are those of the velocity ellipsoid, with inverted lengths.
+
+**How to compute**
+
+1. **Compute** the SVD of $J$.
+2. **Keep** the directions $u_i$.
+3. **Invert** each singular value.
+
+*Simple example.* $\sigma = (2, 0.5)$ gives force radii $(0.5, 2)$.
+
+*Harder example.* At $q = (30^\circ, 60^\circ)$, $\sigma = (1.207, 0.287)$ gives radii $(0.83, 3.49)$ N per N·m.
+
+*Check.* The arm pushes hardest where it moves slowest.
+
+#### 6. Contacts as constraints
+
+A contact that holds a point still gives the **constraint** (więz) $J_c\dot q = 0$. Differentiating gives $J_c\ddot q + \dot J_c\dot q = 0$. The unknown contact force $\lambda$ is solved together with $\ddot q$. Let $h_v = b + g$.
+
+$$\begin{bmatrix} M & -J_c^\top \\ J_c & 0 \end{bmatrix}\begin{bmatrix} \ddot q \\ \lambda \end{bmatrix} = \begin{bmatrix} \tau - h_v \\ -\dot J_c\dot q \end{bmatrix}$$
+
+In words: the top rows are the motion law, the bottom rows say the point stays put.
+
+**How to solve**
+
+1. **Build** the block matrix.
+2. **Build** the right side.
+3. **Solve** the linear system.
+4. **Split** the result into $\ddot q$ and $\lambda$.
+
+*Simple example.* A 2 kg block on the floor: $\lambda = 19.62$ N upwards, $\ddot q = 0$.
+
+*Harder example.* The arm's tip pinned at $q = (30^\circ, 60^\circ)$, at rest, $\tau = 0$: $\ddot q = 0$ and $\lambda = (0, 29.43)$ N.
+
+*Check.* The wall carries the whole weight, $3\cdot9.81 = 29.43$ N.
+
+### In robotics
+
+- Impedance controllers use skew symmetry in their stability proofs.
+- $J^\top$ turns a wanted contact force into torques.
+- Legged robots solve the constraint system for their stance feet.
+
+### Common mistakes
+
+1. **"Any $C$ with $C\dot q = b$ gives skew symmetry."** Only the Christoffel choice guarantees it.
+2. **"$N$ is zero."** Only $z^\top N z$ is zero.
+3. **"$F_{ext}$ is the force the robot applies."** It is the force applied on the robot.
+4. **"Force and velocity ellipsoids have the same lengths."** Their lengths are reciprocal.
 
 ## Worked example
 
-2R arm, $l_1 = l_2 = 1$ m, point masses $m_1 = m_2 = 1$ kg, stretched horizontally ($q = 0$), holding a 1 kg payload at the tip.
+The 2R arm with $m = (2, 1)$ kg, $l = (0.8, 0.5)$ m, at $q = (30^\circ, 60^\circ)$, holds a 0.5 kg payload.
 
-1. Gravity of the arm: $g(q) = 9.81\,(2\cdot 1 + 1,\ 1) = (29.43,\ 9.81)$ N·m.
-2. Tip Jacobian at $q = 0$: $J = \begin{pmatrix}0 & 0\\ 2 & 1\end{pmatrix}$.
-3. The payload pulls down on the robot: $F_{ext} = (0, -9.81)$ N, so $J^\top F_{ext} = (-19.62,\ -9.81)$.
-4. $\tau = g - J^\top F_{ext} = (49.05,\ 19.62)$ N·m.
+1. **Weight:** $g = (20.39, 0)$ N·m.
+2. **Jacobian:** $J = \begin{bmatrix} -0.9 & -0.5 \\ 0.693 & 0 \end{bmatrix}$.
+3. **Force on the robot:** $(0, -4.905)$ N.
+4. **Product:** $J^\top F_{ext} = (-3.398, 0)$.
+5. **Torques:** $\tau = (23.79, 0)$ N·m.
+6. **Check.** The elbow is straight below the tip, so it needs no torque.
 
-Check: the payload adds $9.81 \cdot 2$ m at the shoulder and $9.81\cdot 1$ m at the elbow, exactly the difference.
+### Python commands
+
+The library is **numpy**.
+
+| Calculation | Command | Result |
+|---|---|---|
+| Eigenvalues | `np.linalg.eigvalsh(M)` | $(0.166, 2.654)$ |
+| Skew residual | `np.abs(N + N.T).max()` | $0$ |
+| Holding torques | `g - J.T @ F` | $(23.79, 0)$ |
+| Force radii | `1 / np.linalg.svd(J)[1]` | $(0.83, 3.49)$ |
+| Block matrix | `np.block([[M, -J.T], [J, np.zeros((2, 2))]])` | $4\times4$ |
+
+```python
+import numpy as np
+
+M = np.array([[2.57, 0.45], [0.45, 0.25]])
+J = np.array([[-0.9, -0.5], [0.69282, 0.0]])
+g = np.array([20.39009, 0.0])
+print(np.linalg.eigvalsh(M).round(3))              # [0.166 2.654]
+print((g - J.T @ [0, -4.905]).round(2))            # [23.79  0.  ]
+print((1 / np.linalg.svd(J)[1]).round(2))          # [0.83 3.49]
+
+A = np.block([[M, -J.T], [J, np.zeros((2, 2))]])
+x = np.linalg.solve(A, np.concatenate([-g, [0, 0]]))
+print(x[2:].round(2))                              # contact force [ 0.   29.43]
+```

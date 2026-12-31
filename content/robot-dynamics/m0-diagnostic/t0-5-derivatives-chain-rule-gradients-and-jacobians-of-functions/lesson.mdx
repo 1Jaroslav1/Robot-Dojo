@@ -6,6 +6,19 @@ The joint velocities $\dot q$ (rad/s) become a hand velocity through the Jacobia
 
 ## Concept
 
+### Guess first
+
+Take one minute and answer before you read on. A wrong guess is fine.
+
+A car's position reading goes from 100 m to 103 m in 0.2 s. About how fast is it going, and where will it be 0.2 s later?
+
+<details>
+<summary>Answer</summary>
+
+About $15$ m/s, so near $106$ m. You divided a small change by a small time and then extended it in a straight line. That is a derivative and a linearisation.
+
+</details>
+
 ### Intuition
 
 A derivative is the **local exchange rate** between two quantities. If the **derivative** (pochodna) of $f$ at $x$ is 3, then a small change $\Delta x$ produces a change of about $3\,\Delta x$ in $f$. Everything in this lesson is that one idea in more dimensions:
@@ -48,13 +61,27 @@ In words: the rate at which $f$ changes in time is the rate at which it changes 
 3. **Multiply by the derivative of the inner layer.** The last factor is $\dot q$.
 4. **Substitute** the numbers at the instant of interest.
 
-*Simple example.* $f = 3q^2$ with $q = 2$ rad and $\dot q = 0.5$ rad/s. The outer derivative is $6q = 12$, so $\dot f = 6q\,\dot q = 12\cdot0.5 = 6$.
+*Simple example.* $f = 3q^2$, $q = 2$ rad, $\dot q = 0.5$ rad/s.
 
-*Harder example.* $f = \sin q_1 \cos q_2$ at $q = (\pi/3,\ \pi/6)$ with $\dot q = (1, 2)$ rad/s. The partial derivatives are $\partial f/\partial q_1 = \cos q_1\cos q_2$ and $\partial f/\partial q_2 = -\sin q_1\sin q_2$. At the point, $\cos q_1\cos q_2 = 0.5\cdot0.866 = 0.433$ and $\sin q_1\sin q_2 = 0.866\cdot0.5 = 0.433$. So
+**Step 1, layers.** The inner function is $q$, the outer is $3q^2$.
 
-$$\dot f = 0.433\cdot 1 - 0.433\cdot 2 = -0.433 .$$
+**Step 2, outer.** $\dfrac{d}{dq}3q^2 = 6q$.
 
-*Check.* Move the joints for a short time $\Delta t = 10^{-4}$ s: $q = (\pi/3 + 10^{-4},\ \pi/6 + 2\cdot10^{-4})$ gives $f$ smaller by $\approx 4.33\cdot10^{-5}$, which is $\dot f\,\Delta t$.
+**Step 3, inner.** $\dot f = 6q\,\dot q$.
+
+**Step 4, substitute.** $\dot f = 6\cdot2\cdot0.5 = 6$.
+
+*Harder example.* $f = \sin q_1 \cos q_2$, $q = (\pi/3,\ \pi/6)$, $\dot q = (1, 2)$ rad/s.
+
+**Step 1, layers.** The inner functions are $q_1(t)$ and $q_2(t)$, the outer is $\sin q_1\cos q_2$.
+
+**Step 2, outer.** $\partial f/\partial q_1 = \cos q_1\cos q_2$, $\partial f/\partial q_2 = -\sin q_1\sin q_2$.
+
+**Step 3, inner.** $\dot f = \cos q_1\cos q_2\,\dot q_1 - \sin q_1\sin q_2\,\dot q_2$.
+
+**Step 4, substitute.** $\cos q_1\cos q_2 = 0.5\cdot0.866 = 0.433$, $\sin q_1\sin q_2 = 0.866\cdot0.5 = 0.433$, so $\dot f = 0.433\cdot1 - 0.433\cdot2 = -0.433$.
+
+*Check.* Move the joints for $\Delta t = 10^{-4}$ s. Then $f$ drops by about $4.33\cdot10^{-5}$, which matches $\dot f\,\Delta t$.
 
 #### 2. Partial derivatives and the gradient
 
@@ -67,11 +94,27 @@ A **partial derivative** (pochodna cząstkowa) $\partial f/\partial x_i$ is the 
 3. **Normalise the direction** to unit length $\hat d$.
 4. **Dot** the gradient with $\hat d$.
 
-*Simple example.* $f = x^2 + 2y^2$ at $(1,\ 0.5)$: $\partial f/\partial x = 2x = 2$ and $\partial f/\partial y = 4y = 2$, so $\nabla f = (2, 2)$ and $\lVert\nabla f\rVert = 2.83$. Along $\hat d = (3,4)/5$ the slope is $(2\cdot3 + 2\cdot4)/5 = 2.8$, slightly below the maximum $2.83$.
+*Simple example.* $f = x^2 + 2y^2$ at $(1,\ 0.5)$, direction $d = (3,4)$.
 
-*Harder example.* $f = x^3 - 3xy + y^2$ at $(1, 2)$. Freeze $y$: $\partial f/\partial x = 3x^2 - 3y = 3 - 6 = -3$. Freeze $x$: $\partial f/\partial y = -3x + 2y = -3 + 4 = 1$. So $\nabla f = (-3, 1)$ with $\lVert\nabla f\rVert = \sqrt{10} = 3.16$. Along $\hat d = (1,1)/\sqrt2$ the slope is $(-3 + 1)/\sqrt2 = -1.41$, so $f$ decreases that way. The fastest descent is along $-\nabla f/\lVert\nabla f\rVert = (3, -1)/\sqrt{10}$.
+**Step 1, differentiate.** $\partial f/\partial x = 2x$, $\partial f/\partial y = 4y$.
 
-*Check.* Move from $(1,2)$ by $0.01\cdot(3,-1)/\sqrt{10}$ and evaluate $f$: it drops by about $0.01\cdot\sqrt{10} = 0.0316$, as the gradient predicts.
+**Step 2, substitute.** $\nabla f = (2\cdot1,\ 4\cdot0.5) = (2, 2)$, $\lVert\nabla f\rVert = 2.83$.
+
+**Step 3, normalise.** $\lVert d\rVert = 5$, so $\hat d = (0.6, 0.8)$.
+
+**Step 4, dot.** $\nabla f\cdot\hat d = 2\cdot0.6 + 2\cdot0.8 = 2.8$. This is slightly below the maximum $2.83$.
+
+*Harder example.* $f = x^3 - 3xy + y^2$ at $(1, 2)$, direction $d = (1,1)$.
+
+**Step 1, differentiate.** $\partial f/\partial x = 3x^2 - 3y$, $\partial f/\partial y = -3x + 2y$.
+
+**Step 2, substitute.** $\nabla f = (3 - 6,\ -3 + 4) = (-3, 1)$, $\lVert\nabla f\rVert = \sqrt{10} = 3.16$.
+
+**Step 3, normalise.** $\hat d = (1,1)/\sqrt2$.
+
+**Step 4, dot.** $\nabla f\cdot\hat d = (-3 + 1)/\sqrt2 = -1.41$, so $f$ decreases that way. The fastest descent is along $(3, -1)/\sqrt{10}$.
+
+*Check.* A move of $0.01\cdot(3,-1)/\sqrt{10}$ lowers $f$ by about $0.01\cdot\sqrt{10} = 0.0316$, as the gradient predicts.
 
 #### 3. The Jacobian and linearisation
 
@@ -92,13 +135,31 @@ The error is of order $\lVert\Delta x\rVert^2$ and is controlled by the second d
 3. **Evaluate** every entry at the point $x_0$.
 4. **Predict** the change for a small step: $\Delta f \approx J\,\Delta x$.
 
-*Simple example.* $f(u, v) = (2u,\ u + v)$ has partial derivatives constant everywhere, so $J = \begin{bmatrix}2&0\\1&1\end{bmatrix}$ and the linearisation is exact. The step $\Delta = (0.5, -1)$ gives $\Delta f = (1, -0.5)$.
+*Simple example.* $f(u, v) = (2u,\ u + v)$, step $\Delta = (0.5, -1)$.
 
-*Harder example.* $f(u,v) = (u + 0.4v^2,\ v + 0.4u^2)$ (the map of the lab) at $(u, v) = (1, 0.8)$. The entries are $\partial f_1/\partial u = 1$, $\partial f_1/\partial v = 0.8v = 0.64$, $\partial f_2/\partial u = 0.8u = 0.8$ and $\partial f_2/\partial v = 1$, so $J = \begin{bmatrix}1&0.64\\0.8&1\end{bmatrix}$ and $\det J = 1 - 0.512 = 0.488$. With $f(1, 0.8) = (1.256, 1.2)$ and the step $\Delta = (0.1, -0.1)$ the prediction is
+**Step 1, list.** Outputs $2u$ and $u+v$, inputs $u$ and $v$.
 
-$$f \approx (1.256 + 0.1 - 0.064,\ \ 1.2 + 0.08 - 0.1) = (1.292,\ 1.18).$$
+**Step 2, fill.** $J = \begin{bmatrix}2&0\\1&1\end{bmatrix}$.
 
-*Check.* The exact value is $f(1.1, 0.7) = (1.296, 1.184)$. The error $0.004$ is second order in the step, as promised. With a ten times smaller step the error drops about a hundred times.
+**Step 3, evaluate.** The entries are constants, so nothing changes.
+
+**Step 4, predict.** $J\Delta = (2\cdot0.5 + 0\cdot(-1),\ 1\cdot0.5 + 1\cdot(-1)) = (1, -0.5)$. The prediction is exact.
+
+*Harder example.* $f(u,v) = (u + 0.4v^2,\ v + 0.4u^2)$ (the map of the lab) at $(1, 0.8)$, step $\Delta = (0.1, -0.1)$.
+
+**Step 1, list.** Outputs $f_1$, $f_2$, inputs $u$, $v$.
+
+**Step 2, fill.** $J = \begin{bmatrix}1&0.8v\\0.8u&1\end{bmatrix}$.
+
+**Step 3, evaluate.**
+
+$$J = \begin{bmatrix}1&0.64\\0.8&1\end{bmatrix}, \qquad \det J = 1 - 0.512 = 0.488$$
+
+In words: small areas shrink to about half.
+
+**Step 4, predict.** $J\Delta = (0.1 - 0.064,\ 0.08 - 0.1) = (0.036, -0.02)$. With $f(1, 0.8) = (1.256, 1.2)$ this gives $f \approx (1.292,\ 1.18)$.
+
+*Check.* The exact value is $f(1.1, 0.7) = (1.296, 1.184)$. The error $0.004$ is second order: a ten times smaller step gives a hundred times smaller error.
 
 #### 4. Finite differences
 
@@ -142,11 +203,72 @@ $$x = l_1\cos q_1 + l_2\cos(q_1 + q_2), \qquad y = l_1\sin q_1 + l_2\sin(q_1 + q
 
 At the instant of interest $q = (\pi/2,\ -\pi/2)$ and $\dot q = (2, -1)$ rad/s. Find the Jacobian, the hand velocity, and the error of the linear prediction.
 
+**Goal A: find how the hand reacts to each joint.**
+
 1. **Partial derivatives of $x$.** Freeze $q_2$: $\partial x/\partial q_1 = -l_1\sin q_1 - l_2\sin(q_1+q_2)$. Freeze $q_1$: $\partial x/\partial q_2 = -l_2\sin(q_1+q_2)$.
 2. **Partial derivatives of $y$.** $\partial y/\partial q_1 = l_1\cos q_1 + l_2\cos(q_1+q_2)$ and $\partial y/\partial q_2 = l_2\cos(q_1+q_2)$.
 3. **Evaluate.** Here $q_1 = 90^\circ$ and $q_1 + q_2 = 0$, so $\sin q_1 = 1$, $\cos q_1 = 0$, $\sin(q_1+q_2) = 0$ and $\cos(q_1+q_2) = 1$:
    $$J = \begin{bmatrix}-1&0\\0.5&0.5\end{bmatrix}.$$
+
+**Goal B: turn joint speeds into hand speed.**
+
 4. **Hand velocity by the chain rule.** $\dot x = J\dot q = (-1\cdot2 + 0,\ \ 0.5\cdot2 + 0.5\cdot(-1)) = (-2,\ 0.5)$ m/s.
 5. **Check one entry numerically.** The central difference of $x$ in $q_1$ with $h = 10^{-5}$ gives $-0.99999999999$, matching $-1$ to about $10^{-11}$.
+
+**Goal C: see how far a linear prediction can be trusted.**
+
 6. **Linearise.** Move joint 1 by $\Delta q = (0.1, 0)$ rad. The hand is at $(0.5,\ 1)$ and $J\Delta q = (-0.1,\ 0.05)$, so the prediction is $(0.4,\ 1.05)$.
 7. **Compare with the exact value.** $x = \cos(1.6708) + 0.5\cos(0.1) = 0.3977$ and $y = \sin(1.6708) + 0.5\sin(0.1) = 1.0449$. The errors, $0.0023$ in $x$ and $0.0051$ in $y$, are of order $\Delta q^2$, as the Hessian predicts.
+
+### Practice
+
+Each problem shows less than the one before. Work on paper, then open the answer.
+
+#### Practice 1: finish the last step
+
+Find $\dot f$ for $f = (2q + 1)^2$ at $q = 2$ rad with $\dot q = 0.5$ rad/s.
+
+**Goal: split the function.** Inner $u = 2q+1$, outer $u^2$.
+
+**Goal: differentiate both layers.** $\dot f = 2u\cdot 2\dot q$.
+
+**Goal: get the number. This step is yours.**
+
+<details>
+<summary>Answer</summary>
+
+$u = 5$, so $\dot f = 2\cdot5\cdot2\cdot0.5 = 10$.
+
+</details>
+
+#### Practice 2: finish the last two steps
+
+Find the slope of $f = xy^2 + 2x$ at $(1, 2)$ in the direction $(3, 4)$.
+
+**Goal: get the rates in each variable.** $\partial f/\partial x = y^2 + 2$, $\partial f/\partial y = 2xy$.
+
+**Goal: evaluate at the point.** $\nabla f = (6, 4)$.
+
+**Goal: take the slope along the direction. Both steps are yours.**
+
+<details>
+<summary>Answer</summary>
+
+$\hat d = (0.6, 0.8)$, so the slope is $6\cdot0.6 + 4\cdot0.8 = 6.8$.
+
+</details>
+
+#### Practice 3: on your own
+
+For $f(u,v) = (uv,\ u + v^2)$ at $(2, 1)$, predict $f$ after the step $(0.1, 0.1)$.
+
+<details>
+<summary>Answer</summary>
+
+**Goal: build the Jacobian.** $J = \begin{bmatrix}v&u\\1&2v\end{bmatrix} = \begin{bmatrix}1&2\\1&2\end{bmatrix}$.
+
+**Goal: predict.** $f(2,1) = (2, 3)$, $J\Delta = (0.3, 0.3)$, so $f \approx (2.3, 3.3)$.
+
+**Goal: check.** Exact: $f(2.1, 1.1) = (2.31, 3.31)$.
+
+</details>

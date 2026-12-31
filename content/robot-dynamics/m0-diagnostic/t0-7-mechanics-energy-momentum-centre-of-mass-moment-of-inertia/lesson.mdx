@@ -4,6 +4,19 @@ Every number in a robot's equations of motion is mechanics from this lesson. The
 
 ## Concept
 
+### Guess first
+
+Take one minute and answer before you read on. A wrong guess is fine.
+
+You swing a broom, holding it first near the brush end and then near the far end of the stick. The mass is the same. In which grip is it harder to start the swing?
+
+<details>
+<summary>Answer</summary>
+
+Holding the far end of the stick. The heavy brush is then far from your hands, and distance counts squared. This is the moment of inertia.
+
+</details>
+
 ### Intuition
 
 - **Mass** resists changes of *linear* motion. The **moment of inertia** (moment bezwładności) resists changes of *rotation*, and it depends on *where* the mass sits: mass far from the axis counts with the square of its distance.
@@ -33,11 +46,27 @@ The **linear momentum** (pęd) is $p = \sum m_i\dot r_i = m\,\dot r_C$: the tota
 3. **Sum and divide by $m$** to get $r_C$.
 4. **For momentum,** multiply each velocity by its mass and add: $p = \sum m_i\dot r_i$. Then $\dot r_C = p/m$.
 
-*Simple example.* A $3$ kg mass at $x = -0.5$ m and a $1$ kg mass at $x = 1.5$ m on a line: $x_C = (3\cdot(-0.5) + 1\cdot1.5)/4 = 0$. The centre sits closer to the heavier mass, exactly at the origin.
+*Simple example.* A $3$ kg mass at $x = -0.5$ m and a $1$ kg mass at $x = 1.5$ m, both at rest.
 
-*Harder example.* Three masses in the plane: $1$ kg at $(0,0)$, $2$ kg at $(3,1)$ and $3$ kg at $(1,4)$ m, moving with velocities $(1,0)$, $(0,1)$ and $(-1,0)$ m/s. Here $m = 6$ kg. In $x$: $(0 + 6 + 3)/6 = 1.5$. In $y$: $(0 + 2 + 12)/6 = 2.333$. So $r_C = (1.5,\ 2.333)$ m. Momentum: $p = (1\cdot1 + 0 + 3\cdot(-1),\ 0 + 2\cdot1 + 0) = (-2, 2)$ kg·m/s and $\dot r_C = p/6 = (-0.333,\ 0.333)$ m/s.
+**Step 1, masses.** $m = 3 + 1 = 4$ kg.
 
-*Check.* The mass-weighted offsets from the centre of mass add up to zero: in $x$, $1(0 - 1.5) + 2(3 - 1.5) + 3(1 - 1.5) = -1.5 + 3 - 1.5 = 0$.
+**Step 2, multiply.** $3\cdot(-0.5) = -1.5$, $1\cdot1.5 = 1.5$.
+
+**Step 3, divide.** $x_C = (-1.5 + 1.5)/4 = 0$.
+
+**Step 4, momentum.** Both velocities are zero, so $p = 0$.
+
+*Harder example.* Masses $1$, $2$, $3$ kg at $(0,0)$, $(3,1)$, $(1,4)$ m, with velocities $(1,0)$, $(0,1)$, $(-1,0)$ m/s.
+
+**Step 1, masses.** $m = 1 + 2 + 3 = 6$ kg.
+
+**Step 2, multiply.** $1\cdot(0,0) = (0,0)$, $2\cdot(3,1) = (6,2)$, $3\cdot(1,4) = (3,12)$.
+
+**Step 3, divide.** $r_C = (9, 14)/6 = (1.5,\ 2.333)$ m.
+
+**Step 4, momentum.** $p = 1\cdot(1,0) + 2\cdot(0,1) + 3\cdot(-1,0) = (-2, 2)$ kg·m/s, $\dot r_C = p/6 = (-0.333,\ 0.333)$ m/s.
+
+*Check.* The weighted offsets from the centre add to zero. In $x$: $1(0 - 1.5) + 2(3 - 1.5) + 3(1 - 1.5) = 0$.
 
 #### 2. Moment of inertia and the parallel-axis theorem
 
@@ -56,11 +85,25 @@ In words: moving the axis away from the centre of mass can only increase $I$, by
 3. **Add** the parts.
 4. **Check** with the theorem the other way: $I_C = I - md^2$ must equal the direct sum about the centre of mass.
 
-*Simple example.* The two masses of the previous example, about the centre of mass at $x = 0$: $I_C = 3\cdot0.5^2 + 1\cdot1.5^2 = 0.75 + 2.25 = 3.0$ kg·m². About an axis at $x = 1$: directly $3\cdot1.5^2 + 1\cdot0.5^2 = 7.0$. By Steiner, $I_C + md^2 = 3 + 4\cdot1^2 = 7.0$.
+*Simple example.* The two masses of the previous example, axis through $x = 1$ m.
 
-*Harder example.* A uniform rod ($m_r = 1.5$ kg, $L = 0.8$ m) with a $0.5$ kg point mass at its free end, turning about the other end. The rod about its end is $\tfrac13\cdot1.5\cdot0.8^2 = 0.32$ and the point mass is $0.5\cdot0.8^2 = 0.32$, so $I = 0.64$ kg·m². The centre of mass is at $(1.5\cdot0.4 + 0.5\cdot0.8)/2 = 0.5$ m from the pivot, so $I_C = 0.64 - 2\cdot0.5^2 = 0.14$ kg·m².
+**Step 1, split.** Two point masses, centre of mass at $x = 0$.
 
-*Check.* Directly about the centre of mass: the rod gives $\tfrac1{12}\cdot1.5\cdot0.64 + 1.5\cdot0.1^2 = 0.08 + 0.015 = 0.095$ and the point mass gives $0.5\cdot0.3^2 = 0.045$. Sum: $0.14$.
+**Step 2, move.** Distances to the axis are $1.5$ and $0.5$ m: $3\cdot1.5^2 = 6.75$, $1\cdot0.5^2 = 0.25$.
+
+**Step 3, add.** $I = 7.0$ kg·m².
+
+**Step 4, check.** $I_C = 3\cdot0.5^2 + 1\cdot1.5^2 = 3.0$, and $I_C + md^2 = 3 + 4\cdot1^2 = 7.0$.
+
+*Harder example.* A uniform rod ($1.5$ kg, $L = 0.8$ m) with a $0.5$ kg point mass at its free end, turning about the other end.
+
+**Step 1, split.** A rod and a point mass.
+
+**Step 2, move.** Rod about its end: $\tfrac13\cdot1.5\cdot0.8^2 = 0.32$. Point mass: $0.5\cdot0.8^2 = 0.32$.
+
+**Step 3, add.** $I = 0.64$ kg·m².
+
+**Step 4, check.** The centre of mass is $(1.5\cdot0.4 + 0.5\cdot0.8)/2 = 0.5$ m from the pivot, so $I_C = 0.64 - 2\cdot0.5^2 = 0.14$. Directly: rod $\tfrac1{12}\cdot1.5\cdot0.64 + 1.5\cdot0.1^2 = 0.095$, point $0.5\cdot0.3^2 = 0.045$, sum $0.14$ kg·m².
 
 #### 3. Energy and angular momentum
 
@@ -77,13 +120,29 @@ where $h$ is the height of the centre of mass above a chosen reference. In a fri
 3. **Solve** for the unknown speed, using $v = \omega r$ for a rotating body.
 4. **For a change of shape or a collision,** conserve $L$ instead. $T$ is generally *not* conserved there.
 
-*Simple example.* A ball falls $0.8$ m from rest. The loss of potential energy $mgh$ becomes $\tfrac12mv^2$, so $v = \sqrt{2gh} = \sqrt{2\cdot9.81\cdot0.8} = 3.96$ m/s. The mass cancels.
+*Simple example.* A ball falls $0.8$ m from rest.
 
-*Harder example.* A uniform rod ($m = 1.2$ kg, $L = 0.9$ m) is released from the horizontal and swings about its end. Its centre of mass drops $L/2 = 0.45$ m and $I = \tfrac13mL^2 = 0.324$ kg·m². Energy: $\tfrac12I\omega^2 = mg\tfrac L2$, so $\omega^2 = 3g/L = 32.7$ and $\omega = 5.72$ rad/s. The tip moves at $\omega L = 5.15$ m/s, faster than a point mass on a string of the same length would ($\sqrt{2gL} = 4.20$ m/s).
+**Step 1, states.** Start at height $0.8$ m at rest, end at height $0$.
 
-*Check.* $T = \tfrac12\cdot0.324\cdot32.7 = 5.297$ J and $mg\tfrac L2 = 1.2\cdot9.81\cdot0.45 = 5.297$ J.
+**Step 2, energy.** $mg\cdot0.8 = \tfrac12mv^2$.
 
-A change of shape shows the difference between $L$ and $T$. A disc with $I_1 = 0.5$ kg·m² spins at $4$ rad/s. A ring with $I_2 = 0.3$ kg·m² is dropped on it and they spin together. Angular momentum is conserved: $\omega' = 0.5\cdot4/(0.5+0.3) = 2.5$ rad/s. But $T$ falls from $\tfrac12\cdot0.5\cdot16 = 4$ J to $\tfrac12\cdot0.8\cdot2.5^2 = 2.5$ J: $1.5$ J was lost to friction between the two.
+**Step 3, solve.** $v = \sqrt{2\cdot9.81\cdot0.8} = 3.96$ m/s. The mass cancels.
+
+**Step 4, change of shape.** The ball keeps its shape, so energy is enough.
+
+*Harder example.* A uniform rod ($1.2$ kg, $L = 0.9$ m) is released from the horizontal and swings about its end.
+
+**Step 1, states.** The centre of mass drops $L/2 = 0.45$ m.
+
+**Step 2, energy.** $I = \tfrac13\cdot1.2\cdot0.9^2 = 0.324$ kg·m², $mg\tfrac L2 = \tfrac12I\omega^2$.
+
+**Step 3, solve.** $\omega^2 = 3g/L = 32.7$, $\omega = 5.72$ rad/s, tip speed $\omega L = 5.15$ m/s.
+
+**Step 4, change of shape.** None here.
+
+*Check.* $\tfrac12\cdot0.324\cdot32.7 = 5.297$ J and $1.2\cdot9.81\cdot0.45 = 5.297$ J.
+
+A change of shape shows the difference between $L$ and $T$. A disc ($0.5$ kg·m²) spins at $4$ rad/s, and a ring ($0.3$ kg·m²) drops onto it. $L$ is conserved: $\omega' = 0.5\cdot4/0.8 = 2.5$ rad/s. But $T$ falls from $4$ J to $\tfrac12\cdot0.8\cdot2.5^2 = 2.5$ J. Friction took $1.5$ J.
 
 #### 4. Torque
 
@@ -99,13 +158,21 @@ In words: the torque is perpendicular to both $r$ and $F$, and its length is the
 2. **Expand the cross product:** $\tau = (r_yF_z - r_zF_y,\ r_zF_x - r_xF_z,\ r_xF_y - r_yF_x)$.
 3. **Check** that $\tau\cdot r = 0$ and $\tau\cdot F = 0$.
 
-*Simple example.* A weight force $F = (0,0,-10)$ N acts at $r = (0.6, 0, 0)$ m. Then $\tau = (0\cdot(-10) - 0,\ 0 - 0.6\cdot(-10),\ 0) = (0, 6, 0)$ N·m: a pure rotation about $y$, with magnitude $0.6\cdot10$.
+*Simple example.* A weight $F = (0,0,-10)$ N acts at $r = (0.6, 0, 0)$ m.
 
-*Harder example.* $r = (0.2, 0.5, 0.1)$ m and $F = (3, 0, -4)$ N. Then
+**Step 1, write.** $r = (0.6, 0, 0)$, $F = (0, 0, -10)$.
 
-$$\tau = \bigl(0.5\cdot(-4) - 0.1\cdot0,\ \ 0.1\cdot3 - 0.2\cdot(-4),\ \ 0.2\cdot0 - 0.5\cdot3\bigr) = (-2,\ 1.1,\ -1.5)\ \text{N·m}.$$
+**Step 2, expand.** $\tau = (0\cdot(-10) - 0\cdot0,\ 0\cdot0 - 0.6\cdot(-10),\ 0.6\cdot0 - 0\cdot0) = (0, 6, 0)$ N·m.
 
-*Check.* $\tau\cdot r = -0.4 + 0.55 - 0.15 = 0$ and $\tau\cdot F = -6 + 0 + 6 = 0$.
+**Step 3, check.** $\tau\cdot r = 0$, $\tau\cdot F = 0$.
+
+*Harder example.* $r = (0.2, 0.5, 0.1)$ m, $F = (3, 0, -4)$ N.
+
+**Step 1, write.** Both are in the same frame, in m and N.
+
+**Step 2, expand.** $\tau = \bigl(0.5\cdot(-4) - 0.1\cdot0,\ \ 0.1\cdot3 - 0.2\cdot(-4),\ \ 0.2\cdot0 - 0.5\cdot3\bigr) = (-2,\ 1.1,\ -1.5)$ N·m.
+
+**Step 3, check.** $\tau\cdot r = -0.4 + 0.55 - 0.15 = 0$, $\tau\cdot F = -6 + 0 + 6 = 0$.
 
 #### 5. The inertia tensor in 3D
 
@@ -123,13 +190,31 @@ $$\Theta_O = \Theta_C + m\bigl(d^\top d\,E - d\,d^\top\bigr), \qquad E = \text{i
 2. **Rotate:** $\Theta = C\Theta_CC^\top$.
 3. **Shift:** add $m(d^\top d\,E - dd^\top)$.
 
-*Simple example.* A box $m = 2$ kg with sides $0.2 \times 0.1 \times 0.3$ m (along $x$, $y$, $z$). About its centre $\Theta_C = \operatorname{diag}\bigl(\tfrac{2}{12}(0.01+0.09),\ \tfrac2{12}(0.04+0.09),\ \tfrac2{12}(0.04+0.01)\bigr) = \operatorname{diag}(0.0167,\ 0.0217,\ 0.0083)$ kg·m².
+*Simple example.* A box, $m = 2$ kg, sides $0.2 \times 0.1 \times 0.3$ m along $x$, $y$, $z$, about its centre, not rotated.
 
-*Harder example.* Turn the same box by $90^\circ$ about $z$, $C = \begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}$, so $x$ and $y$ swap: $\Theta = \operatorname{diag}(0.0217,\ 0.0167,\ 0.0083)$. Now measure about a point $d = (0.3, 0, 0)$ m away. Then $d^\top d = 0.09$ and $dd^\top$ has only the $(1,1)$ entry $0.09$, so the correction is $2\cdot\operatorname{diag}(0,\ 0.09,\ 0.09) = \operatorname{diag}(0, 0.18, 0.18)$:
+**Step 1, diagonal.**
 
-$$\Theta_O = \operatorname{diag}(0.0217,\ 0.1967,\ 0.1883)\ \text{kg·m}^2 .$$
+$$\Theta_C = \operatorname{diag}\bigl(\tfrac{2}{12}(0.01+0.09),\ \tfrac2{12}(0.04+0.09),\ \tfrac2{12}(0.04+0.01)\bigr) = \operatorname{diag}(0.0167,\ 0.0217,\ 0.0083)$$
 
-*Check.* The shift adds nothing about the line joining the two points (the $x$ axis), where the lever arm is zero, and adds $md^2 = 0.18$ about the two perpendicular axes, as for a point mass.
+In words: each entry uses the two sides across that axis. The unit is kg·m².
+
+**Step 2, rotate.** $C$ is the identity, so nothing changes.
+
+**Step 3, shift.** $d = 0$, so nothing is added.
+
+*Harder example.* The same box, turned $90^\circ$ about $z$, measured about a point $d = (0.3, 0, 0)$ m away.
+
+**Step 1, diagonal.** $\Theta_C = \operatorname{diag}(0.0167,\ 0.0217,\ 0.0083)$.
+
+**Step 2, rotate.** $C = \begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}$ swaps $x$ and $y$: $C\Theta_CC^\top = \operatorname{diag}(0.0217,\ 0.0167,\ 0.0083)$.
+
+**Step 3, shift.** $d^\top d = 0.09$, so the correction is $2\cdot\operatorname{diag}(0,\ 0.09,\ 0.09) = \operatorname{diag}(0, 0.18, 0.18)$.
+
+$$\Theta_O = \operatorname{diag}(0.0217,\ 0.1967,\ 0.1883)\ \text{kg·m}^2$$
+
+In words: the two axes across $d$ gained $md^2$.
+
+*Check.* The shift adds nothing about the $x$ axis, where the lever arm is zero, and $md^2 = 0.18$ about the other two, as for a point mass.
 
 ### In robotics
 
@@ -150,9 +235,66 @@ $$\Theta_O = \operatorname{diag}(0.0217,\ 0.1967,\ 0.1883)\ \text{kg·m}^2 .$$
 
 A robot shoulder carries a uniform arm link ($m_1 = 2.4$ kg, length $L = 0.6$ m) and a gripper with payload ($m_2 = 1.0$ kg) at the tip. The arm is horizontal. Size the shoulder.
 
+**Goal A: size the holding motor.**
+
 1. **Centre of mass.** $M = 3.4$ kg and $r_C = (2.4\cdot0.3 + 1.0\cdot0.6)/3.4 = 0.388$ m from the shoulder.
 2. **Holding torque.** The weight is $Mg = 33.35$ N, so by $\tau = r\times F$ with $r = (0.388, 0, 0)$ and $F = (0, 0, -33.35)$ we get $\tau = (0,\ 12.95,\ 0)$ N·m. Check by parts: $2.4\cdot9.81\cdot0.3 + 1.0\cdot9.81\cdot0.6 = 7.06 + 5.89 = 12.95$ N·m.
+
+**Goal B: see how hard the arm is to accelerate.**
+
 3. **Moment of inertia about the shoulder.** $I = \tfrac13\cdot2.4\cdot0.6^2 + 1.0\cdot0.6^2 = 0.288 + 0.360 = 0.648$ kg·m².
 4. **Acceleration.** A motor torque of $20$ N·m leaves $20 - 12.95 = 7.05$ N·m to accelerate, so $\ddot\theta = 7.05/0.648 = 10.9$ rad/s² at this instant.
+
+**Goal C: find its free swing and confirm.**
+
 5. **Free swing.** Released from rest, the centre of mass falls by $r_C = 0.388$ m. Energy gives $\tfrac12I\omega^2 = Mgr_C = 12.95$ J, so $\omega = \sqrt{2\cdot12.95/0.648} = 6.32$ rad/s and the tip moves at $\omega L = 3.79$ m/s.
 6. **Check.** About the centre of mass $I_C = I - Mr_C^2 = 0.648 - 3.4\cdot0.388^2 = 0.136$ kg·m², and the parallel-axis theorem returns $0.136 + 3.4\cdot0.388^2 = 0.648$. Without the gripper the arm alone would be $0.288$ kg·m², and the payload more than doubles the inertia the motor has to move.
+
+### Practice
+
+Each problem shows less than the one before. Work on paper, then open the answer.
+
+#### Practice 1: finish the last step
+
+Find the centre of mass of a $2$ kg mass at $x = 0$ and a $6$ kg mass at $x = 2$ m.
+
+**Goal: get the total mass.** $m = 8$ kg.
+
+**Goal: weight the positions.** $2\cdot0 + 6\cdot2 = 12$.
+
+**Goal: find the centre. This step is yours.**
+
+<details>
+<summary>Answer</summary>
+
+$x_C = 12/8 = 1.5$ m.
+
+</details>
+
+#### Practice 2: finish the last two steps
+
+A disc ($m = 4$ kg, $r = 0.2$ m) turns about an axis parallel to its own, $0.3$ m away. Find $I$.
+
+**Goal: get the inertia about the centre.** $I_C = \tfrac12\cdot4\cdot0.2^2 = 0.08$ kg·m².
+
+**Goal: move it to the axis and add up. Both steps are yours.**
+
+<details>
+<summary>Answer</summary>
+
+$md^2 = 4\cdot0.09 = 0.36$, $I = 0.08 + 0.36 = 0.44$ kg·m².
+
+</details>
+
+#### Practice 3: on your own
+
+Find the torque of $F = (5, 0, 0)$ N at $r = (0, 0.4, 0.2)$ m and check it.
+
+<details>
+<summary>Answer</summary>
+
+**Goal: compute the components.** $\tau = (0.4\cdot0 - 0.2\cdot0,\ 0.2\cdot5 - 0\cdot0,\ 0\cdot0 - 0.4\cdot5) = (0, 1, -2)$ N·m.
+
+**Goal: check.** $\tau\cdot r = 0 + 0.4 - 0.4 = 0$, $\tau\cdot F = 0$.
+
+</details>

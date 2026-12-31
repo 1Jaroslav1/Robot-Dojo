@@ -88,11 +88,17 @@
           "id": "computational-models-of-motion",
           "title": "Obliczeniowe modele ruchu",
           "success_criteria": "Potrafisz przeprowadzić opartą na fizyce optymalizację ruchu postaci przegubowych i robotów."
+        },
+        {
+          "id": "robot-learning-vla-and-jepa",
+          "title": "Uczenie robotów: VLA i JEPA",
+          "success_criteria": "Potrafisz zbudować małą politykę flow matching i mały model świata JEPA z planowaniem, wyjaśnić, jak skalują się one do współczesnych VLA, i porównać dwie polityki za pomocą poprawnych statystyk."
         }
       ],
       "order_notes": [
         "Następnie przedmioty P2 według zainteresowań.",
-        "Przedmioty 1 i 2 można realizować równolegle."
+        "Przedmioty 1 i 2 można realizować równolegle.",
+        "Przedmiot 15 można zacząć po przedmiocie 1."
       ]
     },
     "labs": {

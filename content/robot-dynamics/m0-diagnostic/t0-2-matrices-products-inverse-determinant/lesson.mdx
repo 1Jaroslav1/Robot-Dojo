@@ -4,6 +4,19 @@ A robot is a chain of coordinate frames, and every link in the chain is a matrix
 
 ## Concept
 
+### Guess first
+
+Take one minute and answer before you read on. A wrong guess is fine.
+
+You turn a map a quarter turn and then stretch it to double width. A friend stretches first and turns second. Do you both get the same picture?
+
+<details>
+<summary>Answer</summary>
+
+No. One map ends up stretched along its old width and the other along its old height. Matrix products describe such chains, so their order matters.
+
+</details>
+
 ### Intuition
 
 A matrix is a **linear map** (odwzorowanie liniowe): it moves every vector, keeps the origin fixed and keeps straight lines straight. Its columns are where the basis vectors land: $A e_1$ is column 1, $A e_2$ is column 2. Everything else follows by linearity.
@@ -32,7 +45,42 @@ $$(AB)_{ij} = \sum_{k=1}^{n} A_{ik} B_{kj}.$$
 
 In words: multiply row $i$ of $A$ by column $j$ of $B$ entry by entry, and add. This needs the number of columns of $A$ to equal the number of rows of $B$.
 
-*Example.* For $A = \begin{bmatrix}1&2\\3&4\end{bmatrix}$ and $B = \begin{bmatrix}0&1\\1&0\end{bmatrix}$: $(AB)_{11} = 1\cdot0 + 2\cdot1 = 2$, $(AB)_{12} = 1\cdot1 + 2\cdot0 = 1$, $(AB)_{21} = 3\cdot0 + 4\cdot1 = 4$, $(AB)_{22} = 3\cdot1 + 4\cdot0 = 3$, so $AB = \begin{bmatrix}2&1\\4&3\end{bmatrix}$. The same recipe gives $BA = \begin{bmatrix}3&4\\1&2\end{bmatrix}$, which is not $AB$: the order matters.
+**How to compute $AB$, step by step:**
+
+1. **Check** the sizes: the columns of $A$ must equal the rows of $B$.
+2. **Take** row $i$ of $A$ and column $j$ of $B$.
+3. **Multiply** matching entries and add. This is $(AB)_{ij}$.
+
+*Simple example.* $A = \begin{bmatrix}1&2\\3&4\end{bmatrix}$, $B = \begin{bmatrix}0&1\\1&0\end{bmatrix}$.
+
+**Step 1, check.** $A$ is $2\times2$ and $B$ is $2\times2$, so $AB$ is $2\times2$.
+
+**Step 2, take.** For entry $(1,1)$: row $(1, 2)$ and column $(0, 1)$.
+
+**Step 3, multiply.** $(AB)_{11} = 1\cdot0 + 2\cdot1 = 2$, $(AB)_{12} = 1\cdot1 + 2\cdot0 = 1$, $(AB)_{21} = 3\cdot0 + 4\cdot1 = 4$, $(AB)_{22} = 3\cdot1 + 4\cdot0 = 3$.
+
+$$AB = \begin{bmatrix}2&1\\4&3\end{bmatrix}$$
+
+In words: this $B$ swaps the columns of $A$.
+
+*Harder example.* $A = \begin{bmatrix}1&2&0\\3&-1&4\end{bmatrix}$, $B = \begin{bmatrix}2&1\\0&3\\-1&2\end{bmatrix}$.
+
+**Step 1, check.** $A$ is $2\times3$ and $B$ is $3\times2$, so $AB$ is $2\times2$.
+
+**Step 2, take.** For entry $(2,1)$: row $(3, -1, 4)$ and column $(2, 0, -1)$.
+
+**Step 3, multiply.**
+
+- $(AB)_{11} = 1\cdot2 + 2\cdot0 + 0\cdot(-1) = 2$
+- $(AB)_{12} = 1\cdot1 + 2\cdot3 + 0\cdot2 = 7$
+- $(AB)_{21} = 3\cdot2 + (-1)\cdot0 + 4\cdot(-1) = 2$
+- $(AB)_{22} = 3\cdot1 + (-1)\cdot3 + 4\cdot2 = 8$
+
+$$AB = \begin{bmatrix}2&7\\2&8\end{bmatrix}$$
+
+In words: a $2\times3$ times a $3\times2$ matrix gives $2\times2$.
+
+*Check.* For the simple pair, $BA = \begin{bmatrix}3&4\\1&2\end{bmatrix}$, which is not $AB$: the order matters.
 
 #### 2. Transpose
 
@@ -57,16 +105,36 @@ In words: for each entry of the chosen row, multiply it by its cofactor, and add
 
 How to compute it, step by step:
 
-1. **Choose a row** (best: the one with the most zeros, because a zero entry needs no minor).
-2. **For each non-zero entry** $A_{ij}$ delete its row and column and compute the minor $\mu_{ij}$ (a smaller determinant).
+1. **Choose a row**, best the one with the most zeros, because a zero entry needs no minor.
+2. **Find the minors** $\mu_{ij}$ of the non-zero entries: delete the row and column.
 3. **Attach the sign** $(-1)^{i+j}$ to get $K_{ij}$.
 4. **Multiply and add:** $\sum_j A_{ij}K_{ij}$.
 
-*Simple example.* The $2\times2$ case above: $\det\begin{bmatrix}3&1\\2&4\end{bmatrix} = 10$.
+*Simple example.* $A = \begin{bmatrix}3&1\\2&4\end{bmatrix}$.
 
-*Harder example, $3\times3$.* For $P = \begin{bmatrix}1&2&3\\0&4&5\\1&0&6\end{bmatrix}$ choose row 2, which contains a zero, so one minor is not needed. The two minors are $\mu_{22} = \det\begin{bmatrix}1&3\\1&6\end{bmatrix} = 3$ and $\mu_{23} = \det\begin{bmatrix}1&2\\1&0\end{bmatrix} = -2$. The signs are $(-1)^{2+2} = +$ and $(-1)^{2+3} = -$, so $K_{22} = 3$, $K_{23} = 2$ and $\det P = 0\cdot K_{21} + 4\cdot3 + 5\cdot2 = 22$.
+**Step 1, row.** Row 1: $(3, 1)$.
 
-*Check by another route.* Expanding along row 1 uses the minors $24$, $-5$, $-4$ and the signs $+,-,+$: $1\cdot24 - 2\cdot(-5) + 3\cdot(-4) = 24 + 10 - 12 = 22$.
+**Step 2, minors.** Deleting row 1 and column 1 leaves $\mu_{11} = 4$. Row 1 and column 2 leaves $\mu_{12} = 2$.
+
+**Step 3, sign.** $K_{11} = +4$, $K_{12} = -2$.
+
+**Step 4, add.** $\det A = 3\cdot4 + 1\cdot(-2) = 10$.
+
+*Harder example.* $P = \begin{bmatrix}1&2&3\\0&4&5\\1&0&6\end{bmatrix}$.
+
+**Step 1, row.** Row 2 is $(0, 4, 5)$. Its zero saves one minor.
+
+**Step 2, minors.**
+
+$$\mu_{22} = \det\begin{bmatrix}1&3\\1&6\end{bmatrix} = 6 - 3 = 3, \qquad \mu_{23} = \det\begin{bmatrix}1&2\\1&0\end{bmatrix} = 0 - 2 = -2$$
+
+In words: each is what remains after deleting one row and one column.
+
+**Step 3, sign.** $K_{22} = (+1)\cdot3 = 3$, $K_{23} = (-1)\cdot(-2) = 2$.
+
+**Step 4, add.** $\det P = 0 + 4\cdot3 + 5\cdot2 = 22$.
+
+*Check.* Expanding along row 1 uses the minors $24$, $-5$, $-4$ and the signs $+,-,+$: $1\cdot24 - 2\cdot(-5) + 3\cdot(-4) = 22$.
 
 Rules: $\det(AB) = \det A\,\det B$, $\det A^\top = \det A$, $\det(cA) = c^n \det A$ for an $n\times n$ matrix and a number $c$, and swapping two rows flips the sign.
 
@@ -78,18 +146,48 @@ $$A^{-1} = \frac{1}{\det A}\operatorname{adj} A, \qquad \operatorname{adj}A = K^
 
 where $K$ is the **cofactor matrix** (macierz dopełnień algebraicznych): the $n\times n$ matrix whose entry in row $i$, column $j$ is the cofactor $K_{ij}$ from the previous section, and $\operatorname{adj}A$ is the **adjugate** (macierz dołączona). Many textbooks call the cofactor matrix $C$; here $C$ is reserved for rotations. $K^\top$ is $K$ with rows and columns swapped, $(K^\top)_{ij} = K_{ji}$.
 
-**How to compute $\operatorname{adj}A$, step by step** (for an $n\times n$ matrix $A$):
+**How to compute $A^{-1}$, step by step** (for an $n\times n$ matrix $A$):
 
-1. **Minors.** For every position $(i,j)$ delete row $i$ and column $j$ and take the determinant of what is left. This is $\mu_{ij}$.
-2. **Cofactor matrix $K$.** Put the sign $(-1)^{i+j}$ in front of each minor, $K_{ij} = (-1)^{i+j}\mu_{ij}$. The signs form a checkerboard, $\begin{bmatrix}+&-&+\\-&+&-\\+&-&+\end{bmatrix}$, with $+$ on the main diagonal.
-3. **Transpose.** $\operatorname{adj}A = K^\top$: the cofactor of the entry at $(j,i)$ goes to position $(i,j)$.
-4. **Divide** by $\det A$ to get $A^{-1}$.
+1. **Minors.** For every position $(i,j)$ delete row $i$ and column $j$ and take the determinant of the rest, $\mu_{ij}$.
+2. **Cofactors.** $K_{ij} = (-1)^{i+j}\mu_{ij}$. The signs form a checkerboard with $+$ on the diagonal.
+3. **Transpose.** $\operatorname{adj}A = K^\top$.
+4. **Divide** by $\det A$.
 
-*Simple example, $2\times2$.* For $A = \begin{bmatrix}a&b\\c&d\end{bmatrix}$ each minor is a single entry, so $K = \begin{bmatrix}d&-c\\-b&a\end{bmatrix}$ and $\operatorname{adj}A = K^\top = \begin{bmatrix}d&-b\\-c&a\end{bmatrix}$. Hence $A^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$: swap the diagonal entries and flip the sign of the other two. For $A = \begin{bmatrix}3&1\\2&4\end{bmatrix}$ we have $\det A = 10$ and $A^{-1} = \dfrac{1}{10}\begin{bmatrix}4&-1\\-2&3\end{bmatrix}$. Check: $\begin{bmatrix}3&1\\2&4\end{bmatrix}\begin{bmatrix}4&-1\\-2&3\end{bmatrix} = \begin{bmatrix}10&0\\0&10\end{bmatrix}$.
+*Simple example.* $A = \begin{bmatrix}3&1\\2&4\end{bmatrix}$, $\det A = 10$.
 
-*Harder example, $3\times3$.* For $P$ from the previous section the minors are $\begin{bmatrix}24&-5&-4\\12&3&-2\\-2&5&4\end{bmatrix}$. With the checkerboard signs, $K = \begin{bmatrix}24&5&-4\\-12&3&2\\-2&-5&4\end{bmatrix}$ and $\operatorname{adj}P = K^\top = \begin{bmatrix}24&-12&-2\\5&3&-5\\-4&2&4\end{bmatrix}$. Since $\det P = 22$, $P^{-1} = \tfrac1{22}\operatorname{adj}P$.
+**Step 1, minors.** $\mu_{11} = 4$, $\mu_{12} = 2$, $\mu_{21} = 1$, $\mu_{22} = 3$.
 
-*Check.* Row 1 of $P$ times column 1 of $\operatorname{adj}P$ is $1\cdot24+2\cdot5+3\cdot(-4) = 22 = \det P$, and row 1 times column 2 is $1\cdot(-12)+2\cdot3+3\cdot2 = 0$, as it must be. In general $A\operatorname{adj}A = (\det A)\,I$: row $i$ of $A$ times column $j$ of $K^\top$ is $\sum_k A_{ik}K_{jk}$; for $i=j$ it is exactly the cofactor expansion of $\det A$, and for $i\neq j$ it is the expansion of a matrix with two equal rows, which is $0$.
+**Step 2, cofactors.** $K = \begin{bmatrix}4&-2\\-1&3\end{bmatrix}$.
+
+**Step 3, transpose.** $\operatorname{adj}A = \begin{bmatrix}4&-1\\-2&3\end{bmatrix}$.
+
+**Step 4, divide.** $A^{-1} = \dfrac{1}{10}\begin{bmatrix}4&-1\\-2&3\end{bmatrix}$.
+
+For any $2\times2$ matrix this means: swap the diagonal entries, flip the sign of the other two, divide by $ad - bc$.
+
+*Harder example.* $P$ from idea 3, with $\det P = 22$.
+
+**Step 1, minors.**
+
+$$\begin{bmatrix}\mu_{11}&\mu_{12}&\mu_{13}\\\mu_{21}&\mu_{22}&\mu_{23}\\\mu_{31}&\mu_{32}&\mu_{33}\end{bmatrix} = \begin{bmatrix}24&-5&-4\\12&3&-2\\-2&5&4\end{bmatrix}$$
+
+In words: for example $\mu_{11} = 4\cdot6 - 5\cdot0 = 24$ and $\mu_{12} = 0\cdot6 - 5\cdot1 = -5$.
+
+**Step 2, cofactors.**
+
+$$K = \begin{bmatrix}24&5&-4\\-12&3&2\\-2&-5&4\end{bmatrix}$$
+
+In words: the four entries with odd $i+j$ changed sign.
+
+**Step 3, transpose.**
+
+$$\operatorname{adj}P = K^\top = \begin{bmatrix}24&-12&-2\\5&3&-5\\-4&2&4\end{bmatrix}$$
+
+In words: the rows of $K$ became columns.
+
+**Step 4, divide.** $P^{-1} = \tfrac1{22}\operatorname{adj}P$.
+
+*Check.* Row 1 of $P$ times column 1 of $\operatorname{adj}P$ is $1\cdot24 + 2\cdot5 + 3\cdot(-4) = 22$. Row 1 times column 2 is $1\cdot(-12) + 2\cdot3 + 3\cdot2 = 0$. So $P\operatorname{adj}P = (\det P)\,I$, as it must.
 
 Inverse of a product: $(AB)^{-1} = B^{-1}A^{-1}$, the order reverses again. The adjugate formula is good for theory and for $2\times2$, $3\times3$. In practice matrices are inverted (or, better, systems are solved) by **Gaussian elimination** (eliminacja Gaussa) with **partial pivoting** (częściowy wybór elementu głównego).
 
@@ -151,6 +249,8 @@ Rule of thumb: in double precision (about 16 digits) you lose about $\log_{10}\k
 
 $A = \begin{bmatrix}2&0\\0&1\end{bmatrix}$ (stretch $x$ by 2) and $B = \begin{bmatrix}1&0\\1&1\end{bmatrix}$ (a shear: $(x,y)\mapsto(x,\,x+y)$).
 
+**Goal A: multiply the two maps.**
+
 1. **$AB$, entry by entry:**
    - $(1,1)$: row $(2, 0)$ · column $(1, 1)$ $= 2$
    - $(1,2)$: $(2, 0)\cdot(0, 1) = 0$
@@ -159,7 +259,113 @@ $A = \begin{bmatrix}2&0\\0&1\end{bmatrix}$ (stretch $x$ by 2) and $B = \begin{bm
 
    so $AB = \begin{bmatrix}2&0\\1&1\end{bmatrix}$. In the same way $BA = \begin{bmatrix}2&0\\2&1\end{bmatrix}$.
 2. **Geometry.** Follow the corner $(1,1)$ of the unit square. $AB$ applies $B$ first: $(1,1)$ goes to $(1,2)$, then $A$ stretches it to $(2,2)$. $BA$ applies $A$ first: $(1,1)$ goes to $(2,1)$, then the shear gives $(2,3)$. Different corners, so $AB \neq BA$. The commutator is $AB - BA = \begin{bmatrix}0&0\\-1&0\end{bmatrix}$.
+
+**Goal B: measure and undo the result.**
+
 3. **Determinants.** $\det A = 2\cdot1 - 0\cdot0 = 2$, $\det B = 1\cdot1 - 0\cdot1 = 1$, and $\det(AB) = 2\cdot1 - 0\cdot1 = 2 = \det A\,\det B$. Both products double the area, even though they are different maps.
 4. **Inverse by the $2\times2$ formula.** $(AB)^{-1} = \dfrac12\begin{bmatrix}1&0\\-1&2\end{bmatrix} = \begin{bmatrix}0.5&0\\-0.5&1\end{bmatrix}$. Check: $\begin{bmatrix}2&0\\1&1\end{bmatrix}\begin{bmatrix}0.5&0\\-0.5&1\end{bmatrix} = \begin{bmatrix}1&0\\0&1\end{bmatrix}$. It also equals $B^{-1}A^{-1} = \begin{bmatrix}1&0\\-1&1\end{bmatrix}\operatorname{diag}(0.5;\ 1)$ (the order reverses).
+
+**Goal C: check harder matrices.**
+
 5. **A triangular $3\times3$ determinant.** For $T = \begin{bmatrix}2&5&1\\0&3&4\\0&0&-1\end{bmatrix}$ expand along column 1, which has a single non-zero entry: $\det T = 2\cdot\det\begin{bmatrix}3&4\\0&-1\end{bmatrix} = 2\cdot(-3) = -6$. This is the product of the diagonal entries $2\cdot3\cdot(-1)$, as for every triangular matrix.
 6. **Conditioning.** For $\begin{bmatrix}1&1\\1&1+10^{-10}\end{bmatrix}$ the determinant is $10^{-10}$ and $\kappa \approx 4\cdot 10^{10}$. Changing $b$ in the 11th digit can change $x$ in the first digit: expect about 6 correct digits, not 16.
+
+### Practice
+
+Each problem shows less than the one before. Work on paper, then open the answer.
+
+#### Practice 1: finish the last step
+
+Compute $\det M$ for
+
+$$M = \begin{bmatrix}2&0&0\\4&3&1\\5&2&2\end{bmatrix}$$
+
+In words: row 1 has two zeros.
+
+**Goal: choose the cheapest row.** Row 1: only $M_{11} = 2$ counts.
+
+**Goal: get its cofactor.** $K_{11} = 3\cdot2 - 1\cdot2 = 4$.
+
+**Goal: finish the determinant. This step is yours.**
+
+<details>
+<summary>Answer</summary>
+
+$\det M = 2\cdot4 = 8$.
+
+</details>
+
+#### Practice 2: finish the last two steps
+
+Invert $M = \begin{bmatrix}5&2\\2&1\end{bmatrix}$.
+
+**Goal: see that the inverse exists.** $\det M = 5 - 4 = 1$.
+
+**Goal: get the cofactors.** $K = \begin{bmatrix}1&-2\\-2&5\end{bmatrix}$.
+
+**Goal: finish the inverse and test it. Both steps are yours.**
+
+<details>
+<summary>Answer</summary>
+
+Transpose and divide by 1: $M^{-1} = \begin{bmatrix}1&-2\\-2&5\end{bmatrix}$. Test: row 1 times column 1 is $5\cdot1 + 2\cdot(-2) = 1$, row 1 times column 2 is $5\cdot(-2) + 2\cdot5 = 0$.
+
+</details>
+
+#### Practice 3: on your own
+
+For $E = \begin{bmatrix}1&2\\0&1\end{bmatrix}$ and $F = \begin{bmatrix}3&0\\0&2\end{bmatrix}$, find $EF$ and its determinant, then check.
+
+<details>
+<summary>Answer</summary>
+
+**Goal: multiply.** $EF = \begin{bmatrix}3&4\\0&2\end{bmatrix}$.
+
+**Goal: measure the area factor.** $\det(EF) = 3\cdot2 - 4\cdot0 = 6$.
+
+**Goal: check.** $\det E\cdot\det F = 1\cdot6 = 6$.
+
+</details>
+
+### Python commands
+
+All of these come from **numpy**, imported as `np`. A matrix is an array of rows, such as `np.array([[2, 0], [0, 1]])`.
+
+| Calculation | Command | Result |
+|---|---|---|
+| Product $AB$ | `A @ B` | $\begin{bmatrix}2&0\\1&1\end{bmatrix}$ |
+| Transpose $A^\top$ | `A.T` | rows and columns swapped |
+| Determinant | `np.linalg.det(T)` | $-6$ |
+| Inverse $(AB)^{-1}$ | `np.linalg.inv(A @ B)` | $\begin{bmatrix}0.5&0\\-0.5&1\end{bmatrix}$ |
+| Solution of $Ax=b$ | `np.linalg.solve(A, b)` | $x$, without forming $A^{-1}$ |
+| Identity matrix $I$ | `np.eye(2)` | $\begin{bmatrix}1&0\\0&1\end{bmatrix}$ |
+| Product of the diagonal | `np.prod(np.diag(T))` | $-6$ |
+| Matrix norm of $\begin{bmatrix}2&1\\0&2\end{bmatrix}$ | `np.linalg.norm(A, 2)` | $2.562$ |
+| Condition number $\kappa$ of the same matrix | `np.linalg.cond(A)` | $1.640$ |
+| Comparison with rounding | `np.allclose(X, Y)` | `True` or `False` |
+
+```python
+import numpy as np
+
+A = np.array([[2, 0], [0, 1]])
+B = np.array([[1, 0], [1, 1]])
+
+A @ B                       # [[2 0] [1 1]]
+B @ A                       # [[2 0] [2 1]]
+A @ B - B @ A               # [[ 0  0] [-1  0]]
+np.linalg.det(A @ B)        # 2.0
+
+M = np.linalg.inv(A @ B)    # [[ 0.5  0. ] [-0.5  1. ]]
+np.allclose(M @ (A @ B), np.eye(2))   # True
+
+T = np.array([[2, 5, 1], [0, 3, 4], [0, 0, -1]])
+np.linalg.det(T)            # -6.0
+np.prod(np.diag(T))         # -6
+
+N = np.array([[1, 1], [1, 1 + 1e-10]])
+np.linalg.cond(N)           # about 4e10
+```
+
+`A * B` is **not** the matrix product: it multiplies entry by entry. The **adjugate** has no numpy command. For an invertible matrix use `np.linalg.det(A) * np.linalg.inv(A)`.
+
+Tasks L1 to L3 block the product and `np.linalg` commands, because there you write the algorithms yourself. Use them only to check your answer.

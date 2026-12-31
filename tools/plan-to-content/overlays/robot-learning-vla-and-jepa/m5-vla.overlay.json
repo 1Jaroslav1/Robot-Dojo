@@ -1,0 +1,284 @@
+{
+  "entries": {
+    "rl.m5.t5-1": {
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "What does contrastive image–text training pull together?",
+          "options": [
+            "The actions of two robots",
+            "The embeddings of all images",
+            "The pixels of two images",
+            "The embeddings of an image and its own caption"
+          ],
+          "answer": [
+            3
+          ],
+          "explanation": "Pairs that do not belong together are pushed apart."
+        },
+        {
+          "type": "numeric",
+          "prompt": "A softmax contrastive loss sees a batch of 8 pairs, and all similarities are equal. What is the loss?",
+          "answer": 2.0794,
+          "tolerance": 0.005,
+          "explanation": "Each pair is chosen with probability 1/8, so the loss is ln 8 ≈ 2.079."
+        },
+        {
+          "type": "mcq",
+          "prompt": "How do images enter a typical vision-language model?",
+          "options": [
+            "As one number per image",
+            "As tokens from a vision encoder, projected to the language model's width",
+            "As actions",
+            "As file names in the prompt"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "The language model then processes image and text tokens together."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m5.t5-1.L1": {
+      "title": "Loss of an untrained model"
+    },
+    "rl.m5.t5-1.L2": {
+      "title": "Implement clip_loss"
+    },
+    "rl.m5.t5-1.L3": {
+      "title": "Toy retrieval"
+    },
+    "rl.m5.t5-1.L4": {
+      "title": "Softmax against sigmoid loss"
+    },
+    "rl.m5.t5-2": {
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "How does RT-2 produce actions?",
+          "options": [
+            "It searches with a world model",
+            "It writes them as tokens, like text",
+            "It integrates a flow field",
+            "It solves inverse dynamics"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "This lets one model train on web data and robot data together."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What does the action expert of pi0 use?",
+          "options": [
+            "A Kalman filter",
+            "Per-step binning only",
+            "The cross-entropy method",
+            "Flow matching"
+          ],
+          "answer": [
+            3
+          ],
+          "explanation": "It turns noise into a continuous action chunk, conditioned on the backbone's features."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: a success rate reported by a model's own makers is independent evidence.",
+          "answer": false,
+          "explanation": "Independent evidence comes from a group that did not build the model."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m5.t5-2.L1": {
+      "title": "Match models and actions"
+    },
+    "rl.m5.t5-2.L2": {
+      "title": "Implement action_tokens"
+    },
+    "rl.m5.t5-2.L3": {
+      "title": "Who reported this result"
+    },
+    "rl.m5.t5-2.L4": {
+      "title": "Model card of a 2026 VLA"
+    },
+    "rl.m5.t5-3": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "A 1024 × 1024 matrix gets a low-rank update of rank 8. How many trainable parameters does the update have?",
+          "answer": 16384,
+          "tolerance": 0,
+          "explanation": "8 · 1024 for each of the two factors gives 16,384."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why do some recipes stop the gradient from the action expert to the backbone?",
+          "options": [
+            "To protect what the pretrained backbone already knows",
+            "To make the camera faster",
+            "To make the actions discrete",
+            "To remove the need for robot data"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "An untrained action expert sends noisy gradients that can damage the backbone. The backbone then learns from other signals, such as action tokens."
+        },
+        {
+          "type": "numeric",
+          "prompt": "Quantile normalisation maps the 1% quantile to −1 and the 99% quantile to 1. The quantiles are 0 and 4. What does the action 2 become?",
+          "answer": 0,
+          "tolerance": 0.001,
+          "explanation": "2 lies halfway between the quantiles, so it maps to 0."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m5.t5-3.L1": {
+      "title": "Parameters of a low-rank update"
+    },
+    "rl.m5.t5-3.L2": {
+      "title": "Implement lora_forward"
+    },
+    "rl.m5.t5-3.L3": {
+      "title": "Quantile normalisation"
+    },
+    "rl.m5.t5-3.L4": {
+      "title": "Protect the backbone"
+    },
+    "rl.m5.t5-4": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "Inference takes 60 ms and a control step takes 20 ms. How many control steps pass during one inference?",
+          "answer": 3,
+          "tolerance": 0,
+          "explanation": "60/20 = 3."
+        },
+        {
+          "type": "numeric",
+          "prompt": "A policy executes 25 actions of each chunk at 50 Hz. How many seconds lie between two predictions?",
+          "answer": 0.5,
+          "tolerance": 0.001,
+          "explanation": "25/50 = 0.5 seconds. The controller runs at 50 Hz, the network does not.",
+          "unit": "s"
+        },
+        {
+          "type": "mcq",
+          "prompt": "What problem does real-time chunking solve?",
+          "options": [
+            "Joining a new chunk smoothly to the one that is still being executed",
+            "Collecting more demonstrations",
+            "Translating the instruction",
+            "Compressing the camera image"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "The robot keeps moving during inference, so the new chunk must agree with the actions already committed."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m5.t5-4.L1": {
+      "title": "Steps lost to inference"
+    },
+    "rl.m5.t5-4.L2": {
+      "title": "Implement run_with_delay"
+    },
+    "rl.m5.t5-4.L3": {
+      "title": "Blend two chunks"
+    },
+    "rl.m5.t5-4.L4": {
+      "title": "Condition on committed actions"
+    },
+    "rl.m5.t5-5": {
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Which test measures whether a robot follows language?",
+          "options": [
+            "A new scene with no instruction",
+            "The same scene and instruction with more trials",
+            "A faster robot",
+            "The same scene with a different instruction"
+          ],
+          "answer": [
+            3
+          ],
+          "explanation": "Only the instruction changes, so only a policy that uses it can choose correctly."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: a high score that stays the same when the instruction is removed shows good language understanding.",
+          "answer": false,
+          "explanation": "It shows that the scene alone was enough to choose the action."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Many models score close to 100% on a benchmark. What does this mean for comparing them?",
+          "options": [
+            "They are equally good on real robots",
+            "The benchmark can no longer separate them",
+            "No further tests are needed",
+            "The benchmark measures language"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "A saturated benchmark hides differences that appear when the camera, the start pose or the instruction changes."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m5.t5-5.L1": {
+      "title": "Does this test measure language"
+    },
+    "rl.m5.t5-5.L2": {
+      "title": "Implement grounding_gap"
+    },
+    "rl.m5.t5-5.L3": {
+      "title": "A policy that ignores language"
+    },
+    "rl.m5.t5-5.L4": {
+      "title": "A full evaluation protocol"
+    }
+  }
+}

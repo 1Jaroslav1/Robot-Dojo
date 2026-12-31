@@ -1,31 +1,218 @@
 ## Dlaczego to ważne
 
-Ramię Franka Panda kompensuje grawitację z częstotliwością 1 kHz: co milisekundę oblicza momenty, które utrzymują jego własne człony w bezruchu. Te momenty, a także człony bezwładności i Coriolisa potrzebne przy szybkiej trajektorii, wynikają wprost z równań Lagrange'a. Ten sam przepis daje równania ruchu wahadła odwróconego na wózku, wahadła podwójnego czy nogi robota kroczącego w fazie przenoszenia.
+Ramię robota musi utrzymać samo siebie. Co milisekundę sterownik oblicza momenty kasujące własny ciężar, a potem te, które dają żądany ruch.
+
+**Metoda Lagrange'a** (Lagrange method) daje te momenty z samej energii. Nie trzeba wyznaczać sił wewnątrz przegubów.
 
 ## Koncepcja
 
-Zapisz energię kinetyczną $T(q,\dot q)$ i energię potencjalną $U(q)$ we współrzędnych uogólnionych $q$, utwórz lagranżjan (funkcję Lagrange'a) $L = T - U$ i zastosuj
+### Intuicja
 
-$$\frac{d}{dt}\frac{\partial L}{\partial \dot q} - \frac{\partial L}{\partial q} = \tau.$$
+Pomyśl o huśtawce. Wysoko ma zmagazynowaną energię. Na dole zamienia się ona w prędkość. Energia przechodzi tam i z powrotem między dwiema postaciami.
 
-Dla każdego robota $T = \tfrac12\dot q^\top M(q)\dot q$, więc wynik ma zawsze tę samą strukturę:
+Jeśli wiesz, ile energii każdego rodzaju ma ramię w każdej pozie, jego ruch z tego wynika. Silnik tylko dodaje lub zabiera energię.
 
-$$M(q)\,\ddot q + b(q,\dot q) + g(q) = \tau + J^\top F_{ext}.$$
+Wynik dla każdego robota ma trzy części: wysiłek na zmianę prędkości, skutki poruszania się przy obrocie i ciężar.
 
-Tutaj $M$ to symetryczna, dodatnio określona macierz mas (macierz bezwładności), $b$ zawiera człony Coriolisa i odśrodkowe (kwadratowe względem $\dot q$), a $g = \partial U/\partial q$. Siły zewnętrzne wchodzą do równań przez transpozycję jakobianu punktu, w którym działają.
+W laboratorium puść dwa człony i obserwuj wykres energii. Potem zmień masę i zobacz, jak zmienia się macierz $M$.
 
-Dla pionowego ramienia 2R z masami punktowymi $m_1$ (w łokciu) i $m_2$ (na końcówce) oraz grawitacją skierowaną wzdłuż $-y$:
+<Lab id="dynamics-lab" mode="double-pendulum" m1={1.5} m2={0.8} l1={0.8} l2={0.6} q1={70} q2={40} />
 
-$$M = \begin{pmatrix}(m_1+m_2)l_1^2 + m_2l_2^2 + 2m_2l_1l_2\cos q_2 & m_2l_2^2 + m_2l_1l_2\cos q_2\\ m_2l_2^2 + m_2l_1l_2\cos q_2 & m_2l_2^2\end{pmatrix}.$$
+### Definicja
+
+#### 1. Współrzędne i energie
+
+**Współrzędne uogólnione** (generalised coordinates) $q$ to $n$ liczb ustalających pozę, tutaj kąty przegubów (rad). $\dot q$ to ich prędkości. **Energia kinetyczna** (kinetic energy) to $T$, a **energia potencjalna** (potential energy) to $U$, obie w dżulach.
+
+$$L = T - U$$
+
+Słownie: **lagranżjan** (Lagrangian) $L$ to energia ruchu minus energia zmagazynowana.
+
+**Jak go zbudować**
+
+1. **Wybierz** $q$.
+2. **Zapisz** położenie każdej masy przez $q$.
+3. **Zróżniczkuj**, by dostać prędkości.
+4. **Zsumuj** $T = \sum \tfrac12 m v^2$ i $U = \sum m g h$, gdzie $h$ to wysokość.
+5. **Odejmij** $U$ od $T$.
+
+*Prosty przykład.* Masa poruszająca się pionowo na wysokości $h = q$: $L = \tfrac12 m\dot q^2 - mgq$.
+
+*Trudniejszy przykład.* Wahadło: masa $m$ na pręcie długości $l$, $q$ liczone od zwisu. Masa jest w $(l\sin q;\ -l\cos q)$, więc
+
+$$L = \tfrac12 ml^2\dot q^2 + mgl\cos q$$
+
+Słownie: prędkość to $l\dot q$, a wysokość to $-l\cos q$.
+
+*Sprawdzenie.* Przy $\dot q = 0$ największe $L$ jest dla $q = 0$, gdzie wysokość jest najniższa.
+
+#### 2. Równanie Lagrange'a
+
+Dla każdej współrzędnej $q_i$, z wysiłkiem silnika $\tau_i$ (N·m):
+
+$$\frac{d}{dt}\frac{\partial L}{\partial \dot q_i} - \frac{\partial L}{\partial q_i} = \tau_i$$
+
+Słownie: tempo zmiany członu podobnego do pędu, minus ciąg krajobrazu energii, równa się wysiłkowi silnika.
+
+**Jak zastosować**
+
+1. **Zróżniczkuj** $L$ po $\dot q_i$.
+2. **Zróżniczkuj** wynik po czasie.
+3. **Zróżniczkuj** $L$ po $q_i$.
+4. **Odejmij** i przyrównaj do $\tau_i$.
+
+*Prosty przykład.* Spadająca masa daje $m\ddot q + mg = \tau$.
+
+*Trudniejszy przykład.* Dla wahadła: $\partial L/\partial\dot q = ml^2\dot q$ i $\partial L/\partial q = -mgl\sin q$. Zatem
+
+$$ml^2\ddot q + mgl\sin q = \tau$$
+
+Dla $m = 1{,}5$, $l = 0{,}8$, trzymane nieruchomo w $q = 30^\circ$: $\tau = 1{,}5\cdot9{,}81\cdot0{,}8\cdot0{,}5 = 5{,}886$ N·m.
+
+*Sprawdzenie.* Moment to ciężar $14{,}72$ N razy poziome ramię $0{,}4$ m.
+
+#### 3. Macierz mas
+
+W każdym robocie energia kinetyczna jest kwadratowa względem prędkości.
+
+$$T = \tfrac12\,\dot q^\top M(q)\,\dot q$$
+
+Słownie: **macierz mas** (mass matrix) $M$ ($n\times n$) mówi, jak trudne jest każde przyspieszenie. Jest symetryczna i zależy od pozy.
+
+**Jak ją odczytać**
+
+1. **Rozpisz** $T$.
+2. **Weź** współczynnik przy $\tfrac12\dot q_i^2$ jako $M_{ii}$.
+3. **Weź** współczynnik przy $\dot q_1\dot q_2$ jako $M_{12} = M_{21}$.
+
+*Prosty przykład.* Wahadło ma $M = ml^2$.
+
+*Trudniejszy przykład.* Pionowe ramię 2R z masami punktowymi $m_1$ w łokciu i $m_2$ na końcu ma
+
+$$M = \begin{bmatrix}(m_1+m_2)l_1^2 + m_2l_2^2 + 2m_2l_1l_2 c_2 & m_2l_2^2 + m_2l_1l_2 c_2\\ m_2l_2^2 + m_2l_1l_2 c_2 & m_2l_2^2\end{bmatrix}$$
+
+Słownie: $c_2 = \cos q_2$. Dla $m = (2;\ 1)$, $l = (0{,}8;\ 0{,}5)$ i $q_2 = 60^\circ$ mamy $M = \begin{bmatrix} 2{,}57 & 0{,}45 \\ 0{,}45 & 0{,}25 \end{bmatrix}$.
+
+*Sprawdzenie.* $M_{22} = 1\cdot0{,}5^2 = 0{,}25$: drugi silnik widzi tylko masę na końcu.
+
+#### 4. Człony Coriolisa i odśrodkowe
+
+Ponieważ $M$ zależy od $q$, w równaniach pojawiają się iloczyny prędkości. Zbierz je w $b(q, \dot q)$. Wyrazy z $\dot q_i^2$ są **odśrodkowe** (centrifugal). Wyrazy z $\dot q_i\dot q_j$ to wyrazy **Coriolisa** (Coriolis).
+
+Dla ramienia 2R, z $h = m_2 l_1 l_2 \sin q_2$:
+
+$$b = \begin{bmatrix} -h\,(2\dot q_1\dot q_2 + \dot q_2^2) \\ h\,\dot q_1^2 \end{bmatrix}$$
+
+Słownie: obracający się pierwszy człon wyrzuca drugi, a drugi odpycha pierwszy.
+
+**Jak obliczyć**
+
+1. **Oblicz** $h$.
+2. **Utwórz** iloczyny prędkości.
+3. **Wstaw** je.
+
+*Prosty przykład.* W spoczynku $\dot q = 0$, więc $b = 0$.
+
+*Trudniejszy przykład.* Poza powyżej z $\dot q = (1;\ 0{,}5)$: $h = 0{,}346$ i $b = (-0{,}433;\ 0{,}346)$ N·m.
+
+*Sprawdzenie.* Dla $q_2 = 0$ mamy $h = 0$ i oba wyrazy znikają.
+
+#### 5. Wektor grawitacji
+
+**Wektor grawitacji** (gravity vector) $g(q)$ to nachylenie energii potencjalnej.
+
+$$g(q) = \frac{\partial U}{\partial q}$$
+
+Słownie: $g_i$ to moment potrzebny w przegubie $i$, by utrzymać ramię nieruchomo.
+
+Dla ramienia 2R, z $\gamma = 9{,}81$ m/s² i $c_{12} = \cos(q_1+q_2)$:
+
+$$g(q) = \gamma\begin{bmatrix} (m_1+m_2)l_1c_1 + m_2l_2c_{12} \\ m_2l_2c_{12} \end{bmatrix}$$
+
+Słownie: każdy przegub dźwiga ciężar za sobą razy jego poziomą odległość. $c_1 = \cos q_1$.
+
+**Jak obliczyć**
+
+1. **Zapisz** $U$.
+2. **Zróżniczkuj** po każdym $q_i$.
+3. **Wstaw** pozę.
+
+*Prosty przykład.* Wahadło: $g = mgl\sin q$.
+
+*Trudniejszy przykład.* Dla $q = (30^\circ;\ 60^\circ)$: $c_{12} = 0$, więc $g = (20{,}39;\ 0)$ N·m.
+
+*Sprawdzenie.* Koniec jest dokładnie nad łokciem, więc łokieć nie potrzebuje momentu.
+
+#### 6. Pełne równanie i siły zewnętrzne
+
+Po złożeniu części, z $F_{ext}$ jako siłą od otoczenia w punkcie o jakobianie $J$ (T2.1):
+
+$$M(q)\ddot q + b(q,\dot q) + g(q) = \tau + J^\top F_{ext}$$
+
+Słownie: bezwładność, skutki prędkości i ciężar równoważą silniki i siły zewnętrzne.
+
+**Jak obliczyć momenty dla ruchu**
+
+1. **Wyznacz** $M$, $b$ i $g$.
+2. **Pomnóż** $M\ddot q$.
+3. **Dodaj** $b$ i $g$.
+4. **Odejmij** $J^\top F_{ext}$.
+
+*Prosty przykład.* W spoczynku bez sił zewnętrznych $\tau = g$.
+
+*Trudniejszy przykład.* Wahadło w $30^\circ$ z $F_{ext} = (4;\ 0)$ N na masie. Położenie to $(l\sin q;\ -l\cos q)$, więc $J = (l\cos q;\ l\sin q)^\top$ i $J^\top F_{ext} = 2{,}771$. Utrzymanie wymaga $\tau = 5{,}886 - 2{,}771 = 3{,}115$ N·m.
+
+*Sprawdzenie.* Pchnięcie pomaga silnikowi, więc potrzeba mniej momentu.
+
+### W robotyce
+
+- Kompensacja grawitacji wysyła $g(q)$ do silników.
+- Sterowniki trajektorii dodają $M\ddot q + b$ jako sprzężenie w przód.
+- Symulatory rozwiązują to samo równanie względem $\ddot q$ (T3.5).
+
+### Typowe błędy
+
+1. **„$L = T + U$”.** To $T - U$.
+2. **„$\partial L/\partial q$ to zero, bo w $T$ są tylko prędkości”.** $T$ często zależy od $q$ przez $M$.
+3. **„Macierz mas jest stała”.** W ramieniu przegubowym zależy od pozy.
+4. **„Siłę zewnętrzną dodaje się jako $F$”.** Wchodzi jako $J^\top F_{ext}$.
 
 ## Przykład obliczeniowy
 
-Wahadło proste: masa $m$ na pręcie o długości $l$, kąt $q$ mierzony od pionu skierowanego w dół. Masa znajduje się w punkcie $(l\sin q,\ -l\cos q)$, zatem
+Ramię 2R ma $m = (2;\ 1)$ kg, $l = (0{,}8;\ 0{,}5)$ m, $q = (30^\circ;\ 60^\circ)$, $\dot q = (1;\ 0{,}5)$ i $\ddot q = (0{,}5;\ -1)$. Wyznacz $\tau$.
 
-$$T = \tfrac12 m l^2\dot q^2,\qquad U = -m g l\cos q,\qquad L = \tfrac12 ml^2\dot q^2 + mgl\cos q.$$
+1. **Macierz mas:** $\begin{bmatrix} 2{,}57 & 0{,}45 \\ 0{,}45 & 0{,}25 \end{bmatrix}$.
+2. **Część bezwładnościowa:** $M\ddot q = (0{,}835;\ -0{,}025)$.
+3. **Część prędkościowa:** $b = (-0{,}433;\ 0{,}346)$.
+4. **Ciężar:** $g = (20{,}39;\ 0)$.
+5. **Suma:** $\tau = (20{,}79;\ 0{,}321)$ N·m.
+6. **Sprawdzenie.** Ciężar daje większość momentu barku, $20{,}39$ z $20{,}79$.
 
-Wtedy $\partial L/\partial\dot q = ml^2\dot q$, jej pochodna po czasie to $ml^2\ddot q$, a $\partial L/\partial q = -mgl\sin q$. Równanie ruchu ma postać
+### Polecenia Pythona
 
-$$ml^2\ddot q + mgl\sin q = \tau.$$
+Biblioteka to **numpy**.
 
-Dla $m = 2$ kg, $l = 0.5$ m i pręta w położeniu poziomym ($q = \pi/2$) utrzymanie bezruchu wymaga $\tau = 2\cdot 9.81\cdot 0.5 = 9.81$ N·m. Dla ramienia 2R z $m_1 = m_2 = 1$ kg, $l_1 = l_2 = 1$ m i $q_2 = 0$: $M = \begin{pmatrix}5 & 2\\ 2 & 1\end{pmatrix}$ kg·m².
+| Obliczenie | Polecenie | Wynik |
+|---|---|---|
+| Macierz razy wektor | `M @ qdd` | $(0{,}835;\ -0{,}025)$ |
+| Momenty | `M @ qdd + b + g` | $(20{,}79;\ 0{,}321)$ |
+| Stopnie na radiany | `np.radians([30, 60])` | $(0{,}524;\ 1{,}047)$ |
+| Transponowany jakobian razy siła | `J.T @ F` | $2{,}771$ |
+
+```python
+import numpy as np
+
+m1, m2, l1, l2, G = 2.0, 1.0, 0.8, 0.5, 9.81
+q = np.radians([30, 60])
+qd, qdd = np.array([1.0, 0.5]), np.array([0.5, -1.0])
+c2, h = np.cos(q[1]), m2 * l1 * l2 * np.sin(q[1])
+a = m2 * l2**2 + m2 * l1 * l2 * c2
+M = np.array([[(m1 + m2) * l1**2 + m2 * l2**2 + 2 * m2 * l1 * l2 * c2, a],
+              [a, m2 * l2**2]])
+b = np.array([-h * (2 * qd[0] * qd[1] + qd[1]**2), h * qd[0]**2])
+g = G * np.array([(m1 + m2) * l1 * np.cos(q[0]) + m2 * l2 * np.cos(q.sum()),
+                  m2 * l2 * np.cos(q.sum())])
+print((M @ qdd + b + g).round(3))     # [20.792  0.321]
+```
+
+Numpy nie różniczkuje symbolicznie. Biblioteka sympy to potrafi, ale tylko na twoim komputerze.

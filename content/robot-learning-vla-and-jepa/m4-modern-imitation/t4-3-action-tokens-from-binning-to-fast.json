@@ -1,0 +1,169 @@
+{
+  "id": "rl.m4.t4-3",
+  "code": "T4.3",
+  "slug": "action-tokens-from-binning-to-fast",
+  "file_slug": "t4-3-action-tokens-from-binning-to-fast",
+  "module_id": "rl.m4",
+  "order": 3,
+  "title": "Action tokens from binning to FAST",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "Turn continuous actions into tokens by binning.",
+    "Compress a chunk with the discrete cosine transform.",
+    "Explain what byte-pair encoding adds."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain why per-step binning gives poor training signals at high control rates.",
+      "verified_by": [
+        "quiz:rl.m4.t4-3"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement binning and a cosine-transform codec with a known maximum error.",
+      "verified_by": [
+        "task:rl.m4.t4-3.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m4.t4-3.q1",
+        "prompt": "Actions in [−1, 1] are split into 256 equal bins and decoded to bin centres. What is the largest rounding error?",
+        "explanation": "One bin is 2/256 wide, and the largest error is half a bin: 1/256 ≈ 0.0039.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 0.00390625,
+        "tolerance": 0.00001
+      },
+      {
+        "id": "rl.m4.t4-3.q2",
+        "prompt": "Per-step binning writes one token per action dimension. How many tokens does a chunk of 50 steps with 7 dimensions need?",
+        "explanation": "50 · 7 = 350.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 350,
+        "tolerance": 0
+      },
+      {
+        "id": "rl.m4.t4-3.q3",
+        "prompt": "Why does a cosine transform compress a smooth action chunk well?",
+        "explanation": "After rounding, most high-frequency coefficients are zero.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "It removes the action dimensions",
+          "Most of the signal sits in a few low-frequency coefficients",
+          "It needs no rounding",
+          "It makes all actions equal"
+        ],
+        "answer": [
+          1
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m4.t4-3.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Largest rounding error",
+      "statement": "Compute the largest rounding error for 256 equal bins on [−1, 1].",
+      "reference_answer": "1/256",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m4.t4-3.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement encode_bins and decode_bins",
+      "statement": "Implement `encode_bins(a, n)` and `decode_bins(i, n)` for actions in [−1, 1].",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m4.t4-3.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Cosine transform of a chunk",
+      "statement": "Implement an orthonormal cosine transform and count the nonzero coefficients of a smooth chunk after rounding.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m4.t4-3.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Byte-pair encoding of actions",
+      "statement": "Add byte-pair encoding to the rounded coefficients and report the compression ratio.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "Diffusion Policy",
+      "url": "https://arxiv.org/abs/2303.04137"
+    },
+    {
+      "title": "FAST: Efficient Action Tokenization",
+      "url": "https://arxiv.org/abs/2501.09747"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈9 h / 3 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

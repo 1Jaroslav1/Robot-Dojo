@@ -28,6 +28,10 @@ export const LAB_COLORS = {
   link: "#5c7cfa",
   /** Joints, neutral bodies, helper lines */
   neutral: "#868e96",
+  /** Gripper fingers, links and palm */
+  gripper: "#7cb518",
+  /** Gripper flange and collar (bare metal) */
+  gripperBody: "#ced4da",
   /** Targets, goals and desired paths */
   target: "#f59f00",
   /** Main quantity: actual path, velocity, the method being taught */

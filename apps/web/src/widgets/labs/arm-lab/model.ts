@@ -113,10 +113,13 @@ export function defaultRobot(mode: ArmMode): RobotId {
   return mode === "redundancy" ? "7dof" : mode === "hero" ? "ur5" : "2R";
 }
 
+/** 2R home pose (rad). The rd-core preset pose is graded T1.4 data, so the lab uses its own. */
+const HOME_2R = [0.4, 1.3];
+
 export function makeChain(robot: RobotId, l2: number[], l3: number[]): Chain {
   switch (robot) {
     case "2R":
-      return planar2R(l2[0], l2[1]);
+      return { ...planar2R(l2[0], l2[1]), home: HOME_2R.slice() };
     case "3R":
       return planar3R(l3);
     case "ur5":
@@ -311,7 +314,7 @@ export const ARM_DEFAULTS = {
   l2: [1, 1],
   l3: [1, 0.8, 0.5],
   /** Joint angles (rad). */
-  q: [0, Math.PI / 2],
+  q: HOME_2R.slice(),
   /** Joint rates (rad/s). */
   qd: [0.5, 0],
   view: "2d",

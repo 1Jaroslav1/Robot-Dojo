@@ -1,0 +1,93 @@
+{
+  "id": "rl.m1",
+  "slug": "m1-imitation",
+  "number": 1,
+  "kind": "standard",
+  "title": "Imitation and why it breaks",
+  "estimated_hours": 10,
+  "topics": [
+    "t1-1-behaviour-cloning-and-action-spaces",
+    "t1-2-distribution-shift-and-compounding-error",
+    "t1-3-dagger",
+    "t1-4-success-rates-you-can-trust"
+  ],
+  "project": {
+    "id": "rl.m1.project",
+    "title": "Project 1: Clone, break and repair a policy",
+    "statement": "Clone an expert for an unstable 2D system from five demonstrations. Show that it fails under noise although its training error is small, repair it with DAgger, and report every success rate with an interval.",
+    "pass_criteria": [
+      {
+        "id": "pc1",
+        "text": "the cloned policy has a training RMSE below 0.01",
+        "metrics": []
+      },
+      {
+        "id": "pc2",
+        "text": "the repaired policy fails in fewer than 10% of 300 rollouts",
+        "metrics": []
+      },
+      {
+        "id": "pc3",
+        "text": "every reported success rate has a 95% Wilson interval",
+        "metrics": []
+      }
+    ],
+    "widget": null,
+    "files": {
+      "statement_mdx": null,
+      "starters": [],
+      "tests_hidden": null,
+      "solution": null
+    },
+    "status": "todo"
+  },
+  "test": {
+    "id": "rl.m1.test",
+    "duration_minutes": 45,
+    "pass_threshold": 0.8,
+    "quick_questions": {
+      "count": 8,
+      "from_pools": [
+        "rl.m1.t1-1",
+        "rl.m1.t1-2",
+        "rl.m1.t1-3",
+        "rl.m1.t1-4"
+      ],
+      "randomised": true
+    },
+    "graded_tasks": [
+      {
+        "id": "rl.m1.test.a",
+        "label": "a",
+        "statement": "Implement the expected cost of an unrecoverable policy.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": null,
+          "starter": null,
+          "tests_visible": null,
+          "tests_hidden": null,
+          "solution": null
+        },
+        "status": "todo"
+      },
+      {
+        "id": "rl.m1.test.b",
+        "label": "b",
+        "statement": "Implement a Wilson interval and use it to compare two policies.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": null,
+          "starter": null,
+          "tests_visible": null,
+          "tests_hidden": null,
+          "solution": null
+        },
+        "status": "todo"
+      }
+    ]
+  },
+  "diagnostic": null,
+  "notes": [
+    "plan heading: \"Imitation and why it breaks (≈10 h)\""
+  ]
+}

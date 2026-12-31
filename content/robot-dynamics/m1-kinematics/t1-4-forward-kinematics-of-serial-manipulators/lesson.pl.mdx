@@ -6,6 +6,19 @@ To obliczenie to **kinematyka prosta** (forward kinematics), w skrócie FK. Od n
 
 ## Koncepcja
 
+### Najpierw zgadnij
+
+Poświęć minutę i odpowiedz, zanim przeczytasz dalej. Błędna odpowiedź nic nie szkodzi.
+
+Ramię ma dwa sztywne człony w płaszczyźnie. Pierwszy ma długość 3, drugi 1. Czy koniec może dotknąć barku?
+
+<details>
+<summary>Odpowiedź</summary>
+
+Nie. Nawet po złożeniu koniec zostaje w odległości $3 - 1 = 2$. Ta lekcja znajduje wszystkie miejsca, do których sięga.
+
+</details>
+
 ### Intuicja
 
 Ramię robota to łańcuch sztywnych prętów, **członów** (links), połączonych zawiasami, **przegubami** (joints). Obróć jeden zawias, a wszystko za nim porusza się razem.
@@ -28,18 +41,54 @@ $$T_{0E}(q) = T_{01}(q_1)\,T_{12}(q_2)\cdots T_{n-1,n}(q_n)\,T_{nE}$$
 
 Słownie: mnóż przekształcenia przegubów po kolei od podstawy do narzędzia. $T_{nE}$ to stałe przesunięcie narzędzia. Wynik to poza $4\times4$: obrót i położenie narzędzia.
 
-**Jak obliczyć FK krok po kroku**
+**Jak policzyć kinematykę prostą krok po kroku**
 
-1. **Wypisz** jedno przekształcenie na przegub i narzędzie.
-2. **Wstaw** bieżące kąty.
+1. **Wypisz** po jednym przekształceniu na przegub oraz narzędzie.
+2. **Wstaw** aktualne kąty.
 3. **Pomnóż** od podstawy do narzędzia.
-4. **Odczytaj** położenie z ostatniej kolumny, a obrót z lewego górnego bloku.
+4. **Odczytaj** pozycję z ostatniej kolumny, a obrót z bloku w lewym górnym rogu.
 
-*Prosty przykład.* Jeden człon o długości 2 m przy $q_1 = 90^\circ$: narzędzie jest w $(0;\ 2;\ 0)$.
+*Prosty przykład.* Jeden człon o długości 2 m przy $q_1 = 90^\circ$.
 
-*Trudniejszy przykład.* Dwa człony na płaszczyźnie, 1 m i 0,5 m. Przegub 1 ma $\cos q_1 = 0{,}6$, $\sin q_1 = 0{,}8$, a $q_2 = 180^\circ$. $T_{01}$ stawia układ 1 w $(0{,}6;\ 0{,}8;\ 0)$. $T_{12}$ stawia układ 2 w $(-0{,}5;\ 0;\ 0)$ w układzie 1. Iloczyn daje $(0{,}6;\ 0{,}8) + (0{,}6\cdot(-0{,}5);\ 0{,}8\cdot(-0{,}5)) = (0{,}3;\ 0{,}4)$ m.
+**Krok 1, wypisz.** $T_{01}$ obraca wokół z o $q_1$. $T_{1E}$ przesuwa o $(2;\ 0;\ 0)$.
 
-*Sprawdzenie.* Drugi człon składa się z powrotem na pierwszy, więc odległość od podstawy to $1 - 0{,}5 = 0{,}5 = \sqrt{0{,}3^2 + 0{,}4^2}$.
+**Krok 2, wstaw.**
+
+$$T_{01} = \begin{bmatrix} 0 & -1 & 0 & 0 \\ 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad T_{1E} = \begin{bmatrix} 1 & 0 & 0 & 2 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: jeden obrót, potem jedno przesunięcie.
+
+**Krok 3, pomnóż.**
+
+$$T_{0E} = T_{01}T_{1E} = \begin{bmatrix} 0 & -1 & 0 & 0 \\ 1 & 0 & 0 & 2 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: element $(2,4)$ to $1\cdot2 + 0\cdot0 + 0\cdot0 + 0\cdot1 = 2$.
+
+**Krok 4, odczytaj.** Narzędzie jest w $(0;\ 2;\ 0)$, obrócone o $90^\circ$.
+
+*Trudniejszy przykład.* Dwa człony w płaszczyźnie, 1 m i 0,5 m, przy $\cos q_1 = 0{,}6$, $\sin q_1 = 0{,}8$ i $q_2 = 180^\circ$.
+
+**Krok 1, wypisz.** $T_{01}$ i $T_{12}$. Każde obraca o swój kąt i kończy się na końcu swojego członu.
+
+**Krok 2, wstaw.**
+
+$$T_{01} = \begin{bmatrix} 0{,}6 & -0{,}8 & 0 & 0{,}6 \\ 0{,}8 & 0{,}6 & 0 & 0{,}8 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad T_{12} = \begin{bmatrix} -1 & 0 & 0 & -0{,}5 \\ 0 & -1 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: ostatnia kolumna każdej to koniec członu widziany z jego początku.
+
+**Krok 3, pomnóż.** Wiersz 1 macierzy $T_{01}$ razy kolumna 4 macierzy $T_{12}$, potem wiersz 2:
+
+$$0{,}6\cdot(-0{,}5) + (-0{,}8)\cdot0 + 0\cdot0 + 0{,}6\cdot1 = 0{,}3$$
+
+$$0{,}8\cdot(-0{,}5) + 0{,}6\cdot0 + 0\cdot0 + 0{,}8\cdot1 = 0{,}4$$
+
+$$T_{0E} = \begin{bmatrix} -0{,}6 & 0{,}8 & 0 & 0{,}3 \\ -0{,}8 & -0{,}6 & 0 & 0{,}4 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: poza końca drugiego członu.
+
+**Krok 4, odczytaj.** Narzędzie jest w $(0{,}3;\ 0{,}4)$ m.
+
+*Sprawdzenie.* Drugi człon składa się wstecz na pierwszy, więc odległość to $1 - 0{,}5 = 0{,}5 = \sqrt{0{,}3^2 + 0{,}4^2}$.
 
 #### 2. Ramię płaskie
 
@@ -49,24 +98,38 @@ $$x = \sum_{i} l_i \cos(q_1+\dots+q_i), \qquad y = \sum_{i} l_i \sin(q_1+\dots+q
 
 Słownie: dodaj jedną strzałkę na człon, każdą pod jej łącznym kątem. $(x, y)$ to położenie narzędzia, a $\varphi$ to jego kąt. Ramię 2R ma dwa przeguby obrotowe, ramię 3R trzy.
 
-**Jak obliczyć krok po kroku**
+**Jak to obliczyć krok po kroku**
 
-1. **Kąty łączne.** Dodawaj kąty przegubów jeden po drugim.
-2. **Strzałka na człon.** Oblicz $l_i\cos$ i $l_i\sin$ jego kąta łącznego.
-3. **Dodaj** wszystkie części x i wszystkie części y.
-4. **Kąt narzędzia.** To ostatni kąt łączny.
+1. **Kąty sumaryczne.** Dodawaj kąty przegubów po kolei.
+2. **Jedna strzałka na człon.** Oblicz $l_i\cos$ i $l_i\sin$ jego kąta sumarycznego.
+3. **Dodaj** wszystkie składowe x i wszystkie składowe y.
+4. **Kąt narzędzia.** To ostatni kąt sumaryczny.
 
-*Prosty przykład.* 2R, $l = (2;\ 1)$, $q = (90^\circ;\ 0)$. Oba człony idą w górę: narzędzie jest w $(0;\ 3)$.
+*Prosty przykład.* $l = (2;\ 1)$, $q = (90^\circ, 0)$.
 
-*Trudniejszy przykład.* 3R, $l = (0{,}5;\ 0{,}4;\ 0{,}2)$ m, $q = (20^\circ;\ 45^\circ;\ -30^\circ)$. Kąty łączne: $20^\circ, 65^\circ, 35^\circ$.
+**Krok 1, kąty sumaryczne.** $90^\circ$, $90^\circ + 0 = 90^\circ$.
 
-| Człon | część x | część y |
+**Krok 2, jedna strzałka na człon.** $(2\cos 90^\circ, 2\sin 90^\circ) = (0;\ 2)$, $(1\cos 90^\circ, 1\sin 90^\circ) = (0;\ 1)$.
+
+**Krok 3, dodaj.** $x = 0 + 0 = 0$, $y = 2 + 1 = 3$.
+
+**Krok 4, kąt narzędzia.** $\varphi = 90^\circ$.
+
+*Trudniejszy przykład.* $l = (0{,}5;\ 0{,}4;\ 0{,}2)$ m, $q = (20^\circ, 45^\circ, -30^\circ)$.
+
+**Krok 1, kąty sumaryczne.** $20^\circ$, $20^\circ + 45^\circ = 65^\circ$, $65^\circ - 30^\circ = 35^\circ$.
+
+**Krok 2, jedna strzałka na człon.**
+
+| Człon | składowa x | składowa y |
 |---|---|---|
-| 1 | $0{,}470$ | $0{,}171$ |
-| 2 | $0{,}169$ | $0{,}363$ |
-| 3 | $0{,}164$ | $0{,}115$ |
+| 1 | $0{,}5\cos 20^\circ = 0{,}470$ | $0{,}5\sin 20^\circ = 0{,}171$ |
+| 2 | $0{,}4\cos 65^\circ = 0{,}169$ | $0{,}4\sin 65^\circ = 0{,}363$ |
+| 3 | $0{,}2\cos 35^\circ = 0{,}164$ | $0{,}2\sin 35^\circ = 0{,}115$ |
 
-Narzędzie jest w $(0{,}803;\ 0{,}648)$ m przy $\varphi = 35^\circ$.
+**Krok 3, dodaj.** $x = 0{,}470 + 0{,}169 + 0{,}164 = 0{,}803$, $y = 0{,}171 + 0{,}363 + 0{,}115 = 0{,}648$ (sumy wartości niezaokrąglonych).
+
+**Krok 4, kąt narzędzia.** $\varphi = 35^\circ$.
 
 *Sprawdzenie.* Żaden punkt nie może być dalej niż $0{,}5+0{,}4+0{,}2 = 1{,}1$ m. Tutaj $\sqrt{0{,}803^2+0{,}648^2} = 1{,}03$.
 
@@ -82,13 +145,29 @@ Słownie: złożone ramię sięga na $|l_1-l_2|$, wyprostowane na $l_1+l_2$. Obr
 
 1. **Odległość.** $d = \sqrt{x^2+y^2}$.
 2. **Cosinus.** $\cos q_2 = (d^2 - l_1^2 - l_2^2)/(2 l_1 l_2)$.
-3. **Rozstrzygnij.** Punkt jest osiągalny, gdy $\lvert\cos q_2\rvert \le 1$.
+3. **Rozstrzygnij.** Punkt jest osiągalny, gdy $\lvert\cos q_2\rvert \le 1$. Wtedy $q_2 = \pm\arccos$ tej liczby.
 
-*Prosty przykład.* $l = (2;\ 1)$: pierścień od 1 do 3 m. Punkt $(0;\ 3)$ leży na jego zewnętrznym brzegu.
+*Prosty przykład.* $l = (2,1)$, punkt $(0;\ 3)$.
 
-*Trudniejszy przykład.* $l = (0{,}7;\ 0{,}4)$, więc pierścień to od $0{,}3$ do $1{,}1$. Dla $(0{,}6;\ 0{,}5)$: $d^2 = 0{,}61$, $\cos q_2 = -0{,}04/0{,}56 = -0{,}0714$, więc $q_2 = \pm 94{,}1^\circ$. Sięgają tam dwie pozycje. Dla $(0{,}1;\ 0{,}2)$: $\cos q_2 = -1{,}07$, czyli poza zasięgiem.
+**Krok 1, odległość.** $d = \sqrt{0 + 9} = 3$.
 
-*Sprawdzenie.* $\sqrt{0{,}61} = 0{,}78$ leży między $0{,}3$ a $1{,}1$.
+**Krok 2, cosinus.** $\cos q_2 = (9 - 4 - 1)/(2\cdot2\cdot1) = 1$.
+
+**Krok 3, rozstrzygnij.** Osiągalny, przy $q_2 = 0$: ramię jest wyprostowane.
+
+*Trudniejszy przykład.* $l = (0{,}7;\ 0{,}4)$, punkty $(0{,}6;\ 0{,}5)$ i $(0{,}1;\ 0{,}2)$.
+
+**Krok 1, odległość.** $d^2 = 0{,}36 + 0{,}25 = 0{,}61$. Dla drugiego punktu $d^2 = 0{,}01 + 0{,}04 = 0{,}05$.
+
+**Krok 2, cosinus.**
+
+$$\cos q_2 = \frac{0{,}61 - 0{,}49 - 0{,}16}{2\cdot0{,}7\cdot0{,}4} = \frac{-0{,}04}{0{,}56} = -0{,}0714, \qquad \cos q_2 = \frac{0{,}05 - 0{,}65}{0{,}56} = -1{,}07$$
+
+Słownie: lewa wartość należy do pierwszego punktu, prawa do drugiego.
+
+**Krok 3, rozstrzygnij.** Pierwszy jest osiągalny przy $q_2 = \pm 94{,}1^\circ$, czyli dwiema pozami. Drugi jest poza zasięgiem.
+
+*Sprawdzenie.* $d^2 = 0{,}65 + 0{,}56\cdot(-0{,}0714) = 0{,}61$, czyli znów pierwszy punkt.
 
 #### 4. Klasyczne parametry DH
 
@@ -106,22 +185,50 @@ Słownie: ostatnia kolumna to położenie następnego układu.
 
 **Zmodyfikowana notacja DH** (modified DH) używa $\operatorname{Rot}_x(\alpha)\,\operatorname{Trans}_x(a)\,\operatorname{Rot}_z(\theta)\,\operatorname{Trans}_z(d)$ i inaczej umieszcza układy. Nigdy nie mieszaj obu.
 
-**Jak użyć tabeli DH krok po kroku**
+**Jak używać tabeli DH krok po kroku**
 
 1. **Odczytaj** wiersz $(a, \alpha, d, \text{offset})$ przegubu $i$.
 2. **Kąt.** $\theta_i = q_i + \text{offset}$.
 3. **Macierz.** Wypełnij wzór powyżej.
-4. **Połącz.** Pomnóż wiersze od pierwszego do ostatniego.
+4. **Łańcuch.** Pomnóż macierze od pierwszej do ostatniej.
 
-*Prosty przykład.* $a = 0{,}5$, $\alpha = d = 0$, $\theta = 180^\circ$: następny układ jest w $(-0{,}5;\ 0;\ 0)$, obrócony o pół obrotu.
+*Prosty przykład.* Jeden przegub z $q_1 = 180^\circ$.
 
-*Trudniejszy przykład.* $a = 0{,}3$, $\alpha = 90^\circ$, $d = 0{,}2$, $\theta = 60^\circ$:
+**Krok 1, odczytaj.** $(a, \alpha, d, \text{offset}) = (0{,}5;\ 0;\ 0;\ 0)$.
 
-$$T_{01} = \begin{bmatrix} 0{,}5 & 0 & 0{,}866 & 0{,}15 \\ 0{,}866 & 0 & -0{,}5 & 0{,}26 \\ 0 & 1 & 0 & 0{,}2 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+**Krok 2, kąt.** $\theta_1 = 180^\circ + 0 = 180^\circ$.
 
-Słownie: układ 1 leży w $(0{,}15;\ 0{,}26;\ 0{,}2)$. Z drugim przegubem $(a,\alpha,d,\theta) = (0{,}25;\ 0;\ 0;\ 30^\circ)$ narzędzie jest w $(0{,}258;\ 0{,}447;\ 0{,}325)$.
+**Krok 3, macierz.** $c = -1$, $s = 0$, $\cos\alpha = 1$, $\sin\alpha = 0$.
 
-*Sprawdzenie.* W zmodyfikowanej DH te same cztery liczby dają układ 1 w $(0{,}3;\ -0{,}2;\ 0)$. Konwencje się różnią.
+$$T_{01} = \begin{bmatrix} -1 & 0 & 0 & -0{,}5 \\ 0 & -1 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: pół obrotu, a następny układ w $a c = -0{,}5$.
+
+**Krok 4, łańcuch.** Jest jeden wiersz, więc poza to $T_{01}$: pozycja $(-0{,}5;\ 0;\ 0)$.
+
+*Trudniejszy przykład.* Dwa przeguby z $q_1 = 60^\circ$, $q_2 = 30^\circ$.
+
+**Krok 1, odczytaj.** Wiersz 1 to $(0{,}3;\ 90^\circ, 0{,}2;\ 0)$, wiersz 2 to $(0{,}25;\ 0;\ 0;\ 0)$.
+
+**Krok 2, kąt.** $\theta_1 = 60^\circ$, $\theta_2 = 30^\circ$.
+
+**Krok 3, macierz.** Dla przegubu 1: $c = 0{,}5$, $s = 0{,}866$, $\cos\alpha = 0$, $\sin\alpha = 1$. Dla przegubu 2: $c = 0{,}866$, $s = 0{,}5$, $\cos\alpha = 1$, $\sin\alpha = 0$.
+
+$$T_{01} = \begin{bmatrix} 0{,}5 & 0 & 0{,}866 & 0{,}15 \\ 0{,}866 & 0 & -0{,}5 & 0{,}260 \\ 0 & 1 & 0 & 0{,}2 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad T_{12} = \begin{bmatrix} 0{,}866 & -0{,}5 & 0 & 0{,}217 \\ 0{,}5 & 0{,}866 & 0 & 0{,}125 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: każda macierz mieści jeden wiersz tabeli.
+
+**Krok 4, łańcuch.** Pozycja w $T_{01}T_{12}$ to każdy wiersz $T_{01}$ razy kolumna 4 macierzy $T_{12}$:
+
+$$0{,}5\cdot0{,}217 + 0\cdot0{,}125 + 0{,}866\cdot0 + 0{,}15 = 0{,}258$$
+
+$$0{,}866\cdot0{,}217 + 0\cdot0{,}125 - 0{,}5\cdot0 + 0{,}260 = 0{,}447$$
+
+$$0\cdot0{,}217 + 1\cdot0{,}125 + 0\cdot0 + 0{,}2 = 0{,}325$$
+
+Słownie: narzędzie jest w $(0{,}258;\ 0{,}447;\ 0{,}325)$.
+
+*Sprawdzenie.* W zmodyfikowanej notacji DH liczby z wiersza 1 stawiają układ 1 w $(0{,}3;\ -0{,}2;\ 0)$, a nie w $(0{,}15;\ 0{,}26;\ 0{,}2)$. Obie konwencje się różnią.
 
 #### 5. Iloczyn eksponent
 
@@ -131,16 +238,40 @@ $$T_{0E}(q) = e^{[S_1]q_1}\cdots e^{[S_n]q_n}\,M, \qquad e^{[S_i]q_i} = \begin{b
 
 Słownie: $R$ to obrót o $q_i$ wokół $\omega_i$ (Rodrigues, T1.1). Każdy czynnik obraca całą pozę bazową wokół stałej prostej w przestrzeni.
 
-**Jak obliczyć krok po kroku**
+**Jak to obliczyć krok po kroku**
 
-1. **Poza bazowa.** Zapisz $M$.
-2. **Osie.** Zapisz $\omega_i$ i $p_i$ dla każdego przegubu.
+1. **Poza zerowa.** Zapisz $M$.
+2. **Osie.** Zapisz $\omega_i$ i $p_i$ każdego przegubu.
 3. **Czynniki.** Zbuduj każdy czynnik $4\times4$.
 4. **Pomnóż** je po kolei, z $M$ na końcu.
 
-*Prosty przykład.* Jeden przegub wokół z przez $(0{,}5;\ 0;\ 0)$, $q = 180^\circ$, $M$ w $(0{,}8;\ 0;\ 0)$. Wynik stawia narzędzie w $(0{,}2;\ 0;\ 0)$.
+*Prosty przykład.* Jeden przegub wokół z, $q = 180^\circ$.
 
-*Trudniejszy przykład.* Ramię 2R z $l = (0{,}7;\ 0{,}4)$ i $q = (35^\circ;\ 65^\circ)$. $M$ to przesunięcie do $(1{,}1;\ 0;\ 0)$, $p_1 = 0$, $p_2 = (0{,}7;\ 0;\ 0)$. Iloczyn stawia narzędzie w $(0{,}504;\ 0{,}795;\ 0)$.
+**Krok 1, poza zerowa.** $M$ to przesunięcie do $(0{,}8;\ 0;\ 0)$.
+
+**Krok 2, osie.** $\omega = (0,0,1)$, $p = (0{,}5;\ 0;\ 0)$.
+
+**Krok 3, czynniki.** $R = \operatorname{diag}(-1,-1,1)$, $(I-R)\,p = \operatorname{diag}(2,2,0)\,p = (1;\ 0;\ 0)$.
+
+**Krok 4, pomnóż.** Pozycja to $R\,(0{,}8;\ 0;\ 0) + (1;\ 0;\ 0) = (0{,}2;\ 0;\ 0)$.
+
+*Trudniejszy przykład.* Ramię 2R z $l = (0{,}7;\ 0{,}4)$ i $q = (35^\circ, 65^\circ)$.
+
+**Krok 1, poza zerowa.** $M$ to przesunięcie do $(1{,}1;\ 0;\ 0)$.
+
+**Krok 2, osie.** $\omega_1 = \omega_2 = (0,0,1)$, $p_1 = 0$, $p_2 = (0{,}7;\ 0;\ 0)$.
+
+**Krok 3, czynniki.** Czynnik 1 obraca o $35^\circ$ z przesunięciem $0$, bo $p_1 = 0$. Czynnik 2 obraca o $65^\circ$, gdzie $\cos = 0{,}4226$ i $\sin = 0{,}9063$:
+
+$$(I-R_2)\,p_2 = (0{,}7 - 0{,}4226\cdot0{,}7;\ -0{,}9063\cdot0{,}7;\ 0) = (0{,}404;\ -0{,}634;\ 0)$$
+
+Słownie: przesunięcie, dzięki któremu punkt $p_2$ zostaje w miejscu.
+
+**Krok 4, pomnóż.** Licz od prawej. Czynnik 2 przenosi $(1{,}1;\ 0)$ do $(0{,}465 + 0{,}404;\ 0{,}997 - 0{,}634) = (0{,}869;\ 0{,}363)$. Potem czynnik 1 to obraca:
+
+$$x = 0{,}819\cdot0{,}869 - 0{,}574\cdot0{,}363 = 0{,}504, \qquad y = 0{,}574\cdot0{,}869 + 0{,}819\cdot0{,}363 = 0{,}795$$
+
+Słownie: narzędzie jest w $(0{,}504;\ 0{,}795;\ 0)$.
 
 *Sprawdzenie.* Wzór płaski daje $x = 0{,}7\cos35^\circ + 0{,}4\cos100^\circ = 0{,}504$ i $y = 0{,}795$.
 
@@ -152,16 +283,42 @@ $$T_{\text{parent,child}}(q_j) = \operatorname{Trans}(\text{xyz})\,\operatorname
 
 Słownie: przesuń się do przegubu, zorientuj go, a potem obróć wokół jego osi. Obrót `rpy` to $R_z(\text{yaw})R_y(\text{pitch})R_x(\text{roll})$. Przegub stały nie ma ostatniego czynnika.
 
-**Jak obliczyć krok po kroku**
+**Jak to obliczyć krok po kroku**
 
 1. **Korzeń.** To człon, który nigdy nie jest dzieckiem.
 2. **Przejdź** łańcuch od korzenia do ostatniego członu.
 3. **Przekształcenie** każdego przegubu, po jednym $q_j$ na przegub ruchomy.
 4. **Pomnóż** w kolejności łańcucha.
 
-*Prosty przykład.* Jeden przegub obrotowy z `xyz` $(0;\ 0;\ 0{,}3)$ i osią z: przy $q = 0$ dziecko jest 0,3 m nad rodzicem.
+*Prosty przykład.* Tabela z jednym przegubem obrotowym: rodzic `base`, dziecko `arm`, `xyz` $(0;\ 0;\ 0{,}3)$, oś z, $q_1 = 0$.
 
-*Trudniejszy przykład.* Przegub 1: `xyz` $(0;\ 0;\ 0{,}3)$, oś z, $q_1 = 90^\circ$. Przegub 2: `xyz` $(0{,}2;\ 0;\ 0)$, roll $90^\circ$, oś z, $q_2 = 30^\circ$. Stałe narzędzie: `xyz` $(0{,}1;\ 0;\ 0)$. Narzędzie jest w $(0;\ 0{,}287;\ 0{,}35)$.
+**Krok 1, korzeń.** `base`.
+
+**Krok 2, przejdź.** `base` → `arm`.
+
+**Krok 3, przekształcenie.** Przesunięcie o $(0;\ 0;\ 0{,}3)$, potem obrót o 0.
+
+**Krok 4, pomnóż.** Jest jedno przekształcenie: dziecko jest w $(0;\ 0;\ 0{,}3)$.
+
+*Trudniejszy przykład.* Przegub 1: `xyz` $(0,0,0{,}3)$, oś z, $q_1 = 90^\circ$. Przegub 2: `xyz` $(0{,}2,0,0)$, roll $90^\circ$, oś z, $q_2 = 30^\circ$. Sztywne narzędzie: `xyz` $(0{,}1,0,0)$.
+
+**Krok 1, korzeń.** Rodzic przegubu 1.
+
+**Krok 2, przejdź.** Przegub 1, przegub 2, narzędzie.
+
+**Krok 3, przekształcenie.** Przegub 1 ma obrót $C_1 = R_z(90^\circ)$ i przesunięcie $(0,0,0{,}3)$. Przegub 2 ma $C_2 = R_x(90^\circ)R_z(30^\circ)$ i przesunięcie $(0{,}2,0,0)$. Narzędzie tylko przesuwa.
+
+$$C_1 = \begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}, \qquad C_2 = \begin{bmatrix} 0{,}866 & -0{,}5 & 0 \\ 0 & 0 & -1 \\ 0{,}5 & 0{,}866 & 0 \end{bmatrix}$$
+
+Słownie: obroty obu przegubów.
+
+**Krok 4, pomnóż.** Licz od narzędzia w stronę podstawy.
+
+$$C_2\,(0{,}1,0,0) + (0{,}2,0,0) = (0{,}287;\ 0;\ 0{,}05)$$
+
+$$C_1\,(0{,}287;\ 0;\ 0{,}05) + (0,0,0{,}3) = (0;\ 0{,}287;\ 0{,}35)$$
+
+Słownie: narzędzie jest w $(0;\ 0{,}287;\ 0{,}35)$.
 
 *Sprawdzenie.* Przegub 2 jest w $(0;\ 0{,}2;\ 0{,}3)$, a narzędzie 0,1 m od niego: $\sqrt{0{,}087^2 + 0{,}05^2} = 0{,}1$.
 
@@ -185,17 +342,91 @@ Słownie: przesuń się do przegubu, zorientuj go, a potem obróć wokół jego 
 
 Płaskie ramię 3R ma $l = (0{,}6;\ 0{,}45;\ 0{,}15)$ m i $q = (50^\circ;\ -80^\circ;\ 45^\circ)$. Wyznacz pozę narzędzia dwiema metodami.
 
-1. **Kąty łączne.** $50^\circ$, $-30^\circ$, $15^\circ$.
-2. **Strzałki członów.** $(0{,}386;\ 0{,}460)$, $(0{,}390;\ -0{,}225)$, $(0{,}145;\ 0{,}039)$.
+**Cel A: znaleźć narzędzie, idąc wzdłuż członów.**
+
+1. **Kąty sumaryczne.** $50^\circ$, $50^\circ - 80^\circ = -30^\circ$, $-30^\circ + 45^\circ = 15^\circ$.
+2. **Strzałki członów.** $0{,}6\,(\cos 50^\circ, \sin 50^\circ) = (0{,}386;\ 0{,}460)$, $0{,}45\,(\cos(-30^\circ), \sin(-30^\circ)) = (0{,}390;\ -0{,}225)$, $0{,}15\,(\cos 15^\circ, \sin 15^\circ) = (0{,}145;\ 0{,}039)$.
 3. **Suma.** $x = 0{,}920$, $y = 0{,}273$, $\varphi = 15^\circ$.
-4. **DH.** Wiersze to $(l_i, 0, 0, q_i)$. Po dwóch przegubach układ jest w $(0{,}775;\ 0{,}235)$, obrócony o $-30^\circ$. Trzeci przegub daje:
+
+**Cel B: otrzymać tę samą pozę z macierzy DH.**
+
+4. **DH, dwa pierwsze przeguby.** Wiersze to $(l_i, 0;\ 0;\ 0)$. $T_{01}$ ma kąt $50^\circ$ i pozycję $(0{,}386;\ 0{,}460)$. $T_{12}$ ma kąt $-80^\circ$ i pozycję $(0{,}078;\ -0{,}443)$.
+
+$$\text{x: } 0{,}643\cdot0{,}078 - 0{,}766\cdot(-0{,}443) + 0{,}386 = 0{,}775, \qquad \text{y: } 0{,}766\cdot0{,}078 + 0{,}643\cdot(-0{,}443) + 0{,}460 = 0{,}235$$
+
+Słownie: to pozycja w $T_{02} = T_{01}T_{12}$, obróconej o $-30^\circ$.
+
+5. **DH, trzeci przegub.** $T_{23}$ ma kąt $45^\circ$ i pozycję $(0{,}106;\ 0{,}106)$.
+
+$$\text{x: } 0{,}866\cdot0{,}106 + 0{,}5\cdot0{,}106 + 0{,}775 = 0{,}920, \qquad \text{y: } -0{,}5\cdot0{,}106 + 0{,}866\cdot0{,}106 + 0{,}235 = 0{,}273$$
 
 $$T_{0E} = \begin{bmatrix} 0{,}966 & -0{,}259 & 0 & 0{,}920 \\ 0{,}259 & 0{,}966 & 0 & 0{,}273 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
 
-Słownie: obrót o $15^\circ$ wokół z i położenie z kroku 3.
+Słownie: obrót o $15^\circ$ wokół z i pozycja z kroku 3.
 
-5. **Przestrzeń robocza.** Drugi układ, $(0{,}775;\ 0{,}235)$, leży w odległości $0{,}810$. Mieści się między $0{,}15$ a $1{,}05$, jak powinien.
-6. **Sprawdzenie.** Iloczyn eksponent z osiami w $x = 0$, $0{,}6$, $1{,}05$ i $M$ w $(1{,}2;\ 0;\ 0)$ daje tę samą macierz.
+**Cel C: potwierdzić wynik.**
+
+6. **Przestrzeń robocza.** Drugi układ, $(0{,}775;\ 0{,}235)$, jest w odległości $\sqrt{0{,}775^2 + 0{,}235^2} = 0{,}810$. Leży między $0{,}15$ a $1{,}05$, jak musi.
+7. **Sprawdzenie.** Użyj iloczynu eksponent z osiami w $x = 0$, $0{,}6$, $1{,}05$ i $M$ w $(1{,}2;\ 0;\ 0)$. Licząc od prawej, punkt narzędzia przechodzi do $(1{,}156;\ 0{,}106)$, potem $(0{,}801;\ -0{,}529)$, potem $(0{,}920;\ 0{,}273)$. To ta sama pozycja.
+
+### Ćwiczenia
+
+Każde zadanie pokazuje mniej niż poprzednie. Licz na kartce, potem otwórz odpowiedź.
+
+#### Ćwiczenie 1: dokończ ostatni krok
+
+Czy ramię 2R z $l = (3;\ 2)$ sięga do punktu $(4;\ 1)$?
+
+**Cel: zmierzyć odległość punktu.** $d^2 = 16 + 1 = 17$.
+
+**Cel: znaleźć cosinus łokcia.** $\cos q_2 = (17 - 9 - 4)/12 = 1/3$.
+
+**Cel: rozstrzygnąć. Ten krok należy do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+$\lvert 1/3 \rvert \le 1$, więc punkt jest osiągalny, przy dwóch kątach łokcia: $q_2 = \pm 70{,}5^\circ$.
+
+</details>
+
+#### Ćwiczenie 2: dokończ dwa ostatnie kroki
+
+Znajdź pozę narzędzia ramienia 3R z $l = (2;\ 1;\ 1)$ i $q = (90^\circ, -90^\circ, 90^\circ)$.
+
+**Cel: znaleźć kierunek każdego członu.** $90^\circ$, $0^\circ$, $90^\circ$.
+
+**Cel: narysować po jednej strzałce na człon.** $(0;\ 2)$, $(1;\ 0)$, $(0;\ 1)$.
+
+**Cel: otrzymać pozycję i kąt narzędzia. Oba kroki należą do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+Dodaj strzałki: $(x, y) = (1;\ 3)$. Kąt narzędzia to ostatni kąt sumaryczny: $\varphi = 90^\circ$.
+
+</details>
+
+#### Ćwiczenie 3: samodzielnie
+
+Znajdź pozycję narzędzia dla dwóch przegubów o tej tabeli DH i $q = (90^\circ, 0^\circ)$. Wiersz 1 to $(a, \alpha, d, \text{offset}) = (0{,}4;\ 0;\ 0{,}1;\ 0)$, a wiersz 2 to $(0{,}2;\ 0;\ 0;\ 90^\circ)$.
+
+<details>
+<summary>Odpowiedź</summary>
+
+**Cel: znaleźć kąty, które oznacza tabela.** $\theta_1 = 90^\circ$, $\theta_2 = 0^\circ + 90^\circ = 90^\circ$.
+
+**Cel: zapisać po jednej macierzy na przegub.**
+
+$$T_{01} = \begin{bmatrix} 0 & -1 & 0 & 0 \\ 1 & 0 & 0 & 0{,}4 \\ 0 & 0 & 1 & 0{,}1 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad T_{12} = \begin{bmatrix} 0 & -1 & 0 & 0 \\ 1 & 0 & 0 & 0{,}2 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: jeden wiersz tabeli w każdej macierzy.
+
+**Cel: połączyć je.** Każdy wiersz $T_{01}$ razy kolumna 4 macierzy $T_{12}$ daje $(-0{,}2;\ 0{,}4;\ 0{,}1)$.
+
+**Cel: sprawdzić.** Strzałkami w płaszczyźnie: $x = 0{,}4\cos 90^\circ + 0{,}2\cos 180^\circ = -0{,}2$, $y = 0{,}4 + 0 = 0{,}4$.
+
+</details>
 
 ### Polecenia Pythona
 

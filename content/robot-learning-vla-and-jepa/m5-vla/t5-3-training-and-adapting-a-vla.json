@@ -1,0 +1,173 @@
+{
+  "id": "rl.m5.t5-3",
+  "code": "T5.3",
+  "slug": "training-and-adapting-a-vla",
+  "file_slug": "t5-3-training-and-adapting-a-vla",
+  "module_id": "rl.m5",
+  "order": 3,
+  "title": "Training and adapting a VLA",
+  "minutes": 170,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Explain co-training on web and robot data.",
+    "Explain low-rank adaptation.",
+    "Explain why some recipes stop the gradient between the action expert and the backbone."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can choose between full fine-tuning and low-rank adaptation for a given amount of data.",
+      "verified_by": [
+        "quiz:rl.m5.t5-3"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement a low-rank update and action normalisation by quantiles.",
+      "verified_by": [
+        "task:rl.m5.t5-3.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m5.t5-3.q1",
+        "prompt": "A 1024 × 1024 matrix gets a low-rank update of rank 8. How many trainable parameters does the update have?",
+        "explanation": "8 · 1024 for each of the two factors gives 16,384.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 16384,
+        "tolerance": 0
+      },
+      {
+        "id": "rl.m5.t5-3.q2",
+        "prompt": "Why do some recipes stop the gradient from the action expert to the backbone?",
+        "explanation": "An untrained action expert sends noisy gradients that can damage the backbone. The backbone then learns from other signals, such as action tokens.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "To protect what the pretrained backbone already knows",
+          "To make the camera faster",
+          "To make the actions discrete",
+          "To remove the need for robot data"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rl.m5.t5-3.q3",
+        "prompt": "Quantile normalisation maps the 1% quantile to −1 and the 99% quantile to 1. The quantiles are 0 and 4. What does the action 2 become?",
+        "explanation": "2 lies halfway between the quantiles, so it maps to 0.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 0,
+        "tolerance": 0.001
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m5.t5-3.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Parameters of a low-rank update",
+      "statement": "Count the trainable parameters of a rank-8 update of a 1024 × 1024 matrix.",
+      "reference_answer": "16384",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m5.t5-3.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement lora_forward",
+      "statement": "Implement `lora_forward(x, W, A, B, alpha)` and show that it equals the frozen layer when B is zero.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m5.t5-3.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Quantile normalisation",
+      "statement": "Implement quantile normalisation of actions and show what happens when the statistics of the wrong robot are used.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m5.t5-3.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Protect the backbone",
+      "statement": "Train a shared linear backbone with two heads, with and without a stop-gradient, and measure how much the first task is damaged.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "pi0: A Vision-Language-Action Flow Model",
+      "url": "https://arxiv.org/abs/2410.24164"
+    },
+    {
+      "title": "OpenVLA",
+      "url": "https://arxiv.org/abs/2406.09246"
+    },
+    {
+      "title": "LIBERO-Plus robustness benchmark",
+      "url": "https://arxiv.org/abs/2510.13626"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈14 h / 5 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

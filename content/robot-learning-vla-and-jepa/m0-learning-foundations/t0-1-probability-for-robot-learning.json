@@ -1,0 +1,165 @@
+{
+  "id": "rl.m0.t0-1",
+  "code": "T0.1",
+  "slug": "probability-for-robot-learning",
+  "file_slug": "t0-1-probability-for-robot-learning",
+  "module_id": "rl.m0",
+  "order": 1,
+  "title": "Probability for robot learning",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "Work with Gaussians, expectation and variance.",
+    "Explain maximum likelihood and its link to squared error.",
+    "Compute the KL divergence between two Gaussians."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain why fitting a fixed-variance Gaussian by maximum likelihood gives the squared-error loss.",
+      "verified_by": [
+        "quiz:rl.m0.t0-1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can compute the KL divergence of two 1D Gaussians and confirm it by sampling.",
+      "verified_by": [
+        "task:rl.m0.t0-1.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m0.t0-1.q1",
+        "prompt": "X has mean 3. What is the mean of 2X + 1?",
+        "explanation": "Expectation is linear: 2 · 3 + 1 = 7.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 7,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rl.m0.t0-1.q2",
+        "prompt": "Compute KL(N(0, 1) ‖ N(1, 1)).",
+        "explanation": "For equal unit variances the KL divergence is half the squared distance of the means: 1²/2 = 0.5.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 0.5,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rl.m0.t0-1.q3",
+        "prompt": "A policy outputs the mean of a Gaussian with fixed variance. Maximising the likelihood of the expert actions is the same as minimising which loss?",
+        "explanation": "The log-likelihood of a fixed-variance Gaussian is a constant minus the scaled squared error.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The entropy of the actions",
+          "The absolute error",
+          "The squared error",
+          "The number of wrong actions"
+        ],
+        "answer": [
+          2
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m0.t0-1.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "KL of two Gaussians by hand",
+      "statement": "Compute KL(N(0, 1) ‖ N(1, 1)) by hand.",
+      "reference_answer": "0.5",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m0.t0-1.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement kl_gauss",
+      "statement": "Implement `kl_gauss(m1, s1, m2, s2)` for 1D Gaussians.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m0.t0-1.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "KL divergence from samples",
+      "statement": "Estimate the same KL divergence from samples and report how the error shrinks with the number of samples.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m0.t0-1.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "KL in d dimensions",
+      "statement": "Extend the closed form to full-covariance Gaussians in d dimensions, using a Cholesky factor and no explicit inverse.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "Goodfellow, Bengio & Courville, Deep Learning (free online book)",
+      "url": "https://www.deeplearningbook.org/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 4 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

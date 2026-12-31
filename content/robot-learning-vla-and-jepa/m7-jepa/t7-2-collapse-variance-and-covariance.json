@@ -1,0 +1,180 @@
+{
+  "id": "rl.m7.t7-2",
+  "code": "T7.2",
+  "slug": "collapse-variance-and-covariance",
+  "file_slug": "t7-2-collapse-variance-and-covariance",
+  "module_id": "rl.m7",
+  "order": 2,
+  "title": "Collapse, variance and covariance",
+  "minutes": 170,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Explain why a constant encoder solves a pure prediction loss.",
+    "Write the variance and covariance terms of VICReg.",
+    "Tell complete collapse from dimensional collapse."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain which kind of collapse each term prevents.",
+      "verified_by": [
+        "quiz:rl.m7.t7-2"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement the three VICReg terms and measure the effective rank of the features.",
+      "verified_by": [
+        "task:rl.m7.t7-2.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m7.t7-2.q1",
+        "prompt": "An encoder maps every input to the same vector. What is the squared error between the features of two views?",
+        "explanation": "The loss is perfect and the features are useless. This is collapse.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 0,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rl.m7.t7-2.q2",
+        "prompt": "What does the variance term of VICReg prevent?",
+        "explanation": "It keeps the spread of every feature above a target.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "Different views getting different features",
+          "Two features carrying the same information",
+          "The network having too many layers",
+          "All inputs getting the same feature vector"
+        ],
+        "answer": [
+          3
+        ]
+      },
+      {
+        "id": "rl.m7.t7-2.q3",
+        "prompt": "What does the covariance term of VICReg prevent?",
+        "explanation": "Without it, all dimensions can become copies of one feature. This is dimensional collapse.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "Different features carrying the same information",
+          "A constant encoder",
+          "A large learning rate",
+          "Negative features"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m7.t7-2.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Loss of a constant encoder",
+      "statement": "Compute the prediction loss of an encoder that maps every input to the same vector.",
+      "reference_answer": "0",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m7.t7-2.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement vicreg_terms",
+      "statement": "Implement `vicreg_terms(Z1, Z2)` that returns the invariance, variance and covariance terms.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m7.t7-2.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Switch the terms on",
+      "statement": "Train a linear encoder with one, two and three terms and report the effective rank each time.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m7.t7-2.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Gradient of the variance term",
+      "statement": "Derive the gradient of the variance term and explain why it acts only below the target.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "I-JEPA",
+      "url": "https://arxiv.org/abs/2301.08243"
+    },
+    {
+      "title": "VICReg",
+      "url": "https://arxiv.org/abs/2105.04906"
+    },
+    {
+      "title": "Dawid & LeCun, lecture notes on latent-variable energy-based models",
+      "url": "https://arxiv.org/abs/2306.02572"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈14 h / 5 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "id": "rl.m4.t4-1",
+  "code": "T4.1",
+  "slug": "action-chunking-and-temporal-ensembling",
+  "file_slug": "t4-1-action-chunking-and-temporal-ensembling",
+  "module_id": "rl.m4",
+  "order": 1,
+  "title": "Action chunking and temporal ensembling",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "Predict several actions at once.",
+    "Explain when chunking helps and when it hurts.",
+    "Average overlapping predictions."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain why chunking reduces compounding error on a stable system and is risky on an unstable one.",
+      "verified_by": [
+        "quiz:rl.m4.t4-1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement temporal ensembling with exponential weights.",
+      "verified_by": [
+        "task:rl.m4.t4-1.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m4.t4-1.q1",
+        "prompt": "A chunk has 50 actions and the robot runs at 50 Hz. How many seconds does the whole chunk last?",
+        "explanation": "50/50 = 1 second.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 1,
+        "tolerance": 0.001,
+        "unit": "s"
+      },
+      {
+        "id": "rl.m4.t4-1.q2",
+        "prompt": "For which system is executing long chunks without feedback most risky?",
+        "explanation": "Without feedback, small errors grow on an unstable system.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "A system with a slow camera",
+          "An unstable system",
+          "A system at rest",
+          "A stable system"
+        ],
+        "answer": [
+          1
+        ]
+      },
+      {
+        "id": "rl.m4.t4-1.q3",
+        "prompt": "Three predictions for the current step are 1, 2 and 3. Temporal ensembling uses equal weights. What is executed?",
+        "explanation": "The average is 2.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 2,
+        "tolerance": 0.001
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m4.t4-1.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Duration of a chunk",
+      "statement": "Compute how long a chunk of 50 actions lasts at 50 Hz.",
+      "reference_answer": "1 s",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m4.t4-1.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement ensemble",
+      "statement": "Implement `ensemble(preds, m)`, the exponentially weighted average of all predictions for the current step.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m4.t4-1.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Growth factor of a chunk",
+      "statement": "Compute the growth factor per chunk of a linear system with a wrong gain, for chunk lengths 1 to 20.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m4.t4-1.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Best chunk length",
+      "statement": "Find the chunk length that minimises the final error when the system has both a model error and a random disturbance.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "Diffusion Policy",
+      "url": "https://arxiv.org/abs/2303.04137"
+    },
+    {
+      "title": "FAST: Efficient Action Tokenization",
+      "url": "https://arxiv.org/abs/2501.09747"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈9 h / 3 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

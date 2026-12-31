@@ -1,0 +1,179 @@
+{
+  "id": "rl.m8.t8-1",
+  "code": "T8.1",
+  "slug": "action-conditioned-jepa",
+  "file_slug": "t8-1-action-conditioned-jepa",
+  "module_id": "rl.m8",
+  "order": 1,
+  "title": "Action-conditioned JEPA",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Add actions to a JEPA predictor.",
+    "Compare a frozen encoder with end-to-end training.",
+    "Describe planning with V-JEPA 2-AC, DINO-WM and LeWorldModel."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can list the parts of an action-conditioned JEPA planner and say which of them are frozen.",
+      "verified_by": [
+        "quiz:rl.m8.t8-1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can train an action-conditioned predictor on fixed features and use it for planning.",
+      "verified_by": [
+        "task:rl.m8.t8-1.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m8.t8-1.q1",
+        "prompt": "Which part of V-JEPA 2-AC stays frozen while the action-conditioned predictor is trained?",
+        "explanation": "The predictor learns how actions change the features of the pretrained encoder.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The action input",
+          "Nothing",
+          "The video encoder",
+          "The predictor"
+        ],
+        "answer": [
+          2
+        ]
+      },
+      {
+        "id": "rl.m8.t8-1.q2",
+        "prompt": "What does an action-conditioned predictor receive that a plain JEPA predictor does not?",
+        "explanation": "Without actions it can predict the future but cannot compare different actions.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The action of the robot",
+          "The pixels of the goal",
+          "The success rate",
+          "The class label"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rl.m8.t8-1.q3",
+        "prompt": "A planner needs 16 s for each action. How many seconds does it plan for a task of 10 actions?",
+        "explanation": "16 · 10 = 160 seconds. Planning time is a real limit of search-based control.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 160,
+        "tolerance": 0.001,
+        "unit": "s"
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m8.t8-1.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Label the planner",
+      "statement": "Label the encoder, the predictor, the action input and the goal energy in a diagram.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m8.t8-1.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement rollout_latent",
+      "statement": "Implement `rollout_latent(z0, actions, predictor)`.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m8.t8-1.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "One-step against multi-step loss",
+      "statement": "Train a predictor with one-step and with multi-step losses and compare long rollouts.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m8.t8-1.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Learned encoder and planner",
+      "statement": "Join a learned encoder with the planner of Project 6 and report where it fails first.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "V-JEPA 2",
+      "url": "https://arxiv.org/abs/2506.09985"
+    },
+    {
+      "title": "DINO-WM",
+      "url": "https://arxiv.org/abs/2411.04983"
+    },
+    {
+      "title": "VLA-JEPA",
+      "url": "https://arxiv.org/abs/2602.10098"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 4 topics, rounded to 5 min"
+  ]
+}

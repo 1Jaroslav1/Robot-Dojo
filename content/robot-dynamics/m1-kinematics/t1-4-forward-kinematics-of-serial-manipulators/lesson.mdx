@@ -6,6 +6,19 @@ This computation is **forward kinematics** (kinematyka prosta), or FK. Jacobians
 
 ## Concept
 
+### Guess first
+
+Take one minute and answer before you read on. A wrong guess is fine.
+
+An arm has two stiff links in a plane. The first is 3 units long and the second 1 unit. Can the tip touch the shoulder?
+
+<details>
+<summary>Answer</summary>
+
+No. Even folded back, the tip stays $3 - 1 = 2$ units away. This lesson finds every place the tip can reach.
+
+</details>
+
 ### Intuition
 
 A robot arm is a chain of stiff bars, the **links** (człony), joined by hinges, the **joints** (przeguby). Turn one hinge and everything after it moves together.
@@ -35,11 +48,47 @@ In words: multiply the joint transforms in order from base to tool. $T_{nE}$ is 
 3. **Multiply** from the base to the tool.
 4. **Read** the position from the last column and the rotation from the top-left block.
 
-*Simple example.* One link of length 2 m at $q_1 = 90^\circ$: the tool is at $(0, 2, 0)$.
+*Simple example.* One link of length 2 m at $q_1 = 90^\circ$.
 
-*Harder example.* Two links in a plane, 1 m and 0.5 m. Joint 1 has $\cos q_1 = 0.6$, $\sin q_1 = 0.8$, and $q_2 = 180^\circ$. $T_{01}$ puts frame 1 at $(0.6, 0.8, 0)$. $T_{12}$ puts frame 2 at $(-0.5, 0, 0)$ in frame 1. The product puts it at $(0.6, 0.8) + (0.6\cdot(-0.5),\ 0.8\cdot(-0.5)) = (0.3, 0.4)$ m.
+**Step 1, list.** $T_{01}$ turns about z by $q_1$. $T_{1E}$ shifts by $(2, 0, 0)$.
 
-*Check.* The second link folds back on the first, so the distance from the base is $1 - 0.5 = 0.5 = \sqrt{0.3^2 + 0.4^2}$.
+**Step 2, insert.**
+
+$$T_{01} = \begin{bmatrix} 0 & -1 & 0 & 0 \\ 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad T_{1E} = \begin{bmatrix} 1 & 0 & 0 & 2 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+In words: one turn, then one shift.
+
+**Step 3, multiply.**
+
+$$T_{0E} = T_{01}T_{1E} = \begin{bmatrix} 0 & -1 & 0 & 0 \\ 1 & 0 & 0 & 2 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+In words: entry $(2,4)$ is $1\cdot2 + 0\cdot0 + 0\cdot0 + 0\cdot1 = 2$.
+
+**Step 4, read.** The tool is at $(0, 2, 0)$, turned by $90^\circ$.
+
+*Harder example.* Two links in a plane, 1 m and 0.5 m, with $\cos q_1 = 0.6$, $\sin q_1 = 0.8$ and $q_2 = 180^\circ$.
+
+**Step 1, list.** $T_{01}$ and $T_{12}$. Each turns by its angle and ends at the tip of its link.
+
+**Step 2, insert.**
+
+$$T_{01} = \begin{bmatrix} 0.6 & -0.8 & 0 & 0.6 \\ 0.8 & 0.6 & 0 & 0.8 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad T_{12} = \begin{bmatrix} -1 & 0 & 0 & -0.5 \\ 0 & -1 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+In words: the last column of each is the tip of that link, seen from its start.
+
+**Step 3, multiply.** Row 1 of $T_{01}$ times column 4 of $T_{12}$, then row 2:
+
+$$0.6\cdot(-0.5) + (-0.8)\cdot0 + 0\cdot0 + 0.6\cdot1 = 0.3$$
+
+$$0.8\cdot(-0.5) + 0.6\cdot0 + 0\cdot0 + 0.8\cdot1 = 0.4$$
+
+$$T_{0E} = \begin{bmatrix} -0.6 & 0.8 & 0 & 0.3 \\ -0.8 & -0.6 & 0 & 0.4 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+In words: the pose of the second link's tip.
+
+**Step 4, read.** The tool is at $(0.3, 0.4)$ m.
+
+*Check.* The second link folds back on the first, so the distance is $1 - 0.5 = 0.5 = \sqrt{0.3^2 + 0.4^2}$.
 
 #### 2. Planar arm
 
@@ -56,17 +105,31 @@ In words: add one arrow per link, each at its total angle. $(x, y)$ is the tool 
 3. **Add** all x parts and all y parts.
 4. **Tool angle.** It is the last total angle.
 
-*Simple example.* 2R, $l = (2, 1)$, $q = (90^\circ, 0)$. Both links point up: the tool is at $(0, 3)$.
+*Simple example.* $l = (2, 1)$, $q = (90^\circ, 0)$.
 
-*Harder example.* 3R, $l = (0.5, 0.4, 0.2)$ m, $q = (20^\circ, 45^\circ, -30^\circ)$. Total angles: $20^\circ, 65^\circ, 35^\circ$.
+**Step 1, total angles.** $90^\circ$, $90^\circ + 0 = 90^\circ$.
+
+**Step 2, one arrow per link.** $(2\cos 90^\circ, 2\sin 90^\circ) = (0, 2)$, $(1\cos 90^\circ, 1\sin 90^\circ) = (0, 1)$.
+
+**Step 3, add.** $x = 0 + 0 = 0$, $y = 2 + 1 = 3$.
+
+**Step 4, tool angle.** $\varphi = 90^\circ$.
+
+*Harder example.* $l = (0.5, 0.4, 0.2)$ m, $q = (20^\circ, 45^\circ, -30^\circ)$.
+
+**Step 1, total angles.** $20^\circ$, $20^\circ + 45^\circ = 65^\circ$, $65^\circ - 30^\circ = 35^\circ$.
+
+**Step 2, one arrow per link.**
 
 | Link | x part | y part |
 |---|---|---|
-| 1 | $0.470$ | $0.171$ |
-| 2 | $0.169$ | $0.363$ |
-| 3 | $0.164$ | $0.115$ |
+| 1 | $0.5\cos 20^\circ = 0.470$ | $0.5\sin 20^\circ = 0.171$ |
+| 2 | $0.4\cos 65^\circ = 0.169$ | $0.4\sin 65^\circ = 0.363$ |
+| 3 | $0.2\cos 35^\circ = 0.164$ | $0.2\sin 35^\circ = 0.115$ |
 
-The tool is at $(0.803, 0.648)$ m with $\varphi = 35^\circ$.
+**Step 3, add.** $x = 0.470 + 0.169 + 0.164 = 0.803$, $y = 0.171 + 0.363 + 0.115 = 0.648$ (sums of unrounded values).
+
+**Step 4, tool angle.** $\varphi = 35^\circ$.
 
 *Check.* No point can be farther than $0.5+0.4+0.2 = 1.1$ m. Here $\sqrt{0.803^2+0.648^2} = 1.03$.
 
@@ -82,13 +145,29 @@ In words: folded, the arm reaches $|l_1-l_2|$; stretched, it reaches $l_1+l_2$. 
 
 1. **Distance.** $d = \sqrt{x^2+y^2}$.
 2. **Cosine.** $\cos q_2 = (d^2 - l_1^2 - l_2^2)/(2 l_1 l_2)$.
-3. **Decide.** The point is reachable if $\lvert\cos q_2\rvert \le 1$.
+3. **Decide.** The point is reachable if $\lvert\cos q_2\rvert \le 1$. Then $q_2 = \pm\arccos$ of it.
 
-*Simple example.* $l = (2,1)$: the ring runs from 1 to 3 m. The point $(0, 3)$ is on its outer edge.
+*Simple example.* $l = (2,1)$, point $(0, 3)$.
 
-*Harder example.* $l = (0.7, 0.4)$, so the ring is $0.3$ to $1.1$. For $(0.6, 0.5)$: $d^2 = 0.61$, $\cos q_2 = -0.04/0.56 = -0.0714$, so $q_2 = \pm 94.1^\circ$. Two poses reach it. For $(0.1, 0.2)$: $\cos q_2 = -1.07$, so it is out of reach.
+**Step 1, distance.** $d = \sqrt{0 + 9} = 3$.
 
-*Check.* $\sqrt{0.61} = 0.78$ lies between $0.3$ and $1.1$.
+**Step 2, cosine.** $\cos q_2 = (9 - 4 - 1)/(2\cdot2\cdot1) = 1$.
+
+**Step 3, decide.** Reachable, with $q_2 = 0$: the arm is stretched.
+
+*Harder example.* $l = (0.7, 0.4)$, points $(0.6, 0.5)$ and $(0.1, 0.2)$.
+
+**Step 1, distance.** $d^2 = 0.36 + 0.25 = 0.61$. For the second point $d^2 = 0.01 + 0.04 = 0.05$.
+
+**Step 2, cosine.**
+
+$$\cos q_2 = \frac{0.61 - 0.49 - 0.16}{2\cdot0.7\cdot0.4} = \frac{-0.04}{0.56} = -0.0714, \qquad \cos q_2 = \frac{0.05 - 0.65}{0.56} = -1.07$$
+
+In words: the left value belongs to the first point, the right one to the second.
+
+**Step 3, decide.** The first is reachable with $q_2 = \pm 94.1^\circ$, so two poses. The second is out of reach.
+
+*Check.* $d^2 = 0.65 + 0.56\cdot(-0.0714) = 0.61$, the first point again.
 
 #### 4. Classic DH parameters
 
@@ -113,15 +192,43 @@ The **modified DH** convention uses $\operatorname{Rot}_x(\alpha)\,\operatorname
 3. **Matrix.** Fill the formula above.
 4. **Chain.** Multiply the rows from the first to the last.
 
-*Simple example.* $a = 0.5$, $\alpha = d = 0$, $\theta = 180^\circ$: the next frame is at $(-0.5, 0, 0)$, turned half a turn.
+*Simple example.* One joint with $q_1 = 180^\circ$.
 
-*Harder example.* $a = 0.3$, $\alpha = 90^\circ$, $d = 0.2$, $\theta = 60^\circ$:
+**Step 1, read.** $(a, \alpha, d, \text{offset}) = (0.5, 0, 0, 0)$.
 
-$$T_{01} = \begin{bmatrix} 0.5 & 0 & 0.866 & 0.15 \\ 0.866 & 0 & -0.5 & 0.26 \\ 0 & 1 & 0 & 0.2 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+**Step 2, angle.** $\theta_1 = 180^\circ + 0 = 180^\circ$.
 
-In words: frame 1 sits at $(0.15, 0.26, 0.2)$. With a second joint $(a,\alpha,d,\theta) = (0.25, 0, 0, 30^\circ)$ the tool position is $(0.258, 0.447, 0.325)$.
+**Step 3, matrix.** $c = -1$, $s = 0$, $\cos\alpha = 1$, $\sin\alpha = 0$.
 
-*Check.* In modified DH the same four numbers put frame 1 at $(0.3, -0.2, 0)$. The two conventions differ.
+$$T_{01} = \begin{bmatrix} -1 & 0 & 0 & -0.5 \\ 0 & -1 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+In words: half a turn, with the next frame at $a c = -0.5$.
+
+**Step 4, chain.** There is one row, so the pose is $T_{01}$: position $(-0.5, 0, 0)$.
+
+*Harder example.* Two joints with $q_1 = 60^\circ$, $q_2 = 30^\circ$.
+
+**Step 1, read.** Row 1 is $(0.3, 90^\circ, 0.2, 0)$, row 2 is $(0.25, 0, 0, 0)$.
+
+**Step 2, angle.** $\theta_1 = 60^\circ$, $\theta_2 = 30^\circ$.
+
+**Step 3, matrix.** For joint 1: $c = 0.5$, $s = 0.866$, $\cos\alpha = 0$, $\sin\alpha = 1$. For joint 2: $c = 0.866$, $s = 0.5$, $\cos\alpha = 1$, $\sin\alpha = 0$.
+
+$$T_{01} = \begin{bmatrix} 0.5 & 0 & 0.866 & 0.15 \\ 0.866 & 0 & -0.5 & 0.260 \\ 0 & 1 & 0 & 0.2 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad T_{12} = \begin{bmatrix} 0.866 & -0.5 & 0 & 0.217 \\ 0.5 & 0.866 & 0 & 0.125 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+In words: each matrix holds one row of the table.
+
+**Step 4, chain.** The position of $T_{01}T_{12}$ is each row of $T_{01}$ times column 4 of $T_{12}$:
+
+$$0.5\cdot0.217 + 0\cdot0.125 + 0.866\cdot0 + 0.15 = 0.258$$
+
+$$0.866\cdot0.217 + 0\cdot0.125 - 0.5\cdot0 + 0.260 = 0.447$$
+
+$$0\cdot0.217 + 1\cdot0.125 + 0\cdot0 + 0.2 = 0.325$$
+
+In words: the tool is at $(0.258, 0.447, 0.325)$.
+
+*Check.* In modified DH the numbers of row 1 put frame 1 at $(0.3, -0.2, 0)$, not at $(0.15, 0.26, 0.2)$. The two conventions differ.
 
 #### 5. Product of exponentials
 
@@ -138,9 +245,33 @@ In words: $R$ is the rotation by $q_i$ about $\omega_i$ (Rodrigues, T1.1). Each 
 3. **Factors.** Build each $4\times4$ factor.
 4. **Multiply** them in order, with $M$ last.
 
-*Simple example.* One joint about z through $(0.5, 0, 0)$, $q = 180^\circ$, $M$ at $(0.8, 0, 0)$. The result puts the tool at $(0.2, 0, 0)$.
+*Simple example.* One joint about z, $q = 180^\circ$.
 
-*Harder example.* The 2R arm with $l = (0.7, 0.4)$ and $q = (35^\circ, 65^\circ)$. $M$ is a shift to $(1.1, 0, 0)$, $p_1 = 0$, $p_2 = (0.7, 0, 0)$. The product puts the tool at $(0.504, 0.795, 0)$.
+**Step 1, home pose.** $M$ is a shift to $(0.8, 0, 0)$.
+
+**Step 2, axes.** $\omega = (0,0,1)$, $p = (0.5, 0, 0)$.
+
+**Step 3, factors.** $R = \operatorname{diag}(-1,-1,1)$, $(I-R)\,p = \operatorname{diag}(2,2,0)\,p = (1, 0, 0)$.
+
+**Step 4, multiply.** The position is $R\,(0.8, 0, 0) + (1, 0, 0) = (0.2, 0, 0)$.
+
+*Harder example.* The 2R arm with $l = (0.7, 0.4)$ and $q = (35^\circ, 65^\circ)$.
+
+**Step 1, home pose.** $M$ is a shift to $(1.1, 0, 0)$.
+
+**Step 2, axes.** $\omega_1 = \omega_2 = (0,0,1)$, $p_1 = 0$, $p_2 = (0.7, 0, 0)$.
+
+**Step 3, factors.** Factor 1 turns by $35^\circ$, with shift $0$ because $p_1 = 0$. Factor 2 turns by $65^\circ$, where $\cos = 0.4226$ and $\sin = 0.9063$:
+
+$$(I-R_2)\,p_2 = (0.7 - 0.4226\cdot0.7,\ -0.9063\cdot0.7,\ 0) = (0.404, -0.634, 0)$$
+
+In words: the shift that keeps the point $p_2$ in place.
+
+**Step 4, multiply.** Work from the right. Factor 2 moves $(1.1, 0)$ to $(0.465 + 0.404,\ 0.997 - 0.634) = (0.869, 0.363)$. Then factor 1 turns it:
+
+$$x = 0.819\cdot0.869 - 0.574\cdot0.363 = 0.504, \qquad y = 0.574\cdot0.869 + 0.819\cdot0.363 = 0.795$$
+
+In words: the tool is at $(0.504, 0.795, 0)$.
 
 *Check.* The planar formula gives $x = 0.7\cos35^\circ + 0.4\cos100^\circ = 0.504$ and $y = 0.795$.
 
@@ -159,9 +290,35 @@ In words: move to the joint, orient it, then turn about its axis. The `rpy` rota
 3. **Transform** of each joint, taking one $q_j$ per movable joint.
 4. **Multiply** in chain order.
 
-*Simple example.* One revolute joint with `xyz` $(0, 0, 0.3)$ and axis z: at $q = 0$ the child is 0.3 m above its parent.
+*Simple example.* A table with one revolute joint: parent `base`, child `arm`, `xyz` $(0, 0, 0.3)$, axis z, $q_1 = 0$.
 
-*Harder example.* Joint 1: `xyz` $(0,0,0.3)$, axis z, $q_1 = 90^\circ$. Joint 2: `xyz` $(0.2,0,0)$, roll $90^\circ$, axis z, $q_2 = 30^\circ$. Fixed tool: `xyz` $(0.1,0,0)$. The tool is at $(0, 0.287, 0.35)$.
+**Step 1, root.** `base`.
+
+**Step 2, walk.** `base` → `arm`.
+
+**Step 3, transform.** A shift by $(0, 0, 0.3)$, then a turn by 0.
+
+**Step 4, multiply.** There is one transform: the child is at $(0, 0, 0.3)$.
+
+*Harder example.* Joint 1: `xyz` $(0,0,0.3)$, axis z, $q_1 = 90^\circ$. Joint 2: `xyz` $(0.2,0,0)$, roll $90^\circ$, axis z, $q_2 = 30^\circ$. Fixed tool: `xyz` $(0.1,0,0)$.
+
+**Step 1, root.** The parent of joint 1.
+
+**Step 2, walk.** Joint 1, joint 2, tool.
+
+**Step 3, transform.** Joint 1 has the rotation $C_1 = R_z(90^\circ)$ and shift $(0,0,0.3)$. Joint 2 has $C_2 = R_x(90^\circ)R_z(30^\circ)$ and shift $(0.2,0,0)$. The tool only shifts.
+
+$$C_1 = \begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}, \qquad C_2 = \begin{bmatrix} 0.866 & -0.5 & 0 \\ 0 & 0 & -1 \\ 0.5 & 0.866 & 0 \end{bmatrix}$$
+
+In words: the two joint rotations.
+
+**Step 4, multiply.** Work from the tool towards the base.
+
+$$C_2\,(0.1,0,0) + (0.2,0,0) = (0.287, 0, 0.05)$$
+
+$$C_1\,(0.287, 0, 0.05) + (0,0,0.3) = (0, 0.287, 0.35)$$
+
+In words: the tool is at $(0, 0.287, 0.35)$.
 
 *Check.* Joint 2 is at $(0, 0.2, 0.3)$, and the tool is 0.1 m from it: $\sqrt{0.087^2 + 0.05^2} = 0.1$.
 
@@ -185,17 +342,91 @@ In words: move to the joint, orient it, then turn about its axis. The `rpy` rota
 
 A 3R planar arm has $l = (0.6, 0.45, 0.15)$ m and $q = (50^\circ, -80^\circ, 45^\circ)$. Find the tool pose with two methods.
 
-1. **Total angles.** $50^\circ$, $-30^\circ$, $15^\circ$.
-2. **Link arrows.** $(0.386, 0.460)$, $(0.390, -0.225)$, $(0.145, 0.039)$.
+**Goal A: find the tool by walking along the links.**
+
+1. **Total angles.** $50^\circ$, $50^\circ - 80^\circ = -30^\circ$, $-30^\circ + 45^\circ = 15^\circ$.
+2. **Link arrows.** $0.6\,(\cos 50^\circ, \sin 50^\circ) = (0.386, 0.460)$, $0.45\,(\cos(-30^\circ), \sin(-30^\circ)) = (0.390, -0.225)$, $0.15\,(\cos 15^\circ, \sin 15^\circ) = (0.145, 0.039)$.
 3. **Sum.** $x = 0.920$, $y = 0.273$, $\varphi = 15^\circ$.
-4. **DH.** The rows are $(l_i, 0, 0, q_i)$. After two joints, the frame is at $(0.775, 0.235)$, turned by $-30^\circ$. The third joint gives:
+
+**Goal B: get the same pose from DH matrices.**
+
+4. **DH, first two joints.** The rows are $(l_i, 0, 0, 0)$. $T_{01}$ has angle $50^\circ$ and position $(0.386, 0.460)$. $T_{12}$ has angle $-80^\circ$ and position $(0.078, -0.443)$.
+
+$$\text{x: } 0.643\cdot0.078 - 0.766\cdot(-0.443) + 0.386 = 0.775, \qquad \text{y: } 0.766\cdot0.078 + 0.643\cdot(-0.443) + 0.460 = 0.235$$
+
+In words: this is the position of $T_{02} = T_{01}T_{12}$, turned by $-30^\circ$.
+
+5. **DH, third joint.** $T_{23}$ has angle $45^\circ$ and position $(0.106, 0.106)$.
+
+$$\text{x: } 0.866\cdot0.106 + 0.5\cdot0.106 + 0.775 = 0.920, \qquad \text{y: } -0.5\cdot0.106 + 0.866\cdot0.106 + 0.235 = 0.273$$
 
 $$T_{0E} = \begin{bmatrix} 0.966 & -0.259 & 0 & 0.920 \\ 0.259 & 0.966 & 0 & 0.273 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
 
 In words: a turn of $15^\circ$ about z and the position of step 3.
 
-5. **Workspace.** The second frame, $(0.775, 0.235)$, is at distance $0.810$. It lies between $0.15$ and $1.05$, as it must.
-6. **Check.** The product of exponentials with axes at $x = 0$, $0.6$, $1.05$ and $M$ at $(1.2, 0, 0)$ gives the same matrix.
+**Goal C: confirm the result.**
+
+6. **Workspace.** The second frame, $(0.775, 0.235)$, is at distance $\sqrt{0.775^2 + 0.235^2} = 0.810$. It lies between $0.15$ and $1.05$, as it must.
+7. **Check.** Use the product of exponentials with axes at $x = 0$, $0.6$, $1.05$ and $M$ at $(1.2, 0, 0)$. From the right, the tool point moves to $(1.156, 0.106)$, then $(0.801, -0.529)$, then $(0.920, 0.273)$. It is the same position.
+
+### Practice
+
+Each problem shows less than the one before. Work on paper, then open the answer.
+
+#### Practice 1: finish the last step
+
+Can a 2R arm with $l = (3, 2)$ reach the point $(4, 1)$?
+
+**Goal: measure how far the point is.** $d^2 = 16 + 1 = 17$.
+
+**Goal: find the elbow cosine.** $\cos q_2 = (17 - 9 - 4)/12 = 1/3$.
+
+**Goal: decide. This step is yours.**
+
+<details>
+<summary>Answer</summary>
+
+$\lvert 1/3 \rvert \le 1$, so the point is reachable, with two elbow angles: $q_2 = \pm 70.5^\circ$.
+
+</details>
+
+#### Practice 2: finish the last two steps
+
+Find the tool pose of a 3R arm with $l = (2, 1, 1)$ and $q = (90^\circ, -90^\circ, 90^\circ)$.
+
+**Goal: find the direction of each link.** $90^\circ$, $0^\circ$, $90^\circ$.
+
+**Goal: draw one arrow per link.** $(0, 2)$, $(1, 0)$, $(0, 1)$.
+
+**Goal: get the position and the tool angle. Both steps are yours.**
+
+<details>
+<summary>Answer</summary>
+
+Add the arrows: $(x, y) = (1, 3)$. The tool angle is the last total angle: $\varphi = 90^\circ$.
+
+</details>
+
+#### Practice 3: on your own
+
+Find the tool position of two joints with this DH table and $q = (90^\circ, 0^\circ)$. Row 1 is $(a, \alpha, d, \text{offset}) = (0.4, 0, 0.1, 0)$ and row 2 is $(0.2, 0, 0, 90^\circ)$.
+
+<details>
+<summary>Answer</summary>
+
+**Goal: find the joint angles the table means.** $\theta_1 = 90^\circ$, $\theta_2 = 0^\circ + 90^\circ = 90^\circ$.
+
+**Goal: write one matrix per joint.**
+
+$$T_{01} = \begin{bmatrix} 0 & -1 & 0 & 0 \\ 1 & 0 & 0 & 0.4 \\ 0 & 0 & 1 & 0.1 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad T_{12} = \begin{bmatrix} 0 & -1 & 0 & 0 \\ 1 & 0 & 0 & 0.2 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+In words: one row of the table in each matrix.
+
+**Goal: chain them.** Each row of $T_{01}$ times column 4 of $T_{12}$ gives $(-0.2, 0.4, 0.1)$.
+
+**Goal: check.** With planar arrows: $x = 0.4\cos 90^\circ + 0.2\cos 180^\circ = -0.2$, $y = 0.4 + 0 = 0.4$.
+
+</details>
 
 ### Python commands
 

@@ -4,6 +4,19 @@ Symulator robota to pętla, która robi jedną rzecz: mając stan teraz, oblicza
 
 ## Koncepcja
 
+### Najpierw zgadnij
+
+Poświęć minutę i odpowiedz, zanim przeczytasz dalej. Błędna odpowiedź nic nie szkodzi.
+
+Kawa stygnie szybciej, gdy jest gorętsza. Przewidujesz temperaturę za 10 minut, zakładając, że obecne tempo stygnięcia się nie zmieni. Czy wynik będzie za niski, za wysoki czy dokładny?
+
+<details>
+<summary>Odpowiedź</summary>
+
+Za niski. Stygnięcie zwalnia, gdy kawa chłodnieje, a ty trzymasz stare tempo. Jawna metoda Eulera popełnia właśnie taki błąd.
+
+</details>
+
 ### Intuicja
 
 **Równanie różniczkowe zwyczajne** (ordinary differential equation, ODE) nie mówi, *gdzie* jest układ. Mówi, *jak szybko się zmienia* w każdym stanie. Całkowanie to podążanie za strzałkami prędkości małymi krokami. Mały krok wiernie idzie za strzałkami. Duży krok przestrzeliwuje, a dla niektórych równań przestrzelenie rośnie z kroku na krok.
@@ -38,13 +51,39 @@ Dla robota stanem jest $(q, \dot q)$, a drugi wiersz to $\ddot q = M^{-1}(\tau -
 4. **Odczytaj zachowanie.** $\operatorname{Re}\lambda$ to tempo zaniku (1/s), $\operatorname{Im}\lambda$ to częstość oscylacji (rad/s).
 5. **Dopasuj warunek początkowy** współczynnikami przy $e^{\lambda_i t}$.
 
-*Prosty przykład.* $\dot x = -3x$, $x(0) = 2$. Wtedy $x(t) = 2e^{-3t}$ i $x(0{,}5) = 2e^{-1{,}5} = 0{,}446$. **Stała czasowa** (time constant) to $1/3$ s: po tym czasie $x$ spada do $1/e = 37\%$.
+*Prosty przykład.* $\dot x = -3x$, $x(0) = 2$.
 
-*Trudniejszy przykład.* $\ddot x + 3\dot x + 2x = 0$ z $x(0) = 1$ i $v(0) = 0$. Dla $s = (x, v)$ macierz to $A = \begin{bmatrix}0&1\\-2&-3\end{bmatrix}$ z $\operatorname{tr} = -3$ i $\det = 2$, więc $\lambda^2 + 3\lambda + 2 = 0$ i $\lambda = -1, -2$. Obie są rzeczywiste i ujemne: ruch zanika bez oscylacji. Zapisz $x = c_1e^{-t} + c_2e^{-2t}$. Warunek $x(0) = 1$ daje $c_1 + c_2 = 1$, a $v(0) = 0$ daje $-c_1 - 2c_2 = 0$, więc $c_2 = -1$ i $c_1 = 2$:
+**Krok 1, pierwszy rząd.** Równanie jest już pierwszego rzędu.
 
-$$x(t) = 2e^{-t} - e^{-2t}, \qquad x(1) = 0{,}736 - 0{,}135 = 0{,}600 .$$
+**Krok 2, macierz.** $A = -3$.
 
-*Sprawdzenie.* $x(0) = 2 - 1 = 1$ i $\dot x(0) = -2 + 2 = 0$. Równanie też zachodzi: $\ddot x + 3\dot x + 2x$ zastosowane do $e^{-t}$ daje $(1 - 3 + 2)e^{-t} = 0$, a do $e^{-2t}$ daje $(4 - 6 + 2)e^{-2t} = 0$.
+**Krok 3, wartości własne.** $\lambda = -3$.
+
+**Krok 4, zachowanie.** Zanik z szybkością $3$ 1/s, bez oscylacji. **Stała czasowa** to $1/3$ s: po tym czasie $x$ spada do $37\%$.
+
+**Krok 5, warunek początkowy.** $x(t) = 2e^{-3t}$, więc $x(0{,}5) = 2e^{-1{,}5} = 0{,}446$.
+
+*Trudniejszy przykład.* $\ddot x + 3\dot x + 2x = 0$, $x(0) = 1$, $v(0) = 0$.
+
+**Krok 1, pierwszy rząd.** $s = (x, v)$, $\dot x = v$, $\dot v = -2x - 3v$.
+
+**Krok 2, macierz.**
+
+$$A = \begin{bmatrix}0&1\\-2&-3\end{bmatrix}$$
+
+Słownie: wiersz 1 mówi $\dot x = v$, a wiersz 2 to równanie rozwiązane względem $\ddot x$.
+
+**Krok 3, wartości własne.** $\operatorname{tr} = -3$, $\det = 0\cdot(-3) - 1\cdot(-2) = 2$, $\lambda^2 + 3\lambda + 2 = 0$, więc $\lambda = -1;\ -2$.
+
+**Krok 4, zachowanie.** Obie rzeczywiste i ujemne: zanik bez oscylacji.
+
+**Krok 5, warunek początkowy.** $x = c_1e^{-t} + c_2e^{-2t}$. Z $c_1 + c_2 = 1$ i $-c_1 - 2c_2 = 0$ wynika $c_2 = -1$, $c_1 = 2$.
+
+$$x(t) = 2e^{-t} - e^{-2t}, \qquad x(1) = 0{,}736 - 0{,}135 = 0{,}600$$
+
+Słownie: z czasem przeważa wolniejszy składnik.
+
+*Sprawdzenie.* $x(0) = 2 - 1 = 1$, $\dot x(0) = -2 + 2 = 0$. Dla $e^{-t}$ lewa strona daje $(1 - 3 + 2)e^{-t} = 0$, a dla $e^{-2t}$ daje $(4 - 6 + 2)e^{-2t} = 0$.
 
 #### 2. Trzy integratory
 
@@ -64,19 +103,33 @@ Słowami: Euler idzie za nachyleniem z początku kroku; RK4 uśrednia cztery nac
 2. **Połącz je** wzorem metody.
 3. **Przesuń** $t_{k+1} = t_k + h$ i powtórz.
 
-*Prosty przykład.* $\dot x = -x$, $x(0) = 1$, jeden krok z $h = 0{,}5$. Dokładna wartość to $e^{-0{,}5} = 0{,}6065$. Euler: $1 + 0{,}5\cdot(-1) = 0{,}5$ (błąd $0{,}107$). RK4 dla równania liniowego mnoży przez $1 + z + z^2/2 + z^3/6 + z^4/24$ z $z = -h = -0{,}5$, czyli $1 - 0{,}5 + 0{,}125 - 0{,}0208 + 0{,}0026 = 0{,}6068$ (błąd $0{,}0002$).
+*Prosty przykład.* $\dot x = -x$, $x(0) = 1$, $h = 0{,}5$. Wartość dokładna to $e^{-0{,}5} = 0{,}6065$.
 
-*Trudniejszy przykład.* Oscylator $\ddot x = -4x$ ($\omega = 2$ rad/s), $x(0) = 1$, $v(0) = 0$, dwa kroki po $h = 0{,}25$ s do $t = 0{,}5$ s. Dokładna wartość to $\cos 1 = 0{,}5403$.
+**Krok 1, nachylenie.** Euler: $f(x_0) = -1$. RK4: $k_1 = -1$, $k_2 = -(1 - 0{,}25) = -0{,}75$, $k_3 = -(1 - 0{,}1875) = -0{,}8125$, $k_4 = -(1 - 0{,}40625) = -0{,}59375$.
+
+**Krok 2, połącz.** Euler: $1 + 0{,}5\cdot(-1) = 0{,}5$. RK4: $1 + \tfrac{0{,}5}{6}(-1 - 1{,}5 - 1{,}625 - 0{,}59375) = 0{,}6068$.
+
+**Krok 3, przesuń.** $t_1 = 0{,}5$. Błędy: Euler $0{,}107$, RK4 $0{,}0002$.
+
+*Trudniejszy przykład.* Oscylator $\ddot x = -4x$ ($\omega = 2$ rad/s), $x(0) = 1$, $v(0) = 0$, dwa kroki po $h = 0{,}25$ s. Wartość dokładna to $\cos 1 = 0{,}5403$.
+
+**Krok 1, nachylenie.** Na początku nachylenie $x$ to $v = 0$, a nachylenie $v$ to $-4x = -4$. RK4 bierze cztery takie pary: $(0;\ -4)$, $(-0{,}5;\ -4)$, $(-0{,}5;\ -3{,}75)$, $(-0{,}9375;\ -3{,}5)$.
+
+**Krok 2, połącz.**
+
+- jawny Euler: $x_1 = 1 + 0{,}25\cdot0 = 1$, $v_1 = 0 + 0{,}25\cdot(-4) = -1$
+- półniejawny Euler: najpierw $v_1 = -1$, potem $x_1 = 1 + 0{,}25\cdot(-1) = 0{,}75$
+- RK4: $(x_1, v_1) = (0{,}8776;\ -0{,}9583)$
+
+**Krok 3, przesuń.** Powtórz od nowego stanu.
 
 | metoda | po kroku 1 $(x, v)$ | po kroku 2 $(x, v)$ |
 |---|---|---|
 | jawny Euler | $(1;\ -1)$ | $(0{,}75;\ -2)$ |
-| półjawny Euler | $(0{,}75;\ -1)$ | $(0{,}3125;\ -1{,}75)$ |
+| półniejawny Euler | $(0{,}75;\ -1)$ | $(0{,}3125;\ -1{,}75)$ |
 | RK4 | $(0{,}8776;\ -0{,}9583)$ | $(0{,}5406;\ -1{,}6821)$ |
 
-Euler, krok 1: $x_1 = 1 + 0{,}25\cdot0 = 1$ i $v_1 = 0 - 0{,}25\cdot4\cdot1 = -1$. Półjawny, krok 1: najpierw $v_1 = -1$, potem $x_1 = 1 + 0{,}25\cdot(-1) = 0{,}75$.
-
-*Sprawdzenie.* Dokładna prędkość w $t = 0{,}5$ s to $-2\sin 1 = -1{,}683$. RK4 zgadza się z obiema liczbami do trzech cyfr, Euler jest daleko w obu ($0{,}75$ wobec $0{,}54$, $-2$ wobec $-1{,}68$), a półjawny Euler ląduje pośrodku.
+*Sprawdzenie.* Dokładna prędkość w $t = 0{,}5$ s to $-2\sin 1 = -1{,}683$. RK4 zgadza się w obu liczbach do trzech cyfr, Euler jest daleko, a półniejawny Euler wypada pomiędzy.
 
 #### 3. Dokładność, rząd i stabilność
 
@@ -96,11 +149,23 @@ Jeśli błąd globalny w ustalonym czasie końcowym zachowuje się jak $E \appro
 2. **Sprawdź $\lvert 1 + \lambda h\rvert \le 1$** dla największego $\lvert\lambda\rvert$ (dla Eulera). RK4 dopuszcza około $h\lvert\lambda\rvert \lesssim 2{,}8$.
 3. **Sprawdź dokładność**, zmniejszając $h$ o połowę i porównując wyniki.
 
-*Prosty przykład.* $\dot x = -10x$. Euler jest stabilny dla $h \le 2/10 = 0{,}2$ s. Przy $h = 0{,}25$ czynnik wynosi $1 - 2{,}5 = -1{,}5$: liczby zmieniają znak i rosną, choć prawdziwe rozwiązanie zanika.
+*Prosty przykład.* $\dot x = -10x$.
 
-*Trudniejszy przykład.* Oscylator z laboratorium z $\omega = 2$ i $h = 0{,}25$. Na krok Eulera amplituda rośnie $\sqrt{1 + 0{,}25} = 1{,}118$ razy, więc energia rośnie $1{,}25$ razy na krok. Po $24$ krokach (6 s) energia jest około $1{,}25^{24} \approx 211$ razy większa niż na starcie. Półjawny Euler jest stabilny dla $\omega h < 2$, a jego energia tylko faluje; tu $\omega h = 0{,}5$.
+**Krok 1, wartości własne.** $\lambda = -10$.
 
-*Sprawdzenie.* Rząd z danych, dla $\dot x = -x$ w $t = 1$ ($e^{-1} = 0{,}3679$). Euler z $h = 0{,}1$ daje $0{,}9^{10} = 0{,}3487$ (błąd $0{,}0192$). Z $h = 0{,}05$ daje $0{,}95^{20} = 0{,}3585$ (błąd $0{,}0094$). Błąd spadł o połowę, więc $p = 1$.
+**Krok 2, stabilność.** $\lvert 1 - 10h\rvert \le 1$ zachodzi dla $h \le 0{,}2$ s. Przy $h = 0{,}25$ czynnik to $-1{,}5$: liczby zmieniają znak i rosną.
+
+**Krok 3, dokładność.** W $t = 0{,}2$ s jeden krok $h = 0{,}2$ daje $-1$, a dwa kroki po $0{,}1$ dają $0$. Różnią się mocno, więc krok musi być dużo mniejszy.
+
+*Trudniejszy przykład.* Oscylator z laboratorium, $\omega = 2$, $h = 0{,}25$, jawny Euler.
+
+**Krok 1, wartości własne.** $\lambda = \pm 2i$.
+
+**Krok 2, stabilność.** $\lvert 1 + 0{,}5i\rvert = \sqrt{1{,}25} = 1{,}118 > 1$, więc metoda jest niestabilna dla każdego $h$. Energia rośnie $1{,}25$ raza na krok, po 6 s $1{,}25^{24} \approx 211$ razy.
+
+**Krok 3, dokładność.** Półniejawny Euler jest tu stabilny ($\omega h = 0{,}5 < 2$), a jego energia tylko się waha.
+
+*Sprawdzenie.* Rząd z danych, dla $\dot x = -x$ w $t = 1$ ($e^{-1} = 0{,}3679$): $0{,}9^{10} = 0{,}3487$ (błąd $0{,}0192$) i $0{,}95^{20} = 0{,}3585$ (błąd $0{,}0094$). Połowa kroku dała połowę błędu, więc $p = 1$.
 
 ### W robotyce
 
@@ -121,11 +186,70 @@ Jeśli błąd globalny w ustalonym czasie końcowym zachowuje się jak $E \appro
 
 Przegub z regulatorem sprężystym i tarciem spełnia $\ddot x = -9x - 0{,}6\dot x$ z $x(0) = 1$ rad i $v(0) = 0$. Zasymuluj go z krokiem $h = 0{,}1$ s i zdecyduj, czy ten krok jest bezpieczny.
 
+**Cel A: zrozumieć prawdziwy ruch.**
+
 1. **Postać pierwszego rzędu.** Dla $s = (x, v)$: $\dot s = \begin{bmatrix}0&1\\-9&-0{,}6\end{bmatrix}s$.
 2. **Wartości własne.** $\lambda^2 + 0{,}6\lambda + 9 = 0$ daje $\lambda = -0{,}3 \pm 2{,}985i$. Przegub oscyluje z częstością $2{,}985$ rad/s, a amplituda maleje jak $e^{-0{,}3t}$: po 1 s powinna wynosić $e^{-0{,}3} = 74\%$ wartości początkowej.
+
+**Cel B: wykonać jeden krok każdą metodą.**
+
 3. **Jeden krok Eulera.** $x_1 = 1 + 0{,}1\cdot0 = 1$ i $v_1 = 0 + 0{,}1\cdot(-9) = -0{,}9$.
 4. **Jeden krok półjawny.** Najpierw $v_1 = -0{,}9$, potem $x_1 = 1 + 0{,}1\cdot(-0{,}9) = 0{,}91$.
 5. **Jeden krok RK4.** Cztery nachylenia $v$ i $x$ dają $(x_1, v_1) = (0{,}95622;\ -0{,}86044)$.
+
+**Cel C: ocenić dokładność i stabilność.**
+
 6. **Porównanie.** Dokładne rozwiązanie to $(0{,}95622;\ -0{,}86049)$. RK4 jest dokładny do pięciu cyfr. Euler myli się o $0{,}044$ w $x$, a półjawny o $0{,}046$.
 7. **Stabilność Eulera.** Granica to $h \le -2\operatorname{Re}\lambda/\lvert\lambda\rvert^2 = 0{,}6/9 = 0{,}067$ s. Przy $h = 0{,}1$ czynnik na krok to $\lvert 1 + \lambda h\rvert = 1{,}015 > 1$. Po 10 krokach amplituda Eulera wynosi $1{,}25$, choć prawdziwy ruch zmalał do $0{,}74$: symulowany przegub zyskuje energię, a prawdziwy ją traci.
 8. **Wniosek.** Użyj RK4 przy $h = 0{,}1$ albo Eulera z $h \le 0{,}03$ s (bezpieczna część granicy).
+
+### Ćwiczenia
+
+Każde zadanie pokazuje mniej niż poprzednie. Licz na kartce, potem otwórz odpowiedź.
+
+#### Ćwiczenie 1: dokończ ostatni krok
+
+Wykonaj jeden krok jawnego Eulera dla $\dot x = -4x$ z $x = 2$ przy $h = 0{,}1$.
+
+**Cel: otrzymać nachylenie.** $f = -4\cdot2 = -8$.
+
+**Cel: wykonać krok. Ten krok należy do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+$x_1 = 2 + 0{,}1\cdot(-8) = 1{,}2$.
+
+</details>
+
+#### Ćwiczenie 2: dokończ dwa ostatnie kroki
+
+Dla $\ddot x + 4\dot x + 3x = 0$ określ, jak zachowuje się ruch.
+
+**Cel: zapisać jako układ pierwszego rzędu.** $A = \begin{bmatrix}0&1\\-3&-4\end{bmatrix}$.
+
+**Cel: otrzymać wielomian.** $\lambda^2 + 4\lambda + 3 = 0$.
+
+**Cel: znaleźć pierwiastki i je odczytać. Oba kroki należą do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+$\lambda = -1;\ -3$. Obie rzeczywiste i ujemne: ruch zanika bez oscylacji.
+
+</details>
+
+#### Ćwiczenie 3: samodzielnie
+
+Wykonaj jeden krok półniejawnego Eulera dla $\ddot x = -16x$ z $x = 0{,}5$, $v = 1$ przy $h = 0{,}1$ i sprawdź długość kroku.
+
+<details>
+<summary>Odpowiedź</summary>
+
+**Cel: zaktualizować prędkość.** $v_1 = 1 + 0{,}1\cdot(-16\cdot0{,}5) = 0{,}2$.
+
+**Cel: zaktualizować położenie.** $x_1 = 0{,}5 + 0{,}1\cdot0{,}2 = 0{,}52$.
+
+**Cel: sprawdzić.** $\omega h = 4\cdot0{,}1 = 0{,}4 < 2$, więc krok jest stabilny.
+
+</details>

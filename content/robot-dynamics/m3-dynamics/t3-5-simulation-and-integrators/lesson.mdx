@@ -1,27 +1,216 @@
 ## Why it matters
 
-Every robot simulator, from MuJoCo and Isaac Sim to Drake, runs the same loop: forward dynamics, then an integrator step. A policy trained in a simulator that quietly gains energy learns to exploit that fake energy. On the real ANYmal or Franka it then fails, so the integrator choice is part of closing the sim-to-real gap.
+Every robot simulator runs the same loop: compute accelerations, then step forward in time.
+
+A simulator that quietly gains energy misleads a learned controller. The controller exploits the fake energy and then fails on the real robot.
 
 ## Concept
 
-Forward dynamics gives the acceleration:
+### Intuition
 
-$$\ddot q = M(q)^{-1}\left(\tau - b(q,\dot q) - g(q)\right).$$
+A simulator sees the world only at instants. Between them it has to guess the motion.
 
-Three common ways to step from $(q_k,\dot q_k)$ with step $h$:
+The simplest guess says: keep the current velocity and acceleration for the whole step. On a swing this overshoots a little each time, so the swing climbs higher and higher.
 
-- **Explicit Euler:** $q_{k+1} = q_k + h\dot q_k$, $\dot q_{k+1} = \dot q_k + h\ddot q_k$. It is first order, and on an oscillator it **gains** energy every step.
-- **Semi-implicit (symplectic) Euler:** $\dot q_{k+1} = \dot q_k + h\ddot q_k$, then $q_{k+1} = q_k + h\dot q_{k+1}$. It is still first order, but the energy error stays **bounded**: it oscillates and does not drift. This is the default in most physics engines.
-- **RK4:** four evaluations per step, fourth order, with very small error. It is not symplectic, so over long runs it slowly loses energy.
+A small change of order fixes most of this. Update the velocity first and use the new one for the position.
 
-For a linear oscillator with frequency $\omega$, explicit Euler multiplies the energy by $1 + \omega^2h^2$ every step. Symplectic Euler is stable only for $\omega h$ below 2. Stiff contacts (large $\omega$) push you toward small $h$ or implicit methods.
+A more careful method looks at several points inside the step.
+
+In the lab, raise the step size. Watch which energy curve leaves the others first.
+
+<Lab id="dynamics-lab" mode="integrator-compare" system="pendulum" l1={0.6} q1={46} dt={20} />
+
+### Definition
+
+#### 1. State and forward dynamics
+
+The **state** (stan) is the pair $(q, \dot q)$. **Forward dynamics** (dynamika prosta, T3.3) gives the acceleration.
+
+$$\ddot q = M(q)^{-1}\big(\tau - b(q,\dot q) - g(q)\big)$$
+
+In words: from the state and the torques you get how the velocity is changing.
+
+**How to evaluate**
+
+1. **Compute** $M$, $b$ and $g$.
+2. **Subtract** $b + g$ from $\tau$.
+3. **Solve** with $M$.
+
+*Simple example.* A falling mass has $\ddot q = -9.81$.
+
+*Harder example.* A pendulum of length $l = 0.6$ m at $q = 0.8$ rad with no motor: $\ddot q = -(9.81/0.6)\sin 0.8 = -11.73$ rad/s².
+
+*Check.* The sign is negative: gravity pulls back towards $q = 0$.
+
+#### 2. Explicit Euler
+
+An **integrator** (całkowanie numeryczne) moves the state by a **step** $h$ (s). **Explicit Euler** (jawna metoda Eulera) uses only the old state.
+
+$$q_{k+1} = q_k + h\,\dot q_k, \qquad \dot q_{k+1} = \dot q_k + h\,\ddot q_k$$
+
+In words: both updates use values from the start of the step.
+
+**How to step**
+
+1. **Compute** $\ddot q_k$.
+2. **Advance** the position with the old velocity.
+3. **Advance** the velocity.
+
+*Simple example.* $q = 0$, $\dot q = 1$, $\ddot q = 2$, $h = 0.1$: new $q = 0.1$, $\dot q = 1.2$.
+
+*Harder example.* The pendulum from rest at $0.8$ with $h = 0.02$: $q_1 = 0.8$ and $\dot q_1 = -0.235$.
+
+*Check.* The position did not move, since the old velocity was zero.
+
+#### 3. Semi-implicit Euler
+
+**Semi-implicit (symplectic) Euler** (symplektyczna metoda Eulera) updates the velocity first.
+
+$$\dot q_{k+1} = \dot q_k + h\,\ddot q_k, \qquad q_{k+1} = q_k + h\,\dot q_{k+1}$$
+
+In words: the position uses the new velocity. The cost is the same as explicit Euler.
+
+**How to step**
+
+1. **Compute** $\ddot q_k$.
+2. **Advance** the velocity.
+3. **Advance** the position with that new velocity.
+
+*Simple example.* The numbers above give $\dot q = 1.2$, then $q = 0.12$.
+
+*Harder example.* The pendulum: $\dot q_1 = -0.235$ and $q_1 = 0.8 - 0.02\cdot0.235 = 0.7953$.
+
+*Check.* The position already moves towards the bottom in the first step.
+
+#### 4. The fourth-order Runge–Kutta method
+
+**RK4** samples the slope four times per step. Let $y = (q, \dot q)$ and $f(y) = (\dot q, \ddot q)$.
+
+$$y_{k+1} = y_k + \frac h6\,(k_1 + 2k_2 + 2k_3 + k_4)$$
+
+In words: take a weighted average of four slopes. Here $k_1 = f(y_k)$, $k_2 = f(y_k + \tfrac h2 k_1)$, $k_3 = f(y_k + \tfrac h2 k_2)$ and $k_4 = f(y_k + h k_3)$.
+
+**How to step**
+
+1. **Compute** $k_1$ at the start.
+2. **Compute** $k_2$ and $k_3$ at the middle.
+3. **Compute** $k_4$ at the end.
+4. **Average** with weights 1, 2, 2, 1.
+
+*Simple example.* For constant acceleration RK4 is exact.
+
+*Harder example.* The pendulum gives $q_1 = 0.79766$ and $\dot q_1 = -0.23440$.
+
+*Check.* $q_1$ is between the two Euler values $0.8$ and $0.7953$, and close to $0.8 - \tfrac12\cdot11.73\cdot0.02^2 = 0.79765$.
+
+#### 5. Stability and energy drift
+
+For an oscillator $\ddot x = -\omega^2 x$ with frequency $\omega$ (rad/s), the product $\omega h$ decides the behaviour. **Energy drift** (dryf energii) is a slow change that should not happen.
+
+$$E_{k+1} = (1 + \omega^2h^2)\,E_k \quad \text{(explicit Euler)}$$
+
+In words: explicit Euler multiplies the energy by the same factor above 1 at every step.
+
+Semi-implicit Euler keeps the energy bounded if $\omega h < 2$. RK4 is stable up to about $\omega h = 2.8$ and loses a little energy.
+
+An **implicit** (niejawna) method uses the new state on the right side. It stays stable for large $h$ but damps the motion and needs an equation solved each step.
+
+**How to choose a step**
+
+1. **Estimate** the highest $\omega$.
+2. **Compute** $\omega h$.
+3. **Keep** it well below the limit of the method.
+
+*Simple example.* $\omega = 5$, $h = 0.1$: the explicit factor is $1.25$.
+
+*Harder example.* The pendulum over 10 s with $h = 0.02$. Count energy from the lowest point, starting at $1.785$ J/kg. Explicit Euler ends at $12.2$. Semi-implicit stays within 4%. RK4 changes by less than 0.001%.
+
+*Check.* Almost seven times the starting energy cannot come from gravity alone.
+
+#### 6. Friction, limits and contact
+
+Real joints add torques that depend on the state. **Friction** (tarcie) with viscous part $d$ and dry part $\mu$ is
+
+$$\tau_f = -d\,\dot q - \mu\tanh(\dot q/\varepsilon)$$
+
+In words: it opposes motion. The smooth $\tanh$ replaces a jump, with $\varepsilon$ a small speed.
+
+A **joint limit** or a **contact** can be a stiff spring and damper. It pushes only while the limit is passed. For a ball with penetration $\delta$, speed $v$ upwards, stiffness $k$ and damping $c$:
+
+$$F = \max(0,\ k\delta - cv) \quad \text{if } \delta > 0, \qquad F = 0 \text{ otherwise}$$
+
+In words: the ground can push but never pull.
+
+**How to add them**
+
+1. **Compute** each extra torque from the state.
+2. **Add** it to $\tau$.
+3. **Choose** $h$ so a contact lasts at least 20 steps.
+
+*Simple example.* At $\dot q = 0$ friction is zero.
+
+*Harder example.* $d = 0.5$, $\mu = 0.2$, $\dot q = 2$: $\tau_f = -1.2$ N·m. A limit at 1 rad with $k = 200$, $c = 5$, $q = 1.05$, $\dot q = 0.4$ gives $-10 - 2 = -12$ N·m.
+
+*Check.* A contact with $m = 0.2$ kg and $k = 5000$ lasts $\pi\sqrt{m/k} \approx 0.02$ s, so $h \le 0.001$ s.
+
+### In robotics
+
+- Physics engines mostly use semi-implicit Euler for robots.
+- Training simulators trade a larger step for speed.
+- Stiff contacts decide the step size.
+
+### Common mistakes
+
+1. **"A smaller step removes drift."** It slows the drift of explicit Euler but keeps it.
+2. **"RK4 conserves energy."** It is very accurate but not symplectic.
+3. **"Symplectic Euler is just as inaccurate."** Its error stays bounded.
+4. **"A stiffer contact is always more realistic."** It needs a smaller step or it explodes.
 
 ## Worked example
 
-Pendulum with $l = 1$ m, released from rest at $q_0 = 1$ rad, step $h = 0.01$ s. Energy per unit mass above the lowest point: $E_0 = 9.81(1 - \cos 1) = 4.51$ J/kg.
+A pendulum of length $0.6$ m starts at rest at $q = 0.8$ rad. Take one step of $h = 0.02$ s with each method.
 
-- After 10 s of explicit Euler, $E \approx 9.6$ J/kg: the pendulum swings higher and higher.
-- Symplectic Euler stays within about 1.5% of 4.51 J/kg and shows no trend.
-- RK4 ends within about $2\times10^{-8}$ relative, slightly below $E_0$.
+1. **Acceleration:** $-11.73$ rad/s².
+2. **Explicit Euler:** $q_1 = 0.8$, $\dot q_1 = -0.2346$.
+3. **Semi-implicit:** $\dot q_1 = -0.2346$, $q_1 = 0.7953$.
+4. **RK4:** $q_1 = 0.79766$, $\dot q_1 = -0.23440$.
+5. **Energy** per unit mass $\tfrac12 l^2\dot q^2 - 9.81\,l\cos q$: $-4.1008$ at the start, $-4.0909$, $-4.1107$ and $-4.1008$ after the step.
+6. **Check.** Explicit Euler gained energy, semi-implicit lost as much, RK4 kept it.
 
-One explicit step from rest: $\ddot q = -9.81\sin 1 = -8.25$ rad/s², so $\dot q_1 = -0.0825$ rad/s and $q_1 = 1$ (position uses the old velocity). Symplectic Euler instead gives $q_1 = 1 - 0.000825$.
+### Python commands
+
+The library is **numpy**.
+
+| Calculation | Command | Result |
+|---|---|---|
+| Acceleration | `-9.81 / l * np.sin(q)` | $-11.73$ |
+| Forward dynamics | `np.linalg.solve(M, tau - h_v)` | accelerations |
+| Smooth sign | `np.tanh(qd / eps)` | $\approx \pm1$ |
+| Contact force | `max(0.0, k * delta - c * v)` | $\ge 0$ |
+
+```python
+import numpy as np
+
+l, h = 0.6, 0.02
+f = lambda s: np.array([s[1], -9.81 / l * np.sin(s[0])])
+E = lambda s: 0.5 * l**2 * s[1]**2 - 9.81 * l * np.cos(s[0])
+
+def step(kind, s):
+    if kind == "euler":
+        return s + h * f(s)
+    if kind == "semi":
+        v = s[1] + h * f(s)[1]
+        return np.array([s[0] + h * v, v])
+    k1 = f(s)
+    k2 = f(s + h / 2 * k1)
+    k3 = f(s + h / 2 * k2)
+    k4 = f(s + h * k3)
+    return s + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+
+s0 = np.array([0.8, 0.0])
+for kind in ("euler", "semi", "rk4"):
+    s = step(kind, s0)
+    print(kind, s.round(4), round(float(E(s)), 4))   # -4.0909, -4.1107, -4.1008
+```
+
+Numpy has no general integrator. The library scipy has `solve_ivp`, on your own computer only.

@@ -1,0 +1,165 @@
+{
+  "id": "rl.m3.t3-1",
+  "code": "T3.1",
+  "slug": "why-regression-averages-and-what-a-latent-variable-adds",
+  "file_slug": "t3-1-why-regression-averages-and-what-a-latent-variable-adds",
+  "module_id": "rl.m3",
+  "order": 1,
+  "title": "Why regression averages and what a latent variable adds",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "Show that squared error averages different valid actions.",
+    "Describe a variational autoencoder.",
+    "Name the two terms of its loss."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can give a robot example in which the average of two good actions is a bad action.",
+      "verified_by": [
+        "quiz:rl.m3.t3-1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement the VAE loss for a Gaussian encoder.",
+      "verified_by": [
+        "task:rl.m3.t3-1.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m3.t3-1.q1",
+        "prompt": "Expert actions are −2 or 2 with equal probability. What does a perfectly trained squared-error policy predict?",
+        "explanation": "It predicts the mean. If −2 and 2 steer around an obstacle, 0 drives into it.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 0,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rl.m3.t3-1.q2",
+        "prompt": "Which two terms form the loss of a variational autoencoder?",
+        "explanation": "The KL term keeps the latent distribution close to the prior, so that new samples can be drawn.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "A reward term and a value term",
+          "A variance term and a covariance term",
+          "A reconstruction term and a KL term",
+          "A contrastive term and a mask term"
+        ],
+        "answer": [
+          2
+        ]
+      },
+      {
+        "id": "rl.m3.t3-1.q3",
+        "prompt": "Compute KL(N(1, 1) ‖ N(0, 1)), the KL term of a one-dimensional encoder output.",
+        "explanation": "½(μ² + σ² − 1 − ln σ²) = ½(1 + 1 − 1 − 0) = 0.5.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 0.5,
+        "tolerance": 0.001
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m3.t3-1.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Average of two good actions",
+      "statement": "Find the squared-error-optimal prediction when the expert steers to −2 or 2 with equal probability.",
+      "reference_answer": "0",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m3.t3-1.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement vae_loss",
+      "statement": "Implement `vae_loss(x, xhat, mu, logvar)` with a reconstruction term and a KL term.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m3.t3-1.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Check the reparameterised draw",
+      "statement": "Show with samples that the reparameterised draw has the right mean and variance.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m3.t3-1.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "A VAE on two-mode actions",
+      "statement": "Train a VAE with a one-dimensional latent on two-mode actions and show when the latent is ignored.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "MIT 6.S184 Introduction to Flow Matching and Diffusion Models",
+      "url": "https://diffusion.csail.mit.edu/2026/index.html"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 4 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

@@ -1,40 +1,210 @@
 ## Dlaczego to ważne
 
-Gdy ramię Franka wyciera stół, jego sterownik setki razy na sekundę musi zamieniać zadaną prędkość chwytaka na siedem prędkości przegubów. Robi to **jakobian** (Jacobian): macierz, która odwzorowuje prędkości przegubów na prędkość liniową i kątową efektora końcowego (end-effector). Każde kolejne narzędzie tego modułu (osobliwości, kinematyka odwrotna, śledzenie trajektorii) jest zbudowane właśnie na nim.
+Ramię Franka wyciera stół. Sterownik wie, jak ma się poruszać dłoń, ale może wydawać polecenia tylko przegubom. Potrzebuje związku między prędkościami przegubów a prędkością dłoni, setki razy na sekundę.
+
+Ten związek to macierz zwana **jakobianem** (Jacobian). Osobliwości, kinematyka odwrotna i śledzenie trajektorii z tego modułu są na niej zbudowane.
 
 ## Koncepcja
 
-Dla współrzędnych przegubowych $q \in \mathbb{R}^n$ prędkość efektora końcowego jest liniowa względem prędkości przegubów:
+### Intuicja
 
-$$
-\begin{bmatrix} v_E \\ \omega_E \end{bmatrix} = \begin{bmatrix} J_P(q) \\ J_R(q) \end{bmatrix} \dot q, \qquad J = \begin{bmatrix} J_P \\ J_R \end{bmatrix} \in \mathbb{R}^{6 \times n}.
-$$
+Zablokuj wszystkie przeguby poza jednym i obróć go. Dłoń porusza się w pewnym kierunku z pewną prędkością. Ten ruch to jedna kolumna jakobianu.
 
-Kolumna $i$ to skręt (twist), jaki otrzymuje efektor końcowy, gdy porusza się tylko przegub $i$ z jednostkową prędkością. Niech $n_i$ oznacza oś przegubu, a $r_{iE}$ wektor od punktu na tej osi do efektora końcowego, oba w układzie świata:
+Teraz obracaj kilka przegubów naraz. Prędkość dłoni to suma osobnych ruchów, każdy przeskalowany prędkością swojego przegubu. Jakobian zamienia więc listę prędkości przegubów w jedną prędkość dłoni.
 
-- przegub obrotowy: $J_{P,i} = n_i \times r_{iE}$, $J_{R,i} = n_i$,
-- przegub pryzmatyczny: $J_{P,i} = n_i$, $J_{R,i} = 0$.
+Strzałki zmieniają się, gdy zmienia się poza ramienia. Jakobian zależy od kątów przegubów.
 
-W klasycznej notacji DH oś przegubu $i$ jest osią $z$ układu $i-1$, więc $n_i$ i punkt na osi odczytujesz wprost z układów kinematyki prostej.
+W laboratorium przesuwaj suwaki prędkości po jednym. Obserwuj, jak strzałka dłoni powstaje z dwóch strzałek kolumn.
 
-To jest **jakobian geometryczny**. **Jakobian analityczny** $J_A$ różniczkuje natomiast wybraną parametryzację $\chi$ orientacji (na przykład kąty Eulera ZYX). Oba łączy zależność $\omega = E(\chi)\,\dot\chi$, więc $J_{A,R} = E(\chi)^{-1} J_R$. Zawodzi to wszędzie tam, gdzie $E$ jest osobliwa, co dla ZYX oznacza pochylenie (pitch) $= \pm 90°$.
+<Lab id="arm-lab" mode="jacobian" l2={[0.8, 0.5]} q={[0.52, 1.05]} />
 
-Dla płaskiego ramienia 2R o długościach członów $l_1, l_2$ część położeniowa wynosi
+### Definicja
 
-$$
-J(q) = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} & -l_2 s_{12} \\ l_1 c_1 + l_2 c_{12} & l_2 c_{12} \end{bmatrix},
-$$
+#### 1. Jakobian położenia
 
-gdzie $s_{12} = \sin(q_1 + q_2)$ i $c_{12} = \cos(q_1 + q_2)$.
+Niech $q$ to wektor $n$ współrzędnych przegubowych (rad lub m). Niech $\dot q$ to ich prędkości (rad/s lub m/s). Położenie dłoni $p(q)$ daje kinematyka prosta (T1.4).
+
+**Jakobian położenia** (position Jacobian) $J_P$ zawiera wszystkie pochodne cząstkowe $p$. Ma 3 wiersze w przestrzeni, 2 na płaszczyźnie i $n$ kolumn.
+
+$$v_E = J_P(q)\,\dot q, \qquad (J_P)_{ji} = \frac{\partial p_j}{\partial q_i}$$
+
+Słownie: prędkość dłoni $v_E$ (m/s) to macierz razy prędkości przegubów. Element $(j, i)$ mówi, jak szybko zmienia się współrzędna $j$, gdy obraca się przegub $i$.
+
+**Jak go wyprowadzić krok po kroku**
+
+1. **Zapisz** każdą współrzędną $p$ jako funkcję kątów przegubów.
+2. **Zróżniczkuj** współrzędną 1 po $q_1$, potem po $q_2$ i tak dalej. To wiersz 1.
+3. **Powtórz** dla każdej współrzędnej.
+4. **Wstaw** liczby z danej pozy.
+
+*Prosty przykład.* Jeden człon o długości 2 m: $p = (2\cos q_1;\ 2\sin q_1)$. Wtedy $J_P = (-2\sin q_1;\ 2\cos q_1)^\top$. Przy $q_1 = 0$ to $(0;\ 2)^\top$: końcówka idzie prosto w górę.
+
+*Trudniejszy przykład.* Płaskie ramię 2R ma długości członów $l_1, l_2$ (m). Piszemy $s_1 = \sin q_1$, $c_{12} = \cos(q_1+q_2)$ i tak dalej.
+
+$$J_P = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} & -l_2 s_{12} \\ l_1 c_1 + l_2 c_{12} & l_2 c_{12} \end{bmatrix}$$
+
+Słownie: przegub 1 porusza oba człony, więc jego kolumna ma dwa składniki. Przegub 2 porusza tylko drugi człon.
+
+Dla $l = (0{,}8;\ 0{,}5)$ i $q = (30^\circ;\ 60^\circ)$: $s_1 = 0{,}5$, $c_1 = 0{,}866$, $s_{12} = 1$, $c_{12} = 0$. Zatem
+
+$$J_P = \begin{bmatrix} -0{,}9 & -0{,}5 \\ 0{,}693 & 0 \end{bmatrix}$$
+
+Słownie: obrót przegubu 1 przesuwa dłoń w lewo i w górę. Obrót przegubu 2 przesuwa ją tylko w lewo.
+
+*Sprawdzenie.* Przy $\dot q = (0{,}4;\ -0{,}6)$ rad/s prędkość dłoni to $J_P\dot q = (-0{,}06;\ 0{,}277)$ m/s.
+
+#### 2. Kolumna przegubu obrotowego
+
+**Przegub obrotowy** (revolute joint) obraca się wokół osi jednostkowej $n_i$. Niech $r_{iE}$ to wektor od dowolnego punktu tej osi do dłoni. Oba zapisane są w układzie świata.
+
+$$J_{P,i} = n_i \times r_{iE}, \qquad J_{R,i} = n_i$$
+
+Słownie: prędkość dłoni to iloczyn wektorowy osi i ramienia. Dłoń obraca się też wokół tej osi. $J_{R,i}$ to część kolumny dla prędkości kątowej.
+
+**Jak zbudować kolumnę**
+
+1. **Znajdź oś** $n_i$ z kinematyki prostej.
+2. **Znajdź punkt** $p_i$ na osi.
+3. **Odejmij:** $r_{iE} = p_E - p_i$.
+4. **Oblicz** $n_i \times r_{iE}$ i dopisz $n_i$ pod spodem.
+
+W klasycznej konwencji DH (T1.4) oś przegubu $i$ to oś $z$ układu $i-1$.
+
+*Prosty przykład.* Oś to $n = (0;\ 0;\ 1)$, a dłoń jest w $(3;\ 0;\ 0)$. Kolumna to $(0;\ 3;\ 0)$ dla prędkości i $(0;\ 0;\ 1)$ dla obrotu.
+
+*Trudniejszy przykład.* W pozie 2R powyżej łokieć jest w $p_2 = (0{,}693;\ 0{,}4;\ 0)$, a dłoń w $(0{,}693;\ 0{,}9;\ 0)$. Zatem $r_{2E} = (0;\ 0{,}5;\ 0)$ i $n_2 \times r_{2E} = (-0{,}5;\ 0;\ 0)$.
+
+*Sprawdzenie.* To druga kolumna znaleziona przez różniczkowanie.
+
+#### 3. Przegub przesuwny i pełna macierz
+
+**Przegub przesuwny** (prismatic joint) przesuwa się wzdłuż osi jednostkowej $n_i$. Porusza dłoń i niczego nie obraca.
+
+$$J_{P,i} = n_i, \qquad J_{R,i} = 0$$
+
+Słownie: metr przesunięcia przesuwa dłoń o metr wzdłuż osi. Nie ma obrotu.
+
+**Jakobian geometryczny** (geometric Jacobian) układa obie części jedna pod drugą:
+
+$$\begin{bmatrix} v_E \\ \omega_E \end{bmatrix} = J\,\dot q, \qquad J = \begin{bmatrix} J_P \\ J_R \end{bmatrix} \in \mathbb{R}^{6\times n}$$
+
+Słownie: jedna macierz $6 \times n$ daje prędkość liniową $v_E$ i prędkość kątową $\omega_E$ (rad/s). Na każdy przegub przypada jedna kolumna.
+
+**Jak zbudować pełną macierz**
+
+1. **Weź przegub** $i$ i zanotuj jego typ.
+2. **Zbuduj kolumnę** regułą obrotową lub przesuwną.
+3. **Powtórz** dla wszystkich przegubów i ustaw kolumny obok siebie.
+
+*Prosty przykład.* Jeden suwak wzdłuż $x$: $J = (1;\ 0;\ 0;\ 0;\ 0;\ 0)^\top$.
+
+*Trudniejszy przykład.* Przegub 1 jest obrotowy wokół $z$ przez początek układu. Przegub 2 przesuwa się wzdłuż $x$ układu 1. Teraz $q_1 = 90^\circ$, a dłoń jest w $(0;\ 0{,}7;\ 0)$. Kolumna 1 to $(-0{,}7;\ 0;\ 0;\ 0;\ 0;\ 1)$. Oś suwaka wskazuje teraz wzdłuż $y$, więc kolumna 2 to $(0;\ 1;\ 0;\ 0;\ 0;\ 0)$.
+
+*Sprawdzenie.* Dłoń jest w $(d\cos q_1;\ d\sin q_1;\ 0)$ przy $d = 0{,}7$. Różniczkowanie daje $(-0{,}7;\ 0;\ 0)$ i $(0;\ 1;\ 0)$.
+
+#### 4. Pochodna jakobianu po czasie
+
+Sterowniki potrzebują też przyspieszeń. Zróżniczkuj $v_E = J\dot q$ raz po czasie.
+
+$$a_E = J\,\ddot q + \dot J\,\dot q$$
+
+Słownie: dłoń przyspiesza, bo przyspieszają przeguby, a także dlatego, że sam jakobian się zmienia. $\dot J$ to pochodna po czasie każdego elementu $J$.
+
+**Jak obliczyć $\dot J$**
+
+1. **Weź jeden element** $J$.
+2. **Zróżniczkuj** go regułą łańcuchową.
+3. **Pomnóż** każdą pochodną wewnętrzną przez prędkość przegubu.
+4. **Powtórz** dla wszystkich elementów.
+
+*Prosty przykład.* Jeden człon o długości 2: $J = (-2\sin q_1;\ 2\cos q_1)^\top$, więc $\dot J = (-2\cos q_1;\ -2\sin q_1)^\top \dot q_1$.
+
+*Trudniejszy przykład.* W pozie 2R z $\dot q = (0{,}4;\ -0{,}6)$ kąty członów to $30^\circ$ i $90^\circ$. Ich prędkości to $0{,}4$ i $-0{,}2$ rad/s.
+
+$$\dot J = \begin{bmatrix} -0{,}277 & 0 \\ -0{,}06 & 0{,}1 \end{bmatrix}$$
+
+Słownie: każda kolumna się zmienia, choć prędkości przegubów są stałe.
+
+*Sprawdzenie.* Kolumna 2 to $0{,}5\,(-\cos 90^\circ;\ -\sin 90^\circ)(-0{,}2) = (0;\ 0{,}1)$.
+
+#### 5. Jakobian analityczny
+
+Orientację można opisać trzema liczbami $\chi$, na przykład kątami Eulera ZYX (T1.1). **Jakobian analityczny** (analytic Jacobian) $J_A$ daje ich prędkości $\dot\chi$ zamiast $\omega_E$.
+
+Z T1.3 wiadomo, że $\omega_E = E(\chi)\,\dot\chi$, gdzie $E$ to macierz $3\times3$. Zatem
+
+$$J_A = \begin{bmatrix} J_P \\ E(\chi)^{-1} J_R \end{bmatrix}$$
+
+Słownie: wiersze położenia zostają. Wiersze obrotu przelicza się z prędkości kątowej na prędkości kątów.
+
+**Jak go obliczyć**
+
+1. **Zbuduj** jakobian geometryczny.
+2. **Zbuduj** $E(\chi)$ dla bieżących kątów.
+3. **Sprawdź**, czy $E$ da się odwrócić.
+4. **Zastąp** $J_R$ przez $E^{-1}J_R$.
+
+Dla kątów ZYX $(z, y, x)$ kolumny $E$ to trzy osie obrotu: $e_z$, $R_z(z)\,e_y$ i $R_z(z)R_y(y)\,e_x$.
+
+*Prosty przykład.* Dla $\chi = 0$ kolumny $E$ to $e_z, e_y, e_x$. Obrót $\omega = (0;\ 0;\ 2)$ daje więc $\dot z = 2$.
+
+*Trudniejszy przykład.* Dla $z = 90^\circ$, $y = 30^\circ$ kolumny to $(0;\ 0;\ 1)$, $(-1;\ 0;\ 0)$ i $(0;\ 0{,}866;\ -0{,}5)$. Dla $\omega = (0{,}2;\ 0{,}433;\ 0{,}25)$ rozwiąż $E\dot\chi = \omega$. Wynik to $\dot\chi = (0{,}5;\ -0{,}2;\ 0{,}5)$.
+
+*Sprawdzenie.* $0{,}5\,(0;\ 0;\ 1) - 0{,}2\,(-1;\ 0;\ 0) + 0{,}5\,(0;\ 0{,}866;\ -0{,}5) = (0{,}2;\ 0{,}433;\ 0{,}25)$. Dla $y = \pm 90^\circ$ macierzy $E$ nie da się odwrócić.
+
+### W robotyce
+
+- Sterowanie prędkością wysyła $\dot q$ obliczone z żądanej prędkości dłoni (T2.3).
+- Ta sama macierz przenosi siłę na dłoni na momenty w przegubach, $\tau = J^\top F$ (T3.4).
+- Dynamika z modułu 3 używa jakobianu każdego członu do budowy macierzy mas.
+
+### Typowe błędy
+
+1. **„Jakobian to stała macierz”.** Zależy od $q$ i trzeba go liczyć na nowo w każdej pozie.
+2. **„Ramię dźwigni zaczyna się w podstawie”.** Zaczyna się w punkcie na osi danego przegubu.
+3. **„Przegub przesuwny dodaje prędkość kątową”.** Jego kolumna obrotu jest zerowa.
+4. **„$J_A$ i $J$ to to samo”.** Ich wiersze obrotu różnią się, chyba że $E$ jest jednostkowa.
 
 ## Przykład obliczeniowy
 
-Przyjmij $l_1 = l_2 = 1$ oraz $q = (0, 90°)$. Wtedy $s_1 = 0$, $c_1 = 1$, $s_{12} = 1$, $c_{12} = 0$:
+Ramię ma trzy przeguby. Przegub 1 obraca się wokół $z$ przez początek układu. Przegub 2 obraca się wokół osi przez $(0;\ 0;\ 0{,}5)$. Przegub 3 przesuwa się wzdłuż przedramienia. W bieżącej pozie dłoń jest w $(0;\ 0{,}6;\ 0{,}5)$, oś przegubu 2 to $(-1;\ 0;\ 0)$, a oś suwaka to $(0;\ 1;\ 0)$. Wyznacz $J$ i prędkość dłoni dla $\dot q = (0{,}5;\ -0{,}2;\ 0{,}1)$.
 
-$$
-J = \begin{bmatrix} -0 - 1 & -1 \\ 1 + 0 & 0 \end{bmatrix} = \begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}.
-$$
+1. **Kolumna 1.** $(0;\ 0;\ 1) \times (0;\ 0{,}6;\ 0{,}5) = (-0{,}6;\ 0;\ 0)$, obrót $(0;\ 0;\ 1)$.
+2. **Kolumna 2.** $r = (0;\ 0{,}6;\ 0)$, więc $(-1;\ 0;\ 0) \times r = (0;\ 0;\ -0{,}6)$, obrót $(-1;\ 0;\ 0)$.
+3. **Kolumna 3.** Prędkość $(0;\ 1;\ 0)$, obrót zerowy.
+4. **Złożenie.**
 
-Sprawdź regułą kolumn. Przegub 1 leży w początku układu i ma oś $n_1 = e_z$, a efektor końcowy jest w $r_{1E} = (1, 1, 0)$, więc $n_1 \times r_{1E} = (-1, 1, 0)$, czyli pierwsza kolumna. Przegub 2 leży w $(1, 0, 0)$, więc $r_{2E} = (0, 1, 0)$ i $e_z \times r_{2E} = (-1, 0, 0)$, czyli druga kolumna.
+$$J = \begin{bmatrix} -0{,}6 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & -0{,}6 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & 0 \\ 1 & 0 & 0 \end{bmatrix}$$
 
-Jeśli przeguby poruszają się z prędkością $\dot q = (0.5, -0.5)$ rad/s, chwytak porusza się z prędkością $v = J \dot q = (-0.5 + 0.5,\ 0.5) = (0, 0.5)$ m/s: prosto w górę.
+Słownie: trzy górne wiersze przesuwają dłoń, trzy dolne ją obracają.
+
+5. **Prędkość.** $v = (-0{,}3;\ 0{,}1;\ 0{,}12)$ m/s i $\omega = (0{,}2;\ 0;\ 0{,}5)$ rad/s.
+6. **Sprawdzenie.** Sam przegub 1 obraca dłoń odległą o 0,6 m od osi z prędkością $0{,}5$ rad/s. Prędkość to $0{,}3$ m/s, jak w $v_x$.
+
+### Polecenia Pythona
+
+Biblioteka to **numpy**.
+
+| Obliczenie | Polecenie | Wynik |
+|---|---|---|
+| Kolumna obrotowa | `np.cross(n, p_E - p_i)` | $(-0{,}6;\ 0;\ 0)$ dla przegubu 1 |
+| Złożenie kolumny | `np.concatenate([v_i, w_i])` | 6 liczb |
+| Łączenie kolumn | `np.column_stack([c1, c2, c3])` | macierz $6\times3$ |
+| Prędkość dłoni | `J @ qd` | $(-0{,}3;\ 0{,}1;\ 0{,}12;\ 0{,}2;\ 0;\ 0{,}5)$ |
+| Prędkości kątów | `np.linalg.solve(E, omega)` | $(0{,}5;\ -0{,}2;\ 0{,}5)$ |
+
+```python
+import numpy as np
+
+p_E = np.array([0.0, 0.6, 0.5])
+c1 = np.concatenate([np.cross([0, 0, 1], p_E), [0, 0, 1]])
+c2 = np.concatenate([np.cross([-1, 0, 0], p_E - [0, 0, 0.5]), [-1, 0, 0]])
+c3 = np.array([0, 1, 0, 0, 0, 0])
+J = np.column_stack([c1, c2, c3])
+print((J @ [0.5, -0.2, 0.1]).round(3))        # [-0.3  0.1  0.12  0.2  0.  0.5]
+
+E = np.array([[0, -1, 0], [0, 0, 0.866], [1, 0, -0.5]])
+print(np.linalg.solve(E, [0.2, 0.433, 0.25]).round(2))   # [ 0.5 -0.2  0.5]
+```
+
+Numpy nie ma polecenia na jakobian. Kolumny budujesz samodzielnie, jak wyżej.

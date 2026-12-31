@@ -6,6 +6,19 @@ Bugs appear where one format is converted into another. A transposed matrix, a w
 
 ## Concept
 
+### Guess first
+
+Take one minute and answer before you read on. A wrong guess is fine.
+
+Put a book flat on the table. Turn it a quarter turn about the vertical axis, then a quarter turn about the axis pointing to your right. Do you get the same pose if you swap the two turns?
+
+<details>
+<summary>Answer</summary>
+
+No. The book ends in a different pose, because the order of rotations matters. That is why every format in this lesson fixes an order.
+
+</details>
+
 ### Intuition
 
 A rotation turns every arrow about one fixed line, the **rotation axis** (oś obrotu). Lengths do not change, and angles between arrows do not change.
@@ -17,6 +30,24 @@ Only three numbers are free: two say where the axis points and one says how far 
 In the figure, move one slider and watch the frame, the quaternion `q` and `det C`. Then switch the representation: the frame stays, only the numbers change.
 
 <Lab id="frame-lab" mode="representations" representations={["euler-zyx", "euler-xyz", "angle-axis", "rotation-vector", "quaternion", "rotmat"]} gimbalLockButton={true} C={[1, 0, 0, 0, 1, 0, 0, 0, 1]} M={[1, 0, 0, 0, 1, 0, 0, 0, 1]} zyx={[0, 0, 0]} />
+
+**What the formats are for.** A rotation answers one question: which way is this thing pointing? A robot needs the answer for three jobs. It moves a measurement from one frame to another, says where the tool should point, and works out how to turn from here to there. Each format is good at a different job.
+
+| Format | Good at | Where you meet it | Weak point |
+|---|---|---|---|
+| **Rotation matrix**: a 3x3 table of numbers | Rotating points and chaining frames | Kinematics, camera calibration, the end-effector pose of a Franka arm (inside a 4x4 matrix) | 9 numbers, which drift off a true rotation after many products |
+| **Euler angles**: three turns in a fixed order | Being read and typed by a person | `rpy` in a URDF file, `A B C` on KUKA robots, roll, pitch and yaw on drone displays | Gimbal lock and many order conventions |
+| **Angle–axis** or **rotation vector**: one axis and one angle | Saying how to turn and how far | Orientation error in a controller, poses `p[x,y,z,rx,ry,rz]` on Universal Robots | Ambiguous at 180° |
+| **Quaternion**: four numbers of total length 1 | Storing, integrating and interpolating | ROS messages, IMU filters, drones, game engines | Hard to read, and `q` and `−q` mean the same orientation |
+
+**One task that uses all four.** A camera sees a cup, and an arm has to grab it.
+
+1. **Set up the camera.** You type how the camera is mounted as roll, pitch and yaw, read from a drawing. These are Euler angles.
+2. **Find the cup.** The camera reports the cup in its own frame. You chain camera, wrist and base to get it in the base frame. These are rotation matrices.
+3. **Turn the gripper.** The controller compares the current and the target orientation. The difference is an axis and an angle, so it knows which way to turn and how fast. This is a rotation vector.
+4. **Move smoothly.** The orientations between start and target are filled in with SLERP and sent to the rest of the system. These are quaternions.
+
+As a rule of thumb, people read Euler angles, computers store quaternions, you calculate with matrices and correct errors with rotation vectors. One program often receives one format and needs another, so this topic teaches every conversion.
 
 ### Definition
 
@@ -40,15 +71,41 @@ In words: the columns have length 1 and are perpendicular, and the frame stays r
 2. **Fill the columns.** Put them as columns 1, 2 and 3.
 3. **Test.** Check $C^\top C = I$ and $\det C = +1$.
 
-*Simple example.* The x axis of B points along $-x$ of A, the y axis along $-y$, and the z axis along $z$. Then $C_{AB} = \operatorname{diag}(-1, -1, 1)$, a half turn about z. The determinant is $(-1)(-1)(1) = 1$.
+*Simple example.* Frame B is turned half a turn about the z axis of A.
 
-*Harder example.* The axes of B in A are $\tfrac13(2, 2, -1)$, $\tfrac13(-1, 2, 2)$ and $\tfrac13(2, -1, 2)$. As columns:
+**Step 1, write the axes.** The x axis of B points along $-x$ of A, so it is $(-1, 0, 0)$. The y axis is $(0, -1, 0)$. The z axis is $(0, 0, 1)$.
+
+**Step 2, fill the columns.** The three axes become columns 1, 2 and 3:
+
+$$C_{AB} = \begin{bmatrix} -1 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+
+**Step 3, test.** Each column has length 1, and each pair of columns has dot product 0, so $C^\top C = I$. The determinant of a diagonal matrix is the product of its diagonal: $(-1)(-1)(1) = 1$.
+
+*Harder example.* A tilted frame B.
+
+**Step 1, write the axes.** In A the axes are $x_B = \tfrac13(2, 2, -1)$, $y_B = \tfrac13(-1, 2, 2)$ and $z_B = \tfrac13(2, -1, 2)$.
+
+**Step 2, fill the columns.**
 
 $$C_{AB} = \frac13\begin{bmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{bmatrix}$$
 
-In words: each column is one axis of B. Column 1 has length $\tfrac13\sqrt{4+4+1} = 1$. Columns 1 and 2 give $\tfrac19(-2 + 4 - 2) = 0$, so they are perpendicular. The vector ${}_B r = (0.3, 0.6, 0.9)$ becomes ${}_A r = (0.6, 0.3, 0.9)$.
+**Step 3, test.** $C^\top C$ holds the dot products of the columns. First the three lengths:
 
-*Check.* A rotation keeps lengths. Both vectors have squared length $0.09 + 0.36 + 0.81 = 1.26$.
+$$x_B\cdot x_B = \tfrac19(4+4+1) = 1, \quad y_B\cdot y_B = \tfrac19(1+4+4) = 1, \quad z_B\cdot z_B = \tfrac19(4+1+4) = 1$$
+
+Then the three pairs:
+
+$$x_B\cdot y_B = \tfrac19(-2+4-2) = 0, \quad x_B\cdot z_B = \tfrac19(4-2-2) = 0, \quad y_B\cdot z_B = \tfrac19(-2-2+4) = 0$$
+
+All diagonal entries are 1 and all others 0. For the determinant, expand along the first row:
+
+$$\det C = \tfrac1{27}\big[2(2\cdot2 - (-1)\cdot2) - (-1)(2\cdot2 - (-1)(-1)) + 2(2\cdot2 - 2\cdot(-1))\big] = \tfrac1{27}(12+3+12) = 1$$
+
+*Check.* Convert ${}_B r = (0.3, 0.6, 0.9)$, one row at a time:
+
+$$\tfrac13(2\cdot0.3 - 1\cdot0.6 + 2\cdot0.9) = 0.6, \quad \tfrac13(2\cdot0.3 + 2\cdot0.6 - 1\cdot0.9) = 0.3, \quad \tfrac13(-1\cdot0.3 + 2\cdot0.6 + 2\cdot0.9) = 0.9$$
+
+So ${}_A r = (0.6, 0.3, 0.9)$. A rotation keeps lengths, and both vectors have squared length $0.09 + 0.36 + 0.81 = 1.26$.
 
 #### 2. Elementary rotations
 
@@ -58,19 +115,48 @@ $$R_x(\alpha) = \begin{bmatrix} 1 & 0 & 0 \\ 0 & \cos\alpha & -\sin\alpha \\ 0 &
 
 In words: the row and column of the turning axis stay as in $I$, and the other four entries hold cosine and sine. In $R_y$ the minus sign sits bottom-left, not top-right.
 
-**How to write one, step by step:**
+**How to write one and use it, step by step:**
 
 1. **Keep the axis.** Put 1 on the diagonal of the turning axis and zeros in its row and column.
 2. **Place the cosines.** Put $\cos\alpha$ on the two other diagonal places.
 3. **Place the sines.** Put $\pm\sin\alpha$ in the two other places, as shown above.
+4. **Apply it.** Each new coordinate is one row of the matrix times the vector.
 
-*Simple example.* $R_y(180^\circ) = \operatorname{diag}(-1, 1, -1)$. It maps $(0, 2, 1)$ to $(0, 2, -1)$.
+*Simple example.* Turn $(0, 2, 1)$ by $180^\circ$ about y. Here $\cos 180^\circ = -1$ and $\sin 180^\circ = 0$.
 
-*Harder example.* For $\alpha = 40^\circ$ we have $\cos\alpha = 0.7660$ and $\sin\alpha = 0.6428$. Apply $R_y(40^\circ)$ to $(0.5, 0.2, 1.0)$:
+**Step 1, keep the axis.** y is the axis, so row 2 is $(0, 1, 0)$ and column 2 is the same.
 
-- x: $0.7660\cdot0.5 + 0.6428\cdot1.0 = 1.0258$
-- y: $0.2$, unchanged, because y is the axis
-- z: $-0.6428\cdot0.5 + 0.7660\cdot1.0 = 0.4446$
+**Step 2, place the cosines.** Entries $(1,1)$ and $(3,3)$ are $-1$.
+
+**Step 3, place the sines.** Entries $(1,3)$ and $(3,1)$ are $0$:
+
+$$R_y(180^\circ) = \begin{bmatrix} -1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -1 \end{bmatrix}$$
+
+**Step 4, apply it.**
+
+$$x' = -1\cdot0 + 0\cdot2 + 0\cdot1 = 0, \quad y' = 0\cdot0 + 1\cdot2 + 0\cdot1 = 2, \quad z' = 0\cdot0 + 0\cdot2 - 1\cdot1 = -1$$
+
+*Harder example.* Turn $(0.5, 0.2, 1.0)$ by $40^\circ$ about y. Here $\cos 40^\circ = 0.7660$ and $\sin 40^\circ = 0.6428$.
+
+**Step 1, keep the axis.** Row 2 and column 2 are $(0, 1, 0)$.
+
+**Step 2, place the cosines.** Entries $(1,1)$ and $(3,3)$ are $0.7660$.
+
+**Step 3, place the sines.** Entry $(1,3)$ is $+0.6428$ and entry $(3,1)$ is $-0.6428$:
+
+$$R_y(40^\circ) = \begin{bmatrix} 0.7660 & 0 & 0.6428 \\ 0 & 1 & 0 \\ -0.6428 & 0 & 0.7660 \end{bmatrix}$$
+
+**Step 4, apply it.**
+
+$$x' = 0.7660\cdot0.5 + 0\cdot0.2 + 0.6428\cdot1.0 = 1.0258$$
+
+This is row 1. Row 2 keeps y, because y is the axis:
+
+$$y' = 0\cdot0.5 + 1\cdot0.2 + 0\cdot1.0 = 0.2$$
+
+Row 3 gives the new z:
+
+$$z' = -0.6428\cdot0.5 + 0\cdot0.2 + 0.7660\cdot1.0 = 0.4446$$
 
 *Check.* The length before is $\sqrt{0.25+0.04+1} = 1.1358$. After, it is $\sqrt{1.0522+0.04+0.1977} = 1.1358$.
 
@@ -84,32 +170,114 @@ In words: turn about z, then about the new y, then about the newest x. Read the 
 
 The order **XYZ** uses the other sequence: $C = R_x(\chi_x)\,R_y(\chi_y)\,R_z(\chi_z)$. The same orientation has different numbers in the two orders.
 
-To go from angles to a matrix, you multiply. To go back, you read single entries $C_{ij}$ (row $i$, column $j$). Below, $\operatorname{atan2}(y, x)$ is the angle of the point $(x, y)$, with the correct quadrant.
+The two directions are separate tasks, each with its own recipe.
+
+**How to build the matrix from the angles, step by step:**
+
+1. **Write the three matrices.** One elementary matrix for each angle.
+2. **Multiply the right pair.** Multiply the two matrices on the right. For ZYX this is $M = R_y R_x$.
+3. **Multiply by the left one.** For ZYX this is $C = R_z M$.
+
+In every product, entry $(i,j)$ is row $i$ of the left matrix times column $j$ of the right one.
+
+*Simple example.* ZYX with $(\chi_z, \chi_y, \chi_x) = (90^\circ, 0, 90^\circ)$.
+
+**Step 1, write the three matrices.**
+
+$$R_z(90^\circ) = \begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}, \quad R_y(0) = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}, \quad R_x(90^\circ) = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{bmatrix}$$
+
+**Step 2, multiply the right pair.** $R_y(0)$ is the identity, so $M = R_x(90^\circ)$.
+
+**Step 3, multiply by the left one.** The columns of $M$ are $(1, 0, 0)$, $(0, 0, 1)$ and $(0, -1, 0)$. Row 1 of $R_z$ is $(0, -1, 0)$. Entry $(1,3)$ is:
+
+$$C_{13} = 0\cdot0 + (-1)\cdot(-1) + 0\cdot0 = 1$$
+
+All nine entries come the same way:
+
+$$C = R_z M = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}$$
+
+*Harder example.* ZYX with $(\chi_z, \chi_y, \chi_x) = (40^\circ, -25^\circ, 60^\circ)$.
+
+**Step 1, write the three matrices.**
+
+$$R_z(40^\circ) = \begin{bmatrix} 0.7660 & -0.6428 & 0 \\ 0.6428 & 0.7660 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+
+$$R_y(-25^\circ) = \begin{bmatrix} 0.9063 & 0 & -0.4226 \\ 0 & 1 & 0 \\ 0.4226 & 0 & 0.9063 \end{bmatrix}, \quad R_x(60^\circ) = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0.5 & -0.8660 \\ 0 & 0.8660 & 0.5 \end{bmatrix}$$
+
+**Step 2, multiply the right pair.** Compute $M = R_y R_x$. Row 1 of $R_y$ times columns 1, 2 and 3 of $R_x$:
+
+$$M_{11} = 0.9063\cdot1 + 0\cdot0 - 0.4226\cdot0 = 0.9063$$
+
+$$M_{12} = 0.9063\cdot0 + 0\cdot0.5 - 0.4226\cdot0.8660 = -0.3660$$
+
+$$M_{13} = 0.9063\cdot0 + 0\cdot(-0.8660) - 0.4226\cdot0.5 = -0.2113$$
+
+Row 2 of $R_y$ is $(0, 1, 0)$, so row 2 of $M$ is row 2 of $R_x$. Row 3 of $R_y$ gives:
+
+$$M_{31} = 0.4226\cdot1 = 0.4226, \quad M_{32} = 0.9063\cdot0.8660 = 0.7849, \quad M_{33} = 0.9063\cdot0.5 = 0.4532$$
+
+$$M = \begin{bmatrix} 0.9063 & -0.3660 & -0.2113 \\ 0 & 0.5 & -0.8660 \\ 0.4226 & 0.7849 & 0.4532 \end{bmatrix}$$
+
+**Step 3, multiply by the left one.** Row 1 of $R_z$ is $(0.7660, -0.6428, 0)$:
+
+$$C_{11} = 0.7660\cdot0.9063 - 0.6428\cdot0 = 0.6943$$
+
+$$C_{12} = 0.7660\cdot(-0.3660) - 0.6428\cdot0.5 = -0.6018$$
+
+$$C_{13} = 0.7660\cdot(-0.2113) - 0.6428\cdot(-0.8660) = 0.3948$$
+
+Row 2 of $R_z$ is $(0.6428, 0.7660, 0)$:
+
+$$C_{21} = 0.6428\cdot0.9063 + 0.7660\cdot0 = 0.5826$$
+
+$$C_{22} = 0.6428\cdot(-0.3660) + 0.7660\cdot0.5 = 0.1478$$
+
+$$C_{23} = 0.6428\cdot(-0.2113) + 0.7660\cdot(-0.8660) = -0.7992$$
+
+Row 3 of $R_z$ is $(0, 0, 1)$, so row 3 of $C$ is row 3 of $M$:
+
+$$C = \begin{bmatrix} 0.6943 & -0.6018 & 0.3948 \\ 0.5826 & 0.1478 & -0.7992 \\ 0.4226 & 0.7849 & 0.4532 \end{bmatrix}$$
+
+*Check.* Column 1 has length 1: $0.6943^2 + 0.5826^2 + 0.4226^2 = 1.000$.
+
+**Going back: where the formulas come from.** Do the same multiplication with letters, where $c_y = \cos\chi_y$, $s_y = \sin\chi_y$, and so on:
+
+$$C = \begin{bmatrix} c_z c_y & c_z s_y s_x - s_z c_x & c_z s_y c_x + s_z s_x \\ s_z c_y & s_z s_y s_x + c_z c_x & s_z s_y c_x - c_z s_x \\ -s_y & c_y s_x & c_y c_x \end{bmatrix}$$
+
+In words: a few entries are short and each holds few angles. $C_{31} = -\sin\chi_y$ holds only pitch. $C_{21}$ and $C_{11}$ are sine and cosine of yaw, both times $\cos\chi_y$. $C_{32}$ and $C_{33}$ do the same for roll. Here $\operatorname{atan2}(y, x)$ is the angle of the point $(x, y)$, with the correct quadrant. So:
 
 $$\chi_y = \operatorname{atan2}\!\left(-C_{31}, \sqrt{C_{11}^2 + C_{21}^2}\right), \quad \chi_z = \operatorname{atan2}(C_{21}, C_{11}), \quad \chi_x = \operatorname{atan2}(C_{32}, C_{33})$$
 
-In words: pitch comes from the bottom-left entry, yaw from the first column, roll from the last row. These are the ZYX formulas. For XYZ they are $\chi_y = \operatorname{atan2}\!\left(C_{13}, \sqrt{C_{11}^2+C_{12}^2}\right)$, $\chi_x = \operatorname{atan2}(-C_{23}, C_{33})$ and $\chi_z = \operatorname{atan2}(-C_{12}, C_{11})$.
+In words: pitch comes from the bottom-left entry, yaw from the first column, roll from the last row. These are the ZYX formulas. The XYZ product gives in the same way $\chi_y = \operatorname{atan2}\!\left(C_{13}, \sqrt{C_{11}^2+C_{12}^2}\right)$, $\chi_x = \operatorname{atan2}(-C_{23}, C_{33})$ and $\chi_z = \operatorname{atan2}(-C_{12}, C_{11})$.
 
-**How to convert, step by step:**
+**How to read the ZYX angles from a matrix, step by step:**
 
-1. **Angles to matrix.** Write the three elementary matrices, then multiply from the right: first $R_y R_x$, then $R_z$ times it (for ZYX).
-2. **Matrix to pitch.** Compute $\chi_y$ first.
-3. **Matrix to the other two.** Use the two remaining formulas of the same order.
-4. **Test.** Rebuild the matrix from your angles.
+1. **Read the entries.** Write down $C_{11}$, $C_{21}$, $C_{31}$, $C_{32}$ and $C_{33}$.
+2. **Pitch.** Compute $\chi_y$.
+3. **Yaw.** Compute $\chi_z$.
+4. **Roll.** Compute $\chi_x$.
 
-*Simple example.* XYZ with $(\chi_x, \chi_y, \chi_z) = (90^\circ, 90^\circ, 0)$ gives $R_x(90^\circ)\,R_y(90^\circ)$:
+*Simple example.* Take the matrix from the simple example above.
 
-$$\begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{bmatrix}\begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 0 \end{bmatrix} = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}$$
+**Step 1, read the entries.** $C_{11} = 0$, $C_{21} = 1$, $C_{31} = 0$, $C_{32} = 1$, $C_{33} = 0$.
 
-In words: the x axis goes to y, y goes to z, and z goes to x.
+**Step 2, pitch.** $\chi_y = \operatorname{atan2}(0, \sqrt{0 + 1}) = 0$.
 
-*Harder example.* Take $\chi = (40^\circ, -25^\circ, 60^\circ)$. First multiply $R_y R_x$, then multiply by $R_z$:
+**Step 3, yaw.** $\chi_z = \operatorname{atan2}(1, 0) = 90^\circ$.
 
-$$R_y R_x = \begin{bmatrix} 0.9063 & -0.3660 & -0.2113 \\ 0 & 0.5 & -0.8660 \\ 0.4226 & 0.7849 & 0.4532 \end{bmatrix}, \qquad C = \begin{bmatrix} 0.6943 & -0.6018 & 0.3948 \\ 0.5826 & 0.1478 & -0.7992 \\ 0.4226 & 0.7849 & 0.4532 \end{bmatrix}$$
+**Step 4, roll.** $\chi_x = \operatorname{atan2}(1, 0) = 90^\circ$.
 
-In words: the first matrix is pitch and roll, the second adds yaw.
+*Harder example.* Take the matrix from the harder example above.
 
-*Check.* Go back. $\sqrt{0.6943^2 + 0.5826^2} = 0.9063$, so $\chi_y = \operatorname{atan2}(-0.4226, 0.9063) = -25^\circ$. Then $\chi_z = \operatorname{atan2}(0.5826, 0.6943) = 40^\circ$ and $\chi_x = \operatorname{atan2}(0.7849, 0.4532) = 60^\circ$.
+**Step 1, read the entries.** $C_{11} = 0.6943$, $C_{21} = 0.5826$, $C_{31} = 0.4226$, $C_{32} = 0.7849$, $C_{33} = 0.4532$.
+
+**Step 2, pitch.** First the root: $\sqrt{0.6943^2 + 0.5826^2} = 0.9063$. Then $\chi_y = \operatorname{atan2}(-0.4226, 0.9063) = -25^\circ$.
+
+**Step 3, yaw.** $\chi_z = \operatorname{atan2}(0.5826, 0.6943) = 40^\circ$.
+
+**Step 4, roll.** $\chi_x = \operatorname{atan2}(0.7849, 0.4532) = 60^\circ$.
+
+*Check.* The three angles are the ones we started from: $40^\circ$, $-25^\circ$, $60^\circ$.
 
 #### 4. Angle–axis and rotation vector
 
@@ -129,26 +297,88 @@ $$\theta = \operatorname{atan2}\!\left(\tfrac12\lVert s\rVert,\; \tfrac12(\opera
 
 In words: the trace gives the cosine, the differences of mirrored entries give the sine and the axis. This formula for $u$ fails when $s = 0$, at $\theta = 0$ or $\theta = \pi$. Idea 6 handles $\pi$.
 
-**How to convert, step by step:**
+**How to build the matrix from axis and angle, step by step:**
 
 1. **Normalise the axis.** Divide it by its length.
-2. **Build** $[u]_\times$ and $[u]_\times^2$.
-3. **Add** the three terms of Rodrigues' formula.
-4. **Way back.** Compute $s$, then $\theta$, then $u$. The rotation vector is $\theta u$.
+2. **Build the two matrices.** Write $[u]_\times$, then multiply it by itself.
+3. **Add the three terms** of Rodrigues' formula.
 
-*Simple example.* Take the matrix $C$ of the simple Euler example. Its trace is 0 and $s = (1, 1, 1)$. So $\theta = \operatorname{atan2}(0.8660, -0.5) = 120^\circ$ and $u = (1,1,1)/\sqrt3$.
+**How to go back from the matrix, step by step:**
 
-*Harder example.* Take $\theta = 75^\circ$ and $u = \tfrac13(2, -1, 2)$. Then $\sin\theta = 0.9659$ and $1-\cos\theta = 0.7412$.
+1. **Read the matrix.** Compute $\operatorname{tr}C$ and $s$.
+2. **Angle.** Put them into the formula for $\theta$.
+3. **Axis.** Divide $s$ by its length.
+4. **Rotation vector.** Multiply: $\varphi = \theta u$.
 
-$$[u]_\times = \frac13\begin{bmatrix} 0 & -2 & -1 \\ 2 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}, \qquad [u]_\times^2 = \frac19\begin{bmatrix} -5 & -2 & 4 \\ -2 & -8 & -2 \\ 4 & -2 & -5 \end{bmatrix}$$
+*Simple example.* Build the matrix for $90^\circ$ about x.
 
-In words: these are the two correction matrices. Adding the three terms gives:
+**Step 1, normalise the axis.** $u = (1, 0, 0)$, which already has length 1.
+
+**Step 2, build the two matrices.**
+
+$$[u]_\times = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{bmatrix}, \quad [u]_\times^2 = \begin{bmatrix} 0 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & -1 \end{bmatrix}$$
+
+**Step 3, add the three terms.** $\sin 90^\circ = 1$ and $1 - \cos 90^\circ = 1$:
+
+$$C = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix} + 1\cdot\begin{bmatrix} 0 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{bmatrix} + 1\cdot\begin{bmatrix} 0 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & -1 \end{bmatrix} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{bmatrix}$$
+
+Now go back with the matrix of the simple Euler example, $C = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}$.
+
+**Step 1, read the matrix.** The diagonal is $0, 0, 0$, so $\operatorname{tr}C = 0$. $s = (1 - 0, 1 - 0, 1 - 0) = (1, 1, 1)$.
+
+**Step 2, angle.** $\lVert s\rVert = \sqrt3 = 1.7321$. $\theta = \operatorname{atan2}(0.8660, -0.5) = 120^\circ$.
+
+**Step 3, axis.** $u = (1, 1, 1)/\sqrt3$.
+
+**Step 4, rotation vector.** $\varphi = 2.0944\,u = (1.209, 1.209, 1.209)$.
+
+*Harder example.* Build the matrix for $\theta = 75^\circ$ and the axis $(2, -1, 2)$.
+
+**Step 1, normalise the axis.** The length is $\sqrt{4+1+4} = 3$, so $u = \tfrac13(2, -1, 2)$.
+
+**Step 2, build the two matrices.** The pattern of $[u]_\times$ with $u_1 = \tfrac23$, $u_2 = -\tfrac13$, $u_3 = \tfrac23$ gives:
+
+$$[u]_\times = \frac13\begin{bmatrix} 0 & -2 & -1 \\ 2 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}$$
+
+For the square, multiply this matrix by itself. Entry $(1,2)$ is row 1 times column 2:
+
+$$\tfrac19\big(0\cdot(-2) + (-2)\cdot0 + (-1)\cdot2\big) = -\tfrac29$$
+
+The square is symmetric, so five more distinct entries finish it:
+
+$$(1,1) = \tfrac19(0-4-1) = -\tfrac59, \quad (1,3) = \tfrac19(0+4+0) = \tfrac49, \quad (2,2) = \tfrac19(-4+0-4) = -\tfrac89$$
+
+$$(2,3) = \tfrac19(-2+0+0) = -\tfrac29, \quad (3,3) = \tfrac19(-1-4+0) = -\tfrac59$$
+
+$$[u]_\times^2 = \frac19\begin{bmatrix} -5 & -2 & 4 \\ -2 & -8 & -2 \\ 4 & -2 & -5 \end{bmatrix}$$
+
+**Step 3, add the three terms.** $\sin 75^\circ = 0.9659$ and $1-\cos 75^\circ = 0.7412$. Each entry is $I + 0.9659\,[u]_\times + 0.7412\,[u]_\times^2$ at that place:
+
+$$C_{11} = 1 + 0 + 0.7412\cdot(-\tfrac59) = 0.5882, \quad C_{12} = 0.9659\cdot(-\tfrac23) + 0.7412\cdot(-\tfrac29) = -0.8087$$
+
+$$C_{13} = 0.9659\cdot(-\tfrac13) + 0.7412\cdot\tfrac49 = 0.0074, \quad C_{21} = 0.9659\cdot\tfrac23 + 0.7412\cdot(-\tfrac29) = 0.4792$$
+
+$$C_{22} = 1 + 0 + 0.7412\cdot(-\tfrac89) = 0.3412, \quad C_{23} = 0.9659\cdot(-\tfrac23) + 0.7412\cdot(-\tfrac29) = -0.8087$$
+
+$$C_{31} = 0.9659\cdot\tfrac13 + 0.7412\cdot\tfrac49 = 0.6514, \quad C_{32} = 0.9659\cdot\tfrac23 + 0.7412\cdot(-\tfrac29) = 0.4792$$
+
+$$C_{33} = 1 + 0 + 0.7412\cdot(-\tfrac59) = 0.5882$$
 
 $$C = \begin{bmatrix} 0.5882 & -0.8087 & 0.0074 \\ 0.4792 & 0.3412 & -0.8087 \\ 0.6514 & 0.4792 & 0.5882 \end{bmatrix}$$
 
-In words: a turn of $75^\circ$ about $u$. The rotation vector is $\varphi = \theta u = 1.3090\,u = (0.8727, -0.4363, 0.8727)$.
+Now go back from this matrix.
 
-*Check.* The axis does not move: $C u = u$. The trace is $0.5882+0.3412+0.5882 = 1.5176 = 1 + 2\cos 75^\circ$.
+**Step 1, read the matrix.** $\operatorname{tr}C = 0.5882 + 0.3412 + 0.5882 = 1.5176$.
+
+$$s = (0.4792 - (-0.8087), 0.0074 - 0.6514, 0.4792 - (-0.8087)) = (1.2879, -0.6440, 1.2879)$$
+
+**Step 2, angle.** $\lVert s\rVert = 1.9319$. $\theta = \operatorname{atan2}(0.9659, 0.2588) = 75^\circ$.
+
+**Step 3, axis.** $u = s / 1.9319 = (0.6667, -0.3333, 0.6667)$.
+
+**Step 4, rotation vector.** $\varphi = 1.3090\,u = (0.8727, -0.4363, 0.8727)$.
+
+*Check.* The axis must not move, so $C u = u$. Row 1 gives $0.5882\cdot\tfrac23 + 0.8087\cdot\tfrac13 + 0.0074\cdot\tfrac23 = 0.667$, which is $u_1$.
 
 #### 5. Unit quaternions
 
@@ -171,11 +401,29 @@ Because of the half angle, $q$ and $-q$ give the same matrix. This is the **doub
 3. **Vector part.** $e = u\sin(\theta/2)$.
 4. **Sign.** If $w < 0$, negate all four numbers.
 
-*Simple example.* A half turn about y: $\theta = 180^\circ$, so $q = (0, 0, 1, 0)$. The formula for $C(q)$ then gives $\operatorname{diag}(-1, 1, -1)$.
+*Simple example.* A half turn about y.
 
-*Harder example.* For $\theta = 75^\circ$, $u = \tfrac13(2,-1,2)$: $\cos 37.5^\circ = 0.7934$ and $\sin 37.5^\circ = 0.6088$. So $q = (0.7934, 0.4058, -0.2029, 0.4058)$.
+**Step 1, halve the angle.** $\theta/2 = 90^\circ$.
 
-*Check.* Entry $(1,2)$ is $2(xy - wz) = 2(-0.0823 - 0.3220) = -0.8087$. It matches the Rodrigues matrix above. Also, turning $285^\circ$ about $-u$ gives $-q$, the same orientation.
+**Step 2, scalar part.** $w = \cos 90^\circ = 0$.
+
+**Step 3, vector part.** $e = (0, 1, 0)\sin 90^\circ = (0, 1, 0)$.
+
+**Step 4, sign.** $w$ is not negative, so $q = (0, 0, 1, 0)$.
+
+*Harder example.* $\theta = 75^\circ$, $u = \tfrac13(2, -1, 2)$.
+
+**Step 1, halve the angle.** $\theta/2 = 37.5^\circ$.
+
+**Step 2, scalar part.** $w = \cos 37.5^\circ = 0.7934$.
+
+**Step 3, vector part.** $\sin 37.5^\circ = 0.6088$, so
+
+$$e = 0.6088\cdot\tfrac13(2, -1, 2) = (0.4058, -0.2029, 0.4058)$$
+
+**Step 4, sign.** $w$ is positive, so $q = (0.7934, 0.4058, -0.2029, 0.4058)$.
+
+*Check.* Entry $(1,2)$ of $C(q)$ is $2(xy - wz) = 2(-0.0823 - 0.3220) = -0.8087$. It matches the Rodrigues matrix above. Also, turning $285^\circ$ about $-u$ gives $-q$, the same orientation.
 
 #### 6. Matrix to quaternion
 
@@ -194,20 +442,35 @@ In words: get $w$ from the trace, then the rest from the differences of mirrored
 3. **Rest.** Divide by four times the known component. The differences above contain $w$. The sums $C_{12}+C_{21} = 4xy$, $C_{13}+C_{31} = 4xz$, $C_{23}+C_{32} = 4yz$ link the other pairs.
 4. **Sign.** If $w < 0$, negate $q$.
 
-*Simple example.* For the matrix of the simple Euler example the trace is 0. So $w = \tfrac12$ and each difference is 1, which gives $q = (0.5, 0.5, 0.5, 0.5)$.
+*Simple example.* The matrix of the simple Euler example, $C = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}$.
+
+**Step 1, pick.** $\operatorname{tr}C = 0$ and $C_{11} = C_{22} = C_{33} = 0$. All four tie, so take the trace, which means $w$.
+
+**Step 2, root.** $w = \tfrac12\sqrt{1 + 0} = 0.5$.
+
+**Step 3, rest.** Here $4w = 2$:
+
+$$x = \frac{C_{32}-C_{23}}{2} = \frac{1-0}{2} = 0.5, \quad y = \frac{C_{13}-C_{31}}{2} = \frac{1-0}{2} = 0.5, \quad z = \frac{C_{21}-C_{12}}{2} = \frac{1-0}{2} = 0.5$$
+
+**Step 4, sign.** $w > 0$, so $q = (0.5, 0.5, 0.5, 0.5)$.
 
 *Harder example.* Take:
 
 $$C = \begin{bmatrix} -1 & 0 & 0 \\ 0 & -0.28 & 0.96 \\ 0 & 0.96 & 0.28 \end{bmatrix}$$
 
-In words: the trace is $-1$, so the direct formula divides by zero. The largest of $(-1, -1, -0.28, 0.28)$ is $C_{33}$, so start with $z$:
+In words: the trace is $-1$, so the direct formula divides by zero.
 
-- $z = \tfrac12\sqrt{1 + 0.56 + 1} = 0.8$
-- $y = (C_{23}+C_{32})/(4z) = 1.92/3.2 = 0.6$
-- $x = (C_{13}+C_{31})/(4z) = 0$
-- $w = (C_{21}-C_{12})/(4z) = 0$
+**Step 1, pick.** The four numbers are $\operatorname{tr}C, C_{11}, C_{22}, C_{33} = (-1, -1, -0.28, 0.28)$. The largest is $C_{33}$, so start with $z$.
 
-*Check.* $q = (0, 0, 0.6, 0.8)$ has length $\sqrt{0.36+0.64} = 1$. From $C(q)$, entry $(2,2)$ is $1 - 2(0 + 0.64) = -0.28$.
+**Step 2, root.** $z = \tfrac12\sqrt{1 + 2\cdot0.28 - (-1)} = \tfrac12\sqrt{2.56} = 0.8$.
+
+**Step 3, rest.** Read $C_{23} = C_{32} = 0.96$. All of $C_{13}$, $C_{31}$, $C_{12}$, $C_{21}$ are 0. Here $4z = 3.2$:
+
+$$y = \frac{0.96+0.96}{3.2} = 0.6, \quad x = \frac{0+0}{3.2} = 0, \quad w = \frac{C_{21}-C_{12}}{3.2} = 0$$
+
+**Step 4, sign.** $w$ is not negative, so $q = (0, 0, 0.6, 0.8)$.
+
+*Check.* The length is $\sqrt{0.36+0.64} = 1$. From $C(q)$, entry $(2,2)$ is $1 - 2(0 + 0.64) = -0.28$.
 
 #### 7. Composing and interpolating quaternions
 
@@ -217,7 +480,36 @@ $$p \otimes q = \left(p_w q_w - p_e\cdot q_e,\;\; p_w q_e + q_w p_e + p_e \times
 
 In words: the scalar part subtracts a dot product, and the vector part adds two scaled vectors and a cross product. The order matters.
 
-**SLERP** (interpolacja sferyczna) moves from $q_0$ to $q_1$ at constant angular speed. Here $t$ runs from 0 to 1 and $\delta$ is the angle between the two quaternions, with $\cos\delta = q_0\cdot q_1$.
+**How to multiply, step by step:**
+
+1. **Split.** Write $p_w$, $p_e$, $q_w$, $q_e$.
+2. **Scalar part.** $p_w q_w - p_e\cdot q_e$.
+3. **Vector terms.** Compute $p_w q_e$, $q_w p_e$ and $p_e \times q_e$.
+4. **Add** the three vectors and put the scalar first.
+
+*Simple example.* $j = (0, 0, 1, 0)$ times $k = (0, 0, 0, 1)$.
+
+**Step 1, split.** $p_w = 0$, $p_e = (0, 1, 0)$, $q_w = 0$, $q_e = (0, 0, 1)$.
+
+**Step 2, scalar part.** $0\cdot0 - (0 + 0 + 0) = 0$.
+
+**Step 3, vector terms.** The first two are zero, and $p_e \times q_e = (1, 0, 0)$.
+
+**Step 4, add.** $j \otimes k = (0, 1, 0, 0)$.
+
+*Harder example.* $p = (0.5, 0.5, 0.5, 0.5)$, $q = (0.866, 0.5, 0, 0)$, a turn of $60^\circ$ about x.
+
+**Step 1, split.** $p_w = 0.5$, $p_e = (0.5, 0.5, 0.5)$, $q_w = 0.866$, $q_e = (0.5, 0, 0)$.
+
+**Step 2, scalar part.** $0.5\cdot0.866 - (0.5\cdot0.5 + 0 + 0) = 0.183$.
+
+**Step 3, vector terms.** $p_w q_e = (0.25, 0, 0)$, $q_w p_e = (0.433, 0.433, 0.433)$.
+
+$$p_e \times q_e = (0.5\cdot0 - 0.5\cdot0, 0.5\cdot0.5 - 0.5\cdot0, 0.5\cdot0 - 0.5\cdot0.5) = (0, 0.25, -0.25)$$
+
+**Step 4, add.** The vector part is $(0.683, 0.683, 0.183)$, so $p\otimes q = (0.183, 0.683, 0.683, 0.183)$.
+
+**SLERP** (spherical interpolation) moves from $q_0$ to $q_1$ at constant angular speed. Here $t$ runs from 0 to 1 and $\delta$ is the angle between the two quaternions, with $\cos\delta = q_0\cdot q_1$.
 
 $$q(t) = \frac{\sin((1-t)\delta)\, q_0 + \sin(t\delta)\, q_1}{\sin\delta}$$
 
@@ -230,16 +522,29 @@ In words: mix the two quaternions with weights that keep the length equal to 1.
 3. **Weights.** Compute the two sine fractions.
 4. **Mix.** Add the weighted quaternions. If $\delta$ is almost 0, mix linearly and normalise.
 
-*Simple example.* With $j = (0,0,1,0)$ and $k = (0,0,0,1)$ the product is $j \otimes k = (0, 1, 0, 0)$. Both scalar parts are 0 and $(0,1,0)\times(0,0,1) = (1,0,0)$.
+*Simple example.* Go halfway, $t = 0.5$, from $q_0 = (1, 0, 0, 0)$ to $q_1 = (0, 1, 0, 0)$.
 
-*Harder example.* Let $p = (0.5, 0.5, 0.5, 0.5)$ and $q = (0.866, 0.5, 0, 0)$, a turn of $60^\circ$ about x.
+**Step 1, short way.** $q_0\cdot q_1 = 0$, which is not negative.
 
-- Scalar: $0.5\cdot0.866 - 0.5\cdot0.5 = 0.183$
-- $p_w q_e = (0.25, 0, 0)$ and $q_w p_e = (0.433, 0.433, 0.433)$
-- $p_e \times q_e = (0, 0.25, -0.25)$
-- $p\otimes q = (0.183, 0.683, 0.683, 0.183)$
+**Step 2, angle.** $\delta = \arccos 0 = 90^\circ$.
 
-Now interpolate from $p$ to $q$ at $t = 0.25$. $p\cdot q = 0.683$, so $\delta = 46.9^\circ$. The weights are $0.789$ and $0.278$, so $q(0.25) = (0.636, 0.534, 0.395, 0.395)$.
+**Step 3, weights.** Both are $\sin 45^\circ / \sin 90^\circ = 0.707$.
+
+**Step 4, mix.** $q(0.5) = 0.707\,q_0 + 0.707\,q_1 = (0.707, 0.707, 0, 0)$.
+
+*Harder example.* Go from $p$ to $q$ of the product example, to $t = 0.25$.
+
+**Step 1, short way.** $p\cdot q = 0.5\cdot0.866 + 0.5\cdot0.5 + 0 + 0 = 0.683$, which is positive.
+
+**Step 2, angle.** $\delta = \arccos 0.683 = 46.9^\circ$.
+
+**Step 3, weights.**
+
+$$\frac{\sin(0.75\cdot46.9^\circ)}{\sin 46.9^\circ} = \frac{0.5762}{0.7304} = 0.789, \qquad \frac{\sin(0.25\cdot46.9^\circ)}{\sin 46.9^\circ} = \frac{0.2034}{0.7304} = 0.278$$
+
+**Step 4, mix.**
+
+$$q(0.25) = 0.789\,p + 0.278\,q = (0.636, 0.534, 0.395, 0.395)$$
 
 *Check.* The length of $q(0.25)$ is 1. A plain average $0.75p + 0.25q$ has length $0.939$, so it is not a rotation.
 
@@ -255,19 +560,40 @@ Press the gimbal lock button in the figure above, then move yaw and roll. Both t
 
 **How to handle it, step by step:**
 
-1. **Detect.** Pitch is singular when $\sqrt{C_{11}^2 + C_{21}^2}$ is close to 0.
-2. **Fix one angle.** Set $\chi_x = 0$.
-3. **Solve the other.** $\chi_z = \operatorname{atan2}(-C_{12}, C_{22})$.
+1. **Detect.** Compute $\sqrt{C_{11}^2 + C_{21}^2}$. Close to 0 means the pitch is singular.
+2. **Pitch.** Use the usual formula for $\chi_y$.
+3. **Fix one angle.** Set $\chi_x = 0$.
+4. **Solve the other.** $\chi_z = \operatorname{atan2}(-C_{12}, C_{22})$.
 
-*Simple example.* $\chi = (20^\circ, 90^\circ, 20^\circ)$ and $\chi = (0, 90^\circ, 0)$ give the same matrix, because $\chi_z - \chi_x = 0$ in both.
+Step 4 comes from the matrix written with letters in idea 3. With $\chi_x = 0$ we have $c_x = 1$ and $s_x = 0$, so $C_{12} = -s_z$ and $C_{22} = c_z$.
 
-*Harder example.* With angles in radians, take $(0.7, \pi/2, 0.2)$ and $(0.5, \pi/2, 0)$. Both have $\chi_z - \chi_x = 0.5$, and both give:
+*Simple example.* $\chi = (20^\circ, 90^\circ, 20^\circ)$ gives the matrix below, the same as $R_y(90^\circ)$.
+
+$$C = \begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 0 \end{bmatrix}$$
+
+**Step 1, detect.** $C_{11} = C_{21} = 0$, so the root is 0: singular.
+
+**Step 2, pitch.** $\chi_y = \operatorname{atan2}(1, 0) = 90^\circ$.
+
+**Step 3, fix one angle.** $\chi_x = 0$.
+
+**Step 4, solve the other.** $C_{12} = 0$ and $C_{22} = 1$, so $\chi_z = \operatorname{atan2}(0, 1) = 0$.
+
+The answer is $(0, 90^\circ, 0)$. It differs from the start, yet gives the same matrix, because $\chi_z - \chi_x = 0$ in both.
+
+*Harder example.* The angles $(0.7, \pi/2, 0.2)$, in radians, give:
 
 $$C = \begin{bmatrix} 0 & -0.4794 & 0.8776 \\ 0 & 0.8776 & 0.4794 \\ -1 & 0 & 0 \end{bmatrix}$$
 
-In words: one matrix, two sets of angles. The formula $\chi_z = \operatorname{atan2}(0.4794, 0.8776)$ returns $0.5$ rad.
+**Step 1, detect.** $C_{11} = C_{21} = 0$: singular.
 
-*Check.* Entry $(1,2)$ equals $-\sin(0.5) = -0.4794$.
+**Step 2, pitch.** $C_{31} = -1$, so $\chi_y = \operatorname{atan2}(1, 0) = \pi/2$.
+
+**Step 3, fix one angle.** $\chi_x = 0$.
+
+**Step 4, solve the other.** $C_{12} = -0.4794$ and $C_{22} = 0.8776$, so $\chi_z = \operatorname{atan2}(0.4794, 0.8776) = 0.5$ rad.
+
+*Check.* The starting angles had $\chi_z - \chi_x = 0.7 - 0.2 = 0.5$, the same as the answer.
 
 ### In robotics
 
@@ -290,19 +616,108 @@ In words: one matrix, two sets of angles. The formula $\chi_z = \operatorname{at
 
 A camera mount has ZYX angles $\chi = (120^\circ, 35^\circ, -50^\circ)$. Express it in every format.
 
+**Goal A: get the orientation as one matrix.**
+
 1. **Sines and cosines.** $\cos 120^\circ = -0.5$, $\sin 120^\circ = 0.8660$; $\cos 35^\circ = 0.8192$, $\sin 35^\circ = 0.5736$; $\cos(-50^\circ) = 0.6428$, $\sin(-50^\circ) = -0.7660$.
-2. **Matrix.** Multiply $R_y R_x$, then $R_z$ times the result:
+**Step 2, matrix.** First write the three elementary matrices:
+
+$$R_z = \begin{bmatrix} -0.5 & -0.8660 & 0 \\ 0.8660 & -0.5 & 0 \\ 0 & 0 & 1 \end{bmatrix}, \quad R_y = \begin{bmatrix} 0.8192 & 0 & 0.5736 \\ 0 & 1 & 0 \\ -0.5736 & 0 & 0.8192 \end{bmatrix}$$
+
+$$R_x = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0.6428 & 0.7660 \\ 0 & -0.7660 & 0.6428 \end{bmatrix}$$
+
+Multiply $M = R_y R_x$. For example, entry $(1,2)$ is $0.8192\cdot0 + 0\cdot0.6428 + 0.5736\cdot(-0.7660) = -0.4394$:
+
+$$M_{13} = 0.5736\cdot0.6428 = 0.3687, \quad M_{32} = 0.8192\cdot(-0.7660) = -0.6275, \quad M_{33} = 0.8192\cdot0.6428 = 0.5265$$
+
+$$M = \begin{bmatrix} 0.8192 & -0.4394 & 0.3687 \\ 0 & 0.6428 & 0.7660 \\ -0.5736 & -0.6275 & 0.5265 \end{bmatrix}$$
+
+Then $C = R_z M$. Row 1 of $R_z$ is $(-0.5, -0.8660, 0)$, row 2 is $(0.8660, -0.5, 0)$:
+
+$$C_{11} = -0.5\cdot0.8192 = -0.4096, \quad C_{12} = -0.5\cdot(-0.4394) - 0.8660\cdot0.6428 = -0.3370$$
+
+$$C_{13} = -0.5\cdot0.3687 - 0.8660\cdot0.7660 = -0.8478, \quad C_{21} = 0.8660\cdot0.8192 = 0.7094$$
+
+$$C_{22} = 0.8660\cdot(-0.4394) - 0.5\cdot0.6428 = -0.7019, \quad C_{23} = 0.8660\cdot0.3687 - 0.5\cdot0.7660 = -0.0637$$
+
+Row 3 of $C$ is row 3 of $M$:
 
 $$C = \begin{bmatrix} -0.4096 & -0.3370 & -0.8478 \\ 0.7094 & -0.7019 & -0.0637 \\ -0.5736 & -0.6275 & 0.5265 \end{bmatrix}$$
 
-In words: this is the orientation of the mount.
+**Goal B: store it as a quaternion.**
 
 3. **Quaternion.** $\operatorname{tr}C = -0.5850$. It is smaller than $C_{33} = 0.5265$, so Shepperd starts with $z = \tfrac12\sqrt{1 + 2\cdot0.5265 + 0.5850} = 0.8121$.
 4. **Other components.** $w = (C_{21}-C_{12})/(4z) = 1.0464/3.2484 = 0.3221$, $x = (C_{13}+C_{31})/(4z) = -0.4375$, $y = (C_{23}+C_{32})/(4z) = -0.2128$. So $q = (0.3221, -0.4375, -0.2128, 0.8121)$.
-5. **Angle and axis.** $s = (-0.5638, -0.2742, 1.0464)$, so $\theta = \operatorname{atan2}(0.6096, -0.7925) = 142.42^\circ$ and $u = (-0.4622, -0.2248, 0.8578)$.
+
+**Goal C: describe it as a single turn.**
+
+5. **Angle and axis.** From the matrix, $C_{32}-C_{23} = -0.6275+0.0637$, $C_{13}-C_{31} = -0.8478+0.5736$ and $C_{21}-C_{12} = 0.7094+0.3370$. So $s = (-0.5638, -0.2742, 1.0464)$, so $\theta = \operatorname{atan2}(0.6096, -0.7925) = 142.42^\circ$ and $u = (-0.4622, -0.2248, 0.8578)$.
 6. **Rotation vector.** $\varphi = \theta u = 2.4857\,u = (-1.149, -0.559, 2.132)$.
-7. **XYZ angles.** From the XYZ formulas: $\chi_x = 6.9^\circ$, $\chi_y = -58.0^\circ$, $\chi_z = 140.6^\circ$.
+
+**Goal D: read other angles and confirm the result.**
+
+7. **XYZ angles.** Read $C_{13} = -0.8478$, $C_{11} = -0.4096$, $C_{12} = -0.3370$, $C_{23} = -0.0637$, $C_{33} = 0.5265$. From the XYZ formulas: $\chi_x = 6.9^\circ$, $\chi_y = -58.0^\circ$, $\chi_z = 140.6^\circ$.
 8. **Check.** $\cos(142.42^\circ/2) = 0.3221 = w$. Entry $(3,1)$ of $C(q)$ is $2(xz - wy) = 2(-0.3553 + 0.0685) = -0.5736$, as in step 2.
+
+### Practice
+
+Each problem shows less than the one before. Work on paper, then open the answer.
+
+#### Practice 1: finish the last step
+
+Find the quaternion, with $w \ge 0$, of a turn by $\theta = 240^\circ$ about $u = (1, 0, 0)$.
+
+**Goal: take half of the turn.** $\theta/2 = 120^\circ$.
+
+**Goal: fill the four numbers.** $w = \cos 120^\circ = -0.5$, $e = u \sin 120^\circ = (0.866, 0, 0)$.
+
+**Goal: choose the sign. This step is yours.**
+
+<details>
+<summary>Answer</summary>
+
+$w < 0$, so negate all four numbers: $q = (0.5, -0.866, 0, 0)$.
+
+</details>
+
+#### Practice 2: finish the last two steps
+
+Find the axis and the rotation vector of this matrix.
+
+$$C = \begin{bmatrix} 0 & 0 & -1 \\ -1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}$$
+
+In words: a rotation that moves each axis onto another one.
+
+**Goal: read what the matrix tells.** $\operatorname{tr}C = 0$, $s = (1 - 0, -1 - 0, -1 - 0) = (1, -1, -1)$.
+
+**Goal: find the angle.** $\theta = \operatorname{atan2}(0.866, -0.5) = 120^\circ$.
+
+**Goal: find the axis and the rotation vector. Both steps are yours.**
+
+<details>
+<summary>Answer</summary>
+
+Divide $s$ by its length $\sqrt3$: $u = (0.577, -0.577, -0.577)$. Multiply by the angle in radians: $\varphi = 2.0944\,u = (1.209, -1.209, -1.209)$.
+
+</details>
+
+#### Practice 3: on your own
+
+Find the ZYX angles of this matrix.
+
+$$C = \begin{bmatrix} 0 & -1 & 0 \\ 0.866 & 0 & 0.5 \\ -0.5 & 0 & 0.866 \end{bmatrix}$$
+
+In words: a turn that combines yaw and pitch.
+
+<details>
+<summary>Answer</summary>
+
+**Goal: read the entries.** $C_{11} = 0$, $C_{21} = 0.866$, $C_{31} = -0.5$, $C_{32} = 0$, $C_{33} = 0.866$.
+
+**Goal: find the three angles.** $\chi_y = \operatorname{atan2}(0.5, 0.866) = 30^\circ$, $\chi_z = \operatorname{atan2}(0.866, 0) = 90^\circ$, $\chi_x = \operatorname{atan2}(0, 0.866) = 0$.
+
+**Goal: check.** $-\sin 30^\circ = -0.5 = C_{31}$, and $\sin 90^\circ \cos 30^\circ = 0.866 = C_{21}$.
+
+</details>
 
 ### Python commands
 

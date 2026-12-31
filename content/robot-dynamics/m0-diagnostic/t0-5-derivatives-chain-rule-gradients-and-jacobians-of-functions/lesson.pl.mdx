@@ -6,6 +6,19 @@ Prędkości przegubów $\dot q$ (rad/s) zamieniają się w prędkość dłoni pr
 
 ## Koncepcja
 
+### Najpierw zgadnij
+
+Poświęć minutę i odpowiedz, zanim przeczytasz dalej. Błędna odpowiedź nic nie szkodzi.
+
+Odczyt położenia auta zmienia się ze 100 m na 103 m w 0.2 s. Jak szybko mniej więcej jedzie i gdzie będzie po kolejnych 0.2 s?
+
+<details>
+<summary>Odpowiedź</summary>
+
+Około $15$ m/s, więc w pobliżu $106$ m. Dzielisz małą zmianę przez mały czas, a potem przedłużasz ją po prostej. To właśnie pochodna i linearyzacja.
+
+</details>
+
 ### Intuicja
 
 Pochodna to **lokalny kurs wymiany** między dwiema wielkościami. Jeśli **pochodna** (derivative) $f$ w punkcie $x$ wynosi 3, to mała zmiana $\Delta x$ daje zmianę $f$ o około $3\,\Delta x$. Wszystko w tej lekcji to ta jedna idea w większej liczbie wymiarów:
@@ -48,13 +61,27 @@ Słowami: tempo zmiany $f$ w czasie to tempo zmiany $f$ względem $q$ razy to, j
 3. **Pomnóż przez pochodną warstwy wewnętrznej.** Ostatni czynnik to $\dot q$.
 4. **Podstaw** liczby z interesującej chwili.
 
-*Prosty przykład.* $f = 3q^2$ dla $q = 2$ rad i $\dot q = 0{,}5$ rad/s. Pochodna zewnętrzna to $6q = 12$, więc $\dot f = 6q\,\dot q = 12\cdot0{,}5 = 6$.
+*Prosty przykład.* $f = 3q^2$, $q = 2$ rad, $\dot q = 0{,}5$ rad/s.
 
-*Trudniejszy przykład.* $f = \sin q_1 \cos q_2$ w $q = (\pi/3,\ \pi/6)$ przy $\dot q = (1, 2)$ rad/s. Pochodne cząstkowe to $\partial f/\partial q_1 = \cos q_1\cos q_2$ i $\partial f/\partial q_2 = -\sin q_1\sin q_2$. W tym punkcie $\cos q_1\cos q_2 = 0{,}5\cdot0{,}866 = 0{,}433$ i $\sin q_1\sin q_2 = 0{,}866\cdot0{,}5 = 0{,}433$. Zatem
+**Krok 1, warstwy.** Funkcja wewnętrzna to $q$, zewnętrzna to $3q^2$.
 
-$$\dot f = 0{,}433\cdot 1 - 0{,}433\cdot 2 = -0{,}433 .$$
+**Krok 2, zewnętrzna.** $\dfrac{d}{dq}3q^2 = 6q$.
 
-*Sprawdzenie.* Poruszaj przegubami przez krótki czas $\Delta t = 10^{-4}$ s: $q = (\pi/3 + 10^{-4},\ \pi/6 + 2\cdot10^{-4})$ daje $f$ mniejsze o $\approx 4{,}33\cdot10^{-5}$, czyli $\dot f\,\Delta t$.
+**Krok 3, wewnętrzna.** $\dot f = 6q\,\dot q$.
+
+**Krok 4, podstaw.** $\dot f = 6\cdot2\cdot0{,}5 = 6$.
+
+*Trudniejszy przykład.* $f = \sin q_1 \cos q_2$, $q = (\pi/3;\ \pi/6)$, $\dot q = (1;\ 2)$ rad/s.
+
+**Krok 1, warstwy.** Funkcje wewnętrzne to $q_1(t)$ i $q_2(t)$, zewnętrzna to $\sin q_1\cos q_2$.
+
+**Krok 2, zewnętrzna.** $\partial f/\partial q_1 = \cos q_1\cos q_2$, $\partial f/\partial q_2 = -\sin q_1\sin q_2$.
+
+**Krok 3, wewnętrzna.** $\dot f = \cos q_1\cos q_2\,\dot q_1 - \sin q_1\sin q_2\,\dot q_2$.
+
+**Krok 4, podstaw.** $\cos q_1\cos q_2 = 0{,}5\cdot0{,}866 = 0{,}433$, $\sin q_1\sin q_2 = 0{,}866\cdot0{,}5 = 0{,}433$, więc $\dot f = 0{,}433\cdot1 - 0{,}433\cdot2 = -0{,}433$.
+
+*Sprawdzenie.* Przesuń przeguby przez $\Delta t = 10^{-4}$ s. Wtedy $f$ maleje o około $4{,}33\cdot10^{-5}$, co zgadza się z $\dot f\,\Delta t$.
 
 #### 2. Pochodne cząstkowe i gradient
 
@@ -67,11 +94,27 @@ $$\dot f = 0{,}433\cdot 1 - 0{,}433\cdot 2 = -0{,}433 .$$
 3. **Unormuj kierunek** do jednostkowego $\hat d$.
 4. **Pomnóż skalarnie** gradient przez $\hat d$.
 
-*Prosty przykład.* $f = x^2 + 2y^2$ w $(1;\ 0{,}5)$: $\partial f/\partial x = 2x = 2$ i $\partial f/\partial y = 4y = 2$, więc $\nabla f = (2, 2)$ i $\lVert\nabla f\rVert = 2{,}83$. Wzdłuż $\hat d = (3,4)/5$ nachylenie to $(2\cdot3 + 2\cdot4)/5 = 2{,}8$, nieco poniżej maksimum $2{,}83$.
+*Prosty przykład.* $f = x^2 + 2y^2$ w punkcie $(1;\ 0{,}5)$, kierunek $d = (3,4)$.
 
-*Trudniejszy przykład.* $f = x^3 - 3xy + y^2$ w $(1, 2)$. Zamroź $y$: $\partial f/\partial x = 3x^2 - 3y = 3 - 6 = -3$. Zamroź $x$: $\partial f/\partial y = -3x + 2y = -3 + 4 = 1$. Zatem $\nabla f = (-3, 1)$ z $\lVert\nabla f\rVert = \sqrt{10} = 3{,}16$. Wzdłuż $\hat d = (1,1)/\sqrt2$ nachylenie to $(-3 + 1)/\sqrt2 = -1{,}41$, więc w tę stronę $f$ maleje. Najszybszy spadek jest wzdłuż $-\nabla f/\lVert\nabla f\rVert = (3, -1)/\sqrt{10}$.
+**Krok 1, zróżniczkuj.** $\partial f/\partial x = 2x$, $\partial f/\partial y = 4y$.
 
-*Sprawdzenie.* Przesuń się z $(1,2)$ o $0{,}01\cdot(3,-1)/\sqrt{10}$ i policz $f$: spadnie o około $0{,}01\cdot\sqrt{10} = 0{,}0316$, tak jak przewiduje gradient.
+**Krok 2, podstaw.** $\nabla f = (2\cdot1;\ 4\cdot0{,}5) = (2;\ 2)$, $\lVert\nabla f\rVert = 2{,}83$.
+
+**Krok 3, unormuj.** $\lVert d\rVert = 5$, więc $\hat d = (0{,}6;\ 0{,}8)$.
+
+**Krok 4, iloczyn.** $\nabla f\cdot\hat d = 2\cdot0{,}6 + 2\cdot0{,}8 = 2{,}8$. To trochę mniej niż maksimum $2{,}83$.
+
+*Trudniejszy przykład.* $f = x^3 - 3xy + y^2$ w punkcie $(1;\ 2)$, kierunek $d = (1,1)$.
+
+**Krok 1, zróżniczkuj.** $\partial f/\partial x = 3x^2 - 3y$, $\partial f/\partial y = -3x + 2y$.
+
+**Krok 2, podstaw.** $\nabla f = (3 - 6;\ -3 + 4) = (-3;\ 1)$, $\lVert\nabla f\rVert = \sqrt{10} = 3{,}16$.
+
+**Krok 3, unormuj.** $\hat d = (1,1)/\sqrt2$.
+
+**Krok 4, iloczyn.** $\nabla f\cdot\hat d = (-3 + 1)/\sqrt2 = -1{,}41$, więc $f$ maleje w tę stronę. Najszybszy spadek jest wzdłuż $(3;\ -1)/\sqrt{10}$.
+
+*Sprawdzenie.* Przesunięcie o $0{,}01\cdot(3,-1)/\sqrt{10}$ obniża $f$ o około $0{,}01\cdot\sqrt{10} = 0{,}0316$, tak jak przewiduje gradient.
 
 #### 3. Jakobian i linearyzacja
 
@@ -92,13 +135,31 @@ Błąd jest rzędu $\lVert\Delta x\rVert^2$ i zależy od drugich pochodnych, zeb
 3. **Oblicz** każdy element w punkcie $x_0$.
 4. **Przewiduj** zmianę dla małego kroku: $\Delta f \approx J\,\Delta x$.
 
-*Prosty przykład.* $f(u, v) = (2u,\ u + v)$ ma wszędzie stałe pochodne cząstkowe, więc $J = \begin{bmatrix}2&0\\1&1\end{bmatrix}$ i linearyzacja jest dokładna. Krok $\Delta = (0{,}5; -1)$ daje $\Delta f = (1; -0{,}5)$.
+*Prosty przykład.* $f(u, v) = (2u,\ u + v)$, krok $\Delta = (0{,}5;\ -1)$.
 
-*Trudniejszy przykład.* $f(u,v) = (u + 0{,}4v^2,\ v + 0{,}4u^2)$ (odwzorowanie z laboratorium) w $(u, v) = (1; 0{,}8)$. Elementy to $\partial f_1/\partial u = 1$, $\partial f_1/\partial v = 0{,}8v = 0{,}64$, $\partial f_2/\partial u = 0{,}8u = 0{,}8$ i $\partial f_2/\partial v = 1$, więc $J = \begin{bmatrix}1&0{,}64\\0{,}8&1\end{bmatrix}$ i $\det J = 1 - 0{,}512 = 0{,}488$. Dla $f(1; 0{,}8) = (1{,}256;\ 1{,}2)$ i kroku $\Delta = (0{,}1; -0{,}1)$ przewidywanie to
+**Krok 1, wypisz.** Wyjścia $2u$ i $u+v$, wejścia $u$ i $v$.
 
-$$f \approx (1{,}256 + 0{,}1 - 0{,}064;\ \ 1{,}2 + 0{,}08 - 0{,}1) = (1{,}292;\ 1{,}18).$$
+**Krok 2, wypełnij.** $J = \begin{bmatrix}2&0\\1&1\end{bmatrix}$.
 
-*Sprawdzenie.* Dokładna wartość to $f(1{,}1; 0{,}7) = (1{,}296;\ 1{,}184)$. Błąd $0{,}004$ jest drugiego rzędu względem kroku, jak obiecano. Przy dziesięć razy mniejszym kroku błąd spada około sto razy.
+**Krok 3, oblicz.** Elementy są stałe, więc nic się nie zmienia.
+
+**Krok 4, przewiduj.** $J\Delta = (2\cdot0{,}5 + 0\cdot(-1),\ 1\cdot0{,}5 + 1\cdot(-1)) = (1;\ -0{,}5)$. Przewidywanie jest dokładne.
+
+*Trudniejszy przykład.* $f(u,v) = (u + 0{,}4v^2,\ v + 0{,}4u^2)$ (odwzorowanie z laboratorium) w punkcie $(1;\ 0{,}8)$, krok $\Delta = (0{,}1;\ -0{,}1)$.
+
+**Krok 1, wypisz.** Wyjścia $f_1$, $f_2$, wejścia $u$, $v$.
+
+**Krok 2, wypełnij.** $J = \begin{bmatrix}1&0{,}8v\\0{,}8u&1\end{bmatrix}$.
+
+**Krok 3, oblicz.**
+
+$$J = \begin{bmatrix}1&0{,}64\\0{,}8&1\end{bmatrix}, \qquad \det J = 1 - 0{,}512 = 0{,}488$$
+
+Słownie: małe pola maleją mniej więcej o połowę.
+
+**Krok 4, przewiduj.** $J\Delta = (0{,}1 - 0{,}064;\ 0{,}08 - 0{,}1) = (0{,}036;\ -0{,}02)$. Przy $f(1;\ 0{,}8) = (1{,}256;\ 1{,}2)$ daje to $f \approx (1{,}292;\ 1{,}18)$.
+
+*Sprawdzenie.* Wartość dokładna to $f(1{,}1;\ 0{,}7) = (1{,}296;\ 1{,}184)$. Błąd $0{,}004$ jest drugiego rzędu: dziesięć razy mniejszy krok daje sto razy mniejszy błąd.
 
 #### 4. Różnice skończone
 
@@ -142,11 +203,72 @@ $$x = l_1\cos q_1 + l_2\cos(q_1 + q_2), \qquad y = l_1\sin q_1 + l_2\sin(q_1 + q
 
 W interesującej chwili $q = (\pi/2,\ -\pi/2)$ i $\dot q = (2, -1)$ rad/s. Znajdź jakobian, prędkość dłoni i błąd przewidywania liniowego.
 
+**Cel A: znaleźć, jak dłoń reaguje na każdy przegub.**
+
 1. **Pochodne cząstkowe $x$.** Zamroź $q_2$: $\partial x/\partial q_1 = -l_1\sin q_1 - l_2\sin(q_1+q_2)$. Zamroź $q_1$: $\partial x/\partial q_2 = -l_2\sin(q_1+q_2)$.
 2. **Pochodne cząstkowe $y$.** $\partial y/\partial q_1 = l_1\cos q_1 + l_2\cos(q_1+q_2)$ i $\partial y/\partial q_2 = l_2\cos(q_1+q_2)$.
 3. **Oblicz.** Tutaj $q_1 = 90^\circ$ i $q_1 + q_2 = 0$, więc $\sin q_1 = 1$, $\cos q_1 = 0$, $\sin(q_1+q_2) = 0$ i $\cos(q_1+q_2) = 1$:
    $$J = \begin{bmatrix}-1&0\\0{,}5&0{,}5\end{bmatrix}.$$
+
+**Cel B: zamienić prędkości przegubów na prędkość dłoni.**
+
 4. **Prędkość dłoni z reguły łańcuchowej.** $\dot x = J\dot q = (-1\cdot2 + 0;\ \ 0{,}5\cdot2 + 0{,}5\cdot(-1)) = (-2;\ 0{,}5)$ m/s.
 5. **Sprawdź jeden element numerycznie.** Różnica centralna $x$ po $q_1$ z $h = 10^{-5}$ daje $-0{,}99999999999$, zgodnie z $-1$ do około $10^{-11}$.
+
+**Cel C: zobaczyć, na ile można ufać przewidywaniu liniowemu.**
+
 6. **Linearyzuj.** Przesuń przegub 1 o $\Delta q = (0{,}1; 0)$ rad. Dłoń jest w $(0{,}5;\ 1)$, a $J\Delta q = (-0{,}1;\ 0{,}05)$, więc przewidywanie to $(0{,}4;\ 1{,}05)$.
 7. **Porównaj z dokładną wartością.** $x = \cos(1{,}6708) + 0{,}5\cos(0{,}1) = 0{,}3977$ i $y = \sin(1{,}6708) + 0{,}5\sin(0{,}1) = 1{,}0449$. Błędy, $0{,}0023$ w $x$ i $0{,}0051$ w $y$, są rzędu $\Delta q^2$, jak przewiduje hesjan.
+
+### Ćwiczenia
+
+Każde zadanie pokazuje mniej niż poprzednie. Licz na kartce, potem otwórz odpowiedź.
+
+#### Ćwiczenie 1: dokończ ostatni krok
+
+Znajdź $\dot f$ dla $f = (2q + 1)^2$ przy $q = 2$ rad i $\dot q = 0{,}5$ rad/s.
+
+**Cel: rozłożyć funkcję.** Wewnętrzna $u = 2q+1$, zewnętrzna $u^2$.
+
+**Cel: zróżniczkować obie warstwy.** $\dot f = 2u\cdot 2\dot q$.
+
+**Cel: otrzymać liczbę. Ten krok należy do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+$u = 5$, więc $\dot f = 2\cdot5\cdot2\cdot0{,}5 = 10$.
+
+</details>
+
+#### Ćwiczenie 2: dokończ dwa ostatnie kroki
+
+Znajdź nachylenie $f = xy^2 + 2x$ w punkcie $(1;\ 2)$ w kierunku $(3;\ 4)$.
+
+**Cel: otrzymać szybkości w każdej zmiennej.** $\partial f/\partial x = y^2 + 2$, $\partial f/\partial y = 2xy$.
+
+**Cel: obliczyć w punkcie.** $\nabla f = (6;\ 4)$.
+
+**Cel: wziąć nachylenie wzdłuż kierunku. Oba kroki należą do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+$\hat d = (0{,}6;\ 0{,}8)$, więc nachylenie to $6\cdot0{,}6 + 4\cdot0{,}8 = 6{,}8$.
+
+</details>
+
+#### Ćwiczenie 3: samodzielnie
+
+Dla $f(u,v) = (uv,\ u + v^2)$ w punkcie $(2;\ 1)$ przewidź $f$ po kroku $(0{,}1;\ 0{,}1)$.
+
+<details>
+<summary>Odpowiedź</summary>
+
+**Cel: zbudować jakobian.** $J = \begin{bmatrix}v&u\\1&2v\end{bmatrix} = \begin{bmatrix}1&2\\1&2\end{bmatrix}$.
+
+**Cel: przewidzieć.** $f(2,1) = (2;\ 3)$, $J\Delta = (0{,}3;\ 0{,}3)$, więc $f \approx (2{,}3;\ 3{,}3)$.
+
+**Cel: sprawdzić.** Dokładnie: $f(2{,}1;\ 1{,}1) = (2{,}31;\ 3{,}31)$.
+
+</details>

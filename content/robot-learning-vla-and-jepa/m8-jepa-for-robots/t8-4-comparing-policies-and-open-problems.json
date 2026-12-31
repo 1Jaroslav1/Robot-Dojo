@@ -1,0 +1,178 @@
+{
+  "id": "rl.m8.t8-4",
+  "code": "T8.4",
+  "slug": "comparing-policies-and-open-problems",
+  "file_slug": "t8-4-comparing-policies-and-open-problems",
+  "module_id": "rl.m8",
+  "order": 4,
+  "title": "Comparing policies and open problems",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Compare two policies without fooling yourself.",
+    "Explain why repeated peeking breaks a test.",
+    "Name the open problems of VLAs and of JEPA planners."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can write a comparison plan with a fixed number of trials or a valid sequential test.",
+      "verified_by": [
+        "quiz:rl.m8.t8-4"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement a sequential test that keeps its false-alarm rate.",
+      "verified_by": [
+        "task:rl.m8.t8-4.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m8.t8-4.q1",
+        "prompt": "Three independent tests are made at level 0.05, and there is no real difference. What is the chance of at least one false alarm?",
+        "explanation": "1 − 0.95³ ≈ 0.143.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 0.142625,
+        "tolerance": 0.002
+      },
+      {
+        "id": "rl.m8.t8-4.q2",
+        "prompt": "You check a fixed-sample test after every trial and stop at the first significant result. What happens to the false-alarm rate?",
+        "explanation": "Every look is another chance to be fooled. A sequential test is built for this kind of checking.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "It rises above the chosen level",
+          "It falls to zero",
+          "It stays at the chosen level",
+          "It equals the success rate"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rl.m8.t8-4.q3",
+        "prompt": "What makes a comparison of two robot policies fair?",
+        "explanation": "Then the policy is the only thing that differs.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "Choosing the scoring after the trials",
+          "More trials for the newer policy",
+          "Numbers taken from two different papers",
+          "The same tasks, start conditions and scoring, with the order mixed"
+        ],
+        "answer": [
+          3
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m8.t8-4.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Chance of a false alarm",
+      "statement": "Compute the chance of at least one false alarm in 3 independent tests at level 0.05.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m8.t8-4.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement betting_test",
+      "statement": "Implement `betting_test(a, b, xi, alpha)` that stops when the evidence is strong enough.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m8.t8-4.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "The cost of peeking",
+      "statement": "Measure by simulation the false-alarm rate of checking after every trial.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m8.t8-4.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Review a 2026 paper",
+      "statement": "Review a 2026 paper of your choice and list which of its claims its own evidence supports.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "V-JEPA 2",
+      "url": "https://arxiv.org/abs/2506.09985"
+    },
+    {
+      "title": "DINO-WM",
+      "url": "https://arxiv.org/abs/2411.04983"
+    },
+    {
+      "title": "VLA-JEPA",
+      "url": "https://arxiv.org/abs/2602.10098"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 4 topics, rounded to 5 min"
+  ]
+}

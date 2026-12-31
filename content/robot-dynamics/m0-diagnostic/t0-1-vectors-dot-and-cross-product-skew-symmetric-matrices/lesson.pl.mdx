@@ -4,6 +4,19 @@ Prawie każdy wzór kinematyki i dynamiki robotów składa się z dwóch działa
 
 ## Koncepcja
 
+### Najpierw zgadnij
+
+Poświęć minutę i odpowiedz, zanim przeczytasz dalej. Błędna odpowiedź nic nie szkodzi.
+
+Pchasz drzwi przy klamce. Najpierw prosto w stronę zawiasów, potem pod kątem prostym do drzwi. Które pchnięcie obraca drzwi?
+
+<details>
+<summary>Odpowiedź</summary>
+
+Tylko pchnięcie pod kątem prostym. Siła skierowana wzdłuż linii do zawiasów nie obraca drzwi. Iloczyn wektorowy z tej lekcji mierzy właśnie ten efekt.
+
+</details>
+
 ### Intuicja
 
 **Wektor** (vector) $a \in \mathbb{R}^3$ to strzałka: kierunek i długość, czyli **norma** (norm) $\lVert a\rVert = \sqrt{a_1^2 + a_2^2 + a_3^2}$. Dzielenie przez normę daje **wektor jednostkowy** (unit vector) $\hat a = a / \lVert a \rVert$, który zachowuje tylko kierunek.
@@ -27,16 +40,32 @@ Słowami: pomnóż odpowiadające sobie składowe i dodaj albo pomnóż obie dł
 
 **Jak policzyć, krok po kroku:**
 
-1. **Pomnóż składowe** i dodaj: $a\cdot b$.
-2. **Policz normy** $\lVert a\rVert$ i $\lVert b\rVert$.
-3. **Wyznacz kąt** z $\cos\theta = a\cdot b/(\lVert a\rVert\lVert b\rVert)$. Lepiej: $\theta = \operatorname{atan2}(\lVert a\times b\rVert,\ a\cdot b)$, co pozostaje dokładne blisko $0$ i $\pi$ (patrz błąd 3).
+1. **Pomnóż** odpowiadające sobie składowe i dodaj: $a\cdot b$.
+2. **Zmierz** normy $\lVert a\rVert$ i $\lVert b\rVert$.
+3. **Znajdź kąt** z $\cos\theta = a\cdot b/(\lVert a\rVert\lVert b\rVert)$. W kodzie lepszy jest $\operatorname{atan2}(\lVert a\times b\rVert,\ a\cdot b)$ (błąd 3).
 4. **Zrzutuj:** $\operatorname{proj}_b a = \frac{a\cdot b}{b\cdot b}b$.
 
-*Prosty przykład.* $a = (3,0,0)$ i $b = (1,2,0)$. Wtedy $a\cdot b = 3$, $\lVert a\rVert = 3$, $\lVert b\rVert = \sqrt5$, więc $\cos\theta = 3/(3\sqrt5) = 0{,}447$ i $\theta = 63{,}4^\circ$. Rzut $a$ na $b$ to $\frac35(1,2,0) = (0{,}6;\ 1{,}2;\ 0)$.
+*Prosty przykład.* $a = (3,0,0)$, $b = (1,2,0)$.
 
-*Trudniejszy przykład.* $a = (2,-1,3)$ i $b = (1,4,-2)$. Wtedy $a\cdot b = 2 - 4 - 6 = -8$, ujemny, więc kąt jest rozwarty. $\lVert a\rVert = \sqrt{14} = 3{,}742$ i $\lVert b\rVert = \sqrt{21} = 4{,}583$, więc $\cos\theta = -8/17{,}15 = -0{,}467$ i $\theta = 117{,}8^\circ$. Rzut to $\frac{-8}{21}b = (-0{,}381;\ -1{,}524;\ 0{,}762)$.
+**Krok 1, pomnóż.** $a\cdot b = 3\cdot1 + 0\cdot2 + 0\cdot0 = 3$.
 
-*Sprawdzenie.* Reszta jest prostopadła do $b$: $a - \operatorname{proj}_b a = (2{,}381;\ 0{,}524;\ 2{,}238)$ i jej iloczyn skalarny z $b$ to $2{,}381 + 2{,}095 - 4{,}476 = 0$.
+**Krok 2, zmierz.** $\lVert a\rVert = \sqrt{9} = 3$, $\lVert b\rVert = \sqrt{1 + 4 + 0} = \sqrt5$.
+
+**Krok 3, kąt.** $\cos\theta = 3/(3\sqrt5) = 0{,}447$, więc $\theta = 63{,}4^\circ$.
+
+**Krok 4, zrzutuj.** $b\cdot b = 5$, więc $\operatorname{proj}_b a = \tfrac35(1,2,0) = (0{,}6;\ 1{,}2;\ 0)$.
+
+*Trudniejszy przykład.* $a = (2,-1,3)$, $b = (1,4,-2)$.
+
+**Krok 1, pomnóż.** $a\cdot b = 2\cdot1 + (-1)\cdot4 + 3\cdot(-2) = 2 - 4 - 6 = -8$. Wynik ujemny oznacza kąt rozwarty.
+
+**Krok 2, zmierz.** $\lVert a\rVert = \sqrt{4+1+9} = \sqrt{14} = 3{,}742$, $\lVert b\rVert = \sqrt{1+16+4} = \sqrt{21} = 4{,}583$.
+
+**Krok 3, kąt.** $\cos\theta = -8/(3{,}742\cdot4{,}583) = -8/17{,}15 = -0{,}467$, więc $\theta = 117{,}8^\circ$.
+
+**Krok 4, zrzutuj.** $b\cdot b = 21$, więc $\operatorname{proj}_b a = \tfrac{-8}{21}(1,4,-2) = (-0{,}381;\ -1{,}524;\ 0{,}762)$.
+
+*Sprawdzenie.* Reszta musi być prostopadła do $b$. Wynosi $a - \operatorname{proj}_b a = (2{,}381;\ 0{,}524;\ 2{,}238)$, a jej iloczyn skalarny z $b$ to $2{,}381 + 2{,}096 - 4{,}476 = 0{,}001$, czyli zero z dokładnością do zaokrągleń.
 
 #### 2. Iloczyn wektorowy
 
@@ -46,21 +75,33 @@ Słowami: każda składowa używa dwóch *pozostałych* współrzędnych, w kole
 
 **Jak policzyć, krok po kroku:**
 
-1. **Zapisz trzy składowe** ze wzoru, cyklicznie $x\to y\to z$.
-2. **Sprawdź prostopadłość:** $(a\times b)\cdot a = 0$ i $(a\times b)\cdot b = 0$.
-3. **Odczytaj pole** jako $\lVert a\times b\rVert$.
+1. **Zapisz** trzy składowe ze wzoru, cyklicznie $x\to y\to z$.
+2. **Sprawdź** prostopadłość: $(a\times b)\cdot a = 0$ i $(a\times b)\cdot b = 0$.
+3. **Odczytaj** pole jako $\lVert a\times b\rVert$.
 
-*Prosty przykład.* $a = (3,0,0)$, $b = (1,2,0)$: $x$: $0\cdot0 - 0\cdot2 = 0$, $y$: $0\cdot1 - 3\cdot0 = 0$, $z$: $3\cdot2 - 0\cdot1 = 6$. Zatem $a\times b = (0,0,6)$: wzdłuż $z$, z polem $6$ (podstawa $3$, wysokość $2$).
+*Prosty przykład.* $a = (3,0,0)$, $b = (1,2,0)$.
 
-*Trudniejszy przykład.* $a = (2,-1,3)$, $b = (1,4,-2)$:
+**Krok 1, zapisz.** $x = 0\cdot0 - 0\cdot2 = 0$, $y = 0\cdot1 - 3\cdot0 = 0$, $z = 3\cdot2 - 0\cdot1 = 6$. Zatem $a\times b = (0,0,6)$.
 
-- $x$: $a_2b_3 - a_3b_2 = (-1)(-2) - 3\cdot4 = -10$
-- $y$: $a_3b_1 - a_1b_3 = 3\cdot1 - 2\cdot(-2) = 7$
-- $z$: $a_1b_2 - a_2b_1 = 2\cdot4 - (-1)\cdot1 = 9$
+**Krok 2, sprawdź.** $(0,0,6)\cdot(3,0,0) = 0$, $(0,0,6)\cdot(1,2,0) = 0$.
 
-Zatem $a\times b = (-10, 7, 9)$, a pole to $\sqrt{100+49+81} = \sqrt{230} = 15{,}17$.
+**Krok 3, odczytaj.** Pole wynosi $6$: podstawa $3$ razy wysokość $2$.
 
-*Sprawdzenie.* $(-10,7,9)\cdot a = -20 - 7 + 27 = 0$ i $(-10,7,9)\cdot b = -10 + 28 - 18 = 0$. Ponadto $\theta = \operatorname{atan2}(15{,}166;\ -8) = 2{,}056$ rad $= 117{,}8^\circ$, tak jak z iloczynu skalarnego, a zamiana kolejności odwraca znak: $b \times a = (10,-7,-9)$.
+*Trudniejszy przykład.* $a = (2,-1,3)$, $b = (1,4,-2)$.
+
+**Krok 1, zapisz.**
+
+- $x = a_2b_3 - a_3b_2 = (-1)(-2) - 3\cdot4 = -10$
+- $y = a_3b_1 - a_1b_3 = 3\cdot1 - 2\cdot(-2) = 7$
+- $z = a_1b_2 - a_2b_1 = 2\cdot4 - (-1)\cdot1 = 9$
+
+Zatem $a\times b = (-10;\ 7;\ 9)$.
+
+**Krok 2, sprawdź.** $(-10,7,9)\cdot a = -20 - 7 + 27 = 0$, $(-10,7,9)\cdot b = -10 + 28 - 18 = 0$.
+
+**Krok 3, odczytaj.** $\lVert a\times b\rVert = \sqrt{100+49+81} = \sqrt{230} = 15{,}17$.
+
+*Sprawdzenie.* Kąt liczony drugą drogą to $\operatorname{atan2}(15{,}166,\,-8) = 2{,}056$ rad $= 117{,}8^\circ$, jak w przykładzie z iloczynem skalarnym. Zamiana czynników zmienia znak: $b \times a = (10,-7,-9)$.
 
 #### 3. Macierz antysymetryczna
 
@@ -79,21 +120,43 @@ Odwrotne odwzorowanie $[a]_\times \mapsto a$ nazywa się *vee* lub `unskew`.
 
 **Jak zbudować i użyć, krok po kroku:**
 
-1. **Ustaw elementy:** zera na przekątnej, $-a_3, a_2, -a_1$ nad nią i przeciwne wartości odbite pod nią.
-2. **Sprawdź jedną kolumnę:** $[a]_\times e_1$ musi równać się $a\times e_1 = (0, a_3, -a_2)$.
-3. **Pomnóż** przez $b$ jak zwykły iloczyn macierzy.
+1. **Rozmieść** elementy: zera na przekątnej, nad nią $-a_3$, $a_2$, $-a_1$, a pod nią ich liczby przeciwne w lustrzanych miejscach.
+2. **Sprawdź** jedną kolumnę: $[a]_\times e_1$ musi się równać $a\times e_1 = (0, a_3, -a_2)$.
+3. **Pomnóż** przez $b$ jak zwykłe mnożenie macierzy.
 
-Rysunek pokazuje $[a]_\times$ dla bieżącego $a$ i sprawdza, że $[a]_\times b$ równa się $a\times b$. Ustaw $b = a$, by zobaczyć przestrzeń zerową: iloczyn spada do 0.
+Rysunek pokazuje $[a]_\times$ dla bieżącego $a$ i sprawdza, że $[a]_\times b$ równa się $a\times b$. Ustaw $b = a$, aby zobaczyć przestrzeń zerową: iloczyn spada do 0.
 
 <Lab id="vector-lab" mode="skew" />
 
-*Prosty przykład.* $a = (0,0,2)$ daje $[a]_\times = \begin{bmatrix}0&-2&0\\2&0&0\\0&0&0\end{bmatrix}$. Zastosowana do $b = (1,3,0)$ daje $(-6, 2, 0)$, czyli $a\times b$: ćwierć obrotu $b$ w płaszczyźnie $xy$, skalowane przez 2.
+*Prosty przykład.* $a = (0,0,2)$, $b = (1,3,0)$.
 
-*Trudniejszy przykład.* Dla $a = (2,-1,3)$:
+**Krok 1, rozmieść.**
 
-$$[a]_\times = \begin{bmatrix}0&-3&-1\\3&0&-2\\1&2&0\end{bmatrix},\qquad [a]_\times\begin{bmatrix}1\\4\\-2\end{bmatrix} = \begin{bmatrix}0-12+2\\3+0+4\\1+8+0\end{bmatrix} = \begin{bmatrix}-10\\7\\9\end{bmatrix}.$$
+$$[a]_\times = \begin{bmatrix}0&-2&0\\2&0&0\\0&0&0\end{bmatrix}$$
 
-*Sprawdzenie.* Tożsamość $[a]_\times^2 = aa^\top - 14I$ ma ślad $14 - 42 = -28 = -2\lVert a\rVert^2$. Jej element $(1,1)$ to $a_1^2 - 14 = -10$, a wiersz $(0,-3,-1)$ razy kolumna $(0,3,1)$ daje $-9-1 = -10$.
+Słownie: występuje tylko $a_3 = 2$.
+
+**Krok 2, sprawdź.** Kolumna 1 to $(0;\ 2;\ 0)$, czyli $(0, a_3, -a_2)$.
+
+**Krok 3, pomnóż.** Wiersz 1 daje $0\cdot1 + (-2)\cdot3 + 0\cdot0 = -6$. Pozostałe wiersze dają $2$ i $0$, więc $[a]_\times b = (-6;\ 2;\ 0)$.
+
+*Trudniejszy przykład.* $a = (2,-1,3)$, $b = (1,4,-2)$.
+
+**Krok 1, rozmieść.**
+
+$$[a]_\times = \begin{bmatrix}0&-3&-1\\3&0&-2\\1&2&0\end{bmatrix}$$
+
+Słownie: $a_3 = 3$, $a_2 = -1$ i $a_1 = 2$ wypełniają sześć miejsc.
+
+**Krok 2, sprawdź.** Kolumna 1 to $(0;\ 3;\ 1)$, a $(0, a_3, -a_2) = (0;\ 3;\ 1)$.
+
+**Krok 3, pomnóż.**
+
+$$[a]_\times b = \begin{bmatrix}0\cdot1 + (-3)\cdot4 + (-1)\cdot(-2)\\3\cdot1 + 0\cdot4 + (-2)\cdot(-2)\\1\cdot1 + 2\cdot4 + 0\cdot(-2)\end{bmatrix} = \begin{bmatrix}-10\\7\\9\end{bmatrix}$$
+
+Słownie: ten sam wektor co iloczyn wektorowy z części 2.
+
+*Sprawdzenie.* Element $(1,1)$ macierzy $[a]_\times^2$ to wiersz 1 razy kolumna 1: $0\cdot0 + (-3)\cdot3 + (-1)\cdot1 = -10$. Tożsamość $aa^\top - (a^\top a)I$ daje $a_1^2 - 14 = -10$.
 
 ### W robotyce
 
@@ -118,16 +181,112 @@ Rysunek pokazuje trzy z tych zastosowań. Przełączaj jego karty: punkt na wiru
 
 Ogniwo nadgarstka obraca się z prędkością kątową $\omega = (0{,}5;\,-1;\,2)$ rad/s. Czujnik jest w $r = (0{,}4;\,0{,}3;\,0{,}2)$ m od środka obrotu. Znajdź jego prędkość i sprawdź wynik.
 
-1. **Iloczyn wektorowy, składowa po składowej:**
-   - $x$: $\omega_yr_z - \omega_zr_y = (-1)(0{,}2) - 2\cdot0{,}3 = -0{,}8$
-   - $y$: $\omega_zr_x - \omega_xr_z = 2\cdot0{,}4 - 0{,}5\cdot0{,}2 = 0{,}7$
-   - $z$: $\omega_xr_y - \omega_yr_x = 0{,}5\cdot0{,}3 - (-1)(0{,}4) = 0{,}55$
+**Cel A: wyznaczyć prędkość czujnika.**
+
+1. **Iloczyn wektorowy, składowa po składowej.**
+   - $x = \omega_yr_z - \omega_zr_y = (-1)(0{,}2) - 2\cdot0{,}3 = -0{,}8$
+   - $y = \omega_zr_x - \omega_xr_z = 2\cdot0{,}4 - 0{,}5\cdot0{,}2 = 0{,}7$
+   - $z = \omega_xr_y - \omega_yr_x = 0{,}5\cdot0{,}3 - (-1)(0{,}4) = 0{,}55$
 
    Zatem $v = (-0{,}8;\ 0{,}7;\ 0{,}55)$ m/s.
-2. **Ten sam wynik z macierzą antysymetryczną:**
-   $$[\omega]_\times r = \begin{bmatrix}0&-2&-1\\2&0&-0{,}5\\1&0{,}5&0\end{bmatrix}\begin{bmatrix}0{,}4\\0{,}3\\0{,}2\end{bmatrix} = \begin{bmatrix}-0{,}6-0{,}2\\0{,}8-0{,}1\\0{,}4+0{,}15\end{bmatrix} = \begin{bmatrix}-0{,}8\\0{,}7\\0{,}55\end{bmatrix}.$$
-3. **Prostopadłość.** $v\cdot\omega = -0{,}4 - 0{,}7 + 1{,}1 = 0$ i $v\cdot r = -0{,}32 + 0{,}21 + 0{,}11 = 0$: czujnik porusza się prostopadle do osi i do swojego promienia.
-4. **Szybkość:** $\lVert v\rVert = \sqrt{0{,}64 + 0{,}49 + 0{,}3025} = 1{,}197$ m/s.
-5. **Kąt między $\omega$ a $r$.** $\omega\cdot r = 0{,}2 - 0{,}3 + 0{,}4 = 0{,}3$ i $\lVert v\rVert = 1{,}197$, więc $\theta = \operatorname{atan2}(1{,}197;\ 0{,}3) = 1{,}325$ rad $= 75{,}9^\circ$.
-6. **Sprawdzenie.** $\lVert\omega\rVert\lVert r\rVert\sin\theta = 2{,}291\cdot0{,}5385\cdot0{,}970 = 1{,}197$, ta sama szybkość drugim wzorem.
-7. **Kolumna jakobianu.** Ta sama receptura dla osi $n=(0,1,0)$ przez $p=(0;0;0{,}3)$ m i efektora $r_E=(0{,}6;0;0{,}7)$ m daje $n\times(r_E-p) = (0,1,0)\times(0{,}6;0;0{,}4) = (0{,}4;\,0;\,-0{,}6)$. Przy prędkości przegubu $1{,}5$ rad/s efektor porusza się z $(0{,}6;\,0;\,-0{,}9)$ m/s.
+2. **To samo macierzą antysymetryczną.**
+   $$[\omega]_\times r = \begin{bmatrix}0&-2&-1\\2&0&-0{,}5\\1&0{,}5&0\end{bmatrix}\begin{bmatrix}0{,}4\\0{,}3\\0{,}2\end{bmatrix} = \begin{bmatrix}0 - 0{,}6 - 0{,}2\\0{,}8 + 0 - 0{,}1\\0{,}4 + 0{,}15 + 0\end{bmatrix} = \begin{bmatrix}-0{,}8\\0{,}7\\0{,}55\end{bmatrix}$$
+
+**Cel B: zrozumieć jej kierunek i wielkość.**
+
+3. **Prostopadłość.** $v\cdot\omega = -0{,}4 - 0{,}7 + 1{,}1 = 0$ oraz $v\cdot r = -0{,}32 + 0{,}21 + 0{,}11 = 0$. Czujnik porusza się pod kątem prostym do osi i do promienia.
+4. **Szybkość.** $\lVert v\rVert = \sqrt{0{,}64 + 0{,}49 + 0{,}3025} = \sqrt{1{,}4325} = 1{,}197$ m/s.
+5. **Kąt między $\omega$ a $r$.** $\omega\cdot r = 0{,}2 - 0{,}3 + 0{,}4 = 0{,}3$, więc $\theta = \operatorname{atan2}(1{,}197;\ 0{,}3) = 1{,}325$ rad $= 75{,}9^\circ$.
+6. **Sprawdzenie.** Drugi wzór to $\lVert\omega\rVert\lVert r\rVert\sin\theta = 2{,}291\cdot0{,}5385\cdot0{,}970 = 1{,}197$, ta sama szybkość.
+
+**Cel C: użyć tej samej reguły dla przegubu.**
+
+7. **Kolumna jakobianu.** Oś $n=(0,1,0)$ przechodzi przez $p=(0,0,0{,}3)$ m, a końcówka jest w $r_E=(0{,}6,0,0{,}7)$ m. Najpierw $r_E - p = (0{,}6,0,0{,}4)$. Potem $n\times(r_E-p) = (1\cdot0{,}4 - 0\cdot0;\ 0\cdot0{,}6 - 0\cdot0{,}4;\ 0\cdot0 - 1\cdot0{,}6) = (0{,}4,\,0,\,-0{,}6)$. Przy $1{,}5$ rad/s końcówka porusza się z prędkością $(0{,}6,\,0,\,-0{,}9)$ m/s.
+
+### Ćwiczenia
+
+Każde zadanie pokazuje mniej niż poprzednie. Licz na kartce, potem otwórz odpowiedź.
+
+#### Ćwiczenie 1: dokończ ostatni krok
+
+Zrzutuj $a = (4;\ 1;\ -1)$ na $b = (2;\ 2;\ 1)$.
+
+**Cel: zobaczyć, ile $a$ ma w kierunku $b$.** $a\cdot b = 8 + 2 - 1 = 9$.
+
+**Cel: zmierzyć $b$.** $b\cdot b = 4 + 4 + 1 = 9$.
+
+**Cel: zbudować rzut. Ten krok należy do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+$\operatorname{proj}_b a = \tfrac{9}{9}(2;\ 2;\ 1) = (2;\ 2;\ 1)$.
+
+</details>
+
+#### Ćwiczenie 2: dokończ dwa ostatnie kroki
+
+Znajdź pole równoległoboku rozpiętego na $a = (1;\ 3;\ -2)$ i $b = (4;\ 0;\ 1)$.
+
+**Cel: otrzymać wektor normalny.** $a\times b = (3\cdot1 - (-2)\cdot0,\ (-2)\cdot4 - 1\cdot1;\ 1\cdot0 - 3\cdot4) = (3;\ -9;\ -12)$.
+
+**Cel: sprawdzić go i odczytać pole. Oba kroki należą do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+Sprawdzenie: $3 - 27 + 24 = 0$ oraz $12 + 0 - 12 = 0$. Pole: $\sqrt{9 + 81 + 144} = \sqrt{234} = 15{,}30$.
+
+</details>
+
+#### Ćwiczenie 3: samodzielnie
+
+Siła $F = (0;\ 5;\ 10)$ N działa w punkcie $r = (0{,}2;\ -0{,}1;\ 0{,}3)$ m od przegubu. Znajdź moment $\tau = r \times F$ i sprawdź go.
+
+<details>
+<summary>Odpowiedź</summary>
+
+**Cel: policzyć trzy składowe.** $x = (-0{,}1)\cdot10 - 0{,}3\cdot5 = -2{,}5$, $y = 0{,}3\cdot0 - 0{,}2\cdot10 = -2$, $z = 0{,}2\cdot5 - (-0{,}1)\cdot0 = 1$. Zatem $\tau = (-2{,}5;\ -2;\ 1)$ N·m.
+
+**Cel: sprawdzić.** $\tau\cdot r = -0{,}5 + 0{,}2 + 0{,}3 = 0$, $\tau\cdot F = 0 - 10 + 10 = 0$.
+
+</details>
+
+### Polecenia Pythona
+
+Wszystkie pochodzą z biblioteki **numpy**, importowanej jako `np`. Wektory to tablice, na przykład `np.array([0.5, -1, 2])`.
+
+| Obliczenie | Polecenie | Wynik |
+|---|---|---|
+| Iloczyn wektorowy $\omega\times r$ | `np.cross(omega, r)` | $(-0{,}8;\ 0{,}7;\ 0{,}55)$ |
+| Iloczyn skalarny $\omega\cdot r$ | `omega @ r` albo `np.dot(omega, r)` | $0{,}3$ |
+| Macierz antysymetryczna $[\omega]_\times$ | `np.cross(np.eye(3), omega)` | macierz z kroku 2 |
+| Macierz razy wektor $[\omega]_\times r$ | `S @ r` | $(-0{,}8;\ 0{,}7;\ 0{,}55)$ |
+| Norma $\lVert v\rVert$ | `np.linalg.norm(v)` | $1{,}197$ |
+| Kąt z części sinusowej i cosinusowej | `np.arctan2(speed, omega @ r)` | $1{,}325$ rad |
+| Radiany na stopnie | `np.degrees(theta)` | $75{,}9^\circ$ |
+
+```python
+import numpy as np
+
+omega = np.array([0.5, -1, 2])
+r = np.array([0.4, 0.3, 0.2])
+
+v = np.cross(omega, r)              # [-0.8   0.7   0.55]
+S = np.cross(np.eye(3), omega)      # the skew matrix of omega
+S @ r                               # [-0.8   0.7   0.55]
+v @ omega, v @ r                    # 0, 0 (up to rounding)
+
+speed = np.linalg.norm(v)           # 1.197
+theta = np.arctan2(speed, omega @ r)  # 1.325 rad
+np.degrees(theta)                   # 75.9
+
+n = np.array([0, 1, 0])
+p = np.array([0, 0, 0.3])
+r_E = np.array([0.6, 0, 0.7])
+np.cross(n, r_E - p)                # [ 0.4  0.  -0.6]
+```
+
+**Macierz antysymetryczna** nie ma własnego polecenia. `np.cross(np.eye(3), a)` działa, bo wiersz $i$ macierzy $[a]_\times$ to $e_i\times a$. **Rzut** też go nie ma: napisz `(a @ b) / (b @ b) * b`.
+
+Zadanie L1 blokuje `np.cross`, bo tam piszesz to samodzielnie. Używaj tego polecenia tylko do sprawdzenia wyniku.

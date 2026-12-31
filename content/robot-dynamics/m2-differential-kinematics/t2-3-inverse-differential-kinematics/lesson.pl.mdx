@@ -1,32 +1,200 @@
 ## Dlaczego to ważne
 
-Teleoperowane ramię Franka dostaje z joysticka zadaną prędkość chwytaka i tysiąc razy na sekundę musi odesłać prędkości przegubów. Robi to odwrócenie jakobianu, ale zwykła odwrotność eksploduje, gdy ramię zbliża się do osobliwości, i robot szarpie albo zgłasza błąd. Metoda najmniejszych kwadratów z tłumieniem (damped least squares) to standardowe rozwiązanie stosowane w prawdziwych ramionach: oddaje odrobinę dokładności śledzenia w zamian za ograniczone prędkości przegubów.
+Zdalnie sterowane ramię dostaje z dżojstika żądaną prędkość dłoni. Musi odpowiedzieć prędkościami przegubów, tysiąc razy na sekundę.
+
+Robi to odwrócenie jakobianu. Zwykła odwrotność wybucha blisko osobliwości, a ramię szarpie lub zgłasza błąd. Standardowe lekarstwo to **metoda tłumionych najmniejszych kwadratów** (damped least squares).
 
 ## Koncepcja
 
-Dla zadanej prędkości efektora końcowego $\dot x$ szukamy $\dot q$ takiego, że $J\dot q = \dot x$.
+### Intuicja
 
-- Kwadratowe, nieosobliwe $J$: $\dot q = J^{-1}\dot x$.
-- Ogólne $J$: **pseudoodwrotność** Moore'a–Penrose'a (pseudo-inverse) $\dot q = J^{+}\dot x$. Dla ramienia redundantnego o pełnym rzędzie wierszowym $J^{+} = J^\top (J J^\top)^{-1}$ daje najmniejsze $\lVert\dot q\rVert$, które realizuje $\dot x$; w przeciwnym razie daje najlepsze dopasowanie w sensie najmniejszych kwadratów.
+Wiesz, dokąd i jak szybko ma iść dłoń. Pytasz: jak mają poruszać się przeguby? To pytanie o jakobian zadane od końca.
 
-W postaci SVD $J^{+} = \sum_i \frac{1}{\sigma_i} v_i u_i^\top$. Gdy $\sigma_m \to 0$, czynnik $1/\sigma_m$ rośnie nieograniczenie.
+Blisko wyprostowanej pozy jeden kierunek jest bardzo kosztowny. Zwykła odwrotność płaci za niego każdą cenę i żąda ogromnych prędkości.
 
-**Metoda najmniejszych kwadratów z tłumieniem (DLS)** minimalizuje $\lVert J\dot q - \dot x\rVert^2 + \lambda^2 \lVert\dot q\rVert^2$:
+Tłumienie dodaje drugie życzenie: prędkości przegubów mają być małe. Ramię godzi się wtedy na mały błąd, żeby zachować spokój.
 
-$$
-\dot q = J^\top \left(J J^\top + \lambda^2 I\right)^{-1} \dot x = \sum_i \frac{\sigma_i}{\sigma_i^2 + \lambda^2}\, v_i u_i^\top \dot x .
-$$
+W laboratorium przeciągaj cel wzdłuż linii. Zwiększaj $\lambda$ i porównuj prędkości przegubów obu metod.
 
-Każde wzmocnienie $\sigma/(\sigma^2 + \lambda^2)$ wynosi co najwyżej $1/(2\lambda)$, więc prędkości przegubów pozostają ograniczone nawet w osobliwości. Ceną jest błąd śledzenia wzdłuż słabych kierunków. Częstym kompromisem jest **tłumienie adaptacyjne**: $\lambda = 0$ daleko od osobliwości i rośnie, gdy $\sigma_{\min}$ spada poniżej progu $\varepsilon$.
+<Lab id="arm-lab" mode="inverse-differential" l2={[0.8, 0.5]} q={[0.52, 1.05]} lambda={0.2} />
+
+### Definicja
+
+#### 1. Odwrotność kwadratowego jakobianu
+
+Szukamy prędkości $\dot q$ takich, że $J\dot q = \dot x$, gdzie $\dot x$ to żądana prędkość dłoni (m/s). Jeśli $J$ jest kwadratowa i $\det J \ne 0$:
+
+$$\dot q = J^{-1}\dot x$$
+
+Słownie: pomnóż żądaną prędkość przez macierz odwrotną.
+
+**Jak policzyć dla macierzy $2\times2$**
+
+1. **Oblicz** $\det J = ad - bc$ dla $J = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$.
+2. **Zamień** miejscami $a$ i $d$ oraz zmień znak $b$ i $c$.
+3. **Podziel** przez wyznacznik.
+4. **Pomnóż** przez $\dot x$.
+
+*Prosty przykład.* $J = \operatorname{diag}(2;\ 4)$ i $\dot x = (2;\ 2)$ dają $\dot q = (1;\ 0{,}5)$.
+
+*Trudniejszy przykład.* Dla $J = \begin{bmatrix} -0{,}9 & -0{,}5 \\ 0{,}693 & 0 \end{bmatrix}$ (T2.1) $\det J = 0{,}346$ i
+
+$$J^{-1} = \begin{bmatrix} 0 & 1{,}443 \\ -2 & -2{,}598 \end{bmatrix}$$
+
+Dla $\dot x = (0{,}2;\ 0{,}1)$ daje to $\dot q = (0{,}144;\ -0{,}660)$ rad/s.
+
+*Sprawdzenie.* $J\dot q = (-0{,}130 + 0{,}330;\ 0{,}100) = (0{,}2;\ 0{,}1)$.
+
+#### 2. Pseudoodwrotność
+
+Ramię **redundantne** (redundant) ma więcej przegubów niż liczb w zadaniu, więc $J$ jest szeroka. **Pseudoodwrotność** (pseudo-inverse) $J^+$ wybiera jedno rozwiązanie. Gdy wiersze $J$ są niezależne:
+
+$$J^+ = J^\top (JJ^\top)^{-1}, \qquad \dot q = J^+\dot x$$
+
+Słownie: spośród wszystkich prędkości dających $\dot x$ ta jest najkrótsza.
+
+**Jak policzyć**
+
+1. **Utwórz** $JJ^\top$.
+2. **Rozwiąż** $(JJ^\top)\,y = \dot x$ względem $y$.
+3. **Pomnóż:** $\dot q = J^\top y$.
+
+*Prosty przykład.* $J = [1\ \ 1]$ i $\dot x = 4$: $JJ^\top = 2$, $y = 2$, $\dot q = (2;\ 2)$.
+
+*Trudniejszy przykład.* $J = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \end{bmatrix}$, $\dot x = (3;\ 0)$. Tu $JJ^\top = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$, więc $y = (2;\ -1)$ i $\dot q = (2;\ 1;\ -1)$.
+
+*Sprawdzenie.* $J\dot q = (2+1;\ 1-1) = (3;\ 0)$. Gdy brak dokładnego rozwiązania, $J^+$ daje najlepsze dopasowanie w sensie najmniejszych kwadratów.
+
+#### 3. Dlaczego odwrotność wybucha
+
+Zapisz SVD $J = \sum_i \sigma_i u_i v_i^\top$ (T2.2). Każdy składnik ma jedną wartość osobliwą $\sigma_i$, jeden kierunek dłoni $u_i$ i jeden kierunek przegubów $v_i$.
+
+$$J^+ = \sum_{\sigma_i > 0} \frac{1}{\sigma_i}\, v_i u_i^\top$$
+
+Słownie: pseudoodwrotność dzieli każdy kierunek $\dot x$ przez jego wartość osobliwą. Małe $\sigma$ to duża prędkość przegubów.
+
+**Jak ocenić żądanie**
+
+1. **Zrzutuj** $\dot x$ na $u_i$.
+2. **Podziel** przez $\sigma_i$.
+3. **Odczytaj** wynik jako prędkość przegubów wzdłuż $v_i$.
+
+*Prosty przykład.* $\sigma = 0{,}5$ i żądanie $1$ m/s wymagają $2$ rad/s.
+
+*Trudniejszy przykład.* Dla $l = (0{,}8;\ 0{,}5)$, $q = (30^\circ;\ 3^\circ)$ mała wartość osobliwa to $0{,}015$. Żądanie $0{,}1$ m/s wzdłuż $u_2$ wymaga $0{,}1/0{,}015 \approx 6{,}7$ rad/s.
+
+*Sprawdzenie.* Dłoń porusza się sto razy wolniej niż przeguby: poza jest prawie osobliwa.
+
+#### 4. Tłumione najmniejsze kwadraty
+
+**Tłumione najmniejsze kwadraty** (damped least squares, DLS) minimalizują $\lVert J\dot q - \dot x\rVert^2 + \lambda^2\lVert\dot q\rVert^2$. Liczba $\lambda > 0$ to **tłumienie** (damping).
+
+$$\dot q = J^\top (JJ^\top + \lambda^2 I)^{-1}\dot x$$
+
+Słownie: to pseudoodwrotność z $\lambda^2$ dodanym na przekątnej. Każdy kierunek dostaje wzmocnienie $\sigma/(\sigma^2+\lambda^2)$ zamiast $1/\sigma$.
+
+**Jak policzyć**
+
+1. **Utwórz** $JJ^\top + \lambda^2 I$.
+2. **Rozwiąż** układ z $\dot x$ po prawej.
+3. **Pomnóż** rozwiązanie przez $J^\top$.
+
+*Prosty przykład.* $J = 2$, $\lambda = 1$, $\dot x = 5$: $\dot q = 2\cdot 5/(4+1) = 2$. Dłoń dostaje $4$ zamiast $5$.
+
+*Trudniejszy przykład.* $J = \operatorname{diag}(2;\ 0{,}1)$, $\dot x = (1;\ 1)$, $\lambda = 0{,}2$. Wzmocnienia to $2/4{,}04 = 0{,}495$ i $0{,}1/0{,}05 = 2$. Zatem $\dot q = (0{,}495;\ 2)$, a $J^{-1}$ daje $(0{,}5;\ 10)$.
+
+*Sprawdzenie.* Wzmocnienie jest największe dla $\sigma = \lambda$ i wynosi $1/(2\lambda) = 2{,}5$. Oba wzmocnienia są mniejsze.
+
+#### 5. Tłumienie adaptacyjne
+
+Tłumienie wszędzie kosztuje dokładność. **Tłumienie adaptacyjne** (adaptive damping) włącza je tylko blisko osobliwości. Używa najmniejszej wartości osobliwej $\sigma_{\min}$ i progu $\varepsilon$:
+
+$$\lambda^2 = \begin{cases} 0 & \sigma_{\min} \ge \varepsilon \\ \left(1 - (\sigma_{\min}/\varepsilon)^2\right)\lambda_{\max}^2 & \sigma_{\min} < \varepsilon \end{cases}$$
+
+Słownie: daleko tłumienie jest zerowe, a przy osobliwości płynnie rośnie do $\lambda_{\max}$.
+
+**Jak policzyć**
+
+1. **Weź** $\sigma_{\min}$ z SVD.
+2. **Porównaj** z $\varepsilon$.
+3. **Zastosuj** wzór i spierwiastkuj.
+
+*Prosty przykład.* $\sigma_{\min} = 0$ daje $\lambda = \lambda_{\max}$.
+
+*Trudniejszy przykład.* $\varepsilon = 0{,}2$, $\lambda_{\max} = 0{,}3$, $\sigma_{\min} = 0{,}1$: $\lambda^2 = (1 - 0{,}25)\cdot0{,}09 = 0{,}0675$, więc $\lambda = 0{,}260$.
+
+*Sprawdzenie.* Dla $\sigma_{\min} = \varepsilon$ obie gałęzie dają zero, więc nie ma skoku.
+
+#### 6. Ograniczenia prędkości przegubów
+
+Każdy przegub ma limit prędkości $\dot q_{\max,i}$. **Skalowanie równomierne** (uniform scaling) zmniejsza cały wektor jednym czynnikiem $s$:
+
+$$\dot q \leftarrow s\,\dot q, \qquad s = \min\left(1,\ \min_i \frac{\dot q_{\max,i}}{|\dot q_i|}\right)$$
+
+Słownie: zwolnij wszystkie przeguby w tym samym stopniu, aż najszybszy zmieści się w limicie.
+
+**Jak zastosować**
+
+1. **Podziel** każdy limit przez żądaną prędkość.
+2. **Weź** najmniejszy iloraz, ale nie większy niż 1.
+3. **Pomnóż** przez niego wszystkie prędkości.
+
+*Prosty przykład.* Przegub żąda 4 przy limicie 2: $s = 0{,}5$.
+
+*Trudniejszy przykład.* $\dot q = (3;\ -1)$ przy limitach $1{,}5$: $s = 0{,}5$, czyli $(1{,}5;\ -0{,}5)$. Obcięcie każdego przegubu osobno daje $(1{,}5;\ -1)$, inny kierunek.
+
+*Sprawdzenie.* $J(s\dot q) = s\,J\dot q$, więc skalowanie zachowuje kierunek dłoni.
+
+### W robotyce
+
+- Sterowniki Franka i UR używają DLS w zdalnym sterowaniu prędkością.
+- Kinematyka odwrotna powtarza krok DLS aż do osiągnięcia pozy (T2.4).
+- Śledzenie trajektorii podaje $\dot x$ ze ścieżki z poprawką (T2.5).
+
+### Typowe błędy
+
+1. **„Pseudoodwrotność jest bezpieczna przy osobliwościach”.** Dzieli przez maleńkie wartości osobliwe.
+2. **„Więcej tłumienia zawsze pomaga”.** Dłoń spóźnia się i schodzi ze ścieżki.
+3. **„Wystarczy obciąć każdy przegub do limitu”.** Dłoń porusza się wtedy w złym kierunku.
+4. **„$J^+J = I$”.** Dla szerokiej $J$ zachodzi tylko $JJ^+ = I$.
 
 ## Przykład obliczeniowy
 
-Ramię 2R, $l_1 = l_2 = 1$, w $q = (0, 90°)$: $J = \begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}$, $\det J = 1$ oraz
+Ramię 2R ma $l = (0{,}8;\ 0{,}5)$ m przy $q = (30^\circ;\ 3^\circ)$. Dłoń ma iść na zewnątrz, wzdłuż $u_2$, z prędkością $0{,}1$ m/s.
 
-$$
-J^{-1} = \begin{bmatrix} 0 & 1 \\ -1 & -1 \end{bmatrix}.
-$$
+1. **Wartości osobliwe:** $1{,}392$ i $0{,}015$. Żądanie leży w słabym kierunku.
+2. **Żądanie:** $\dot x = 0{,}1\,u_2 = (0{,}085;\ 0{,}052)$.
+3. **Pseudoodwrotność:** $\lVert\dot q\rVert = 6{,}65$ rad/s.
+4. **DLS** z $\lambda = 0{,}2$: $\lVert\dot q\rVert = 0{,}037$ rad/s.
+5. **Cena:** dłoń porusza się tylko z prędkością $0{,}0006$ m/s.
+6. **Sprawdzenie.** Wzmocnienie DLS to $0{,}015/(0{,}015^2 + 0{,}04) = 0{,}37$, a $0{,}1\cdot0{,}37 = 0{,}037$.
 
-Aby poruszyć chwytakiem z prędkością $\dot x = (0.1, 0)$ m/s: $\dot q = J^{-1}\dot x = (0, -0.1)$ rad/s.
+### Polecenia Pythona
 
-W pobliżu pozycji wyprostowanej, $q = (0, 2°)$: wartości osobliwe wynoszą około $2.0$ i $0.0175$. Żądanie $\dot x = (0.1, 0)$ (promieniowo na zewnątrz, w słabym kierunku) daje z pseudoodwrotnością $\lVert\dot q\rVert \approx 0.1/0.0175 \approx 5.7$ rad/s. Z DLS i $\lambda = 0.1$ wzmocnienie w tym kierunku wynosi $0.0175 / (0.0175^2 + 0.01) \approx 1.7$, więc $\lVert\dot q\rVert \approx 0.17$ rad/s, a chwytak porusza się na zewnątrz z prędkością tylko około $0.003$ m/s zamiast $0.1$ m/s.
+Biblioteka to **numpy**.
+
+| Obliczenie | Polecenie | Wynik |
+|---|---|---|
+| Odwrotność razy wektor | `np.linalg.solve(J, xd)` | $(0{,}144;\ -0{,}660)$ |
+| Pseudoodwrotność | `np.linalg.pinv(J) @ xd` | najkrótsze rozwiązanie |
+| DLS | `J.T @ np.linalg.solve(J @ J.T + lam**2 * np.eye(m), xd)` | tłumione prędkości |
+| Najmniejsza wartość osobliwa | `np.linalg.svd(J)[1][-1]` | $0{,}015$ |
+| Czynnik skali | `min(1, np.min(qmax / np.abs(qd)))` | $0{,}5$ |
+
+```python
+import numpy as np
+
+l1, l2 = 0.8, 0.5
+a, b = np.radians([30, 33])
+J = np.array([[-l1*np.sin(a) - l2*np.sin(b), -l2*np.sin(b)],
+              [ l1*np.cos(a) + l2*np.cos(b),  l2*np.cos(b)]])
+U, s, Vt = np.linalg.svd(J)
+print(s.round(3))                                   # [1.392 0.015]
+xd = 0.1 * U[:, 1]
+print(np.linalg.norm(np.linalg.pinv(J) @ xd).round(2))   # 6.65
+qd = J.T @ np.linalg.solve(J @ J.T + 0.2**2 * np.eye(2), xd)
+print(np.linalg.norm(qd).round(3))                  # 0.037
+print(np.linalg.norm(J @ qd).round(4))              # 0.0006
+```
+
+Zadanie z tego tematu blokuje `np.linalg.inv`. Zapisz tam odwrotność $2\times2$ ręcznie, a numpy używaj tylko do sprawdzenia.

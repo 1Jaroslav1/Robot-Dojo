@@ -1,0 +1,239 @@
+{
+  "entries": {
+    "rl.m8.t8-1": {
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Which part of V-JEPA 2-AC stays frozen while the action-conditioned predictor is trained?",
+          "options": [
+            "The action input",
+            "Nothing",
+            "The video encoder",
+            "The predictor"
+          ],
+          "answer": [
+            2
+          ],
+          "explanation": "The predictor learns how actions change the features of the pretrained encoder."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What does an action-conditioned predictor receive that a plain JEPA predictor does not?",
+          "options": [
+            "The action of the robot",
+            "The pixels of the goal",
+            "The success rate",
+            "The class label"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "Without actions it can predict the future but cannot compare different actions."
+        },
+        {
+          "type": "numeric",
+          "prompt": "A planner needs 16 s for each action. How many seconds does it plan for a task of 10 actions?",
+          "answer": 160,
+          "tolerance": 0.001,
+          "explanation": "16 · 10 = 160 seconds. Planning time is a real limit of search-based control.",
+          "unit": "s"
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m8.t8-1.L1": {
+      "title": "Label the planner"
+    },
+    "rl.m8.t8-1.L2": {
+      "title": "Implement rollout_latent"
+    },
+    "rl.m8.t8-1.L3": {
+      "title": "One-step against multi-step loss"
+    },
+    "rl.m8.t8-1.L4": {
+      "title": "Learned encoder and planner"
+    },
+    "rl.m8.t8-2": {
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "The background differs between episodes and never changes within one. Which useless features make the prediction loss small?",
+          "options": [
+            "Random features that change every frame",
+            "Features that describe only the action",
+            "No features can do this",
+            "Features that describe only the background"
+          ],
+          "answer": [
+            3
+          ],
+          "explanation": "The background is easy to predict, and it differs between episodes, so the features do not collapse to a point."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What does an inverse-dynamics model predict?",
+          "options": [
+            "The action between two consecutive observations",
+            "The next observation",
+            "The background",
+            "The reward"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "To predict the action, the features must keep what the robot changed."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: features that have not collapsed are always useful for control.",
+          "answer": false,
+          "explanation": "They may vary between scenes and still ignore the robot."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m8.t8-2.L1": {
+      "title": "What inverse dynamics needs"
+    },
+    "rl.m8.t8-2.L2": {
+      "title": "Implement inverse_dynamics_r2"
+    },
+    "rl.m8.t8-2.L3": {
+      "title": "Background or robot"
+    },
+    "rl.m8.t8-2.L4": {
+      "title": "Add the inverse-dynamics loss"
+    },
+    "rl.m8.t8-3": {
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "How does VLA-JEPA use its JEPA part?",
+          "options": [
+            "As a replacement for the actions",
+            "As an extra training signal that is not needed when the robot runs",
+            "As a camera driver",
+            "As a planner that searches at every step"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "The policy learns to predict future features during training and acts directly at run time."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What is the main run-time difference between a VLA and a JEPA planner?",
+          "options": [
+            "The VLA outputs actions directly, the planner searches for them",
+            "The VLA needs no camera",
+            "The planner needs no goal",
+            "The planner never uses a neural network"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "Direct output is fast. Search is slower but can handle a new goal without new demonstrations."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: an auxiliary loss should be judged by comparing the same policy with and without it.",
+          "answer": true,
+          "explanation": "Otherwise other changes, such as more data, can explain the gain."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m8.t8-3.L1": {
+      "title": "Sort four hybrids"
+    },
+    "rl.m8.t8-3.L2": {
+      "title": "Implement joint_loss"
+    },
+    "rl.m8.t8-3.L3": {
+      "title": "Does the extra loss help"
+    },
+    "rl.m8.t8-3.L4": {
+      "title": "Propose a hybrid experiment"
+    },
+    "rl.m8.t8-4": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "Three independent tests are made at level 0.05, and there is no real difference. What is the chance of at least one false alarm?",
+          "answer": 0.142625,
+          "tolerance": 0.002,
+          "explanation": "1 − 0.95³ ≈ 0.143."
+        },
+        {
+          "type": "mcq",
+          "prompt": "You check a fixed-sample test after every trial and stop at the first significant result. What happens to the false-alarm rate?",
+          "options": [
+            "It rises above the chosen level",
+            "It falls to zero",
+            "It stays at the chosen level",
+            "It equals the success rate"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "Every look is another chance to be fooled. A sequential test is built for this kind of checking."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What makes a comparison of two robot policies fair?",
+          "options": [
+            "Choosing the scoring after the trials",
+            "More trials for the newer policy",
+            "Numbers taken from two different papers",
+            "The same tasks, start conditions and scoring, with the order mixed"
+          ],
+          "answer": [
+            3
+          ],
+          "explanation": "Then the policy is the only thing that differs."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m8.t8-4.L1": {
+      "title": "Chance of a false alarm"
+    },
+    "rl.m8.t8-4.L2": {
+      "title": "Implement betting_test"
+    },
+    "rl.m8.t8-4.L3": {
+      "title": "The cost of peeking"
+    },
+    "rl.m8.t8-4.L4": {
+      "title": "Review a 2026 paper"
+    }
+  }
+}

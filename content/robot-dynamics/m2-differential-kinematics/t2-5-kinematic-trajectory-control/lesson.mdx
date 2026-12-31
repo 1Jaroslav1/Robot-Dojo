@@ -1,37 +1,209 @@
 ## Why it matters
 
-A UR5 that glues a seam or a Franka that draws on a whiteboard must follow a path in time, not just reach its end point. Feeding the desired velocity forward and correcting the remaining error with feedback is how industrial arms track such paths to well under a millimetre. Doing the same for orientation needs an error measure that works on rotations, which is where quaternions come in.
+A UR5 glues a seam. A Franka draws on a board. Reaching the end point is not enough: the tool must be at the right place at the right time.
+
+Robot controllers do this by sending the planned velocity and correcting the remaining error. The same law works for orientation once the error is measured correctly.
 
 ## Concept
 
-Given a desired trajectory $x_d(t)$ with velocity $\dot x_d(t)$, the kinematic tracking law is
+### Intuition
 
-$$
-\dot q = J^{+}(q)\left(\dot x_d + K\,(x_d - x)\right), \qquad K \gt 0 .
-$$
+Think of following a friend who walks. If you only look at where your friend is now, you always lag behind. If you also know the walking speed, you walk at that speed and only fix small drift.
 
-If the arm follows $\dot q$ exactly, the error $e = x_d - x$ obeys $\dot e = -K e$ and decays exponentially. The feed-forward term $\dot x_d$ does the work; feedback only cleans up drift and integration error.
+The first part is **feed-forward** (sprzężenie w przód). The second is **feedback** (sprzężenie zwrotne).
 
-For orientation, $x_d - x$ makes no sense. Use a rotation error instead. With unit quaternions $\xi_d$ and $\xi$ (Hamilton, $(w, x, y, z)$), the error rotation is
+For orientation the "distance" is a rotation: an axis and an angle. The controller turns about that axis.
 
-$$
-\xi_e = \xi_d \otimes \xi^{-1}, \qquad \xi^{-1} = (w, -x, -y, -z),
-$$
+In the lab, switch feed-forward off and watch the lag grow. Then raise the gain and see it shrink.
 
-and its rotation vector $\varphi = \theta\, n$ (with $\xi_e = (\cos\tfrac\theta2,\ n\sin\tfrac\theta2)$) is a world-frame error that plugs into the law with the angular part of $J$:
+<Lab id="arm-lab" mode="trajectory-tracking" l2={[0.8, 0.5]} q={[0.52, 1.05]} />
 
-$$
-\dot q = J^{+}\begin{bmatrix} v_d + K_p (p_d - p) \\ \omega_d + K_o\, \varphi \end{bmatrix}.
-$$
+### Definition
 
-Since $\xi$ and $-\xi$ are the same rotation, flip $\xi_e$ to $w \ge 0$ first so the error takes the short way round.
+#### 1. The reference trajectory
+
+A **trajectory** (trajektoria) $x_d(t)$ says where the hand should be at each time $t$ (s). Its derivative $\dot x_d(t)$ is the desired velocity.
+
+$$x_d(t) = c + r\,(\cos\omega t,\ \sin\omega t), \qquad \dot x_d(t) = r\omega\,(-\sin\omega t,\ \cos\omega t)$$
+
+In words: a circle of centre $c$ and radius $r$, with angular speed $\omega = 2\pi/T_p$ for period $T_p$.
+
+**How to evaluate**
+
+1. **Compute** $\omega$ from the period.
+2. **Insert** $t$ to get the position.
+3. **Differentiate** for the velocity.
+
+*Simple example.* $x_d = 2t$ has $\dot x_d = 2$.
+
+*Harder example.* A circle with $r = 0.15$ m and $T_p = 4$ s has $\omega = 1.571$ rad/s. The speed is $r\omega = 0.236$ m/s.
+
+*Check.* The circle is $0.942$ m long, covered in 4 s: $0.236$ m/s.
+
+#### 2. The tracking law
+
+Let $x$ be the real hand position, $e = x_d - x$ the error and $K > 0$ the **gain** (wzmocnienie, 1/s).
+
+$$\dot q = J^+(q)\,\big(\dot x_d + K e\big)$$
+
+In words: ask for the planned velocity plus a push towards the target, then turn it into joint rates (T2.3).
+
+If the arm follows these rates exactly, then $\dot e = -Ke$, so $e(t) = e(0)\,e^{-Kt}$.
+
+**How to run one step**
+
+1. **Read** $q$ and compute $x$.
+2. **Evaluate** $x_d$ and $\dot x_d$.
+3. **Form** $v = \dot x_d + Ke$.
+4. **Solve** $J\dot q = v$.
+5. **Update** $q \leftarrow q + \Delta t\,\dot q$.
+
+*Simple example.* $e = 0.1$, $K = 10$, a still target: $v = 1$ m/s.
+
+*Harder example.* $l = (0.8, 0.5)$, $q = (30^\circ, 60^\circ)$, $e = (0.01, -0.02)$ m, $\dot x_d = (0.1, 0)$, $K = 8$. Then $v = (0.18, -0.16)$ and $\dot q = (-0.231, 0.056)$ rad/s.
+
+*Check.* $K = 8$ gives a time constant $1/K = 0.125$ s. After that time the error is 37% of its start.
+
+#### 3. Time scaling
+
+A move from $p_a$ to $p_b$ should start and stop gently. A **time scaling** (skalowanie czasu) $s(t)$ goes from 0 to 1.
+
+$$p(t) = p_a + s(t)\,(p_b - p_a), \qquad s = 10u^3 - 15u^4 + 6u^5, \quad u = t/T$$
+
+In words: $s$ says what fraction of the line is done. This quintic has zero velocity and acceleration at both ends. $T$ is the move time.
+
+$$\dot s = \frac{30u^2 - 60u^3 + 30u^4}{T}$$
+
+In words: the progress speed is a smooth bump.
+
+**How to use it**
+
+1. **Compute** $u = t/T$, held inside $[0, 1]$.
+2. **Compute** $s$ and $\dot s$.
+3. **Scale** the line: position with $s$, velocity with $\dot s$.
+
+*Simple example.* At the middle, $u = 0.5$, $s = 0.5$.
+
+*Harder example.* $T = 3$ s and $t = 1$ s: $u = 1/3$, $s = 0.210$, $\dot s = 0.494$ 1/s.
+
+*Check.* At $t = T$: $10 - 15 + 6 = 1$, and $\dot s = (30 - 60 + 30)/T = 0$.
+
+#### 4. The quaternion orientation error
+
+Let $\xi$ be the current and $\xi_d$ the desired unit quaternion, $(w, x, y, z)$ (T1.1). The **error quaternion** (kwaternion błędu) is
+
+$$\xi_e = \xi_d \otimes \xi^{-1}, \qquad \xi^{-1} = (w, -x, -y, -z)$$
+
+In words: it is the rotation that still has to happen, in the world frame. Its **rotation vector** $\varphi = \theta n$ is the angle $\theta$ times the unit axis $n$.
+
+**How to compute**
+
+1. **Conjugate** $\xi$.
+2. **Multiply** $\xi_d$ by it.
+3. **Flip** all signs if $w < 0$.
+4. **Compute** $\theta = 2\operatorname{atan2}(\lVert v\rVert, w)$, with $v = (x,y,z)$.
+5. **Return** $\varphi = \theta\, v/\lVert v\rVert$.
+
+*Simple example.* Current $30^\circ$ and desired $100^\circ$ about $x$: $\varphi = (1.222, 0, 0)$, which is $70^\circ$.
+
+*Harder example.* $\xi$ is $90^\circ$ about $z$, $\xi = (0.707, 0, 0, 0.707)$, and $\xi_d = (0.5, 0.5, 0.5, 0.5)$. The product is $\xi_e = (0.707, 0, 0.707, 0)$, so $\varphi = (0, 1.571, 0)$.
+
+*Check.* $\xi_e \otimes \xi$ must give back $\xi_d$: a $90^\circ$ turn about world $y$ after the $90^\circ$ about $z$.
+
+#### 5. The full pose law
+
+Stack position and orientation. $p$ is the hand position, $v_d$ and $\omega_d$ the desired velocities, $K_p, K_o$ the gains.
+
+$$\dot q = J^+\begin{bmatrix} v_d + K_p\,(p_d - p) \\ \omega_d + K_o\,\varphi \end{bmatrix}$$
+
+In words: the top three numbers steer the position, the bottom three the orientation.
+
+**How to compute**
+
+1. **Form** the linear part.
+2. **Form** $\varphi$ and the angular part.
+3. **Stack** six numbers.
+4. **Solve** with the $6\times n$ Jacobian.
+
+*Simple example.* Zero error and a still target give $\dot q = 0$.
+
+*Harder example.* With $\varphi = (0, 1.571, 0)$, $K_o = 4$ and $\omega_d = 0$, the commanded angular velocity is $(0, 6.28, 0)$ rad/s.
+
+*Check.* The error shrinks, so the command shrinks with it.
+
+#### 6. Acceleration limits
+
+A motor cannot jump to a new speed. Limit the change per step $\Delta t$ to $a_{\max}\Delta t$, where $a_{\max}$ is in rad/s².
+
+$$\Delta = \dot q_{cmd} - \dot q_{prev}, \qquad \dot q = \dot q_{prev} + s\,\Delta, \quad s = \min\left(1, \frac{a_{\max}\Delta t}{\max_i |\Delta_i|}\right)$$
+
+In words: shrink the whole change until the largest one fits. The direction of the change stays.
+
+**How to apply**
+
+1. **Subtract** the previous rates from the command.
+2. **Find** the largest absolute entry.
+3. **Scale** if it exceeds $a_{\max}\Delta t$.
+4. **Add** to the previous rates.
+
+*Simple example.* Allowed change $1$, requested $4$: $s = 0.25$.
+
+*Harder example.* $a_{\max} = 4$, $\Delta t = 0.01$ s, $\Delta = (0.1, -0.05)$. The allowed change is $0.04$, so $s = 0.4$ and the change is $(0.04, -0.02)$.
+
+*Check.* The ratio of the two entries is still $-2$.
+
+### In robotics
+
+- Gluing, welding and drawing all track timed paths.
+- A simulator step uses $\Delta t$ of a few milliseconds.
+- Time scaling and limits protect gears and keep the motors within their ratings.
+
+### Common mistakes
+
+1. **"Feedback alone is enough."** A moving target is then followed with a lag.
+2. **"A very large gain is always better."** With step $\Delta t$ the error grows when $K\Delta t > 2$.
+3. **"Subtract quaternions for the error."** Multiply by the inverse.
+4. **"$\xi$ and $-\xi$ give the same $\varphi$ automatically."** Flip to $w \ge 0$ first.
 
 ## Worked example
 
-Current orientation: identity, $\xi = (1, 0, 0, 0)$. Desired: $90°$ about $z$, $\xi_d = (\cos 45°, 0, 0, \sin 45°) \approx (0.7071, 0, 0, 0.7071)$.
+A 2R arm has $l = (0.8, 0.5)$ m at $q = (30^\circ, 60^\circ)$. The hand is at $(0.693, 0.9)$. The reference is $(0.703, 0.88)$, moving at $(0.1, 0)$ m/s. Use $K = 8$.
 
-$\xi_e = \xi_d \otimes (1, 0, 0, 0) = \xi_d$. Its angle is $\theta = 2\operatorname{atan2}(0.7071, 0.7071) = 90° = 1.5708$ rad about $n = (0, 0, 1)$, so $\varphi = (0, 0, 1.5708)$.
+1. **Error:** $e = (0.01, -0.02)$ m.
+2. **Velocity request:** $v = (0.1, 0) + 8e = (0.18, -0.16)$ m/s.
+3. **Jacobian:** $J = \begin{bmatrix} -0.9 & -0.5 \\ 0.693 & 0 \end{bmatrix}$.
+4. **Rates:** $\dot q = (-0.231, 0.056)$ rad/s.
+5. **Update** with $\Delta t = 0.01$ s: joint 1 becomes $29.87^\circ$ and joint 2 becomes $60.03^\circ$.
+6. **Check.** $J\dot q = (0.18, -0.16)$, the request.
 
-With $K_o = 5$ and $\omega_d = 0$, the commanded angular velocity is $(0, 0, 7.85)$ rad/s. It shrinks as the error closes, with time constant $1/K_o = 0.2$ s.
+### Python commands
 
-Position: tracking a circle of radius $0.1$ m at $0.5$ Hz, the feed-forward speed is $2\pi \cdot 0.5 \cdot 0.1 \approx 0.314$ m/s. With $K_p = 20$ a 1 mm drift adds only $0.02$ m/s of correction.
+The library is **numpy**.
+
+| Calculation | Command | Result |
+|---|---|---|
+| Joint rates | `np.linalg.solve(J, v)` | $(-0.231, 0.056)$ |
+| Angle of a quaternion | `2 * np.arctan2(np.linalg.norm(x[1:]), x[0])` | $1.571$ |
+| Quintic | `np.polyval([6, -15, 10, 0, 0, 0], u)` | $0.210$ at $u = 1/3$ |
+| Hold in range | `np.clip(u, 0, 1)` | $u$ inside $[0,1]$ |
+
+```python
+import numpy as np
+
+J = np.array([[-0.9, -0.5], [0.69282, 0.0]])
+v = np.array([0.1, 0.0]) + 8 * np.array([0.01, -0.02])
+print(np.linalg.solve(J, v).round(3))               # [-0.231  0.056]
+
+def mul(a, b):
+    w, v1 = a[0], a[1:]
+    u, v2 = b[0], b[1:]
+    return np.concatenate([[w * u - v1 @ v2], w * v2 + u * v1 + np.cross(v1, v2)])
+
+c = 2**-0.5
+xe = mul(np.array([0.5, 0.5, 0.5, 0.5]), np.array([c, 0, 0, -c]))
+th = 2 * np.arctan2(np.linalg.norm(xe[1:]), xe[0])
+print((th * xe[1:] / np.linalg.norm(xe[1:])).round(3))   # [0.    1.571 0.   ]
+print(round(float(np.polyval([6, -15, 10, 0, 0, 0], 1/3)), 3))   # 0.21
+```
+
+Numpy has no quaternion product. The function above writes it out.

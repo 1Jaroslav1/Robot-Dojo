@@ -1,0 +1,163 @@
+{
+  "id": "rl.m3.t3-2",
+  "code": "T3.2",
+  "slug": "flow-matching-in-one-dimension",
+  "file_slug": "t3-2-flow-matching-in-one-dimension",
+  "module_id": "rl.m3",
+  "order": 2,
+  "title": "Flow matching in one dimension",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "Write the straight path from noise to an action.",
+    "Derive the velocity target.",
+    "Integrate the flow with Euler steps."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can state the path, the target and the integration direction in one consistent convention.",
+      "verified_by": [
+        "quiz:rl.m3.t3-2"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can sample a two-mode distribution by integrating its exact velocity field.",
+      "verified_by": [
+        "task:rl.m3.t3-2.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m3.t3-2.q1",
+        "prompt": "The path is x = τA + (1 − τ)ε. Compute x for A = 2, ε = −1 and τ = 0.25.",
+        "explanation": "0.25 · 2 + 0.75 · (−1) = −0.25.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": -0.25,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rl.m3.t3-2.q2",
+        "prompt": "On the same path with A = 2 and ε = −1, what is the velocity target?",
+        "explanation": "The derivative of x with respect to τ is A − ε = 3.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 3,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rl.m3.t3-2.q3",
+        "prompt": "In this course's convention, how is an action generated?",
+        "explanation": "τ = 0 is pure noise and τ = 1 is the clean action.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "Start from an expert action and integrate from τ = 1 to τ = 0",
+          "Search over all actions",
+          "Average many noise samples",
+          "Start from noise and integrate from τ = 0 to τ = 1"
+        ],
+        "answer": [
+          3
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m3.t3-2.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "One point on the path",
+      "statement": "Compute the path point and the target for A = 2, ε = −1 and τ = 0.25.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m3.t3-2.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement flow_pair",
+      "statement": "Implement `flow_pair(A, eps, tau)` that returns the path point and the target A − ε.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m3.t3-2.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Sample two modes exactly",
+      "statement": "Implement the exact velocity field for a mixture of two Gaussians and sample it with 1, 4 and 64 Euler steps.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m3.t3-2.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Why one step gives the mean",
+      "statement": "Prove that the best single-step prediction from pure noise is the mean of the data.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "MIT 6.S184 Introduction to Flow Matching and Diffusion Models",
+      "url": "https://diffusion.csail.mit.edu/2026/index.html"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 4 topics, rounded to 5 min"
+  ]
+}

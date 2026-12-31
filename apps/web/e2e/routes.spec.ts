@@ -78,10 +78,10 @@ test("language switcher keeps the page, saves the choice and sets hreflang", asy
   await expect(page).toHaveURL(/\/pl\/$/);
 });
 
-test("curriculum lists 14 subjects, only Robot Dynamics active", async ({ page }) => {
+test("curriculum lists 15 subjects, two of them active", async ({ page }) => {
   await page.goto("/en/curriculum/");
-  await expect(page.locator("[data-subject]")).toHaveCount(14);
-  await expect(page.locator('[data-status="active"]')).toHaveCount(1);
+  await expect(page.locator("[data-subject]")).toHaveCount(15);
+  await expect(page.locator('[data-status="active"]')).toHaveCount(2);
   await expect(page.locator('[data-subject="robot-dynamics"] a')).toHaveAttribute("href", /\/en\/learn\/robot-dynamics/);
 });
 

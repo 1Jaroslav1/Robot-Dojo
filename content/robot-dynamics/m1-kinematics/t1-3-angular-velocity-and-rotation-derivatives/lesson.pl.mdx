@@ -6,6 +6,19 @@ Jeśli sumuje się niedbale, orientacja powoli przestaje być obrotem i estymata
 
 ## Koncepcja
 
+### Najpierw zgadnij
+
+Poświęć minutę i odpowiedz, zanim przeczytasz dalej. Błędna odpowiedź nic nie szkodzi.
+
+Koło obraca się wokół osi. Jedna kropka jest na obręczy, druga w połowie drogi do osi. Która porusza się szybciej?
+
+<details>
+<summary>Odpowiedź</summary>
+
+Kropka na obręczy, dwa razy szybciej. Obie obracają się co sekundę o ten sam kąt, ale zewnętrzna pokonuje dłuższy okrąg. Ta lekcja liczy tę prędkość z prędkości obrotu i położenia.
+
+</details>
+
 ### Intuicja
 
 Wirujące ciało w każdej chwili obraca się wokół jakiejś prostej. **Prędkość kątowa** (angular velocity) $\omega$ to strzałka wzdłuż tej prostej. Jej długość mówi, jak szybko ciało się obraca, w rad/s.
@@ -28,22 +41,54 @@ $$[\omega]_\times = \begin{bmatrix} 0 & -\omega_3 & \omega_2 \\ \omega_3 & 0 & -
 
 Słownie: macierz razy $r$ daje prędkość punktu. Ma rozmiar $3\times3$, jej transpozycja to jej liczba przeciwna, a $[\omega]_\times\,\omega = 0$.
 
-**Jak jej użyć krok po kroku**
+**Jak tego użyć krok po kroku**
 
 1. **Zera** na przekątnej.
 2. **Wypełnij nad** przekątną: $-\omega_3$, $\omega_2$, $-\omega_1$.
 3. **Odbij** pod przekątną z przeciwnymi znakami.
 4. **Pomnóż** przez $r$.
 
-*Prosty przykład.* $\omega = (0;\ 2;\ 0)$ rad/s i $r = (0;\ 0;\ 1)$ m. Punkt porusza się z $v = (2;\ 0;\ 0)$ m/s: obrót wokół y przenosi kierunek z w stronę x.
+*Prosty przykład.* $\omega = (0;\ 2;\ 0)$ rad/s, $r = (0;\ 0;\ 1)$ m, więc $\omega_1 = 0$, $\omega_2 = 2$, $\omega_3 = 0$.
 
-*Trudniejszy przykład.* $\omega = (2;\ -1;\ 0{,}5)$, $r = (1;\ 1;\ 4)$:
+**Krok 1, zera.** Trzy elementy przekątnej to 0.
 
-$$[\omega]_\times = \begin{bmatrix} 0 & -0{,}5 & -1 \\ 0{,}5 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}, \qquad v = [\omega]_\times r = \begin{bmatrix} -4{,}5 \\ -7{,}5 \\ 3 \end{bmatrix}$$
+**Krok 2, wypełnij nad.** Elementy $(1,2)$, $(1,3)$, $(2,3)$ to $0$, $2$, $0$.
 
-Słownie: prędkość tego punktu to $(-4{,}5;\ -7{,}5;\ 3)$ m/s.
+**Krok 3, odbij.**
 
-*Sprawdzenie.* $v$ jest prostopadłe do $\omega$ i do $r$: $v\cdot\omega = -9 + 7{,}5 + 1{,}5 = 0$ i $v\cdot r = -4{,}5 - 7{,}5 + 12 = 0$.
+$$[\omega]_\times = \begin{bmatrix} 0 & 0 & 2 \\ 0 & 0 & 0 \\ -2 & 0 & 0 \end{bmatrix}$$
+
+Słownie: dolna część powtarza górną ze zmienionymi znakami.
+
+**Krok 4, pomnóż.**
+
+$$v = (0\cdot0 + 0\cdot0 + 2\cdot1;\ 0;\ -2\cdot0 + 0\cdot0 + 0\cdot1) = (2;\ 0;\ 0)$$
+
+Słownie: obrót wokół y przenosi kierunek z w stronę x, z prędkością 2 m/s.
+
+*Trudniejszy przykład.* $\omega = (2;\ -1;\ 0{,}5)$, $r = (1;\ 1;\ 4)$, więc $\omega_1 = 2$, $\omega_2 = -1$, $\omega_3 = 0{,}5$.
+
+**Krok 1, zera.** Przekątna to 0.
+
+**Krok 2, wypełnij nad.** $(1,2) = -\omega_3 = -0{,}5$, $(1,3) = \omega_2 = -1$, $(2,3) = -\omega_1 = -2$.
+
+**Krok 3, odbij.**
+
+$$[\omega]_\times = \begin{bmatrix} 0 & -0{,}5 & -1 \\ 0{,}5 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}$$
+
+Słownie: elementy $(2,1)$, $(3,1)$, $(3,2)$ to $0{,}5$, $1$, $2$.
+
+**Krok 4, pomnóż.** Każdy wiersz razy $r$:
+
+$$0\cdot1 - 0{,}5\cdot1 - 1\cdot4 = -4{,}5$$
+
+$$0{,}5\cdot1 + 0\cdot1 - 2\cdot4 = -7{,}5$$
+
+$$1\cdot1 + 2\cdot1 + 0\cdot4 = 3$$
+
+Słownie: prędkość to $v = (-4{,}5;\ -7{,}5;\ 3)$ m/s.
+
+*Sprawdzenie.* $v$ jest prostopadłe do $\omega$ i do $r$: $v\cdot\omega = -9 + 7{,}5 + 1{,}5 = 0$ oraz $v\cdot r = -4{,}5 - 7{,}5 + 12 = 0$.
 
 #### 2. Tempo zmian macierzy obrotu
 
@@ -57,19 +102,49 @@ Dlaczego tak jest: każda kolumna $C_{IB}$ to oś układu B. Koniec każdej osi 
 
 **Jak obliczyć $\dot C$ krok po kroku**
 
-1. **Ustal układ** swoich odczytów $\omega$.
+1. **Ustal układ**, w którym masz odczyty $\omega$.
 2. **Zbuduj** $[\omega]_\times$.
 3. **Pomnóż** z prawej dla ${}_B\omega$, z lewej dla ${}_I\omega$.
 
-*Prosty przykład.* Dla $C_{IB} = I$ i $\omega = (0;\ 0;\ 3)$ mamy $\dot C = [\omega]_\times$. Pierwsza kolumna to $(0;\ 3;\ 0)$: oś x zaczyna iść w stronę y.
+*Prosty przykład.* $C_{IB} = I$, ${}_B\omega = (0,0,3)$.
 
-*Trudniejszy przykład.* Weź $C_{IB} = \tfrac13\begin{bmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{bmatrix}$ i ${}_B\omega = (2;\ -1;\ 0{,}5)$:
+**Krok 1, ustal układ.** Odczyt jest w B.
 
-$$\dot C_{IB} = C_{IB}\,[{}_B\omega]_\times = \begin{bmatrix} 0{,}5 & 1 & 0 \\ 0 & -1 & -2 \\ 1 & 1{,}5 & -1 \end{bmatrix}$$
+**Krok 2, zbuduj.**
+
+$$[{}_B\omega]_\times = \begin{bmatrix} 0 & -3 & 0 \\ 3 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}$$
+
+Słownie: niezerowa jest tylko prędkość wokół z.
+
+**Krok 3, pomnóż.** $\dot C_{IB} = I\,[{}_B\omega]_\times = [{}_B\omega]_\times$. Pierwsza kolumna to $(0;\ 3;\ 0)$: oś x zaczyna iść w stronę y.
+
+*Trudniejszy przykład.* $C_{IB} = \tfrac13\begin{bmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{bmatrix}$, ${}_B\omega = (2;\ -1;\ 0{,}5)$.
+
+**Krok 1, ustal układ.** Odczyt jest w B, więc mnożysz z prawej.
+
+**Krok 2, zbuduj.** To macierz z trudniejszego przykładu idei 1:
+
+$$[{}_B\omega]_\times = \begin{bmatrix} 0 & -0{,}5 & -1 \\ 0{,}5 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}$$
+
+Słownie: odczyt zapisany jako macierz.
+
+**Krok 3, pomnóż.** Wiersz $i$ macierzy $C_{IB}$ razy kolumna $j$. Trzy kolumny to $(0;\ 0{,}5;\ 1)$, $(-0{,}5;\ 0;\ 2)$ i $(-1;\ -2;\ 0)$. Wiersz 1:
+
+$$\tfrac13(0 - 0{,}5 + 2) = 0{,}5, \quad \tfrac13(-1 + 0 + 4) = 1, \quad \tfrac13(-2 + 2 + 0) = 0$$
+
+Wiersz 2:
+
+$$\tfrac13(0 + 1 - 1) = 0, \quad \tfrac13(-1 + 0 - 2) = -1, \quad \tfrac13(-2 - 4 + 0) = -2$$
+
+Wiersz 3:
+
+$$\tfrac13(0 + 1 + 2) = 1, \quad \tfrac13(0{,}5 + 0 + 4) = 1{,}5, \quad \tfrac13(1 - 4 + 0) = -1$$
+
+$$\dot C_{IB} = \begin{bmatrix} 0{,}5 & 1 & 0 \\ 0 & -1 & -2 \\ 1 & 1{,}5 & -1 \end{bmatrix}$$
 
 Słownie: to prędkości trzech osi ciała.
 
-*Sprawdzenie.* Druga strona daje to samo. ${}_I\omega = C_{IB}\,{}_B\omega = (2;\ 0{,}5;\ -1)$. Element $(1,1)$ macierzy $[{}_I\omega]_\times C_{IB}$ to $1\cdot\tfrac23 + 0{,}5\cdot(-\tfrac13) = 0{,}5$.
+*Sprawdzenie.* Druga strona daje to samo. ${}_I\omega = C_{IB}\,{}_B\omega = (2;\ 0{,}5;\ -1)$. Wiersz 1 macierzy $[{}_I\omega]_\times$ to $(0;\ 1;\ 0{,}5)$. Razy kolumna 1 macierzy $C_{IB}$: $\tfrac13(0 + 2 - 0{,}5) = 0{,}5$.
 
 #### 3. Prędkości kątów Eulera to nie prędkość kątowa
 
@@ -87,21 +162,70 @@ $$E(\chi) = \begin{bmatrix} 0 & -\sin\chi_z & \cos\chi_y \cos\chi_z \\ 0 & \cos\
 
 Słownie: trzy osie ułożone jako kolumny. Wyznacznik to $-\cos\chi_y$, więc $E$ nie da się odwrócić przy pochyleniu $\pm90^\circ$. To blokada przegubu Cardana widziana przez pochodne.
 
-**Jak przeliczać krok po kroku**
+Oba kierunki to osobne zadania.
 
-1. **Zbuduj** $E$ z bieżących kątów.
-2. **Pochodne na $\omega$:** pomnóż $E\,\dot\chi$.
-3. **$\omega$ na pochodne:** rozwiąż $E\,\dot\chi = \omega$ jako układ liniowy (T0.3).
+**Jak z prędkości kątów dostać $\omega$ krok po kroku**
 
-*Prosty przykład.* Dla $\chi = (0, 0, 0)$ kolumny to osie z, y i x. Zatem pochodne $(0;\ 0;\ 2)$ dają $\omega = (2;\ 0;\ 0)$.
+1. **Zbuduj** $E$ z aktualnych kątów.
+2. **Pomnóż** $E\,\dot\chi$.
 
-*Trudniejszy przykład.* Weź $\chi_z = 60^\circ$, $\chi_y = 30^\circ$ i $\dot\chi = (0{,}5;\ -0{,}4;\ 1{,}0)$ rad/s:
+**Jak z $\omega$ dostać prędkości kątów krok po kroku**
 
-$$E = \begin{bmatrix} 0 & -0{,}866 & 0{,}433 \\ 0 & 0{,}5 & 0{,}75 \\ 1 & 0 & -0{,}5 \end{bmatrix}, \qquad {}_I\omega = \begin{bmatrix} 0{,}779 \\ 0{,}55 \\ 0 \end{bmatrix}$$
+1. **Zbuduj** $E$ z aktualnych kątów.
+2. **Zapisz równania** $E\,\dot\chi = \omega$, po jednym na wiersz.
+3. **Rozwiąż** je (T0.3).
 
-Słownie: trzy prędkości kątów łączą się w jedną strzałkę bez składowej z.
+*Prosty przykład.* $\chi = (0,0,0)$, $\dot\chi = (0;\ 0;\ 2)$, czyli sama prędkość przechylenia.
 
-*Sprawdzenie.* Blisko blokady pochodne eksplodują. Dla $\chi_z = 0$ i ${}_I\omega = (1;\ 0;\ 0)$ pochylenie $30^\circ$ daje $\dot\chi = (0{,}58;\ 0;\ 1{,}15)$. Pochylenie $89^\circ$ daje $(57{,}3;\ 0;\ 57{,}3)$.
+**Krok 1, zbuduj.** Wstaw $\sin 0 = 0$ i $\cos 0 = 1$ do $E$:
+
+$$E = \begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ 1 & 0 & 0 \end{bmatrix}$$
+
+Słownie: kolumny to osie z, y i x.
+
+**Krok 2, pomnóż.** ${}_I\omega = (0 + 0 + 1\cdot2;\ 0;\ 0) = (2;\ 0;\ 0)$.
+
+Teraz wróć od ${}_I\omega = (2;\ 0;\ 0)$.
+
+**Krok 1, zbuduj.** To samo $E$.
+
+**Krok 2, zapisz równania.** $\dot\chi_x = 2$, $\dot\chi_y = 0$, $\dot\chi_z = 0$.
+
+**Krok 3, rozwiąż.** $\dot\chi = (\dot\chi_z, \dot\chi_y, \dot\chi_x) = (0;\ 0;\ 2)$.
+
+*Trudniejszy przykład.* $\chi_z = 60^\circ$, $\chi_y = 30^\circ$, $\dot\chi = (0{,}5;\ -0{,}4;\ 1{,}0)$ rad/s.
+
+**Krok 1, zbuduj.** $\sin 60^\circ = 0{,}866$, $\cos 60^\circ = 0{,}5$, $\sin 30^\circ = 0{,}5$, $\cos 30^\circ = 0{,}866$. Zatem $\cos\chi_y\cos\chi_z = 0{,}433$, a $\cos\chi_y\sin\chi_z = 0{,}75$:
+
+$$E = \begin{bmatrix} 0 & -0{,}866 & 0{,}433 \\ 0 & 0{,}5 & 0{,}75 \\ 1 & 0 & -0{,}5 \end{bmatrix}$$
+
+Słownie: trzy osie obrotu jako kolumny.
+
+**Krok 2, pomnóż.**
+
+$$0\cdot0{,}5 + (-0{,}866)\cdot(-0{,}4) + 0{,}433\cdot1{,}0 = 0{,}779$$
+
+$$0\cdot0{,}5 + 0{,}5\cdot(-0{,}4) + 0{,}75\cdot1{,}0 = 0{,}55$$
+
+$$1\cdot0{,}5 + 0\cdot(-0{,}4) - 0{,}5\cdot1{,}0 = 0$$
+
+Słownie: ${}_I\omega = (0{,}779;\ 0{,}55;\ 0)$, jedna strzałka bez składowej z.
+
+Teraz wróć od tego ${}_I\omega$. Oznacz $a = \dot\chi_z$, $b = \dot\chi_y$, $c = \dot\chi_x$.
+
+**Krok 1, zbuduj.** To samo $E$.
+
+**Krok 2, zapisz równania.**
+
+$$-0{,}866\,b + 0{,}433\,c = 0{,}779, \qquad 0{,}5\,b + 0{,}75\,c = 0{,}55, \qquad a - 0{,}5\,c = 0$$
+
+Słownie: po jednym równaniu na każdy wiersz $E$.
+
+**Krok 3, rozwiąż.** Z drugiego równania $b = 1{,}1 - 1{,}5\,c$. Wstaw do pierwszego: $-0{,}953 + 1{,}299\,c + 0{,}433\,c = 0{,}779$, więc $c = 1{,}0$. Potem $b = -0{,}4$ i $a = 0{,}5$.
+
+*Sprawdzenie.* Wynik $(0{,}5;\ -0{,}4;\ 1{,}0)$ to prędkości, od których zaczęliśmy.
+
+**Blisko blokady prędkości rosną bez ograniczeń.** Weź $\chi_z = 0$ i ${}_I\omega = (1,0,0)$. Równania dają $\dot\chi_x = 1/\cos\chi_y$, $\dot\chi_y = 0$ i $\dot\chi_z = \tan\chi_y$. Pochylenie $30^\circ$ daje $(0{,}58;\ 0;\ 1{,}15)$. Pochylenie $89^\circ$ daje $(57{,}3;\ 0;\ 57{,}3)$.
 
 #### 4. Kinematyka kwaternionów
 
@@ -113,15 +237,37 @@ Słownie: zapisz $\omega$ jako kwaternion z zerową częścią skalarną, pomnó
 
 **Jak obliczyć $\dot q$ krok po kroku**
 
-1. **Zbuduj** czysty kwaternion $(0, \omega)$.
+1. **Zbuduj** kwaternion czysty $(0, \omega)$.
 2. **Pomnóż** $q \otimes (0,\omega)$.
 3. **Podziel na pół** wszystkie cztery liczby.
 
-*Prosty przykład.* $q = (1;\ 0;\ 0;\ 0)$ i $\omega = (2;\ 0;\ 0)$: $\dot q = (0;\ 1;\ 0;\ 0)$.
+Dla $q = (w, e)$ i zerowego skalara po prawej iloczyn z T1.1 to $(-e\cdot\omega,\; w\,\omega + e\times\omega)$.
 
-*Trudniejszy przykład.* $q = (0{,}5;\ 0{,}5;\ 0{,}5;\ 0{,}5)$ i $\omega = (2;\ -1;\ 0{,}5)$. Część skalarna iloczynu to $-e\cdot\omega = -0{,}75$. Część wektorowa to $w\,\omega + e\times\omega = (1{,}75;\ 0{,}25;\ -1{,}25)$. Po podzieleniu na pół $\dot q = (-0{,}375;\ 0{,}875;\ 0{,}125;\ -0{,}625)$.
+*Prosty przykład.* $q = (1,0,0,0)$, $\omega = (2,0,0)$.
 
-*Sprawdzenie.* Kwaternion jednostkowy może się ruszać tylko po sferze, więc $q\cdot\dot q = 0$: $0{,}5\,(-0{,}375 + 0{,}875 + 0{,}125 - 0{,}625) = 0$.
+**Krok 1, zbuduj.** $(0;\ 2;\ 0;\ 0)$.
+
+**Krok 2, pomnóż.** $w = 1$, $e = 0$. Skalar: $-0 = 0$. Wektor: $1\cdot(2,0,0) + 0 = (2,0,0)$. Iloczyn to $(0;\ 2;\ 0;\ 0)$.
+
+**Krok 3, podziel na pół.** $\dot q = (0;\ 1;\ 0;\ 0)$.
+
+*Trudniejszy przykład.* $q = (0{,}5;\ 0{,}5;\ 0{,}5;\ 0{,}5)$, $\omega = (2;\ -1;\ 0{,}5)$.
+
+**Krok 1, zbuduj.** $(0;\ 2;\ -1;\ 0{,}5)$.
+
+**Krok 2, pomnóż.** $w = 0{,}5$, $e = (0{,}5;\ 0{,}5;\ 0{,}5)$. Część skalarna:
+
+$$-e\cdot\omega = -(0{,}5\cdot2 + 0{,}5\cdot(-1) + 0{,}5\cdot0{,}5) = -0{,}75$$
+
+Dwa wektory:
+
+$$w\,\omega = (1;\ -0{,}5;\ 0{,}25), \qquad e\times\omega = (0{,}25+0{,}5;\ 1-0{,}25;\ -0{,}5-1) = (0{,}75;\ 0{,}75;\ -1{,}5)$$
+
+Ich suma to $(1{,}75;\ 0{,}25;\ -1{,}25)$. Iloczyn to $(-0{,}75;\ 1{,}75;\ 0{,}25;\ -1{,}25)$.
+
+**Krok 3, podziel na pół.** $\dot q = (-0{,}375;\ 0{,}875;\ 0{,}125;\ -0{,}625)$.
+
+*Sprawdzenie.* Kwaternion jednostkowy może się poruszać tylko po sferze, więc $q\cdot\dot q = 0$: $0{,}5\,(-0{,}375 + 0{,}875 + 0{,}125 - 0{,}625) = 0$.
 
 #### 5. Całkowanie prostymi krokami i naprawa
 
@@ -133,23 +279,63 @@ Słownie: $k$ liczy kroki. Prosty krok schodzi z zakrzywionego zbioru obrotów, 
 
 Są dwie naprawy. Kwaternion dzielisz przez jego długość. Dla macierzy użyj **rozkładu SVD** (singular value decomposition, T0.4): zapisz $C = U\Sigma V^\top$ i zastąp ją przez $UV^\top$, czyli najbliższy obrót. Jeśli $\det(UV^\top) = -1$, najpierw zmień znak ostatniej kolumny $U$.
 
-**Jak robić kroki krok po kroku**
+**Jak zrobić krok, po kolei**
 
-1. **Tempo.** Oblicz $\dot C$ albo $\dot q$.
-2. **Krok.** Dodaj $\Delta t$ razy tempo.
-3. **Naprawa.** Znormalizuj $q$ albo przywróć ortonormalność $C$.
+1. **Pochodna.** Oblicz $\dot C$ lub $\dot q$.
+2. **Krok.** Dodaj $\Delta t$ razy pochodną.
+3. **Napraw.** Znormalizuj $q$ albo przywróć ortonormalność $C$.
 
-*Prosty przykład.* $C = I$, $\omega = (2;\ 0;\ 0)$, $\Delta t = 0{,}2$:
+*Prosty przykład.* $C = I$, $\omega = (2,0,0)$, $\Delta t = 0{,}2$.
 
-$$C_1 = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & -0{,}4 \\ 0 & 0{,}4 & 1 \end{bmatrix}, \qquad C_1^\top C_1 = \operatorname{diag}(1;\ 1{,}16;\ 1{,}16)$$
+**Krok 1, pochodna.**
 
-Słownie: dwie obracane kolumny stały się za długie. Błąd to $\sqrt2\cdot0{,}16 = 0{,}226$.
+$$\dot C = I\,[\omega]_\times = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 0 & -2 \\ 0 & 2 & 0 \end{bmatrix}$$
 
-*Trudniejszy przykład.* $C = I$, $\omega = (2;\ -1;\ 2)$, $\Delta t = 0{,}1$:
+Słownie: osie y i z zaczynają się poruszać.
 
-$$C_1 = \begin{bmatrix} 1 & -0{,}2 & -0{,}1 \\ 0{,}2 & 1 & -0{,}2 \\ 0{,}1 & 0{,}2 & 1 \end{bmatrix}$$
+**Krok 2, krok.**
 
-Słownie: $\det C_1 = 1{,}09$, a błąd ortogonalności to $0{,}127$. Dla kwaternionu $q_1 = (1;\ 0{,}1;\ -0{,}05;\ 0{,}1)$ ma długość $1{,}0112$. Po podzieleniu wychodzi $(0{,}989;\ 0{,}099;\ -0{,}049;\ 0{,}099)$.
+$$C_1 = I + 0{,}2\,\dot C = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & -0{,}4 \\ 0 & 0{,}4 & 1 \end{bmatrix}$$
+
+Słownie: kolumny 2 i 3 mają teraz długość $\sqrt{1{,}16}$, więc $C_1^\top C_1 = \operatorname{diag}(1;\ 1{,}16;\ 1{,}16)$, a błąd to $\sqrt2\cdot0{,}16 = 0{,}226$.
+
+**Krok 3, napraw.** Tutaj kolumny są nadal prostopadłe, więc podzielenie każdej przez jej długość daje to samo co SVD:
+
+$$\begin{bmatrix} 1 & 0 & 0 \\ 0 & 0{,}928 & -0{,}371 \\ 0 & 0{,}371 & 0{,}928 \end{bmatrix}$$
+
+Słownie: znów prawdziwy obrót.
+
+*Trudniejszy przykład.* $C = I$, $\omega = (2,-1,2)$, $\Delta t = 0{,}1$.
+
+**Krok 1, pochodna.**
+
+$$\dot C = [\omega]_\times = \begin{bmatrix} 0 & -2 & -1 \\ 2 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}$$
+
+Słownie: macierz skośnie symetryczna wektora $\omega$.
+
+**Krok 2, krok.**
+
+$$C_1 = I + 0{,}1\,\dot C = \begin{bmatrix} 1 & -0{,}2 & -0{,}1 \\ 0{,}2 & 1 & -0{,}2 \\ 0{,}1 & 0{,}2 & 1 \end{bmatrix}$$
+
+Kwadraty długości kolumn to $1{,}05$, $1{,}08$, $1{,}05$. Iloczyny skalarne par kolumn to $0{,}02$, $-0{,}04$, $0{,}02$. Błąd wynosi więc:
+
+$$\sqrt{0{,}05^2 + 0{,}08^2 + 0{,}05^2 + 2\,(0{,}02^2 + 0{,}04^2 + 0{,}02^2)} = 0{,}127$$
+
+Słownie: ta macierz nie jest już obrotem.
+
+**Krok 3, napraw.** SVD nie liczymy tu ręcznie. `U @ Vt` z numpy daje:
+
+$$\begin{bmatrix} 0{,}977 & -0{,}201 & -0{,}077 \\ 0{,}182 & 0{,}963 & -0{,}201 \\ 0{,}115 & 0{,}182 & 0{,}977 \end{bmatrix}$$
+
+Słownie: obrót najbliższy macierzy $C_1$.
+
+Ten sam krok na kwaternionie, od $q = (1,0,0,0)$:
+
+**Krok 1, pochodna.** $\dot q = \tfrac12(0;\ 2;\ -1;\ 2) = (0;\ 1;\ -0{,}5;\ 1)$.
+
+**Krok 2, krok.** $q_1 = (1;\ 0;\ 0;\ 0) + 0{,}1\,\dot q = (1;\ 0{,}1;\ -0{,}05;\ 0{,}1)$.
+
+**Krok 3, napraw.** Długość to $\sqrt{1 + 0{,}01 + 0{,}0025 + 0{,}01} = 1{,}0112$. Po podzieleniu wychodzi $(0{,}989;\ 0{,}099;\ -0{,}049;\ 0{,}099)$.
 
 *Sprawdzenie.* $\det C_1 = 1 + \Delta t^2\lVert\omega\rVert^2 = 1 + 0{,}01\cdot9 = 1{,}09$.
 
@@ -161,22 +347,52 @@ $$\exp([\omega]_\times\Delta t) = I + \sin\theta\,[u]_\times + (1-\cos\theta)\,[
 
 Słownie: mnożysz przez prawdziwy obrót jednego kroku. $C$ zostaje obrotem na zawsze, przy każdej długości kroku.
 
-**Jak obliczyć krok po kroku**
+**Jak to obliczyć krok po kroku**
 
-1. **Kąt.** $\theta = \lVert\omega\rVert\,\Delta t$. Jeśli $\theta$ jest poniżej $10^{-8}$, użyj $I + S + \tfrac12 S^2$, gdzie $S = [\omega]_\times\Delta t$.
+1. **Kąt.** $\theta = \lVert\omega\rVert\,\Delta t$. Jeśli $\theta$ jest mniejsze niż $10^{-8}$, użyj $I + S + \tfrac12 S^2$, gdzie $S = [\omega]_\times\Delta t$.
 2. **Oś.** $u = \omega/\lVert\omega\rVert$.
 3. **Rodrigues.** Dodaj trzy składniki.
 4. **Zastosuj** z prawej strony $C_k$.
 
-*Prosty przykład.* $\omega = (0;\ \pi;\ 0)$, $\Delta t = 1$ s daje $\operatorname{diag}(-1;\ 1;\ -1)$, dokładnie pół obrotu wokół y.
+*Prosty przykład.* $\omega = (0;\ \pi, 0)$, $\Delta t = 1$ s, $C_k = I$.
 
-*Trudniejszy przykład.* $\omega = (2;\ -1;\ 2)$, $\Delta t = 0{,}25$, więc $\theta = 0{,}75$ i $u = \tfrac13(2;\ -1;\ 2)$:
+**Krok 1, kąt.** $\theta = \pi\cdot1 = \pi$.
+
+**Krok 2, oś.** $u = (0;\ 1;\ 0)$.
+
+**Krok 3, Rodrigues.** $\sin\pi = 0$, $1 - \cos\pi = 2$.
+
+$$[u]_\times^2 = \begin{bmatrix} -1 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & -1 \end{bmatrix}, \qquad \exp = I + 0 + 2\,[u]_\times^2 = \begin{bmatrix} -1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -1 \end{bmatrix}$$
+
+Słownie: dokładnie pół obrotu wokół y.
+
+**Krok 4, zastosuj.** $C_{k+1} = I\cdot\exp = \operatorname{diag}(-1;\ 1;\ -1)$.
+
+*Trudniejszy przykład.* $\omega = (2,-1,2)$, $\Delta t = 0{,}25$, $C_k = I$.
+
+**Krok 1, kąt.** $\lVert\omega\rVert = \sqrt{4+1+4} = 3$, więc $\theta = 0{,}75$.
+
+**Krok 2, oś.** $u = \tfrac13(2,-1,2)$.
+
+**Krok 3, Rodrigues.** $\sin 0{,}75 = 0{,}6816$, $1 - \cos 0{,}75 = 0{,}2683$.
+
+$$[u]_\times = \tfrac13\begin{bmatrix} 0 & -2 & -1 \\ 2 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}, \qquad [u]_\times^2 = \tfrac19\begin{bmatrix} -5 & -2 & 4 \\ -2 & -8 & -2 \\ 4 & -2 & -5 \end{bmatrix}$$
+
+Każdy element to $I + 0{,}6816\,[u]_\times + 0{,}2683\,[u]_\times^2$ w tym miejscu. Element przekątnej i dwa inne:
+
+$$(1,1) = 1 + 0 - 0{,}2683\cdot\tfrac59 = 0{,}8509$$
+
+$$(1,2) = -0{,}6816\cdot\tfrac23 - 0{,}2683\cdot\tfrac29 = -0{,}5141$$
+
+$$(3,1) = 0{,}6816\cdot\tfrac13 + 0{,}2683\cdot\tfrac49 = 0{,}3465$$
 
 $$\exp = \begin{bmatrix} 0{,}8509 & -0{,}5141 & -0{,}1080 \\ 0{,}3948 & 0{,}7615 & -0{,}5141 \\ 0{,}3465 & 0{,}3948 & 0{,}8509 \end{bmatrix}$$
 
-Słownie: dokładny obrót jednego kroku.
+Słownie: dokładny obrót w jednym kroku.
 
-*Sprawdzenie.* Oś się nie porusza, $\exp\cdot u = u$, i $\exp^\top\exp = I$.
+**Krok 4, zastosuj.** $C_{k+1} = I\cdot\exp = \exp$.
+
+*Sprawdzenie.* Oś się nie porusza, $\exp\cdot u = u$: wiersz 1 daje $\tfrac13(2\cdot0{,}8509 + 0{,}5141 - 2\cdot0{,}1080) = 0{,}667$.
 
 ### W robotyce
 
@@ -198,23 +414,113 @@ Słownie: dokładny obrót jednego kroku.
 
 Ciało startuje z $q_0 = (0{,}5;\ 0{,}5;\ 0{,}5;\ 0{,}5)$, więc $C_0 = \begin{bmatrix}0&0&1\\1&0&0\\0&1&0\end{bmatrix}$. Żyroskop wskazuje ${}_B\omega = (0{,}6;\ -1{,}2;\ 0{,}4)$ rad/s. Wykonaj jeden krok $\Delta t = 0{,}5$ s.
 
-1. **Macierz skośna.**
+**Cel A: znaleźć, jak szybko poruszają się osie ciała.**
+
+1. **Macierz skośna.** Z $\omega_1 = 0{,}6$, $\omega_2 = -1{,}2$, $\omega_3 = 0{,}4$:
 
 $$[{}_B\omega]_\times = \begin{bmatrix} 0 & -0{,}4 & -1{,}2 \\ 0{,}4 & 0 & -0{,}6 \\ 1{,}2 & 0{,}6 & 0 \end{bmatrix}$$
 
 Słownie: odczyt żyroskopu jako macierz.
 
-2. **Tempo.** $\dot C = C_0[{}_B\omega]_\times = \begin{bmatrix}1{,}2&0{,}6&0\\0&-0{,}4&-1{,}2\\0{,}4&0&-0{,}6\end{bmatrix}$. W układzie świata ${}_I\omega = C_0\,{}_B\omega = (0{,}4;\ 0{,}6;\ -1{,}2)$.
-3. **Prosty krok.** $C_1 = C_0 + 0{,}5\,\dot C = \begin{bmatrix}0{,}6&0{,}3&1\\1&-0{,}2&-0{,}6\\0{,}2&1&-0{,}3\end{bmatrix}$. Wyznacznik to $1{,}49$, a nie 1.
-4. **Dokładny krok.** $\lVert\omega\rVert = 1{,}4$, więc $\theta = 0{,}7$, $\sin\theta = 0{,}6442$ i $1-\cos\theta = 0{,}2352$. Wtedy:
+2. **Pochodna.** $\dot C = C_0[{}_B\omega]_\times$. Każdy wiersz $C_0$ ma jedną jedynkę, więc wybiera jeden wiersz macierzy skośnej: wiersze 3, 1, 2.
 
-$$C_0\exp = \begin{bmatrix} 0{,}581 & 0{,}219 & 0{,}784 \\ 0{,}808 & -0{,}270 & -0{,}523 \\ 0{,}098 & 0{,}938 & -0{,}334 \end{bmatrix}$$
+$$\dot C = \begin{bmatrix} 1{,}2 & 0{,}6 & 0 \\ 0 & -0{,}4 & -1{,}2 \\ 0{,}4 & 0 & -0{,}6 \end{bmatrix}$$
 
-Słownie: prawdziwa orientacja po 0,5 s.
+Słownie: prędkości osi ciała. W układzie świata ${}_I\omega = C_0\,{}_B\omega = (0{,}4;\ 0{,}6;\ -1{,}2)$.
 
-5. **Krok kwaternionu.** $\dot q = \tfrac12 q_0\otimes(0,\omega) = (0{,}05;\ 0{,}55;\ -0{,}25;\ -0{,}35)$, więc $q_1 = (0{,}525;\ 0{,}775;\ 0{,}375;\ 0{,}325)$ o długości $1{,}0595$.
-6. **Naprawa.** $q_1/\lVert q_1\rVert = (0{,}496;\ 0{,}731;\ 0{,}354;\ 0{,}307)$.
-7. **Sprawdzenie.** Dokładny kwaternion to $(0{,}494;\ 0{,}739;\ 0{,}347;\ 0{,}298)$. Naprawiony różni się o $1{,}5^\circ$, bo krok 0,5 s jest duży.
+**Cel B: zobaczyć, co robi krok prosty.**
+
+3. **Krok prosty.** $C_1 = C_0 + 0{,}5\,\dot C$:
+
+$$C_1 = \begin{bmatrix} 0{,}6 & 0{,}3 & 1 \\ 1 & -0{,}2 & -0{,}6 \\ 0{,}2 & 1 & -0{,}3 \end{bmatrix}$$
+
+Słownie: jej wyznacznik to $1{,}49$, a nie 1.
+
+**Cel C: wykonać krok dokładny.**
+
+4. **Kąt i oś.** $\lVert\omega\rVert = \sqrt{0{,}36+1{,}44+0{,}16} = 1{,}4$, więc $\theta = 1{,}4\cdot0{,}5 = 0{,}7$ i $u = \omega/1{,}4 = (0{,}4286;\ -0{,}8571;\ 0{,}2857)$.
+5. **Krok dokładny.** $\sin\theta = 0{,}6442$, $1-\cos\theta = 0{,}2352$. Na przykład element $(1,2)$ macierzy $\exp$ to $0{,}6442\cdot(-0{,}2857) + 0{,}2352\cdot(-0{,}3673) = -0{,}270$.
+
+$$\exp = \begin{bmatrix} 0{,}808 & -0{,}270 & -0{,}523 \\ 0{,}098 & 0{,}938 & -0{,}334 \\ 0{,}581 & 0{,}219 & 0{,}784 \end{bmatrix}, \qquad C_0\exp = \begin{bmatrix} 0{,}581 & 0{,}219 & 0{,}784 \\ 0{,}808 & -0{,}270 & -0{,}523 \\ 0{,}098 & 0{,}938 & -0{,}334 \end{bmatrix}$$
+
+Słownie: $C_0$ znów przestawia wiersze w kolejność 3, 1, 2. To prawdziwa orientacja po 0,5 s.
+
+**Cel D: wykonać ten sam krok na kwaternionie.**
+
+6. **Pochodna kwaternionu.** Przy $w = 0{,}5$ i $e = (0{,}5;\ 0{,}5;\ 0{,}5)$: $-e\cdot\omega = 0{,}1$, $w\,\omega = (0{,}3;\ -0{,}6;\ 0{,}2)$ i $e\times\omega = (0{,}8;\ 0{,}1;\ -0{,}9)$. Połowa z $(0{,}1;\ 1{,}1;\ -0{,}5;\ -0{,}7)$ to $\dot q = (0{,}05;\ 0{,}55;\ -0{,}25;\ -0{,}35)$.
+7. **Krok kwaternionu.** $q_1 = q_0 + 0{,}5\,\dot q = (0{,}525;\ 0{,}775;\ 0{,}375;\ 0{,}325)$, o długości $1{,}0595$.
+8. **Napraw.** $q_1/1{,}0595 = (0{,}496;\ 0{,}731;\ 0{,}354;\ 0{,}307)$.
+
+**Cel E: ocenić wynik.**
+
+9. **Sprawdzenie.** Dokładny kwaternion to $(0{,}494;\ 0{,}739;\ 0{,}347;\ 0{,}298)$. Naprawiony różni się o $1{,}5^\circ$, bo jeden krok 0,5 s jest duży.
+
+### Ćwiczenia
+
+Każde zadanie pokazuje mniej niż poprzednie. Licz na kartce, potem otwórz odpowiedź.
+
+#### Ćwiczenie 1: dokończ ostatni krok
+
+Znajdź prędkość punktu $r = (2;\ 0;\ 1)$ m, gdy $\omega = (1;\ 3;\ -2)$ rad/s.
+
+**Cel: zapisać prędkość obrotu jako macierz.**
+
+$$[\omega]_\times = \begin{bmatrix} 0 & 2 & 3 \\ -2 & 0 & -1 \\ -3 & 1 & 0 \end{bmatrix}$$
+
+Słownie: zera na przekątnej, a elementy symetryczne mają przeciwne znaki.
+
+**Cel: otrzymać prędkość. Ten krok należy do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+Pomnóż każdy wiersz przez $r$: $v = (3;\ -5;\ -6)$ m/s.
+
+</details>
+
+#### Ćwiczenie 2: dokończ dwa ostatnie kroki
+
+Znajdź $\dot q$ dla $q = (0;\ 1;\ 0;\ 0)$ i $\omega = (0;\ 0;\ 2)$.
+
+**Cel: zapisać prędkość obrotu jako kwaternion.** $(0;\ 0;\ 0;\ 2)$.
+
+**Cel: otrzymać szybkość zmiany. Oba pozostałe kroki należą do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+Pomnóż, przy $w = 0$ i $e = (1;\ 0;\ 0)$: skalar to $-e\cdot\omega = 0$, a wektor to $e\times\omega = (0;\ -2;\ 0)$. Potem podziel na pół: $\dot q = (0;\ 0;\ -1;\ 0)$.
+
+</details>
+
+#### Ćwiczenie 3: samodzielnie
+
+Wykonaj jeden krok dokładny od $C_k$ przy ${}_B\omega = (0;\ 0, \pi)$ rad/s i $\Delta t = 0{,}5$ s.
+
+$$C_k = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{bmatrix}$$
+
+Słownie: ciało zaczyna obrócone o ćwierć obrotu wokół x.
+
+<details>
+<summary>Odpowiedź</summary>
+
+**Cel: znaleźć obrót w tym kroku.** $\theta = \pi\cdot0{,}5 = \pi/2$, $u = (0;\ 0;\ 1)$.
+
+**Cel: zapisać go jako macierz.**
+
+$$\exp = \begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: ćwierć obrotu wokół z.
+
+**Cel: zastosować go z prawej strony.**
+
+$$C_{k+1} = C_k\exp = \begin{bmatrix} 0 & -1 & 0 \\ 0 & 0 & -1 \\ 1 & 0 & 0 \end{bmatrix}$$
+
+Słownie: nowa orientacja.
+
+**Cel: sprawdzić.** Kolumny są prostopadłe, mają długość 1, a $\det C_{k+1} = 1$.
+
+</details>
 
 ### Polecenia Pythona
 

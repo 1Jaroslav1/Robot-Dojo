@@ -1,37 +1,209 @@
 ## Dlaczego to ważne
 
-UR5 nakładający klej wzdłuż spoiny albo Franka rysująca na tablicy muszą podążać po ścieżce w czasie, a nie tylko dotrzeć do jej końca. Podawanie zadanej prędkości w torze wyprzedzającym (feed-forward) i korygowanie pozostałego uchybu sprzężeniem zwrotnym to sposób, w jaki ramiona przemysłowe śledzą takie ścieżki z dokładnością znacznie lepszą niż milimetr. Zrobienie tego samego dla orientacji wymaga miary błędu, która działa na obrotach, i tu przydają się kwaterniony.
+UR5 klei spoinę. Franka rysuje po tablicy. Dotarcie do punktu końcowego nie wystarcza: narzędzie ma być we właściwym miejscu we właściwym czasie.
+
+Sterowniki robią to, wysyłając zaplanowaną prędkość i poprawiając pozostały błąd. To samo prawo działa dla orientacji, gdy błąd jest mierzony poprawnie.
 
 ## Koncepcja
 
-Dla zadanej trajektorii $x_d(t)$ o prędkości $\dot x_d(t)$ kinematyczne prawo śledzenia ma postać
+### Intuicja
 
-$$
-\dot q = J^{+}(q)\left(\dot x_d + K\,(x_d - x)\right), \qquad K \gt 0 .
-$$
+Wyobraź sobie, że idziesz za idącym znajomym. Jeśli patrzysz tylko, gdzie jest teraz, zawsze zostajesz z tyłu. Jeśli znasz też jego prędkość, idziesz tak samo szybko i poprawiasz tylko małe odchyłki.
 
-Jeśli ramię dokładnie realizuje $\dot q$, uchyb $e = x_d - x$ spełnia $\dot e = -K e$ i maleje wykładniczo. Główną pracę wykonuje składnik wyprzedzający $\dot x_d$; sprzężenie zwrotne jedynie usuwa dryf i błąd całkowania.
+Pierwsza część to **sprzężenie w przód** (feed-forward). Druga to **sprzężenie zwrotne** (feedback).
 
-Dla orientacji $x_d - x$ nie ma sensu. Użyj zamiast tego błędu obrotu. Dla kwaternionów jednostkowych $\xi_d$ i $\xi$ (Hamiltona, $(w, x, y, z)$) obrót błędu to
+Dla orientacji „odległością” jest obrót: oś i kąt. Sterownik obraca wokół tej osi.
 
-$$
-\xi_e = \xi_d \otimes \xi^{-1}, \qquad \xi^{-1} = (w, -x, -y, -z),
-$$
+W laboratorium wyłącz sprzężenie w przód i zobacz, jak rośnie opóźnienie. Potem zwiększ wzmocnienie i zobacz, jak maleje.
 
-a jego wektor obrotu $\varphi = \theta\, n$ (gdzie $\xi_e = (\cos\tfrac\theta2,\ n\sin\tfrac\theta2)$) jest błędem w układzie świata, który wstawiasz do prawa sterowania razem z kątową częścią $J$:
+<Lab id="arm-lab" mode="trajectory-tracking" l2={[0.8, 0.5]} q={[0.52, 1.05]} />
 
-$$
-\dot q = J^{+}\begin{bmatrix} v_d + K_p (p_d - p) \\ \omega_d + K_o\, \varphi \end{bmatrix}.
-$$
+### Definicja
 
-Ponieważ $\xi$ i $-\xi$ to ten sam obrót, najpierw odwróć $\xi_e$ tak, by $w \ge 0$, aby błąd szedł krótszą drogą.
+#### 1. Trajektoria zadana
+
+**Trajektoria** (trajectory) $x_d(t)$ mówi, gdzie dłoń ma być w każdej chwili $t$ (s). Jej pochodna $\dot x_d(t)$ to prędkość zadana.
+
+$$x_d(t) = c + r\,(\cos\omega t,\ \sin\omega t), \qquad \dot x_d(t) = r\omega\,(-\sin\omega t,\ \cos\omega t)$$
+
+Słownie: okrąg o środku $c$ i promieniu $r$, z prędkością kątową $\omega = 2\pi/T_p$ dla okresu $T_p$.
+
+**Jak wyznaczyć**
+
+1. **Oblicz** $\omega$ z okresu.
+2. **Wstaw** $t$, by dostać położenie.
+3. **Zróżniczkuj**, by dostać prędkość.
+
+*Prosty przykład.* $x_d = 2t$ ma $\dot x_d = 2$.
+
+*Trudniejszy przykład.* Okrąg z $r = 0{,}15$ m i $T_p = 4$ s ma $\omega = 1{,}571$ rad/s. Prędkość to $r\omega = 0{,}236$ m/s.
+
+*Sprawdzenie.* Okrąg ma długość $0{,}942$ m, pokonaną w 4 s: $0{,}236$ m/s.
+
+#### 2. Prawo śledzenia
+
+Niech $x$ to rzeczywiste położenie dłoni, $e = x_d - x$ błąd, a $K > 0$ **wzmocnienie** (gain, 1/s).
+
+$$\dot q = J^+(q)\,\big(\dot x_d + K e\big)$$
+
+Słownie: poproś o zaplanowaną prędkość plus pchnięcie w stronę celu, a potem zamień to na prędkości przegubów (T2.3).
+
+Jeśli ramię dokładnie wykonuje te prędkości, to $\dot e = -Ke$, więc $e(t) = e(0)\,e^{-Kt}$.
+
+**Jak wykonać jeden krok**
+
+1. **Odczytaj** $q$ i oblicz $x$.
+2. **Wyznacz** $x_d$ i $\dot x_d$.
+3. **Utwórz** $v = \dot x_d + Ke$.
+4. **Rozwiąż** $J\dot q = v$.
+5. **Zaktualizuj** $q \leftarrow q + \Delta t\,\dot q$.
+
+*Prosty przykład.* $e = 0{,}1$, $K = 10$, cel nieruchomy: $v = 1$ m/s.
+
+*Trudniejszy przykład.* $l = (0{,}8;\ 0{,}5)$, $q = (30^\circ;\ 60^\circ)$, $e = (0{,}01;\ -0{,}02)$ m, $\dot x_d = (0{,}1;\ 0)$, $K = 8$. Wtedy $v = (0{,}18;\ -0{,}16)$ i $\dot q = (-0{,}231;\ 0{,}056)$ rad/s.
+
+*Sprawdzenie.* $K = 8$ daje stałą czasową $1/K = 0{,}125$ s. Po tym czasie błąd to 37% początkowego.
+
+#### 3. Skalowanie czasu
+
+Ruch z $p_a$ do $p_b$ powinien zaczynać się i kończyć łagodnie. **Skalowanie czasu** (time scaling) $s(t)$ przechodzi od 0 do 1.
+
+$$p(t) = p_a + s(t)\,(p_b - p_a), \qquad s = 10u^3 - 15u^4 + 6u^5, \quad u = t/T$$
+
+Słownie: $s$ mówi, jaka część odcinka jest przebyta. Ten wielomian piątego stopnia ma zerową prędkość i przyspieszenie na obu końcach. $T$ to czas ruchu.
+
+$$\dot s = \frac{30u^2 - 60u^3 + 30u^4}{T}$$
+
+Słownie: prędkość postępu to gładki garb.
+
+**Jak użyć**
+
+1. **Oblicz** $u = t/T$, trzymane w $[0, 1]$.
+2. **Oblicz** $s$ i $\dot s$.
+3. **Przeskaluj** odcinek: położenie przez $s$, prędkość przez $\dot s$.
+
+*Prosty przykład.* W środku, $u = 0{,}5$, $s = 0{,}5$.
+
+*Trudniejszy przykład.* $T = 3$ s i $t = 1$ s: $u = 1/3$, $s = 0{,}210$, $\dot s = 0{,}494$ 1/s.
+
+*Sprawdzenie.* Dla $t = T$: $10 - 15 + 6 = 1$, a $\dot s = (30 - 60 + 30)/T = 0$.
+
+#### 4. Błąd orientacji w kwaternionach
+
+Niech $\xi$ to bieżący, a $\xi_d$ zadany kwaternion jednostkowy, $(w, x, y, z)$ (T1.1). **Kwaternion błędu** (error quaternion) to
+
+$$\xi_e = \xi_d \otimes \xi^{-1}, \qquad \xi^{-1} = (w, -x, -y, -z)$$
+
+Słownie: to obrót, który trzeba jeszcze wykonać, w układzie świata. Jego **wektor obrotu** (rotation vector) $\varphi = \theta n$ to kąt $\theta$ razy jednostkowa oś $n$.
+
+**Jak obliczyć**
+
+1. **Sprzęż** $\xi$.
+2. **Pomnóż** przez nie $\xi_d$.
+3. **Zmień** wszystkie znaki, jeśli $w < 0$.
+4. **Oblicz** $\theta = 2\operatorname{atan2}(\lVert v\rVert, w)$, gdzie $v = (x,y,z)$.
+5. **Zwróć** $\varphi = \theta\, v/\lVert v\rVert$.
+
+*Prosty przykład.* Bieżące $30^\circ$ i zadane $100^\circ$ wokół $x$: $\varphi = (1{,}222;\ 0;\ 0)$, czyli $70^\circ$.
+
+*Trudniejszy przykład.* $\xi$ to $90^\circ$ wokół $z$, $\xi = (0{,}707;\ 0;\ 0;\ 0{,}707)$, a $\xi_d = (0{,}5;\ 0{,}5;\ 0{,}5;\ 0{,}5)$. Iloczyn to $\xi_e = (0{,}707;\ 0;\ 0{,}707;\ 0)$, więc $\varphi = (0;\ 1{,}571;\ 0)$.
+
+*Sprawdzenie.* $\xi_e \otimes \xi$ musi zwrócić $\xi_d$: obrót o $90^\circ$ wokół $y$ świata po $90^\circ$ wokół $z$.
+
+#### 5. Pełne prawo dla pozy
+
+Ułóż położenie i orientację razem. $p$ to położenie dłoni, $v_d$ i $\omega_d$ to prędkości zadane, $K_p, K_o$ to wzmocnienia.
+
+$$\dot q = J^+\begin{bmatrix} v_d + K_p\,(p_d - p) \\ \omega_d + K_o\,\varphi \end{bmatrix}$$
+
+Słownie: trzy górne liczby sterują położeniem, trzy dolne orientacją.
+
+**Jak obliczyć**
+
+1. **Utwórz** część liniową.
+2. **Utwórz** $\varphi$ i część kątową.
+3. **Ułóż** sześć liczb.
+4. **Rozwiąż** z jakobianem $6\times n$.
+
+*Prosty przykład.* Zerowy błąd i nieruchomy cel dają $\dot q = 0$.
+
+*Trudniejszy przykład.* Dla $\varphi = (0;\ 1{,}571;\ 0)$, $K_o = 4$ i $\omega_d = 0$ zadana prędkość kątowa to $(0;\ 6{,}28;\ 0)$ rad/s.
+
+*Sprawdzenie.* Błąd maleje, więc komenda maleje razem z nim.
+
+#### 6. Ograniczenia przyspieszenia
+
+Silnik nie przeskoczy od razu do nowej prędkości. Ogranicz zmianę w kroku $\Delta t$ do $a_{\max}\Delta t$, gdzie $a_{\max}$ jest w rad/s².
+
+$$\Delta = \dot q_{cmd} - \dot q_{prev}, \qquad \dot q = \dot q_{prev} + s\,\Delta, \quad s = \min\left(1, \frac{a_{\max}\Delta t}{\max_i |\Delta_i|}\right)$$
+
+Słownie: zmniejsz całą zmianę, aż największa się zmieści. Kierunek zmiany zostaje.
+
+**Jak zastosować**
+
+1. **Odejmij** poprzednie prędkości od komendy.
+2. **Znajdź** największy element co do modułu.
+3. **Przeskaluj**, jeśli przekracza $a_{\max}\Delta t$.
+4. **Dodaj** do poprzednich prędkości.
+
+*Prosty przykład.* Dozwolona zmiana $1$, żądana $4$: $s = 0{,}25$.
+
+*Trudniejszy przykład.* $a_{\max} = 4$, $\Delta t = 0{,}01$ s, $\Delta = (0{,}1;\ -0{,}05)$. Dozwolona zmiana to $0{,}04$, więc $s = 0{,}4$, a zmiana to $(0{,}04;\ -0{,}02)$.
+
+*Sprawdzenie.* Stosunek obu elementów to nadal $-2$.
+
+### W robotyce
+
+- Klejenie, spawanie i rysowanie śledzą ścieżki rozpisane w czasie.
+- Krok symulatora używa $\Delta t$ rzędu kilku milisekund.
+- Skalowanie czasu i limity chronią przekładnie i utrzymują silniki w dopuszczalnym zakresie.
+
+### Typowe błędy
+
+1. **„Samo sprzężenie zwrotne wystarczy”.** Ruchomy cel jest wtedy śledzony z opóźnieniem.
+2. **„Bardzo duże wzmocnienie jest zawsze lepsze”.** Przy kroku $\Delta t$ błąd rośnie, gdy $K\Delta t > 2$.
+3. **„Błąd to różnica kwaternionów”.** Mnóż przez odwrotność.
+4. **„$\xi$ i $-\xi$ same dadzą to samo $\varphi$”.** Najpierw przełącz na $w \ge 0$.
 
 ## Przykład obliczeniowy
 
-Bieżąca orientacja: tożsamość, $\xi = (1, 0, 0, 0)$. Zadana: $90°$ wokół $z$, $\xi_d = (\cos 45°, 0, 0, \sin 45°) \approx (0.7071, 0, 0, 0.7071)$.
+Ramię 2R ma $l = (0{,}8;\ 0{,}5)$ m przy $q = (30^\circ;\ 60^\circ)$. Dłoń jest w $(0{,}693;\ 0{,}9)$. Cel to $(0{,}703;\ 0{,}88)$ i porusza się z $(0{,}1;\ 0)$ m/s. Użyj $K = 8$.
 
-$\xi_e = \xi_d \otimes (1, 0, 0, 0) = \xi_d$. Jego kąt to $\theta = 2\operatorname{atan2}(0.7071, 0.7071) = 90° = 1.5708$ rad wokół $n = (0, 0, 1)$, więc $\varphi = (0, 0, 1.5708)$.
+1. **Błąd:** $e = (0{,}01;\ -0{,}02)$ m.
+2. **Żądana prędkość:** $v = (0{,}1;\ 0) + 8e = (0{,}18;\ -0{,}16)$ m/s.
+3. **Jakobian:** $J = \begin{bmatrix} -0{,}9 & -0{,}5 \\ 0{,}693 & 0 \end{bmatrix}$.
+4. **Prędkości:** $\dot q = (-0{,}231;\ 0{,}056)$ rad/s.
+5. **Aktualizacja** z $\Delta t = 0{,}01$ s: przegub 1 to $29{,}87^\circ$, a przegub 2 to $60{,}03^\circ$.
+6. **Sprawdzenie.** $J\dot q = (0{,}18;\ -0{,}16)$, czyli żądanie.
 
-Przy $K_o = 5$ i $\omega_d = 0$ zadana prędkość kątowa wynosi $(0, 0, 7.85)$ rad/s. Maleje ona w miarę zmniejszania się błędu, ze stałą czasową $1/K_o = 0.2$ s.
+### Polecenia Pythona
 
-Położenie: przy śledzeniu okręgu o promieniu $0.1$ m z częstotliwością $0.5$ Hz prędkość wyprzedzająca wynosi $2\pi \cdot 0.5 \cdot 0.1 \approx 0.314$ m/s. Przy $K_p = 20$ dryf o 1 mm dodaje tylko $0.02$ m/s korekty.
+Biblioteka to **numpy**.
+
+| Obliczenie | Polecenie | Wynik |
+|---|---|---|
+| Prędkości przegubów | `np.linalg.solve(J, v)` | $(-0{,}231;\ 0{,}056)$ |
+| Kąt kwaternionu | `2 * np.arctan2(np.linalg.norm(x[1:]), x[0])` | $1{,}571$ |
+| Wielomian piątego stopnia | `np.polyval([6, -15, 10, 0, 0, 0], u)` | $0{,}210$ dla $u = 1/3$ |
+| Trzymanie w zakresie | `np.clip(u, 0, 1)` | $u$ w $[0;\ 1]$ |
+
+```python
+import numpy as np
+
+J = np.array([[-0.9, -0.5], [0.69282, 0.0]])
+v = np.array([0.1, 0.0]) + 8 * np.array([0.01, -0.02])
+print(np.linalg.solve(J, v).round(3))               # [-0.231  0.056]
+
+def mul(a, b):
+    w, v1 = a[0], a[1:]
+    u, v2 = b[0], b[1:]
+    return np.concatenate([[w * u - v1 @ v2], w * v2 + u * v1 + np.cross(v1, v2)])
+
+c = 2**-0.5
+xe = mul(np.array([0.5, 0.5, 0.5, 0.5]), np.array([c, 0, 0, -c]))
+th = 2 * np.arctan2(np.linalg.norm(xe[1:]), xe[0])
+print((th * xe[1:] / np.linalg.norm(xe[1:])).round(3))   # [0.    1.571 0.   ]
+print(round(float(np.polyval([6, -15, 10, 0, 0, 0], 1/3)), 3))   # 0.21
+```
+
+Numpy nie ma iloczynu kwaternionów. Funkcja powyżej rozpisuje go.

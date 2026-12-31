@@ -1,0 +1,72 @@
+{
+  "id": "rl.m2",
+  "slug": "m2-attention-and-vision",
+  "number": 2,
+  "kind": "standard",
+  "title": "Attention and vision",
+  "estimated_hours": 10,
+  "topics": [
+    "t2-1-attention-from-scratch",
+    "t2-2-transformer-blocks-positions-and-causal-masks",
+    "t2-3-from-images-to-tokens"
+  ],
+  "project": {
+    "id": "rl.m2.project",
+    "title": "Project 2: A tiny transformer that reads a scene",
+    "statement": "Build a one-block transformer in numpy that receives patch tokens of a 16 × 16 image with one bright dot, and train it to output the position of the dot.",
+    "pass_criteria": [
+      {
+        "id": "pc1",
+        "text": "the gradient check has a relative error below 1e-5",
+        "metrics": []
+      },
+      {
+        "id": "pc2",
+        "text": "the mean position error on new images is below 0.1 image widths",
+        "metrics": []
+      }
+    ],
+    "widget": null,
+    "files": {
+      "statement_mdx": null,
+      "starters": [],
+      "tests_hidden": null,
+      "solution": null
+    },
+    "status": "todo"
+  },
+  "test": {
+    "id": "rl.m2.test",
+    "duration_minutes": 45,
+    "pass_threshold": 0.8,
+    "quick_questions": {
+      "count": 8,
+      "from_pools": [
+        "rl.m2.t2-1",
+        "rl.m2.t2-2",
+        "rl.m2.t2-3"
+      ],
+      "randomised": true
+    },
+    "graded_tasks": [
+      {
+        "id": "rl.m2.test.a",
+        "label": "a",
+        "statement": "Implement masked attention and pass the causality test.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": null,
+          "starter": null,
+          "tests_visible": null,
+          "tests_hidden": null,
+          "solution": null
+        },
+        "status": "todo"
+      }
+    ]
+  },
+  "diagnostic": null,
+  "notes": [
+    "plan heading: \"Attention and vision (≈10 h)\""
+  ]
+}

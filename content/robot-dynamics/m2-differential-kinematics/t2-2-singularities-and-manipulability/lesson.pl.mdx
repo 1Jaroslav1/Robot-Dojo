@@ -1,31 +1,176 @@
 ## Dlaczego to ważne
 
-UR5, który ma przeprowadzić narzędzie po prostej przez punkt, w którym osie jego nadgarstka się pokrywają, nagle zacznie obracać przeguby 4 i 6 z ogromnymi prędkościami. To są konfiguracje osobliwe: jakobian traci rząd i niektórych kierunków ruchu efektora końcowego nie da się w ogóle uzyskać. Wiedza o tym, gdzie leżą osobliwości (singularities) i jak blisko jesteś jednej z nich, pozwala sterownikowi zwolnić albo je ominąć.
+UR5 ma poruszać narzędzie po linii prostej. Blisko pozy, w której dwie osie nadgarstka się pokrywają, przeguby 4 i 6 nagle wirują z ogromnymi prędkościami.
+
+Takie pozy to **osobliwości** (singularities). Wiedza, gdzie są i jak blisko jesteś, pozwala sterownikowi zwolnić albo je ominąć.
 
 ## Koncepcja
 
-W konfiguracji osobliwej jakobian traci rząd. Dla kwadratowego $J$ oznacza to $\det J = 0$. W ogólnym przypadku użyj rozkładu według wartości osobliwych (SVD)
+### Intuicja
 
-$$
-J = U \Sigma V^\top, \qquad \Sigma = \operatorname{diag}(\sigma_1 \ge \dots \ge \sigma_m \ge 0).
-$$
+Wyprostuj całkiem rękę. Możesz machać dłonią na boki, ale nie wypchniesz jej dalej. Jeden kierunek ruchu zniknął.
 
-Kolumny $u_i$ macierzy $U$ to kierunki ruchu efektora końcowego, a $\sigma_i$ mówi, ile prędkości efektora wzdłuż $u_i$ daje jednostkowa prędkość przegubów. Gdy $\sigma_m \to 0$, kierunek $u_m$ zostaje utracony: żadna prędkość przegubów nie poruszy efektorem w tę stronę.
+Blisko tej pozy kierunek jeszcze istnieje, ale jest bardzo kosztowny. Mały ruch dłoni wymaga tam dużego ruchu przegubów.
 
-Obraz kuli jednostkowej $\lVert\dot q\rVert \le 1$ to **elipsoida manipulowalności** (manipulability ellipsoid) o półosiach $\sigma_i u_i$. Jej objętość jest proporcjonalna do **wskaźnika manipulowalności**
+Robot zachowuje się tak samo. W każdej pozie są kierunki łatwe i trudne. Pokazuje je elipsa narysowana przy dłoni: długa tam, gdzie ruch jest łatwy, cienka tam, gdzie trudny.
 
-$$
-w(q) = \sqrt{\det\left(J J^\top\right)} = \sigma_1 \sigma_2 \cdots \sigma_m .
-$$
+W laboratorium przesuń drugi przegub w stronę zera. Zobacz, jak elipsa zapada się w odcinek.
 
-Dla płaskiego ramienia 2R $\det J = l_1 l_2 \sin q_2$, więc jest ono osobliwe dokładnie wtedy, gdy $q_2 = 0$ (wyprostowane) lub $q_2 = \pi$ (złożone), niezależnie od $q_1$. UR5 ma trzy rodzaje osobliwości: **łokcia** ($\sin q_3 = 0$), **nadgarstka** ($\sin q_5 = 0$, osie 4 i 6 współliniowe) oraz **barku** (punkt nadgarstka leży na osi przegubu 1).
+<Lab id="arm-lab" mode="manipulability" l2={[0.8, 0.5]} q={[0.52, 1.05]} />
+
+### Definicja
+
+#### 1. Utrata rzędu i wyznacznik
+
+Jakobian $J$ ($m\times n$) zamienia prędkości przegubów na prędkość dłoni (T2.1). Jego **rząd** (rank) to liczba niezależnych kierunków dłoni, które potrafi wytworzyć.
+
+Poza jest **osobliwa** (singular), gdy rząd jest niższy niż zwykle. Dla kwadratowej $J$ oznacza to
+
+$$\det J = 0$$
+
+Słownie: wyznacznik znika, więc pewnej prędkości dłoni nie dadzą żadne prędkości przegubów.
+
+**Jak znaleźć osobliwości kwadratowego jakobianu**
+
+1. **Zapisz** $J$ w symbolach.
+2. **Oblicz** $\det J$ i uprość.
+3. **Przyrównaj** $\det J = 0$ i wyznacz kąty przegubów.
+
+*Prosty przykład.* $J = \operatorname{diag}(q_1;\ 2)$ ma $\det J = 2q_1$. Jest osobliwa dla $q_1 = 0$.
+
+*Trudniejszy przykład.* Dla płaskiego ramienia 2R (T2.1) wyznacznik upraszcza się do
+
+$$\det J = l_1 l_2 \sin q_2$$
+
+Słownie: liczy się tylko kąt łokcia. Ramię jest osobliwe wyprostowane ($q_2 = 0$) lub złożone ($q_2 = \pi$).
+
+*Sprawdzenie.* Dla $l = (0{,}8;\ 0{,}5)$ i $q_2 = 60^\circ$: $0{,}4 \sin 60^\circ = 0{,}346$. To tyle, co $(-0{,}9)(0) - (-0{,}5)(0{,}693)$.
+
+#### 2. Rozkład według wartości osobliwych
+
+Wyznacznik istnieje tylko dla macierzy kwadratowych. **Rozkład według wartości osobliwych** (singular value decomposition, SVD) działa dla każdej $J$.
+
+$$J = U\,\Sigma\,V^\top$$
+
+Słownie: $V^\top$ wybiera kierunki w przegubach, $\Sigma$ je rozciąga, a $U$ umieszcza wynik w przestrzeni dłoni. $U$ ($m\times m$) i $V$ ($n\times n$) to obroty lub odbicia.
+
+Na przekątnej $\Sigma$ są **wartości osobliwe** $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$. Kolumna $u_i$ macierzy $U$ to kierunek dłoni. Jednostkowa prędkość przegubów wzdłuż $v_i$ daje prędkość dłoni $\sigma_i$ wzdłuż $u_i$.
+
+**Jak policzyć ręcznie dla dwóch wierszy**
+
+1. **Utwórz** $JJ^\top$, macierz $2\times2$.
+2. **Znajdź** jej wartości własne.
+3. **Spierwiastkuj** je. To $\sigma_1$ i $\sigma_2$.
+4. **Znajdź** jednostkowe wektory własne. To $u_1$ i $u_2$.
+
+*Prosty przykład.* $J = \operatorname{diag}(4;\ 1)$ ma $\sigma = (4;\ 1)$ z $u_1 = (1;\ 0)$ i $u_2 = (0;\ 1)$.
+
+*Trudniejszy przykład.* $J = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$. Wtedy $JJ^\top = \begin{bmatrix} 5 & 4 \\ 4 & 5 \end{bmatrix}$ o wartościach własnych $9$ i $1$. Zatem $\sigma = (3;\ 1)$, $u_1 = (1;\ 1)/\sqrt2$, $u_2 = (1;\ -1)/\sqrt2$.
+
+*Sprawdzenie.* $\sigma_1\sigma_2 = 3 = |\det J| = |4 - 1|$. Poza osobliwa to taka z zerową wartością osobliwą.
+
+#### 3. Elipsoida manipulowalności
+
+Weź wszystkie prędkości przegubów o długości co najwyżej 1, czyli $\lVert\dot q\rVert \le 1$. Zbiór prędkości dłoni, które dają, to **elipsoida manipulowalności** (manipulability ellipsoid). Na płaszczyźnie to elipsa.
+
+$$\text{oś } i = \sigma_i\, u_i$$
+
+Słownie: każda oś wskazuje wzdłuż $u_i$ i ma długość $\sigma_i$.
+
+**Jak ją narysować**
+
+1. **Oblicz** SVD macierzy $J$.
+2. **Narysuj** z dłoni każdy kierunek $u_i$.
+3. **Przeskaluj** go przez $\sigma_i$.
+4. **Połącz** końce osi elipsą.
+
+*Prosty przykład.* $\sigma = (4;\ 1)$ wzdłuż $x$ i $y$: elipsa 4 razy dłuższa wzdłuż $x$.
+
+*Trudniejszy przykład.* Dla $J$ z $\sigma = (3;\ 1)$ powyżej długa oś ma długość 3 wzdłuż przekątnej $(1;\ 1)$. Krótka ma długość 1 wzdłuż $(1;\ -1)$.
+
+*Sprawdzenie.* Prędkość przegubów $(1;\ 1)/\sqrt2$ daje $J\dot q = (3;\ 3)/\sqrt2$, wektor długości 3.
+
+#### 4. Wskaźnik manipulowalności
+
+Często wystarcza jedna liczba. **Wskaźnik manipulowalności** (manipulability index) to
+
+$$w(q) = \sqrt{\det(JJ^\top)} = \sigma_1\sigma_2\cdots\sigma_m$$
+
+Słownie: $w$ to iloczyn długości osi, proporcjonalny do objętości elipsoidy. $w = 0$ oznacza osobliwość.
+
+**Jak go obliczyć**
+
+1. **Pomnóż** $J$ przez jej transpozycję.
+2. **Weź** wyznacznik.
+3. **Spierwiastkuj** go.
+
+*Prosty przykład.* $J = \operatorname{diag}(4;\ 1)$: $w = \sqrt{16\cdot1} = 4$.
+
+*Trudniejszy przykład.* Trzy przeguby poruszają punkt na płaszczyźnie, $J = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \end{bmatrix}$. Wtedy $JJ^\top = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$, więc $w = \sqrt3 \approx 1{,}732$.
+
+*Sprawdzenie.* Wartości własne to 3 i 1, więc $\sigma = (\sqrt3;\ 1)$, a iloczyn to $\sqrt3$.
+
+#### 5. Rodzaje osobliwości
+
+**Osobliwość brzegowa** (boundary singularity) występuje na brzegu przestrzeni roboczej. **Osobliwość wewnętrzna** (internal singularity) występuje w środku, gdy osie przegubów się zrównują.
+
+UR5 ma trzy rodzaje. **Łokciowa** ma $\sin q_3 = 0$. **Nadgarstkowa** ma $\sin q_5 = 0$: osie 4 i 6 stają się równoległe. **Barkowa** umieszcza punkt nadgarstka na osi przegubu 1.
+
+**Jak sprawdzić pozę**
+
+1. **Oblicz** najmniejszą wartość osobliwą $\sigma_{\min}$.
+2. **Porównaj** ją z małym progiem.
+3. **Odczytaj** $u_{\min}$, by zobaczyć utracony kierunek dłoni.
+
+*Prosty przykład.* Wyprostowane wzdłuż $x$ ramię 2R traci kierunek $x$.
+
+*Trudniejszy przykład.* Dla $l = (0{,}8;\ 0{,}5)$, $q = (30^\circ;\ 10^\circ)$ wartości osobliwe to $1{,}388$ i $0{,}050$. Słaby kierunek to $u_2 = (0{,}82;\ 0{,}57)$, bliski kierunkowi ramienia.
+
+*Sprawdzenie.* $w = 1{,}388\cdot0{,}050 \approx 0{,}069 = 0{,}4\sin 10^\circ$.
+
+### W robotyce
+
+- Sterowniki śledzą $\sigma_{\min}$ i dodają tłumienie blisko zera (T2.3).
+- Przy rozmieszczaniu zadania wybiera się miejsce, gdzie $w$ jest duże na całej ścieżce.
+- Ramię redundantne może zmienić położenie łokcia, by zwiększyć $w$ bez ruchu dłoni (T2.4).
+
+### Typowe błędy
+
+1. **„$\det J$ działa dla każdego ramienia”.** Wymaga kwadratowej $J$. W innym razie użyj SVD.
+2. **„Osobliwość oznacza, że robot nie może się ruszać”.** Traci tylko niektóre kierunki.
+3. **„Liczą się tylko dokładne osobliwości”.** Już bliskie wymagają dużych prędkości przegubów.
+4. **„Duże $w$ to równa łatwość we wszystkich kierunkach”.** $w$ to iloczyn i ukrywa cienką elipsę.
 
 ## Przykład obliczeniowy
 
-Ramię 2R, $l_1 = 1$, $l_2 = 0.5$.
+Ramię 2R ma $l = (0{,}8;\ 0{,}5)$ m i $q = (30^\circ;\ 60^\circ)$. Zbadaj tę pozę.
 
-W $q = (0, 90°)$: $J = \begin{bmatrix} -0.5 & -0.5 \\ 1 & 0 \end{bmatrix}$, $\det J = 0.5 = l_1 l_2 \sin 90°$, więc $w = 0.5$.
+1. **Jakobian** (z T2.1): $J = \begin{bmatrix} -0{,}9 & -0{,}5 \\ 0{,}693 & 0 \end{bmatrix}$.
+2. **Wyznacznik:** $\det J = 0{,}346$, więc poza nie jest osobliwa.
+3. **SVD:** $\sigma = (1{,}207;\ 0{,}287)$, z $u_1 = (-0{,}84;\ 0{,}54)$ i $u_2 = (0{,}54;\ 0{,}84)$.
+4. **Elipsa:** 1,207 m/s wzdłuż $u_1$, tylko 0,287 m/s wzdłuż $u_2$, na jednostkę prędkości przegubów.
+5. **Wskaźnik:** $w = 1{,}207\cdot0{,}287 = 0{,}346$.
+6. **Sprawdzenie.** $w$ równa się $|\det J|$, jak musi być dla kwadratowej $J$.
 
-W $q = (0, 10°)$: $\det J = 0.5 \sin 10° \approx 0.087$. Wartości osobliwe $J$ wynoszą około $1.49$ i $0.058$. Mała odpowiada $u_2 \approx (1, 0.05)$, czyli prawie kierunkowi promieniowemu: niemal wyprostowane ramię ledwo może przesunąć chwytak dalej na zewnątrz albo z powrotem do środka, choć wciąż może zamiatać nim na boki z prędkością około $1.49$ m/s na rad/s.
+### Polecenia Pythona
 
-W $q = (0, 0)$: $\sigma_2 = 0$ i $w = 0$. Kierunek promieniowy $u_2 = (1, 0)$ jest całkowicie utracony.
+Biblioteka to **numpy**.
+
+| Obliczenie | Polecenie | Wynik |
+|---|---|---|
+| Wyznacznik | `np.linalg.det(J)` | $0{,}346$ |
+| SVD | `U, s, Vt = np.linalg.svd(J)` | $s = (1{,}207;\ 0{,}287)$ |
+| Wskaźnik | `np.sqrt(np.linalg.det(J @ J.T))` | $0{,}346$ |
+| Rząd | `np.linalg.matrix_rank(J)` | $2$ |
+| Wartości własne trudniejszego SVD | `np.linalg.eigvalsh(A @ A.T)` | $1;\ 9$ |
+
+```python
+import numpy as np
+
+J = np.array([[-0.9, -0.5], [0.69282, 0.0]])
+print(np.linalg.det(J).round(3))              # 0.346
+U, s, Vt = np.linalg.svd(J)
+print(s.round(3))                             # [1.207 0.287]
+print(np.sqrt(np.linalg.det(J @ J.T)).round(3))   # 0.346
+print(np.linalg.matrix_rank(J))               # 2
+```

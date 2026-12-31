@@ -1,0 +1,172 @@
+{
+  "id": "rl.m0.t0-3",
+  "code": "T0.3",
+  "slug": "optimisers-overfitting-and-normalisation",
+  "file_slug": "t0-3-optimisers-overfitting-and-normalisation",
+  "module_id": "rl.m0",
+  "order": 3,
+  "title": "Optimisers, overfitting and normalisation",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "Compare gradient descent, momentum and Adam.",
+    "Recognise overfitting from training and validation curves.",
+    "Explain what layer normalisation does."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can tell underfitting, overfitting and a too-large learning rate apart from loss curves.",
+      "verified_by": [
+        "quiz:rl.m0.t0-3"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement Adam with bias correction.",
+      "verified_by": [
+        "task:rl.m0.t0-3.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m0.t0-3.q1",
+        "prompt": "L(w) = w². Start at w = 1 and take one gradient descent step with learning rate 0.1. What is the new w?",
+        "explanation": "The gradient is 2w = 2, so w = 1 − 0.1 · 2 = 0.8.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 0.8,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rl.m0.t0-3.q2",
+        "prompt": "The training loss keeps falling while the validation loss rises. What is happening?",
+        "explanation": "The network fits details of the training set that do not carry over to new data.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The learning rate is too large",
+          "The network is underfitting",
+          "The gradients are exactly zero",
+          "The network is overfitting"
+        ],
+        "answer": [
+          3
+        ]
+      },
+      {
+        "id": "rl.m0.t0-3.q3",
+        "prompt": "Over which values does layer normalisation compute its mean and variance?",
+        "explanation": "Layer normalisation works per example, so it does not depend on the batch size.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The same feature across the whole batch",
+          "The features of a single example",
+          "All training examples",
+          "All weights of the layer"
+        ],
+        "answer": [
+          1
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m0.t0-3.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "One gradient descent step",
+      "statement": "Do one gradient descent step on L(w) = w² from w = 1 with learning rate 0.1.",
+      "reference_answer": "0.8",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m0.t0-3.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement adam_step",
+      "statement": "Implement one Adam update, `adam_step(p, g, m, v, k)`, with bias correction.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m0.t0-3.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Gradient descent against Adam",
+      "statement": "Compare gradient descent and Adam on a badly scaled quadratic and find the largest stable gradient descent step.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m0.t0-3.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Layer normalisation with gradients",
+      "statement": "Implement layer normalisation with its backward pass and check the gradient numerically.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "Goodfellow, Bengio & Courville, Deep Learning (free online book)",
+      "url": "https://www.deeplearningbook.org/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 4 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

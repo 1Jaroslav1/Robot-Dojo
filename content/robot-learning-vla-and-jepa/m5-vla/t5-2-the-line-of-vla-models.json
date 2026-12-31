@@ -1,0 +1,177 @@
+{
+  "id": "rl.m5.t5-2",
+  "code": "T5.2",
+  "slug": "the-line-of-vla-models",
+  "file_slug": "t5-2-the-line-of-vla-models",
+  "module_id": "rl.m5",
+  "order": 2,
+  "title": "The line of VLA models",
+  "minutes": 170,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Follow the line from RT-1 and RT-2 to OpenVLA and pi0.",
+    "State which problem each model solved.",
+    "Separate claims of the makers from independent results."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can place a new model by its backbone, its action representation and its data.",
+      "verified_by": [
+        "quiz:rl.m5.t5-2"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can fill in a comparison table for four models with a source for every entry.",
+      "verified_by": [
+        "task:rl.m5.t5-2.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m5.t5-2.q1",
+        "prompt": "How does RT-2 produce actions?",
+        "explanation": "This lets one model train on web data and robot data together.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "It searches with a world model",
+          "It writes them as tokens, like text",
+          "It integrates a flow field",
+          "It solves inverse dynamics"
+        ],
+        "answer": [
+          1
+        ]
+      },
+      {
+        "id": "rl.m5.t5-2.q2",
+        "prompt": "What does the action expert of pi0 use?",
+        "explanation": "It turns noise into a continuous action chunk, conditioned on the backbone's features.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "A Kalman filter",
+          "Per-step binning only",
+          "The cross-entropy method",
+          "Flow matching"
+        ],
+        "answer": [
+          3
+        ]
+      },
+      {
+        "id": "rl.m5.t5-2.q3",
+        "prompt": "True or false: a success rate reported by a model's own makers is independent evidence.",
+        "explanation": "Independent evidence comes from a group that did not build the model.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "truefalse",
+        "answer": false
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m5.t5-2.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Match models and actions",
+      "statement": "Match RT-2, OpenVLA and pi0 to their action representations.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m5.t5-2.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement action_tokens",
+      "statement": "Implement `action_tokens(steps, dims)` that counts the tokens of per-step binning, and compare it with one flow-matching chunk.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m5.t5-2.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Who reported this result",
+      "statement": "Label ten published results as maker-reported or independent and justify each label.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m5.t5-2.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Model card of a 2026 VLA",
+      "statement": "Write a one-page model card for a 2026 VLA and list every fact you could not verify.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "pi0: A Vision-Language-Action Flow Model",
+      "url": "https://arxiv.org/abs/2410.24164"
+    },
+    {
+      "title": "OpenVLA",
+      "url": "https://arxiv.org/abs/2406.09246"
+    },
+    {
+      "title": "LIBERO-Plus robustness benchmark",
+      "url": "https://arxiv.org/abs/2510.13626"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈14 h / 5 topics, rounded to 5 min"
+  ]
+}

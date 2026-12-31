@@ -1,0 +1,165 @@
+{
+  "id": "rl.m2.t2-3",
+  "code": "T2.3",
+  "slug": "from-images-to-tokens",
+  "file_slug": "t2-3-from-images-to-tokens",
+  "module_id": "rl.m2",
+  "order": 3,
+  "title": "From images to tokens",
+  "minutes": 200,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "Explain what a convolution shares across an image.",
+    "Cut an image into patches.",
+    "Describe a vision transformer."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can compute the number and size of the tokens for any image and patch size.",
+      "verified_by": [
+        "quiz:rl.m2.t2-3"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can turn an image array into patch tokens and back without loss.",
+      "verified_by": [
+        "task:rl.m2.t2-3.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m2.t2-3.q1",
+        "prompt": "How many tokens does a 224 × 224 image give with 16 × 16 patches?",
+        "explanation": "224/16 = 14 patches per side, and 14² = 196.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 196,
+        "tolerance": 0
+      },
+      {
+        "id": "rl.m2.t2-3.q2",
+        "prompt": "How many numbers does one flattened 16 × 16 RGB patch hold?",
+        "explanation": "16 · 16 · 3 = 768.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 768,
+        "tolerance": 0
+      },
+      {
+        "id": "rl.m2.t2-3.q3",
+        "prompt": "What does a convolution share across the image?",
+        "explanation": "Weight sharing keeps the parameter count small and lets a filter find a pattern anywhere.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The position encodings",
+          "One weight per pixel",
+          "The same small filter at every position",
+          "The same output value at every position"
+        ],
+        "answer": [
+          2
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m2.t2-3.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Count the image tokens",
+      "statement": "Compute the number of tokens for a 224 × 224 image with 16 × 16 patches.",
+      "reference_answer": "196",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m2.t2-3.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement patchify and unpatchify",
+      "statement": "Implement `patchify(img, p)` and `unpatchify(tokens, h, w, p)` with numpy reshapes.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m2.t2-3.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Convolution against full connection",
+      "statement": "Implement a 2D convolution and compare its parameter count with that of a fully connected layer.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m2.t2-3.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "A tiny vision transformer",
+      "statement": "Combine patches, positions and one attention layer into an untrained vision transformer and visualise its attention map.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "Georgia Tech CS 8803-VLM (Fall 2026)",
+      "url": "https://faculty.cc.gatech.edu/~zk15/teaching/AY2026_cs8803vlm_fall/index.html"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈10 h / 3 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

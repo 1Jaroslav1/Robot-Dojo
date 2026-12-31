@@ -15,6 +15,13 @@ describe("frame-lab model", () => {
     expect(integratorsFromParams(["rotmat", "rotmat-reorthonormalised", "quaternion"])).toEqual(["euler", "euler-ortho", "quat", "exp"]);
   });
 
+  it("default orientation is ZYX (25, 35, -15) deg with matching C and M", () => {
+    expect(FRAME_DEFAULTS.zyx).toEqual([25, 35, -15]);
+    const { zyx } = repsFromC(rows3(FRAME_DEFAULTS.C));
+    [25, 35, -15].forEach((v, i) => expect(zyx[i]).toBeCloseTo(v, 9));
+    expect(FRAME_DEFAULTS.M).toEqual(FRAME_DEFAULTS.C);
+  });
+
   it("every representation round-trips through C", () => {
     const C = eulerZYXToRotmat([40 * RAD, -25 * RAD, 70 * RAD]);
     const reps = repsFromC(C);

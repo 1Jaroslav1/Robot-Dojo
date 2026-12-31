@@ -1,0 +1,169 @@
+{
+  "id": "rl.m1.t1-3",
+  "code": "T1.3",
+  "slug": "dagger",
+  "file_slug": "t1-3-dagger",
+  "module_id": "rl.m1",
+  "order": 3,
+  "title": "DAgger",
+  "minutes": 150,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "Collect corrections in the states that the learner visits.",
+    "Write the DAgger loop.",
+    "Name its costs on a real robot."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain which distribution DAgger trains on and why this removes the shift.",
+      "verified_by": [
+        "quiz:rl.m1.t1-3"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement the DAgger loop and show a lower failure rate than cloning.",
+      "verified_by": [
+        "task:rl.m1.t1-3.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m1.t1-3.q1",
+        "prompt": "Which data does DAgger add in each round?",
+        "explanation": "This makes the training distribution match the states that the learner reaches.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "Only the states with the highest reward",
+          "States visited by the learner, labelled by the expert",
+          "Random states with random actions",
+          "States visited by the expert, labelled by the learner"
+        ],
+        "answer": [
+          1
+        ]
+      },
+      {
+        "id": "rl.m1.t1-3.q2",
+        "prompt": "True or false: DAgger needs an expert who can label new states after the first demonstrations.",
+        "explanation": "This is its main cost on a real robot.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "truefalse",
+        "answer": true
+      },
+      {
+        "id": "rl.m1.t1-3.q3",
+        "prompt": "Why can letting a half-trained policy collect data be a problem on a real robot?",
+        "explanation": "The learner drives the robot during collection, so mistakes happen on real hardware.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "It makes the data set smaller",
+          "It removes the expert labels",
+          "It can reach unsafe states",
+          "It makes supervised learning impossible"
+        ],
+        "answer": [
+          2
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m1.t1-3.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Order one DAgger round",
+      "statement": "Put the steps of one DAgger round in the right order.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m1.t1-3.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement dagger",
+      "statement": "Implement `dagger(expert, rollout, fit, rounds)` that aggregates data over rounds.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m1.t1-3.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "DAgger against cloning",
+      "statement": "Compare DAgger with cloning on the same total amount of data on an unstable 2D system.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m1.t1-3.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Ask the expert only when unsure",
+      "statement": "Design a variant that asks the expert only when the learner is uncertain, and measure how many labels it saves.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "ACT: Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware",
+      "url": "https://arxiv.org/abs/2304.13705"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈10 h / 4 topics, rounded to 5 min"
+  ]
+}

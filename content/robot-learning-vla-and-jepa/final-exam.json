@@ -1,0 +1,89 @@
+{
+  "id": "rl.final",
+  "duration_minutes": 120,
+  "pass_threshold": 0.75,
+  "quick_questions": {
+    "count": 25,
+    "from_pools": "all",
+    "randomised": true,
+    "weighting": {
+      "rl.m1": 1,
+      "rl.m2": 1,
+      "rl.m3": 1,
+      "rl.m4": 1,
+      "rl.m5": 2,
+      "rl.m6": 1,
+      "rl.m7": 2,
+      "rl.m8": 2
+    },
+    "weighting_note": "25 questions drawn from all modules, weighted towards Modules 5, 7 and 8"
+  },
+  "graded_tasks": [
+    {
+      "id": "rl.final.t1",
+      "label": "1",
+      "statement": "Implement an Euler sampler for a flow-matching action head",
+      "grading": "hidden-tests",
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "status": "todo"
+    },
+    {
+      "id": "rl.final.t2",
+      "label": "2",
+      "statement": "Implement the anti-collapse terms and report the effective rank of given features",
+      "grading": "hidden-tests",
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "status": "todo"
+    },
+    {
+      "id": "rl.final.t3",
+      "label": "3",
+      "statement": "Implement latent planning to a goal with the cross-entropy method",
+      "grading": "hidden-tests",
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "status": "todo"
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "rl.final.open1",
+      "label": "open1",
+      "statement": "Choose between a VLA and a JEPA planner for a new manipulation job, and design the experiment that would prove you wrong.",
+      "grading": "self-rubric",
+      "rubric": [
+        "States the task, the available data and the latency limit.",
+        "Compares both approaches on data needs, planning time and new goals.",
+        "Makes one choice and gives a reason from the task.",
+        "Designs a fair comparison with the same tasks and start conditions.",
+        "Fixes the number of trials or uses a valid sequential test.",
+        "Names a result that would change the decision."
+      ],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "status": "draft"
+    }
+  ]
+}

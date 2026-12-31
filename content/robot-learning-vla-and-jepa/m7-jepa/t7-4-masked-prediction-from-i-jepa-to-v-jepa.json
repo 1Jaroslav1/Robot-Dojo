@@ -1,0 +1,180 @@
+{
+  "id": "rl.m7.t7-4",
+  "code": "T7.4",
+  "slug": "masked-prediction-from-i-jepa-to-v-jepa",
+  "file_slug": "t7-4-masked-prediction-from-i-jepa-to-v-jepa",
+  "module_id": "rl.m7",
+  "order": 4,
+  "title": "Masked prediction from I-JEPA to V-JEPA",
+  "minutes": 170,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Describe context blocks, target blocks and the predictor.",
+    "Extend the idea from images to video.",
+    "Explain why the shape of the mask matters."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can trace an image from patches to the I-JEPA loss.",
+      "verified_by": [
+        "quiz:rl.m7.t7-4"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can sample context and target masks that do not overlap.",
+      "verified_by": [
+        "task:rl.m7.t7-4.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m7.t7-4.q1",
+        "prompt": "An image has 14 × 14 patches and half of them are masked. How many stay visible?",
+        "explanation": "196/2 = 98.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 98,
+        "tolerance": 0
+      },
+      {
+        "id": "rl.m7.t7-4.q2",
+        "prompt": "Where is the I-JEPA loss computed?",
+        "explanation": "The targets come from a slowly updated copy of the encoder.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "Between predicted and target features of the target blocks",
+          "Between an image and its caption",
+          "Between predicted and true pixels",
+          "Between two class labels"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rl.m7.t7-4.q3",
+        "prompt": "Why do these methods hide large blocks instead of single scattered patches?",
+        "explanation": "A task that local interpolation can solve teaches little about the content of the scene.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "Blocks contain fewer pixels",
+          "Single patches have no features",
+          "Single patches can be copied from their neighbours",
+          "Blocks are faster to load"
+        ],
+        "answer": [
+          2
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m7.t7-4.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Count the visible patches",
+      "statement": "Compute how many of 196 patches stay visible when half of them are masked.",
+      "reference_answer": "98",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m7.t7-4.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement sample_masks",
+      "statement": "Implement `sample_masks(h, w, n_targets, rng)` that returns target blocks and a context without them.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m7.t7-4.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Random against block masks",
+      "statement": "Compare random and block masks by how well neighbours reveal the hidden patches.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m7.t7-4.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Masks for video",
+      "statement": "Extend the masks to video so that a target covers the same region in every frame, and explain why.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "I-JEPA",
+      "url": "https://arxiv.org/abs/2301.08243"
+    },
+    {
+      "title": "VICReg",
+      "url": "https://arxiv.org/abs/2105.04906"
+    },
+    {
+      "title": "Dawid & LeCun, lecture notes on latent-variable energy-based models",
+      "url": "https://arxiv.org/abs/2306.02572"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈14 h / 5 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

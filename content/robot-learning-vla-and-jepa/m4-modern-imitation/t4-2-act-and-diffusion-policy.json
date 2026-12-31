@@ -1,0 +1,173 @@
+{
+  "id": "rl.m4.t4-2",
+  "code": "T4.2",
+  "slug": "act-and-diffusion-policy",
+  "file_slug": "t4-2-act-and-diffusion-policy",
+  "module_id": "rl.m4",
+  "order": 2,
+  "title": "ACT and Diffusion Policy",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "Describe the architecture and the loss of ACT.",
+    "Describe Diffusion Policy and receding-horizon execution.",
+    "Compare how each one handles several valid actions."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can draw both architectures and mark where the randomness enters.",
+      "verified_by": [
+        "quiz:rl.m4.t4-2"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement receding-horizon execution of a chunk policy.",
+      "verified_by": [
+        "task:rl.m4.t4-2.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m4.t4-2.q1",
+        "prompt": "What is ACT?",
+        "explanation": "ACT stands for Action Chunking with Transformers.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "A tokenizer for actions",
+          "A diffusion model that predicts images",
+          "A planner that searches over actions",
+          "A transformer trained as a conditional VAE that predicts action chunks"
+        ],
+        "answer": [
+          3
+        ]
+      },
+      {
+        "id": "rl.m4.t4-2.q2",
+        "prompt": "Why does Diffusion Policy cope with several valid actions?",
+        "explanation": "Different noise samples can end in different valid actions.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "It samples from a distribution instead of predicting an average",
+          "It predicts only one step",
+          "It uses a larger learning rate",
+          "It removes all noise from the data"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rl.m4.t4-2.q3",
+        "prompt": "True or false: receding-horizon execution runs only the first part of a predicted chunk before predicting again.",
+        "explanation": "This trades smooth motion against fast reaction.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "truefalse",
+        "answer": true
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m4.t4-2.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "ACT or Diffusion Policy",
+      "statement": "Match five design choices to ACT or Diffusion Policy.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m4.t4-2.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement receding_rollout",
+      "statement": "Implement `receding_rollout(policy, step, o0, h_exec, T)` that executes only the first part of each chunk.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m4.t4-2.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Compare execution horizons",
+      "statement": "Compare execution horizons on a system with disturbances and explain the trade-off.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m4.t4-2.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Reading report",
+      "statement": "Write a one-page reading report on one of the two papers that separates claims, evidence and missing controls.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "Diffusion Policy",
+      "url": "https://arxiv.org/abs/2303.04137"
+    },
+    {
+      "title": "FAST: Efficient Action Tokenization",
+      "url": "https://arxiv.org/abs/2501.09747"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈9 h / 3 topics, rounded to 5 min"
+  ]
+}

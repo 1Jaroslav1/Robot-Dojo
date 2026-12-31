@@ -1,0 +1,282 @@
+{
+  "entries": {
+    "rl.m7.t7-1": {
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "What does a JEPA predict?",
+          "options": [
+            "The pixels of the hidden part",
+            "The reward",
+            "The features of the hidden or future part",
+            "The class label"
+          ],
+          "answer": [
+            2
+          ],
+          "explanation": "JEPA stands for Joint-Embedding Predictive Architecture."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: in an energy-based model, compatible pairs should have low energy.",
+          "answer": true,
+          "explanation": "Training must also keep the energy of incompatible pairs high, or the model collapses."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What is the main argument for predicting features instead of pixels?",
+          "options": [
+            "The model may ignore detail that cannot be predicted",
+            "Pixels contain no information",
+            "Features need no encoder",
+            "It removes the need for data"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "Leaves moving in the wind cost a pixel model a lot of effort and rarely matter for a robot."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m7.t7-1.L1": {
+      "title": "Sort five training methods"
+    },
+    "rl.m7.t7-1.L2": {
+      "title": "Implement energy"
+    },
+    "rl.m7.t7-1.L3": {
+      "title": "Pixel loss against feature loss"
+    },
+    "rl.m7.t7-1.L4": {
+      "title": "Pixels or features: argue both"
+    },
+    "rl.m7.t7-2": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "An encoder maps every input to the same vector. What is the squared error between the features of two views?",
+          "answer": 0,
+          "tolerance": 0.001,
+          "explanation": "The loss is perfect and the features are useless. This is collapse."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What does the variance term of VICReg prevent?",
+          "options": [
+            "Different views getting different features",
+            "Two features carrying the same information",
+            "The network having too many layers",
+            "All inputs getting the same feature vector"
+          ],
+          "answer": [
+            3
+          ],
+          "explanation": "It keeps the spread of every feature above a target."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What does the covariance term of VICReg prevent?",
+          "options": [
+            "Different features carrying the same information",
+            "A constant encoder",
+            "A large learning rate",
+            "Negative features"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "Without it, all dimensions can become copies of one feature. This is dimensional collapse."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m7.t7-2.L1": {
+      "title": "Loss of a constant encoder"
+    },
+    "rl.m7.t7-2.L2": {
+      "title": "Implement vicreg_terms"
+    },
+    "rl.m7.t7-2.L3": {
+      "title": "Switch the terms on"
+    },
+    "rl.m7.t7-2.L4": {
+      "title": "Gradient of the variance term"
+    },
+    "rl.m7.t7-3": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "The target weight is 1, the online weight is 0 and the decay is 0.99. What is the target after one moving-average update?",
+          "answer": 0.99,
+          "tolerance": 0.0001,
+          "explanation": "0.99 · 1 + 0.01 · 0 = 0.99."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Which parts are essential against collapse in the linear theory of BYOL and SimSiam?",
+          "options": [
+            "The stop-gradient and the predictor",
+            "A large batch",
+            "The image resolution",
+            "The moving average alone"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "SimSiam works without a moving average, which shows that the slow target is helpful but not essential."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: stop-gradient methods are proven to avoid collapse for every deep network.",
+          "answer": false,
+          "explanation": "The theory covers simplified, mostly linear networks. For deep networks the evidence is empirical."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m7.t7-3.L1": {
+      "title": "One moving-average step"
+    },
+    "rl.m7.t7-3.L2": {
+      "title": "Implement ema_update"
+    },
+    "rl.m7.t7-3.L3": {
+      "title": "Four ablations"
+    },
+    "rl.m7.t7-3.L4": {
+      "title": "Why the linear model survives"
+    },
+    "rl.m7.t7-4": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "An image has 14 × 14 patches and half of them are masked. How many stay visible?",
+          "answer": 98,
+          "tolerance": 0,
+          "explanation": "196/2 = 98."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Where is the I-JEPA loss computed?",
+          "options": [
+            "Between predicted and target features of the target blocks",
+            "Between an image and its caption",
+            "Between predicted and true pixels",
+            "Between two class labels"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "The targets come from a slowly updated copy of the encoder."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why do these methods hide large blocks instead of single scattered patches?",
+          "options": [
+            "Blocks contain fewer pixels",
+            "Single patches have no features",
+            "Single patches can be copied from their neighbours",
+            "Blocks are faster to load"
+          ],
+          "answer": [
+            2
+          ],
+          "explanation": "A task that local interpolation can solve teaches little about the content of the scene."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m7.t7-4.L1": {
+      "title": "Count the visible patches"
+    },
+    "rl.m7.t7-4.L2": {
+      "title": "Implement sample_masks"
+    },
+    "rl.m7.t7-4.L3": {
+      "title": "Random against block masks"
+    },
+    "rl.m7.t7-4.L4": {
+      "title": "Masks for video"
+    },
+    "rl.m7.t7-5": {
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Which distribution does SIGReg push the features towards?",
+          "options": [
+            "The distribution of the pixels",
+            "A uniform distribution over the classes",
+            "An isotropic Gaussian",
+            "A single point"
+          ],
+          "answer": [
+            2
+          ],
+          "explanation": "It tests many random one-dimensional projections of the features for normality."
+        },
+        {
+          "type": "numeric",
+          "prompt": "A vector follows a standard Gaussian in 64 dimensions. What is the variance of its projection on a unit direction?",
+          "answer": 1,
+          "tolerance": 0.001,
+          "explanation": "Every unit projection of a standard Gaussian has variance 1."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: features that pass such a distribution test are guaranteed to contain what a robot needs.",
+          "answer": false,
+          "explanation": "The test sees only the shape of the distribution. An encoder of a random background can pass it too."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m7.t7-5.L1": {
+      "title": "Variance of a projection"
+    },
+    "rl.m7.t7-5.L2": {
+      "title": "Implement project"
+    },
+    "rl.m7.t7-5.L3": {
+      "title": "Score the projections"
+    },
+    "rl.m7.t7-5.L4": {
+      "title": "Pass the test, learn nothing"
+    }
+  }
+}

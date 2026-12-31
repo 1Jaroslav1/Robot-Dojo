@@ -1,0 +1,95 @@
+{
+  "id": "rl.m5",
+  "slug": "m5-vla",
+  "number": 5,
+  "kind": "standard",
+  "title": "From vision-language models to VLAs",
+  "estimated_hours": 14,
+  "topics": [
+    "t5-1-vision-language-models",
+    "t5-2-the-line-of-vla-models",
+    "t5-3-training-and-adapting-a-vla",
+    "t5-4-latency-and-real-time-execution",
+    "t5-5-does-the-robot-follow-the-instruction"
+  ],
+  "project": {
+    "id": "rl.m5.project",
+    "title": "Project 5: A toy VLA in the browser",
+    "statement": "Build a small policy that receives image patches and a one-word instruction and outputs an action chunk by flow matching. Test whether it follows the instruction.",
+    "pass_criteria": [
+      {
+        "id": "pc1",
+        "text": "success is at least 80% of 100 rollouts on matched instructions",
+        "metrics": []
+      },
+      {
+        "id": "pc2",
+        "text": "success is at least 70% of 100 rollouts when only the instruction changes",
+        "metrics": []
+      },
+      {
+        "id": "pc3",
+        "text": "both rates are reported with a 95% Wilson interval",
+        "metrics": []
+      }
+    ],
+    "widget": null,
+    "files": {
+      "statement_mdx": null,
+      "starters": [],
+      "tests_hidden": null,
+      "solution": null
+    },
+    "status": "todo"
+  },
+  "test": {
+    "id": "rl.m5.test",
+    "duration_minutes": 60,
+    "pass_threshold": 0.8,
+    "quick_questions": {
+      "count": 10,
+      "from_pools": [
+        "rl.m5.t5-1",
+        "rl.m5.t5-2",
+        "rl.m5.t5-3",
+        "rl.m5.t5-4",
+        "rl.m5.t5-5"
+      ],
+      "randomised": true
+    },
+    "graded_tasks": [
+      {
+        "id": "rl.m5.test.a",
+        "label": "a",
+        "statement": "Implement a low-rank adapted layer.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": null,
+          "starter": null,
+          "tests_visible": null,
+          "tests_hidden": null,
+          "solution": null
+        },
+        "status": "todo"
+      },
+      {
+        "id": "rl.m5.test.b",
+        "label": "b",
+        "statement": "Implement a language-following score from paired trials.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": null,
+          "starter": null,
+          "tests_visible": null,
+          "tests_hidden": null,
+          "solution": null
+        },
+        "status": "todo"
+      }
+    ]
+  },
+  "diagnostic": null,
+  "notes": [
+    "plan heading: \"From vision-language models to VLAs (≈14 h)\""
+  ]
+}

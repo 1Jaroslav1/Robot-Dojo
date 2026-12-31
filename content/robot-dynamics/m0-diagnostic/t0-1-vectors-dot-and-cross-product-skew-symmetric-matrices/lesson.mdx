@@ -4,6 +4,19 @@ Almost every formula in robot kinematics and dynamics is built from two vector o
 
 ## Concept
 
+### Guess first
+
+Take one minute and answer before you read on. A wrong guess is fine.
+
+You push on a door near its handle. First you push straight towards the hinges, then at a right angle to the door. Which push turns the door?
+
+<details>
+<summary>Answer</summary>
+
+Only the push at a right angle. A push along the line to the hinges has no turning effect. The cross product in this lesson measures exactly that effect.
+
+</details>
+
 ### Intuition
 
 A **vector** (wektor) $a \in \mathbb{R}^3$ is an arrow: a direction and a length, the **norm** (norma) $\lVert a\rVert = \sqrt{a_1^2 + a_2^2 + a_3^2}$. Dividing by the norm gives a **unit vector** (wektor jednostkowy) $\hat a = a / \lVert a \rVert$, which keeps only the direction.
@@ -27,16 +40,32 @@ In words: multiply matching components and add, or multiply the two lengths by t
 
 **How to compute, step by step:**
 
-1. **Multiply components** and add: $a\cdot b$.
-2. **Compute the norms** $\lVert a\rVert$ and $\lVert b\rVert$.
-3. **Get the angle** from $\cos\theta = a\cdot b/(\lVert a\rVert\lVert b\rVert)$. Better: $\theta = \operatorname{atan2}(\lVert a\times b\rVert,\ a\cdot b)$, which stays accurate near $0$ and $\pi$ (see mistake 3).
+1. **Multiply** matching components and add: $a\cdot b$.
+2. **Measure** the norms $\lVert a\rVert$ and $\lVert b\rVert$.
+3. **Find the angle** from $\cos\theta = a\cdot b/(\lVert a\rVert\lVert b\rVert)$. In code prefer $\operatorname{atan2}(\lVert a\times b\rVert,\ a\cdot b)$ (mistake 3).
 4. **Project:** $\operatorname{proj}_b a = \frac{a\cdot b}{b\cdot b}b$.
 
-*Simple example.* $a = (3,0,0)$ and $b = (1,2,0)$. Then $a\cdot b = 3$, $\lVert a\rVert = 3$, $\lVert b\rVert = \sqrt5$, so $\cos\theta = 3/(3\sqrt5) = 0.447$ and $\theta = 63.4^\circ$. The projection of $a$ on $b$ is $\frac35(1,2,0) = (0.6,1.2,0)$.
+*Simple example.* $a = (3,0,0)$, $b = (1,2,0)$.
 
-*Harder example.* $a = (2,-1,3)$ and $b = (1,4,-2)$. Then $a\cdot b = 2 - 4 - 6 = -8$, negative, so the angle is obtuse. $\lVert a\rVert = \sqrt{14} = 3.742$ and $\lVert b\rVert = \sqrt{21} = 4.583$, so $\cos\theta = -8/17.15 = -0.467$ and $\theta = 117.8^\circ$. The projection is $\frac{-8}{21}b = (-0.381,\ -1.524,\ 0.762)$.
+**Step 1, multiply.** $a\cdot b = 3\cdot1 + 0\cdot2 + 0\cdot0 = 3$.
 
-*Check.* The remainder is perpendicular to $b$: $a - \operatorname{proj}_b a = (2.381,\ 0.524,\ 2.238)$ and its dot product with $b$ is $2.381 + 2.095 - 4.476 = 0$.
+**Step 2, measure.** $\lVert a\rVert = \sqrt{9} = 3$, $\lVert b\rVert = \sqrt{1 + 4 + 0} = \sqrt5$.
+
+**Step 3, angle.** $\cos\theta = 3/(3\sqrt5) = 0.447$, so $\theta = 63.4^\circ$.
+
+**Step 4, project.** $b\cdot b = 5$, so $\operatorname{proj}_b a = \tfrac35(1,2,0) = (0.6, 1.2, 0)$.
+
+*Harder example.* $a = (2,-1,3)$, $b = (1,4,-2)$.
+
+**Step 1, multiply.** $a\cdot b = 2\cdot1 + (-1)\cdot4 + 3\cdot(-2) = 2 - 4 - 6 = -8$. A negative result means an obtuse angle.
+
+**Step 2, measure.** $\lVert a\rVert = \sqrt{4+1+9} = \sqrt{14} = 3.742$, $\lVert b\rVert = \sqrt{1+16+4} = \sqrt{21} = 4.583$.
+
+**Step 3, angle.** $\cos\theta = -8/(3.742\cdot4.583) = -8/17.15 = -0.467$, so $\theta = 117.8^\circ$.
+
+**Step 4, project.** $b\cdot b = 21$, so $\operatorname{proj}_b a = \tfrac{-8}{21}(1,4,-2) = (-0.381,\ -1.524,\ 0.762)$.
+
+*Check.* The remainder must be perpendicular to $b$. It is $a - \operatorname{proj}_b a = (2.381,\ 0.524,\ 2.238)$, and its dot product with $b$ is $2.381 + 2.096 - 4.476 = 0.001$, which is zero up to rounding.
 
 #### 2. Cross product
 
@@ -46,21 +75,33 @@ In words: each component uses the two *other* coordinates, in cyclic order. The 
 
 **How to compute, step by step:**
 
-1. **Write the three components** from the formula, cycling $x\to y\to z$.
-2. **Check perpendicularity:** $(a\times b)\cdot a = 0$ and $(a\times b)\cdot b = 0$.
-3. **Read the area** as $\lVert a\times b\rVert$.
+1. **Write** the three components from the formula, cycling $x\to y\to z$.
+2. **Test** perpendicularity: $(a\times b)\cdot a = 0$ and $(a\times b)\cdot b = 0$.
+3. **Read** the area as $\lVert a\times b\rVert$.
 
-*Simple example.* $a = (3,0,0)$, $b = (1,2,0)$: $x$: $0\cdot0 - 0\cdot2 = 0$, $y$: $0\cdot1 - 3\cdot0 = 0$, $z$: $3\cdot2 - 0\cdot1 = 6$. So $a\times b = (0,0,6)$: along $z$, with area $6$ (base $3$, height $2$).
+*Simple example.* $a = (3,0,0)$, $b = (1,2,0)$.
 
-*Harder example.* $a = (2,-1,3)$, $b = (1,4,-2)$:
+**Step 1, write.** $x = 0\cdot0 - 0\cdot2 = 0$, $y = 0\cdot1 - 3\cdot0 = 0$, $z = 3\cdot2 - 0\cdot1 = 6$. So $a\times b = (0,0,6)$.
 
-- $x$: $a_2b_3 - a_3b_2 = (-1)(-2) - 3\cdot4 = -10$
-- $y$: $a_3b_1 - a_1b_3 = 3\cdot1 - 2\cdot(-2) = 7$
-- $z$: $a_1b_2 - a_2b_1 = 2\cdot4 - (-1)\cdot1 = 9$
+**Step 2, test.** $(0,0,6)\cdot(3,0,0) = 0$, $(0,0,6)\cdot(1,2,0) = 0$.
 
-So $a\times b = (-10, 7, 9)$ and the area is $\sqrt{100+49+81} = \sqrt{230} = 15.17$.
+**Step 3, read.** The area is $6$: base $3$ times height $2$.
 
-*Check.* $(-10,7,9)\cdot a = -20 - 7 + 27 = 0$ and $(-10,7,9)\cdot b = -10 + 28 - 18 = 0$. Also $\theta = \operatorname{atan2}(15.166,\,-8) = 2.056$ rad $= 117.8^\circ$, as in the dot-product route, and swapping the order flips the sign: $b \times a = (10,-7,-9)$.
+*Harder example.* $a = (2,-1,3)$, $b = (1,4,-2)$.
+
+**Step 1, write.**
+
+- $x = a_2b_3 - a_3b_2 = (-1)(-2) - 3\cdot4 = -10$
+- $y = a_3b_1 - a_1b_3 = 3\cdot1 - 2\cdot(-2) = 7$
+- $z = a_1b_2 - a_2b_1 = 2\cdot4 - (-1)\cdot1 = 9$
+
+So $a\times b = (-10, 7, 9)$.
+
+**Step 2, test.** $(-10,7,9)\cdot a = -20 - 7 + 27 = 0$, $(-10,7,9)\cdot b = -10 + 28 - 18 = 0$.
+
+**Step 3, read.** $\lVert a\times b\rVert = \sqrt{100+49+81} = \sqrt{230} = 15.17$.
+
+*Check.* The angle by a second route is $\operatorname{atan2}(15.166,\,-8) = 2.056$ rad $= 117.8^\circ$, as in the dot-product example. Swapping the factors flips the sign: $b \times a = (10,-7,-9)$.
 
 #### 3. The skew-symmetric matrix
 
@@ -79,21 +120,43 @@ The inverse map $[a]_\times \mapsto a$ is called *vee* or `unskew`.
 
 **How to build and use it, step by step:**
 
-1. **Place the entries:** zeros on the diagonal, $-a_3, a_2, -a_1$ above it, and the negatives mirrored below.
-2. **Check one column:** $[a]_\times e_1$ must equal $a\times e_1 = (0, a_3, -a_2)$.
+1. **Place** the entries: zeros on the diagonal, $-a_3$, $a_2$, $-a_1$ above it, and the negatives mirrored below.
+2. **Test** one column: $[a]_\times e_1$ must equal $a\times e_1 = (0, a_3, -a_2)$.
 3. **Multiply** by $b$ as an ordinary matrix product.
 
 The figure shows $[a]_\times$ for the current $a$ and checks that $[a]_\times b$ equals $a\times b$. Set $b = a$ to see the null space: the product drops to 0.
 
 <Lab id="vector-lab" mode="skew" />
 
-*Simple example.* $a = (0,0,2)$ gives $[a]_\times = \begin{bmatrix}0&-2&0\\2&0&0\\0&0&0\end{bmatrix}$. Applied to $b = (1,3,0)$ it gives $(-6, 2, 0)$, which is $a\times b$: a quarter turn of $b$ in the $xy$ plane, scaled by 2.
+*Simple example.* $a = (0,0,2)$, $b = (1,3,0)$.
 
-*Harder example.* For $a = (2,-1,3)$:
+**Step 1, place.**
 
-$$[a]_\times = \begin{bmatrix}0&-3&-1\\3&0&-2\\1&2&0\end{bmatrix},\qquad [a]_\times\begin{bmatrix}1\\4\\-2\end{bmatrix} = \begin{bmatrix}0-12+2\\3+0+4\\1+8+0\end{bmatrix} = \begin{bmatrix}-10\\7\\9\end{bmatrix}.$$
+$$[a]_\times = \begin{bmatrix}0&-2&0\\2&0&0\\0&0&0\end{bmatrix}$$
 
-*Check.* The identity $[a]_\times^2 = aa^\top - 14I$ has trace $14 - 42 = -28 = -2\lVert a\rVert^2$. Its $(1,1)$ entry is $a_1^2 - 14 = -10$, and the row $(0,-3,-1)$ times the column $(0,3,1)$ gives $-9-1 = -10$.
+In words: only $a_3 = 2$ appears.
+
+**Step 2, test.** Column 1 is $(0, 2, 0)$, which equals $(0, a_3, -a_2)$.
+
+**Step 3, multiply.** Row 1 gives $0\cdot1 + (-2)\cdot3 + 0\cdot0 = -6$. The other rows give $2$ and $0$, so $[a]_\times b = (-6, 2, 0)$.
+
+*Harder example.* $a = (2,-1,3)$, $b = (1,4,-2)$.
+
+**Step 1, place.**
+
+$$[a]_\times = \begin{bmatrix}0&-3&-1\\3&0&-2\\1&2&0\end{bmatrix}$$
+
+In words: $a_3 = 3$, $a_2 = -1$ and $a_1 = 2$ fill the six places.
+
+**Step 2, test.** Column 1 is $(0, 3, 1)$, and $(0, a_3, -a_2) = (0, 3, 1)$.
+
+**Step 3, multiply.**
+
+$$[a]_\times b = \begin{bmatrix}0\cdot1 + (-3)\cdot4 + (-1)\cdot(-2)\\3\cdot1 + 0\cdot4 + (-2)\cdot(-2)\\1\cdot1 + 2\cdot4 + 0\cdot(-2)\end{bmatrix} = \begin{bmatrix}-10\\7\\9\end{bmatrix}$$
+
+In words: the same vector as the cross product of idea 2.
+
+*Check.* Entry $(1,1)$ of $[a]_\times^2$ is row 1 times column 1: $0\cdot0 + (-3)\cdot3 + (-1)\cdot1 = -10$. The identity $aa^\top - (a^\top a)I$ gives $a_1^2 - 14 = -10$.
 
 ### In robotics
 
@@ -118,16 +181,112 @@ The figure puts three of these on screen. Switch between its tabs: a point on a 
 
 A wrist link spins with angular velocity $\omega = (0.5,\,-1,\,2)$ rad/s. A sensor sits at $r = (0.4,\,0.3,\,0.2)$ m from the rotation centre. Find its velocity and check it.
 
-1. **Cross product, component by component:**
-   - $x$: $\omega_yr_z - \omega_zr_y = (-1)(0.2) - 2\cdot0.3 = -0.8$
-   - $y$: $\omega_zr_x - \omega_xr_z = 2\cdot0.4 - 0.5\cdot0.2 = 0.7$
-   - $z$: $\omega_xr_y - \omega_yr_x = 0.5\cdot0.3 - (-1)(0.4) = 0.55$
+**Goal A: find the velocity of the sensor.**
+
+1. **Cross product, component by component.**
+   - $x = \omega_yr_z - \omega_zr_y = (-1)(0.2) - 2\cdot0.3 = -0.8$
+   - $y = \omega_zr_x - \omega_xr_z = 2\cdot0.4 - 0.5\cdot0.2 = 0.7$
+   - $z = \omega_xr_y - \omega_yr_x = 0.5\cdot0.3 - (-1)(0.4) = 0.55$
 
    So $v = (-0.8,\ 0.7,\ 0.55)$ m/s.
-2. **Same result with the skew matrix:**
-   $$[\omega]_\times r = \begin{bmatrix}0&-2&-1\\2&0&-0.5\\1&0.5&0\end{bmatrix}\begin{bmatrix}0.4\\0.3\\0.2\end{bmatrix} = \begin{bmatrix}-0.6-0.2\\0.8-0.1\\0.4+0.15\end{bmatrix} = \begin{bmatrix}-0.8\\0.7\\0.55\end{bmatrix}.$$
-3. **Perpendicularity.** $v\cdot\omega = -0.4 - 0.7 + 1.1 = 0$ and $v\cdot r = -0.32 + 0.21 + 0.11 = 0$: the sensor moves perpendicular to both the axis and its radius.
-4. **Speed:** $\lVert v\rVert = \sqrt{0.64 + 0.49 + 0.3025} = 1.197$ m/s.
-5. **Angle between $\omega$ and $r$.** $\omega\cdot r = 0.2 - 0.3 + 0.4 = 0.3$ and $\lVert v\rVert = 1.197$, so $\theta = \operatorname{atan2}(1.197,\ 0.3) = 1.325$ rad $= 75.9^\circ$.
-6. **Check.** $\lVert\omega\rVert\lVert r\rVert\sin\theta = 2.291\cdot0.5385\cdot0.970 = 1.197$, the same speed by the second formula.
-7. **Jacobian column.** The same recipe with axis $n=(0,1,0)$ through $p=(0,0,0.3)$ m and end effector $r_E=(0.6,0,0.7)$ m gives $n\times(r_E-p) = (0,1,0)\times(0.6,0,0.4) = (0.4,\,0,\,-0.6)$. At joint speed $1.5$ rad/s the end effector moves at $(0.6,\,0,\,-0.9)$ m/s.
+2. **The same with the skew matrix.**
+   $$[\omega]_\times r = \begin{bmatrix}0&-2&-1\\2&0&-0.5\\1&0.5&0\end{bmatrix}\begin{bmatrix}0.4\\0.3\\0.2\end{bmatrix} = \begin{bmatrix}0 - 0.6 - 0.2\\0.8 + 0 - 0.1\\0.4 + 0.15 + 0\end{bmatrix} = \begin{bmatrix}-0.8\\0.7\\0.55\end{bmatrix}$$
+
+**Goal B: understand its direction and size.**
+
+3. **Perpendicularity.** $v\cdot\omega = -0.4 - 0.7 + 1.1 = 0$ and $v\cdot r = -0.32 + 0.21 + 0.11 = 0$. The sensor moves at a right angle to the axis and to its radius.
+4. **Speed.** $\lVert v\rVert = \sqrt{0.64 + 0.49 + 0.3025} = \sqrt{1.4325} = 1.197$ m/s.
+5. **Angle between $\omega$ and $r$.** $\omega\cdot r = 0.2 - 0.3 + 0.4 = 0.3$, so $\theta = \operatorname{atan2}(1.197,\ 0.3) = 1.325$ rad $= 75.9^\circ$.
+6. **Check.** The second formula is $\lVert\omega\rVert\lVert r\rVert\sin\theta = 2.291\cdot0.5385\cdot0.970 = 1.197$, the same speed.
+
+**Goal C: use the same rule for a joint.**
+
+7. **Jacobian column.** The axis is $n=(0,1,0)$ through $p=(0,0,0.3)$ m, and the end effector is at $r_E=(0.6,0,0.7)$ m. First $r_E - p = (0.6,0,0.4)$. Then $n\times(r_E-p) = (1\cdot0.4 - 0\cdot0,\ 0\cdot0.6 - 0\cdot0.4,\ 0\cdot0 - 1\cdot0.6) = (0.4,\,0,\,-0.6)$. At $1.5$ rad/s the end effector moves at $(0.6,\,0,\,-0.9)$ m/s.
+
+### Practice
+
+Each problem shows less than the one before. Work on paper, then open the answer.
+
+#### Practice 1: finish the last step
+
+Project $a = (4, 1, -1)$ onto $b = (2, 2, 1)$.
+
+**Goal: see how much $a$ points along $b$.** $a\cdot b = 8 + 2 - 1 = 9$.
+
+**Goal: measure $b$.** $b\cdot b = 4 + 4 + 1 = 9$.
+
+**Goal: build the projection. This step is yours.**
+
+<details>
+<summary>Answer</summary>
+
+$\operatorname{proj}_b a = \tfrac{9}{9}(2, 2, 1) = (2, 2, 1)$.
+
+</details>
+
+#### Practice 2: finish the last two steps
+
+Find the area of the parallelogram on $a = (1, 3, -2)$ and $b = (4, 0, 1)$.
+
+**Goal: get the normal vector.** $a\times b = (3\cdot1 - (-2)\cdot0,\ (-2)\cdot4 - 1\cdot1,\ 1\cdot0 - 3\cdot4) = (3, -9, -12)$.
+
+**Goal: test it and read the area. Both steps are yours.**
+
+<details>
+<summary>Answer</summary>
+
+Test: $3 - 27 + 24 = 0$ and $12 + 0 - 12 = 0$. Area: $\sqrt{9 + 81 + 144} = \sqrt{234} = 15.30$.
+
+</details>
+
+#### Practice 3: on your own
+
+A force $F = (0, 5, 10)$ N acts at $r = (0.2, -0.1, 0.3)$ m from a joint. Find the torque $\tau = r \times F$ and check it.
+
+<details>
+<summary>Answer</summary>
+
+**Goal: compute the three components.** $x = (-0.1)\cdot10 - 0.3\cdot5 = -2.5$, $y = 0.3\cdot0 - 0.2\cdot10 = -2$, $z = 0.2\cdot5 - (-0.1)\cdot0 = 1$. So $\tau = (-2.5, -2, 1)$ N·m.
+
+**Goal: check.** $\tau\cdot r = -0.5 + 0.2 + 0.3 = 0$, $\tau\cdot F = 0 - 10 + 10 = 0$.
+
+</details>
+
+### Python commands
+
+All of these come from **numpy**, imported as `np`. Vectors are arrays such as `np.array([0.5, -1, 2])`.
+
+| Calculation | Command | Result |
+|---|---|---|
+| Cross product $\omega\times r$ | `np.cross(omega, r)` | $(-0.8,\ 0.7,\ 0.55)$ |
+| Dot product $\omega\cdot r$ | `omega @ r` or `np.dot(omega, r)` | $0.3$ |
+| Skew matrix $[\omega]_\times$ | `np.cross(np.eye(3), omega)` | the matrix of step 2 |
+| Matrix times vector $[\omega]_\times r$ | `S @ r` | $(-0.8,\ 0.7,\ 0.55)$ |
+| Norm $\lVert v\rVert$ | `np.linalg.norm(v)` | $1.197$ |
+| Angle from sine and cosine parts | `np.arctan2(speed, omega @ r)` | $1.325$ rad |
+| Radians to degrees | `np.degrees(theta)` | $75.9^\circ$ |
+
+```python
+import numpy as np
+
+omega = np.array([0.5, -1, 2])
+r = np.array([0.4, 0.3, 0.2])
+
+v = np.cross(omega, r)              # [-0.8   0.7   0.55]
+S = np.cross(np.eye(3), omega)      # the skew matrix of omega
+S @ r                               # [-0.8   0.7   0.55]
+v @ omega, v @ r                    # 0, 0 (up to rounding)
+
+speed = np.linalg.norm(v)           # 1.197
+theta = np.arctan2(speed, omega @ r)  # 1.325 rad
+np.degrees(theta)                   # 75.9
+
+n = np.array([0, 1, 0])
+p = np.array([0, 0, 0.3])
+r_E = np.array([0.6, 0, 0.7])
+np.cross(n, r_E - p)                # [ 0.4  0.  -0.6]
+```
+
+The **skew matrix** has no command of its own. `np.cross(np.eye(3), a)` works because row $i$ of $[a]_\times$ equals $e_i\times a$. The **projection** has none either: write `(a @ b) / (b @ b) * b`.
+
+Task L1 blocks `np.cross`, because there you write it yourself. Use the command only to check your answer.

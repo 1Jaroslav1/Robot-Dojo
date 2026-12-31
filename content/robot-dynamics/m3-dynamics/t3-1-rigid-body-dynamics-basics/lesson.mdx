@@ -1,29 +1,213 @@
 ## Why it matters
 
-When ANYmal swings a leg, the controller must know how hard that leg resists being spun up. That resistance is the leg's inertia tensor, moved into the hip's frame. Get it wrong and the body wobbles every step. A drone's attitude controller needs the same numbers to turn a desired angular acceleration into rotor torques.
+A legged robot swings a leg. Its controller must know how hard that leg is to spin up, and the answer depends on how the mass is spread out.
+
+A drone needs the same numbers to turn a wanted angular acceleration into rotor torques. Wrong numbers make the body wobble.
 
 ## Concept
 
-A rigid body is described by its mass $m$, the position of its centre of mass (COM), and its **inertia tensor** about the COM, $I_C$: a symmetric positive-definite 3×3 matrix. For simple shapes, with axes along the body's symmetry axes:
+### Intuition
 
-$$I_{\text{rod, end}} = \tfrac13 mL^2,\qquad I_{\text{box}} = \tfrac{m}{12}\operatorname{diag}(b^2+c^2,\ a^2+c^2,\ a^2+b^2),\qquad I_{\text{cyl},z} = \tfrac12 mr^2.$$
+A heavy object is hard to push. How hard it is to push does not depend on its shape.
 
-**Changing frames.** If $C_{AB}$ maps B-coordinates to A-coordinates, then $I_A = C_{AB}\, I_B\, C_{AB}^\top$. **Changing the reference point** (parallel-axis theorem), with $r$ the COM position relative to the new point:
+Spinning is different. A long stick is easy to twirl about its own length and hard to swing end over end. The farther the mass from the axis, the harder the spin.
 
-$$I_P = I_C + m\left(r^\top r\, E - r\, r^\top\right).$$
+So one number describes pushing, but a whole table describes spinning.
 
-**Newton–Euler for one body.** Linear momentum $p = m v_C$ and angular momentum $L_C = I_C\,\omega$ give
+A spinning body can also turn its own axis without any torque. A tumbling tool in free fall may flip again and again.
 
-$$m\,a_C = F,\qquad I_C\,\dot\omega + \omega\times I_C\,\omega = T_C.$$
+In the lab, start the T-shaped handle spinning. Watch it flip, then switch the spin axis and compare.
 
-The **gyroscopic term** $\omega\times I\omega$ is what makes a spinning body precess. With no torque it also makes spin about the intermediate principal axis unstable: the Dzhanibekov "T-handle flip".
+<Lab id="dynamics-lab" mode="free-body" body="t-handle" spin={7} />
+
+### Definition
+
+#### 1. Mass and centre of mass
+
+A body is a set of small masses $m_k$ (kg) at positions $p_k$ (m). The **mass** (masa) is $m = \sum m_k$. The **centre of mass** (środek masy, COM) is their weighted average.
+
+$$r_C = \frac{1}{m}\sum_k m_k\,p_k$$
+
+In words: add each position times its mass, then divide by the total mass.
+
+**How to compute**
+
+1. **Multiply** each mass by its position.
+2. **Add** the products.
+3. **Divide** by the total mass.
+
+*Simple example.* Two equal masses: the COM is halfway between them.
+
+*Harder example.* $2$ kg at the origin and $1$ kg at $(0.6, 0, 0)$: $r_C = (0.6, 0, 0)/3 = (0.2, 0, 0)$.
+
+*Check.* The distances are $0.2$ and $0.4$, and $2\cdot0.2 = 1\cdot0.4$.
+
+#### 2. The inertia tensor
+
+The **inertia tensor** (tensor bezwładności) $I_C$ is a symmetric $3\times3$ matrix (kg·m²) about the COM. Its diagonal entry $I_{xx} = \sum m_k (y_k^2 + z_k^2)$ measures resistance to spin about $x$.
+
+For simple bodies with axes along the symmetry axes:
+
+$$I_{\text{box}} = \frac{m}{12}\operatorname{diag}(b^2+c^2,\ a^2+c^2,\ a^2+b^2)$$
+
+In words: each axis uses the two box sides across it. $a, b, c$ are the sides along $x, y, z$.
+
+A thin rod of length $L$ has $\tfrac1{12}mL^2$ about its middle. A solid cylinder of radius $r$ has $\tfrac12 mr^2$ about its own axis.
+
+**How to get a tensor**
+
+1. **Pick** the shape and its formula.
+2. **Put** the axes on the symmetry axes.
+3. **Insert** the mass and sizes.
+
+*Simple example.* A cylinder with $m = 4$ kg, $r = 0.05$ m: $\tfrac12\cdot4\cdot0.0025 = 0.005$ about its axis.
+
+*Harder example.* A box with $m = 3$ kg and sides $(0.4, 0.2, 0.1)$ m: $I = \operatorname{diag}(0.0125, 0.0425, 0.05)$.
+
+*Check.* The axis along the longest side has the smallest inertia.
+
+#### 3. Changing the frame
+
+Let $C_{AB}$ (T1.1) rotate body-frame coordinates into frame A. The same inertia seen in A is
+
+$$I_A = C_{AB}\,I_B\,C_{AB}^\top$$
+
+In words: rotate the input into the body frame, apply the inertia, rotate the result back.
+
+**How to compute**
+
+1. **Write** $C_{AB}$.
+2. **Multiply** $C_{AB} I_B$.
+3. **Multiply** by $C_{AB}^\top$.
+
+*Simple example.* A $90^\circ$ turn about $z$ swaps $I_{xx}$ and $I_{yy}$.
+
+*Harder example.* The box above turned $30^\circ$ about $z$:
+
+$$I_A = \begin{bmatrix} 0.02 & -0.013 & 0 \\ -0.013 & 0.035 & 0 \\ 0 & 0 & 0.05 \end{bmatrix}$$
+
+In words: the axes of A are not symmetry axes, so off-diagonal terms appear.
+
+*Check.* The trace stays $0.105$.
+
+#### 4. The parallel-axis theorem
+
+To get the inertia about another point P, let $r$ be the COM position seen from P. Let $E$ be the $3\times3$ identity.
+
+$$I_P = I_C + m\,(r^\top r\,E - r\,r^\top)$$
+
+In words: add the inertia of the whole mass concentrated at the COM. This is the **parallel-axis theorem** (twierdzenie Steinera).
+
+**How to compute**
+
+1. **Compute** $r^\top r$, a number.
+2. **Compute** $r\,r^\top$, a matrix.
+3. **Form** $m(r^\top r E - r r^\top)$.
+4. **Add** $I_C$.
+
+*Simple example.* A rod of $1.2$ kg and $0.5$ m about its end: $0.025 + 1.2\cdot0.25^2 = 0.1$.
+
+*Harder example.* The box with $r = (0.2, -0.1, 0.3)$:
+
+$$I_P = \begin{bmatrix} 0.3125 & 0.06 & -0.18 \\ 0.06 & 0.4325 & 0.09 \\ -0.18 & 0.09 & 0.2 \end{bmatrix}$$
+
+In words: moving the reference point away only increases the diagonal.
+
+*Check.* The rod result equals $\tfrac13 mL^2 = 0.1$.
+
+#### 5. Newton–Euler for one body
+
+Let $v_C$ be the COM velocity and $\omega$ the angular velocity. The **linear momentum** (pęd) is $p = m v_C$. The **angular momentum** (moment pędu) about the COM is $L = I_C\,\omega$. With total force $F$ and total torque $T$:
+
+$$m\,a_C = F, \qquad I_C\,\dot\omega + \omega\times I_C\,\omega = T$$
+
+In words: force changes linear momentum. Torque changes angular momentum, which is written in the rotating body frame.
+
+**How to find $\dot\omega$**
+
+1. **Compute** $I_C\omega$.
+2. **Cross** $\omega$ with it.
+3. **Subtract** that from $T$.
+4. **Solve** with $I_C$.
+
+*Simple example.* $I = \operatorname{diag}(2,3,5)$, spin only about $x$, torque 4 about $x$: $\dot\omega_x = 2$.
+
+*Harder example.* $I = \operatorname{diag}(0.2, 0.5, 0.6)$, $\omega = (1,2,3)$, $T = (0.1, 0, 0.2)$. Then $I\omega = (0.2, 1, 1.8)$ and $\omega\times I\omega = (0.6, -1.2, 0.6)$. So $\dot\omega = (-2.5, 2.4, -0.667)$.
+
+*Check.* $0.2\cdot(-2.5) + 0.6 = 0.1$, the first torque entry.
+
+#### 6. The gyroscopic term and the middle axis
+
+The product $\omega\times I\omega$ is the **gyroscopic term** (człon żyroskopowy). The **principal axes** (osie główne) are the body axes where $I$ is diagonal.
+
+With no torque, spin about the smallest or largest principal axis is stable. Spin about the middle one is unstable: small wobbles grow and the body flips.
+
+**How to check a spin**
+
+1. **Sort** the three principal moments.
+2. **Find** the axis of the spin.
+3. **Flag** it if it is the middle one.
+
+*Simple example.* A spin exactly about one principal axis has $\omega\times I\omega = 0$.
+
+*Harder example.* $I = \operatorname{diag}(2,3,5)$, $\omega = (1,0,2)$: $\omega\times I\omega = (0,-6,0)$, so $\dot\omega = (0, 2, 0)$.
+
+*Check.* A spin appears about the middle axis although no torque acts.
+
+### In robotics
+
+- Every link in a robot description file has a mass, a COM and an inertia tensor.
+- Dynamics algorithms move tensors between frames with these two rules (T3.3).
+- Drones and satellites cancel the gyroscopic term in their attitude control.
+
+### Common mistakes
+
+1. **"Inertia is one number."** In 3D it is a matrix that depends on frame and point.
+2. **"Shift before rotating."** Both orders work only if $r$ is written in the matching frame.
+3. **"The parallel-axis theorem works from any point."** $I_C$ must be about the COM.
+4. **"No torque means constant $\omega$."** Only $L$ stays constant in the world frame.
 
 ## Worked example
 
-A uniform rod has $m = 2$ kg and $L = 0.6$ m and lies along the body x-axis.
+A box of $3$ kg with sides $(0.4, 0.2, 0.1)$ m is turned $30^\circ$ about $z$. Its COM is at $r = (0.2, -0.1, 0.3)$ m from a joint. Find the inertia about the joint.
 
-1. About its COM: $I_y = I_z = \tfrac{1}{12}\cdot 2\cdot 0.36 = 0.06$ kg·m², and $I_x \approx 0$.
-2. About its end, with $r = (0.3, 0, 0)$: $m(r^\top r) = 2\cdot 0.09 = 0.18$, so $I_y = 0.06 + 0.18 = 0.24 = \tfrac13 mL^2$. The $x$ entry gains $0.18 - 0.18 = 0$.
-3. Now turn the rod 90° about z, so $C_{AB} = R_z(90°)$. Then $I_A = C\,\operatorname{diag}(0, 0.24, 0.24)\,C^\top = \operatorname{diag}(0.24, 0, 0.24)$. The rod now points along y, so its stiff axes become x and z.
+1. **About the COM:** $\operatorname{diag}(0.0125, 0.0425, 0.05)$.
+2. **Rotate:** the matrix of idea 3.
+3. **Shift:** $r^\top r = 0.14$, and $3(0.14E - rr^\top)$ is the added part.
+4. **Sum:**
 
-A T-handle with principal moments $(1, 2, 3)$ kg·m² spinning at 6 rad/s about axis 2, with a 0.02 rad/s wobble, flips its spin direction after about 2 s. The same spin about axis 1 or axis 3 stays steady.
+$$I_P = \begin{bmatrix} 0.320 & 0.047 & -0.18 \\ 0.047 & 0.425 & 0.09 \\ -0.18 & 0.09 & 0.2 \end{bmatrix}$$
+
+In words: this is what the joint motor feels.
+
+5. **Check.** The matrix is symmetric and its trace is $0.945 = 0.105 + 2\cdot3\cdot0.14$.
+
+### Python commands
+
+The library is **numpy**.
+
+| Calculation | Command | Result |
+|---|---|---|
+| Centre of mass | `np.average(points, axis=0, weights=m)` | $(0.2, 0, 0)$ |
+| Rotate inertia | `C @ I @ C.T` | rotated matrix |
+| Outer product | `np.outer(r, r)` | $rr^\top$ |
+| Gyroscopic term | `np.cross(w, I @ w)` | $(0.6, -1.2, 0.6)$ |
+| Angular acceleration | `np.linalg.solve(I, T - np.cross(w, I @ w))` | $(-2.5, 2.4, -0.667)$ |
+
+```python
+import numpy as np
+
+m = 3.0
+I_C = m / 12 * np.diag([0.2**2 + 0.1**2, 0.4**2 + 0.1**2, 0.4**2 + 0.2**2])
+a = np.radians(30)
+C = np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]])
+r = np.array([0.2, -0.1, 0.3])
+I_P = C @ I_C @ C.T + m * (r @ r * np.eye(3) - np.outer(r, r))
+print(I_P.round(3))                 # diagonal 0.32 0.425 0.2
+print(np.trace(I_P).round(3))       # 0.945
+
+I = np.diag([0.2, 0.5, 0.6])
+w = np.array([1.0, 2.0, 3.0])
+T = np.array([0.1, 0.0, 0.2])
+print(np.linalg.solve(I, T - np.cross(w, I @ w)).round(3))   # [-2.5    2.4   -0.667]
+```

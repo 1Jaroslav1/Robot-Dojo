@@ -1,0 +1,167 @@
+{
+  "entries": {
+    "rl.m4.t4-1": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "A chunk has 50 actions and the robot runs at 50 Hz. How many seconds does the whole chunk last?",
+          "answer": 1.0,
+          "tolerance": 0.001,
+          "explanation": "50/50 = 1 second.",
+          "unit": "s"
+        },
+        {
+          "type": "mcq",
+          "prompt": "For which system is executing long chunks without feedback most risky?",
+          "options": [
+            "A system with a slow camera",
+            "An unstable system",
+            "A system at rest",
+            "A stable system"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "Without feedback, small errors grow on an unstable system."
+        },
+        {
+          "type": "numeric",
+          "prompt": "Three predictions for the current step are 1, 2 and 3. Temporal ensembling uses equal weights. What is executed?",
+          "answer": 2,
+          "tolerance": 0.001,
+          "explanation": "The average is 2."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m4.t4-1.L1": {
+      "title": "Duration of a chunk"
+    },
+    "rl.m4.t4-1.L2": {
+      "title": "Implement ensemble"
+    },
+    "rl.m4.t4-1.L3": {
+      "title": "Growth factor of a chunk"
+    },
+    "rl.m4.t4-1.L4": {
+      "title": "Best chunk length"
+    },
+    "rl.m4.t4-2": {
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "What is ACT?",
+          "options": [
+            "A tokenizer for actions",
+            "A diffusion model that predicts images",
+            "A planner that searches over actions",
+            "A transformer trained as a conditional VAE that predicts action chunks"
+          ],
+          "answer": [
+            3
+          ],
+          "explanation": "ACT stands for Action Chunking with Transformers."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why does Diffusion Policy cope with several valid actions?",
+          "options": [
+            "It samples from a distribution instead of predicting an average",
+            "It predicts only one step",
+            "It uses a larger learning rate",
+            "It removes all noise from the data"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "Different noise samples can end in different valid actions."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: receding-horizon execution runs only the first part of a predicted chunk before predicting again.",
+          "answer": true,
+          "explanation": "This trades smooth motion against fast reaction."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m4.t4-2.L1": {
+      "title": "ACT or Diffusion Policy"
+    },
+    "rl.m4.t4-2.L2": {
+      "title": "Implement receding_rollout"
+    },
+    "rl.m4.t4-2.L3": {
+      "title": "Compare execution horizons"
+    },
+    "rl.m4.t4-2.L4": {
+      "title": "Reading report"
+    },
+    "rl.m4.t4-3": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "Actions in [−1, 1] are split into 256 equal bins and decoded to bin centres. What is the largest rounding error?",
+          "answer": 0.00390625,
+          "tolerance": 1e-05,
+          "explanation": "One bin is 2/256 wide, and the largest error is half a bin: 1/256 ≈ 0.0039."
+        },
+        {
+          "type": "numeric",
+          "prompt": "Per-step binning writes one token per action dimension. How many tokens does a chunk of 50 steps with 7 dimensions need?",
+          "answer": 350,
+          "tolerance": 0,
+          "explanation": "50 · 7 = 350."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why does a cosine transform compress a smooth action chunk well?",
+          "options": [
+            "It removes the action dimensions",
+            "Most of the signal sits in a few low-frequency coefficients",
+            "It needs no rounding",
+            "It makes all actions equal"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "After rounding, most high-frequency coefficients are zero."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m4.t4-3.L1": {
+      "title": "Largest rounding error"
+    },
+    "rl.m4.t4-3.L2": {
+      "title": "Implement encode_bins and decode_bins"
+    },
+    "rl.m4.t4-3.L3": {
+      "title": "Cosine transform of a chunk"
+    },
+    "rl.m4.t4-3.L4": {
+      "title": "Byte-pair encoding of actions"
+    }
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "id": "rl.m5.t5-5",
+  "code": "T5.5",
+  "slug": "does-the-robot-follow-the-instruction",
+  "file_slug": "t5-5-does-the-robot-follow-the-instruction",
+  "module_id": "rl.m5",
+  "order": 5,
+  "title": "Does the robot follow the instruction?",
+  "minutes": 170,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Design a test that separates following language from recognising a scene.",
+    "Read robustness benchmarks.",
+    "Explain what a saturated benchmark hides."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can design a test in which only the instruction decides the right action.",
+      "verified_by": [
+        "quiz:rl.m5.t5-5"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can score a policy on paired scenes and report the gap with an interval.",
+      "verified_by": [
+        "task:rl.m5.t5-5.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m5.t5-5.q1",
+        "prompt": "Which test measures whether a robot follows language?",
+        "explanation": "Only the instruction changes, so only a policy that uses it can choose correctly.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "A new scene with no instruction",
+          "The same scene and instruction with more trials",
+          "A faster robot",
+          "The same scene with a different instruction"
+        ],
+        "answer": [
+          3
+        ]
+      },
+      {
+        "id": "rl.m5.t5-5.q2",
+        "prompt": "True or false: a high score that stays the same when the instruction is removed shows good language understanding.",
+        "explanation": "It shows that the scene alone was enough to choose the action.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "truefalse",
+        "answer": false
+      },
+      {
+        "id": "rl.m5.t5-5.q3",
+        "prompt": "Many models score close to 100% on a benchmark. What does this mean for comparing them?",
+        "explanation": "A saturated benchmark hides differences that appear when the camera, the start pose or the instruction changes.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "They are equally good on real robots",
+          "The benchmark can no longer separate them",
+          "No further tests are needed",
+          "The benchmark measures language"
+        ],
+        "answer": [
+          1
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m5.t5-5.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Does this test measure language",
+      "statement": "Decide for five test designs whether they measure language following.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m5.t5-5.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement grounding_gap",
+      "statement": "Implement `grounding_gap(success, scene, instruction)` that compares matched and changed instructions.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m5.t5-5.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "A policy that ignores language",
+      "statement": "Build a toy policy that ignores language and still scores above 90% on a biased test.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m5.t5-5.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "A full evaluation protocol",
+      "statement": "Design a full evaluation protocol for a pick task with fixed trial counts, factors and stopping rule.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "pi0: A Vision-Language-Action Flow Model",
+      "url": "https://arxiv.org/abs/2410.24164"
+    },
+    {
+      "title": "OpenVLA",
+      "url": "https://arxiv.org/abs/2406.09246"
+    },
+    {
+      "title": "LIBERO-Plus robustness benchmark",
+      "url": "https://arxiv.org/abs/2510.13626"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈14 h / 5 topics, rounded to 5 min"
+  ]
+}

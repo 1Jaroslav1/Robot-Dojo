@@ -1,40 +1,210 @@
 ## Why it matters
 
-When a Franka arm wipes a table, its controller has to turn a desired hand velocity into seven joint rates hundreds of times per second. The Jacobian is the matrix that does this: it maps joint rates to the linear and angular velocity of the end-effector. Every later tool in this module (singularities, inverse kinematics, trajectory tracking) is built from it.
+A Franka arm wipes a table. Its controller knows how the hand should move, but it can only command the joints. It needs the link between joint speeds and hand speed, hundreds of times per second.
+
+That link is a matrix called the **Jacobian** (jakobian). Singularities, inverse kinematics and trajectory tracking later in this module are all built from it.
 
 ## Concept
 
-For joint coordinates $q \in \mathbb{R}^n$ the end-effector velocity is linear in the joint rates:
+### Intuition
 
-$$
-\begin{bmatrix} v_E \\ \omega_E \end{bmatrix} = \begin{bmatrix} J_P(q) \\ J_R(q) \end{bmatrix} \dot q, \qquad J = \begin{bmatrix} J_P \\ J_R \end{bmatrix} \in \mathbb{R}^{6 \times n}.
-$$
+Freeze all joints but one and turn that one. The hand moves in some direction at some speed. That motion is one column of the Jacobian.
 
-Column $i$ is the twist the end-effector gets when only joint $i$ moves at unit rate. With $n_i$ the joint axis and $r_{iE}$ the vector from a point on that axis to the end-effector, both in the world frame:
+Now turn several joints together. The hand velocity is the sum of the separate motions, each scaled by its joint speed. So the Jacobian turns a list of joint speeds into one hand velocity.
 
-- revolute joint: $J_{P,i} = n_i \times r_{iE}$, $J_{R,i} = n_i$,
-- prismatic joint: $J_{P,i} = n_i$, $J_{R,i} = 0$.
+The arrows change when the arm changes pose. The Jacobian depends on the joint angles.
 
-In classic DH the axis of joint $i$ is the $z$ axis of frame $i-1$, so you read $n_i$ and the point on the axis straight from the forward-kinematics frames.
+In the lab, move the joint-rate sliders one at a time. Watch how the hand arrow is built from the two column arrows.
 
-This is the **geometric** Jacobian. The **analytic** Jacobian $J_A$ instead differentiates a chosen parametrisation $\chi$ of the orientation (for example ZYX Euler angles). The two are related by $\omega = E(\chi)\,\dot\chi$, so $J_{A,R} = E(\chi)^{-1} J_R$. This fails wherever $E$ is singular, which for ZYX is pitch $= \pm 90°$.
+<Lab id="arm-lab" mode="jacobian" l2={[0.8, 0.5]} q={[0.52, 1.05]} />
 
-For a planar 2R arm with link lengths $l_1, l_2$ the position part is
+### Definition
 
-$$
-J(q) = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} & -l_2 s_{12} \\ l_1 c_1 + l_2 c_{12} & l_2 c_{12} \end{bmatrix},
-$$
+#### 1. The Jacobian of a position
 
-with $s_{12} = \sin(q_1 + q_2)$ and $c_{12} = \cos(q_1 + q_2)$.
+Let $q$ be the vector of $n$ joint coordinates (rad or m). Let $\dot q$ be their rates (rad/s or m/s). The hand position $p(q)$ comes from forward kinematics (T1.4).
+
+The **position Jacobian** (jakobian położenia) $J_P$ holds all partial derivatives of $p$. It has 3 rows in space, 2 in a plane, and $n$ columns.
+
+$$v_E = J_P(q)\,\dot q, \qquad (J_P)_{ji} = \frac{\partial p_j}{\partial q_i}$$
+
+In words: the hand velocity $v_E$ (m/s) is a matrix times the joint rates. Entry $(j, i)$ says how fast coordinate $j$ changes when joint $i$ turns.
+
+**How to derive it step by step**
+
+1. **Write** each coordinate of $p$ as a function of the joint angles.
+2. **Differentiate** coordinate 1 by $q_1$, then by $q_2$, and so on. This is row 1.
+3. **Repeat** for every coordinate.
+4. **Insert** the numbers of the pose.
+
+*Simple example.* One link of length 2 m: $p = (2\cos q_1,\ 2\sin q_1)$. Then $J_P = (-2\sin q_1,\ 2\cos q_1)^\top$. At $q_1 = 0$ it is $(0, 2)^\top$: the tip moves straight up.
+
+*Harder example.* A planar 2R arm has link lengths $l_1, l_2$ (m). Write $s_1 = \sin q_1$, $c_{12} = \cos(q_1+q_2)$, and so on.
+
+$$J_P = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} & -l_2 s_{12} \\ l_1 c_1 + l_2 c_{12} & l_2 c_{12} \end{bmatrix}$$
+
+In words: joint 1 moves both links, so its column has two terms. Joint 2 moves only the second link.
+
+With $l = (0.8, 0.5)$ and $q = (30^\circ, 60^\circ)$: $s_1 = 0.5$, $c_1 = 0.866$, $s_{12} = 1$, $c_{12} = 0$. So
+
+$$J_P = \begin{bmatrix} -0.9 & -0.5 \\ 0.693 & 0 \end{bmatrix}$$
+
+In words: turning joint 1 moves the hand left and up. Turning joint 2 moves it only left.
+
+*Check.* At $\dot q = (0.4, -0.6)$ rad/s the hand velocity is $J_P\dot q = (-0.06, 0.277)$ m/s.
+
+#### 2. One column for a revolute joint
+
+A **revolute joint** (przegub obrotowy) turns about a unit axis $n_i$. Let $r_{iE}$ be the vector from any point on that axis to the hand. Both are written in the world frame.
+
+$$J_{P,i} = n_i \times r_{iE}, \qquad J_{R,i} = n_i$$
+
+In words: the hand velocity is the cross product of the axis and the lever arm. The hand also turns about that axis. $J_{R,i}$ is the angular velocity part of the column.
+
+**How to build the column**
+
+1. **Find the axis** $n_i$ from forward kinematics.
+2. **Find a point** $p_i$ on the axis.
+3. **Subtract:** $r_{iE} = p_E - p_i$.
+4. **Cross** $n_i \times r_{iE}$, and copy $n_i$ below it.
+
+In classic DH (T1.4) the axis of joint $i$ is the $z$ axis of frame $i-1$.
+
+*Simple example.* The axis is $n = (0,0,1)$ and the hand is at $(3, 0, 0)$. The column is $(0, 3, 0)$ for velocity and $(0, 0, 1)$ for rotation.
+
+*Harder example.* In the 2R pose above, the elbow is at $p_2 = (0.693, 0.4, 0)$ and the hand at $(0.693, 0.9, 0)$. So $r_{2E} = (0, 0.5, 0)$ and $n_2 \times r_{2E} = (-0.5, 0, 0)$.
+
+*Check.* This is the second column found by differentiation.
+
+#### 3. A prismatic joint and the full matrix
+
+A **prismatic joint** (przegub przesuwny) slides along a unit axis $n_i$. It moves the hand and turns nothing.
+
+$$J_{P,i} = n_i, \qquad J_{R,i} = 0$$
+
+In words: one metre of sliding moves the hand one metre along the axis. There is no rotation.
+
+The **geometric Jacobian** (jakobian geometryczny) stacks both parts:
+
+$$\begin{bmatrix} v_E \\ \omega_E \end{bmatrix} = J\,\dot q, \qquad J = \begin{bmatrix} J_P \\ J_R \end{bmatrix} \in \mathbb{R}^{6\times n}$$
+
+In words: one $6 \times n$ matrix gives the linear velocity $v_E$ and the angular velocity $\omega_E$ (rad/s). There is one column per joint.
+
+**How to build the full matrix**
+
+1. **Take joint** $i$ and note its type.
+2. **Build its column** by the revolute or prismatic rule.
+3. **Repeat** for all joints and place the columns side by side.
+
+*Simple example.* One slider along $x$: $J = (1, 0, 0, 0, 0, 0)^\top$.
+
+*Harder example.* Joint 1 is revolute about $z$ through the origin. Joint 2 slides along $x$ of frame 1. Now $q_1 = 90^\circ$ and the hand is at $(0, 0.7, 0)$. Column 1 is $(-0.7, 0, 0, 0, 0, 1)$. The slider axis now points along $y$, so column 2 is $(0, 1, 0, 0, 0, 0)$.
+
+*Check.* The hand is at $(d\cos q_1, d\sin q_1, 0)$ with $d = 0.7$. Differentiating gives $(-0.7, 0, 0)$ and $(0, 1, 0)$.
+
+#### 4. The time derivative of the Jacobian
+
+Controllers also need accelerations. Differentiate $v_E = J\dot q$ once in time.
+
+$$a_E = J\,\ddot q + \dot J\,\dot q$$
+
+In words: the hand accelerates because the joints accelerate, and also because the Jacobian itself changes. $\dot J$ is the time derivative of every entry of $J$.
+
+**How to compute $\dot J$**
+
+1. **Take one entry** of $J$.
+2. **Differentiate** it with the chain rule.
+3. **Multiply** each inner derivative by its joint rate.
+4. **Repeat** for all entries.
+
+*Simple example.* One link of length 2: $J = (-2\sin q_1,\ 2\cos q_1)^\top$, so $\dot J = (-2\cos q_1,\ -2\sin q_1)^\top \dot q_1$.
+
+*Harder example.* For the 2R pose with $\dot q = (0.4, -0.6)$, the link angles are $30^\circ$ and $90^\circ$. Their rates are $0.4$ and $-0.2$ rad/s.
+
+$$\dot J = \begin{bmatrix} -0.277 & 0 \\ -0.06 & 0.1 \end{bmatrix}$$
+
+In words: each column changes even though the joint rates are constant.
+
+*Check.* Column 2 is $0.5\,(-\cos 90^\circ, -\sin 90^\circ)(-0.2) = (0, 0.1)$.
+
+#### 5. The analytic Jacobian
+
+An orientation can be described by three numbers $\chi$, such as ZYX Euler angles (T1.1). The **analytic Jacobian** (jakobian analityczny) $J_A$ gives their rates $\dot\chi$ instead of $\omega_E$.
+
+From T1.3, $\omega_E = E(\chi)\,\dot\chi$, where $E$ is a $3\times3$ matrix. Therefore
+
+$$J_A = \begin{bmatrix} J_P \\ E(\chi)^{-1} J_R \end{bmatrix}$$
+
+In words: the position rows stay. The rotation rows are converted from angular velocity to angle rates.
+
+**How to compute it**
+
+1. **Build** the geometric Jacobian.
+2. **Build** $E(\chi)$ for the current angles.
+3. **Test** whether $E$ can be inverted.
+4. **Replace** $J_R$ by $E^{-1}J_R$.
+
+For ZYX angles $(z, y, x)$ the columns of $E$ are the three rotation axes: $e_z$, $R_z(z)\,e_y$ and $R_z(z)R_y(y)\,e_x$.
+
+*Simple example.* At $\chi = 0$, $E$ has columns $e_z, e_y, e_x$. So a spin $\omega = (0, 0, 2)$ gives $\dot z = 2$.
+
+*Harder example.* At $z = 90^\circ$, $y = 30^\circ$ the columns are $(0,0,1)$, $(-1,0,0)$ and $(0, 0.866, -0.5)$. For $\omega = (0.2, 0.433, 0.25)$ solve $E\dot\chi = \omega$. The result is $\dot\chi = (0.5, -0.2, 0.5)$.
+
+*Check.* $0.5\,(0,0,1) - 0.2\,(-1,0,0) + 0.5\,(0, 0.866, -0.5) = (0.2, 0.433, 0.25)$. At $y = \pm 90^\circ$ the matrix $E$ cannot be inverted.
+
+### In robotics
+
+- Velocity control sends $\dot q$ computed from a desired hand velocity (T2.3).
+- The same matrix maps a hand force back to joint torques, $\tau = J^\top F$ (T3.4).
+- The dynamics of module 3 uses one Jacobian per link to build the mass matrix.
+
+### Common mistakes
+
+1. **"The Jacobian is a constant matrix."** It depends on $q$ and must be recomputed in every pose.
+2. **"The lever arm starts at the base."** It starts at a point on the joint's own axis.
+3. **"A prismatic joint adds angular velocity."** Its rotation column is zero.
+4. **"$J_A$ and $J$ are the same."** Their rotation rows differ unless $E$ is the identity.
 
 ## Worked example
 
-Take $l_1 = l_2 = 1$ and $q = (0, 90°)$. Then $s_1 = 0$, $c_1 = 1$, $s_{12} = 1$, $c_{12} = 0$:
+An arm has three joints. Joint 1 turns about $z$ through the origin. Joint 2 turns about an axis through $(0, 0, 0.5)$. Joint 3 slides along the forearm. At the current pose the hand is at $(0, 0.6, 0.5)$, joint 2's axis is $(-1, 0, 0)$ and the slide axis is $(0, 1, 0)$. Find $J$ and the hand twist for $\dot q = (0.5, -0.2, 0.1)$.
 
-$$
-J = \begin{bmatrix} -0 - 1 & -1 \\ 1 + 0 & 0 \end{bmatrix} = \begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}.
-$$
+1. **Column 1.** $(0,0,1) \times (0, 0.6, 0.5) = (-0.6, 0, 0)$, rotation $(0, 0, 1)$.
+2. **Column 2.** $r = (0, 0.6, 0)$, so $(-1,0,0) \times r = (0, 0, -0.6)$, rotation $(-1, 0, 0)$.
+3. **Column 3.** Velocity $(0, 1, 0)$, rotation zero.
+4. **Stack.**
 
-Check with the column rule. Joint 1 sits at the origin with axis $n_1 = e_z$, and the end-effector is at $r_{1E} = (1, 1, 0)$, so $n_1 \times r_{1E} = (-1, 1, 0)$, the first column. Joint 2 sits at $(1, 0, 0)$, so $r_{2E} = (0, 1, 0)$ and $e_z \times r_{2E} = (-1, 0, 0)$, the second column.
+$$J = \begin{bmatrix} -0.6 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & -0.6 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & 0 \\ 1 & 0 & 0 \end{bmatrix}$$
 
-If the joints move at $\dot q = (0.5, -0.5)$ rad/s, the hand moves at $v = J \dot q = (-0.5 + 0.5,\ 0.5) = (0, 0.5)$ m/s: straight up.
+In words: the top three rows move the hand, the bottom three turn it.
+
+5. **Twist.** $v = (-0.3, 0.1, 0.12)$ m/s and $\omega = (0.2, 0, 0.5)$ rad/s.
+6. **Check.** Joint 1 alone swings a hand 0.6 m from its axis at $0.5$ rad/s. The speed is $0.3$ m/s, as in $v_x$.
+
+### Python commands
+
+The library is **numpy**.
+
+| Calculation | Command | Result |
+|---|---|---|
+| Revolute column | `np.cross(n, p_E - p_i)` | $(-0.6, 0, 0)$ for joint 1 |
+| Stack one column | `np.concatenate([v_i, w_i])` | 6 numbers |
+| Join columns | `np.column_stack([c1, c2, c3])` | $6\times3$ matrix |
+| Twist | `J @ qd` | $(-0.3, 0.1, 0.12, 0.2, 0, 0.5)$ |
+| Solve for angle rates | `np.linalg.solve(E, omega)` | $(0.5, -0.2, 0.5)$ |
+
+```python
+import numpy as np
+
+p_E = np.array([0.0, 0.6, 0.5])
+c1 = np.concatenate([np.cross([0, 0, 1], p_E), [0, 0, 1]])
+c2 = np.concatenate([np.cross([-1, 0, 0], p_E - [0, 0, 0.5]), [-1, 0, 0]])
+c3 = np.array([0, 1, 0, 0, 0, 0])
+J = np.column_stack([c1, c2, c3])
+print((J @ [0.5, -0.2, 0.1]).round(3))        # [-0.3  0.1  0.12  0.2  0.  0.5]
+
+E = np.array([[0, -1, 0], [0, 0, 0.866], [1, 0, -0.5]])
+print(np.linalg.solve(E, [0.2, 0.433, 0.25]).round(2))   # [ 0.5 -0.2  0.5]
+```
+
+Numpy has no Jacobian command. You build the columns yourself, as above.

@@ -1,40 +1,203 @@
 ## Dlaczego to ważne
 
-Ramię Franka ma siedem przegubów, a poza chwytaka tylko sześć liczb, więc dla większości póz istnieje jednoparametrowa rodzina konfiguracji przegubów: łokieć może się wychylać, nie poruszając chwytakiem. Sterowniki takich ramion wykorzystują tę nadmiarową swobodę, aby trzymać się z dala od ograniczeń przegubów i przeszkód, podczas gdy chwytak dalej wykonuje swoje zadanie. Ta sama idea, ułożona w kilka poziomów, pozwala sterownikowi całego ciała robota ANYmal utrzymać stopy na ziemi, gdy sięga ramieniem.
+Ramię Franka ma siedem przegubów, a poza dłoni to tylko sześć liczb. Dlatego w większości póz łokieć może się kołysać, gdy dłoń stoi.
+
+Sterowniki używają tej zapasowej swobody, by omijać limity przegubów i przeszkody. Takie samo układanie celów pozwala robotowi kroczącemu trzymać stopy w miejscu, gdy po coś sięga.
 
 ## Koncepcja
 
-**Kinematyka odwrotna** (inverse kinematics) znajduje $q$ takie, że $x(q) = x_d$. Dla ramienia 2R istnieje postać zamknięta z dwoma rozwiązaniami: $\cos q_2 = \frac{x^2 + y^2 - l_1^2 - l_2^2}{2 l_1 l_2}$, $q_2 = \pm\arccos(\cdot)$, a następnie $q_1 = \operatorname{atan2}(y, x) - \operatorname{atan2}(l_2 \sin q_2,\ l_1 + l_2 \cos q_2)$.
+### Intuicja
 
-Dla ogólnych ramion iteruj krok Newtona / Gaussa–Newtona z tłumieniem:
+Kinematyka prosta odpowiada: przeguby są tak, gdzie jest dłoń? **Kinematyka odwrotna** (inverse kinematics) pyta odwrotnie: dłoń ma być tam, jakie kąty to dadzą?
 
-$$
-e = \begin{bmatrix} p_d - p(q) \\ \operatorname{rotvec}\!\left(C_d\, C(q)^\top\right) \end{bmatrix}, \qquad q \leftarrow q + J^\top\!\left(J J^\top + \lambda^2 I\right)^{-1} e .
-$$
+Odpowiedzi mogą być dwie, wiele albo żadna. Ramię dwuczłonowe dosięga większości punktów z łokciem po jednej lub drugiej stronie.
 
-Błąd orientacji to wektor obrotu w układzie świata, zgodny z $J_R$ wyrażonym w układzie świata.
+Ramię redundantne ma ruchy, których dłoń nie czuje. Oprzyj dłoń na stole i poruszaj łokciem.
 
-**Redundancja.** Jeśli $n \gt m$, każde $\dot q$ postaci
+Te zapasowe ruchy mogą służyć drugiemu celowi. Pierwszy cel pozostaje nietknięty.
 
-$$
-\dot q = J^{+}\dot x + \left(I - J^{+}J\right)\dot q_0
-$$
+W laboratorium zostaw cel w miejscu i przesuwaj suwak przestrzeni zerowej. Obserwuj, jak łokieć się rusza, a dłoń stoi.
 
-realizuje $J\dot q = \dot x$, ponieważ $N = I - J^{+}J$ rzutuje na przestrzeń zerową (null space) macierzy $J$. Wybór $\dot q_0 = -k_0\nabla H(q)$ dla funkcji kosztu $H$ (na przykład odległości od środków zakresów przegubów) poprawia cel drugorzędny bez zaburzania chwytaka.
+<Lab id="arm-lab" mode="redundancy" robot="7dof" />
 
-**Priorytet zadań** (Siciliano–Slotine) układa zadania $(J_1, \dot x_1), (J_2, \dot x_2), \dots$ w stos:
+### Definicja
 
-$$
-\dot q_1 = J_1^{+}\dot x_1, \qquad \dot q_k = \dot q_{k-1} + \left(J_k N_{k-1}\right)^{+}\left(\dot x_k - J_k \dot q_{k-1}\right),
-$$
+#### 1. Analityczna kinematyka odwrotna ramienia 2R
 
-gdzie $N_{k-1}$ rzutuje na wspólną przestrzeń zerową zadań $1, \dots, k-1$. Zadanie niższe nigdy nie zmienia tego, co osiąga zadanie wyższe.
+Niech cel to $(x, y)$ (m), a długości członów $l_1, l_2$. **Rozwiązanie analityczne** (analytic solution) to jawny wzór.
+
+$$\cos q_2 = \frac{x^2+y^2-l_1^2-l_2^2}{2 l_1 l_2}$$
+
+$$q_1 = \operatorname{atan2}(y, x) - \operatorname{atan2}(l_2\sin q_2,\ l_1 + l_2\cos q_2)$$
+
+Słownie: odległość do celu wyznacza kąt łokcia. Bark celuje potem w cel, minus kąt dodany przez zgięty łokieć. $\operatorname{atan2}(y,x)$ to kierunek punktu $(x,y)$.
+
+**Jak rozwiązać**
+
+1. **Oblicz** $\cos q_2$. Jeśli wypada poza $[-1, 1]$, rozwiązania nie ma.
+2. **Weź oba** $q_2 = +\arccos$ i $q_2 = -\arccos$.
+3. **Oblicz** $q_1$ dla każdego.
+4. **Sprawdź** kinematyką prostą.
+
+*Prosty przykład.* $l = (1;\ 1)$, cel $(2;\ 0)$: $\cos q_2 = 1$, więc $q = (0;\ 0)$.
+
+*Trudniejszy przykład.* $l = (0{,}8;\ 0{,}5)$, cel $(0{,}693;\ 0{,}9)$: $\cos q_2 = (1{,}29 - 0{,}89)/0{,}8 = 0{,}5$. Zatem $q_2 = \pm60^\circ$, przy czym $q_1 = 30^\circ$ dla $+60^\circ$ i $q_1 = 74{,}8^\circ$ dla $-60^\circ$.
+
+*Sprawdzenie.* Dla $(30^\circ;\ 60^\circ)$: $x = 0{,}8\cos30^\circ + 0{,}5\cos 90^\circ = 0{,}693$, $y = 0{,}4 + 0{,}5 = 0{,}9$.
+
+#### 2. Iteracyjna kinematyka odwrotna
+
+Większość ramion nie ma wzoru. Zacznij od przypuszczenia $q$ i poprawiaj je. Niech $e$ to błąd między celem a bieżącą pozą dłoni.
+
+$$q \leftarrow q + J^\top(JJ^\top + \lambda^2 I)^{-1} e$$
+
+Słownie: potraktuj błąd jak małą prędkość, zrób jeden tłumiony krok najmniejszych kwadratów (T2.3) i powtórz.
+
+**Jak iterować**
+
+1. **Oblicz** pozę dłoni kinematyką prostą.
+2. **Utwórz** błąd $e$.
+3. **Zakończ**, jeśli $\lVert e\rVert$ jest poniżej tolerancji.
+4. **Oblicz** $J$ dla bieżącego $q$.
+5. **Wyznacz** krok, ogranicz jego wielkość i dodaj do $q$.
+
+*Prosty przykład.* Jeden suwak: dłoń jest w $x = q$, a cel to 5. Z $q = 2$ krok wynosi $3$ przy $\lambda = 0$.
+
+*Trudniejszy przykład.* $l = (0{,}8;\ 0{,}5)$, cel $(0{,}693;\ 0{,}9)$, start $q = (20^\circ;\ 70^\circ)$, $\lambda = 0{,}1$. Błąd to $(-0{,}059;\ 0{,}126)$ o długości $0{,}139$. Jeden krok daje $q = (29{,}3^\circ;\ 62{,}7^\circ)$.
+
+*Sprawdzenie.* Nowa długość błędu to $0{,}015$, około dziewięć razy mniej.
+
+#### 3. Błąd orientacji
+
+Położenia się odejmuje. Obrotów nie. Dla obrotu zadanego $C_d$ i bieżącego $C$ **błąd orientacji** (orientation error) to wektor obrotu (T1.1) macierzy $C_d C^\top$.
+
+$$e_R = \operatorname{rotvec}(C_d C^\top)$$
+
+Słownie: to oś razy kąt, który obróciłby $C$ w $C_d$, zapisany w układzie świata. Pasuje do $J_R$ w układzie świata (T2.1).
+
+**Jak obliczyć**
+
+1. **Pomnóż** $C_d$ przez $C^\top$.
+2. **Weź** wektor obrotu iloczynu.
+3. **Dopisz** go pod błędem położenia, by dostać sześć liczb.
+
+*Prosty przykład.* $C = R_x(20^\circ)$, $C_d = R_x(50^\circ)$: błąd to $30^\circ$ wokół $x$, $e_R = (0{,}524;\ 0;\ 0)$.
+
+*Trudniejszy przykład.* $C = R_z(90^\circ)$, $C_d = R_z(90^\circ)R_x(30^\circ)$. Wtedy $C_d C^\top = R_y(30^\circ)$, więc $e_R = (0;\ 0{,}524;\ 0)$.
+
+*Sprawdzenie.* Własna oś $x$ dłoni wskazuje wzdłuż osi $y$ świata. Obrót wokół niej to obrót wokół $y$ świata.
+
+#### 4. Przestrzeń zerowa
+
+Zadanie z $m$ liczbami i $n > m$ przegubami zostawia $n - m$ zapasowych ruchów. **Przestrzeń zerowa** (null space) $J$ zawiera wszystkie $\dot q$ z $J\dot q = 0$. **Operator rzutowania** (projector) $N$ zostawia z wektora tylko tę część.
+
+$$N = I - J^+J, \qquad \dot q = J^+\dot x + N\dot q_0$$
+
+Słownie: najpierw prędkości poruszające dłonią, potem dowolne dodatkowe $\dot q_0$ bez części, która rusza dłonią.
+
+**Jak obliczyć**
+
+1. **Oblicz** $J^+$ (T2.3).
+2. **Utwórz** $N = I - J^+J$.
+3. **Pomnóż** $N$ przez życzone prędkości $\dot q_0$.
+4. **Dodaj** wynik do $J^+\dot x$.
+
+*Prosty przykład.* $J = [1\ \ 1]$: $N = \begin{bmatrix} 0{,}5 & -0{,}5 \\ -0{,}5 & 0{,}5 \end{bmatrix}$. Oba przeguby ruszają się w przeciwne strony.
+
+*Trudniejszy przykład.* $J = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \end{bmatrix}$. Przestrzeń zerową rozpina $(1;\ -1;\ 1)$. Zatem $N$ zastosowane do $\dot q_0 = (3;\ 0;\ 0)$ daje $(1;\ -1;\ 1)$.
+
+*Sprawdzenie.* $J(1;\ -1;\ 1)^\top = (0;\ 0)$.
+
+#### 5. Cel drugorzędny
+
+Wybierz **funkcję kosztu** (cost) $H(q)$, małą tam, gdzie chcesz być. Jej gradient $\nabla H$ wskazuje pod górę.
+
+$$\dot q_0 = -k_0\,\nabla H(q)$$
+
+Słownie: idź w dół $H$ z siłą $k_0$, tylko w przestrzeni zerowej.
+
+**Jak użyć**
+
+1. **Zapisz** $H$, np. kwadrat odległości od środka zakresu przegubów.
+2. **Zróżniczkuj** ją.
+3. **Pomnóż** przez $-k_0$.
+4. **Zrzutuj** przez $N$.
+
+*Prosty przykład.* $H = \tfrac12 q_1^2$ ma $\nabla H = (q_1;\ 0)$ i ciągnie przegub 1 do zera.
+
+*Trudniejszy przykład.* Dla $J$ z trzema przegubami powyżej, $q = (0{,}6;\ 0;\ 0)$, $H = \tfrac12\lVert q\rVert^2$ i $k_0 = 5$. Wtedy $\dot q_0 = (-3;\ 0;\ 0)$, a $N\dot q_0 = (-1;\ 1;\ -1)$.
+
+*Sprawdzenie.* Przegub 1 zbliża się do zera, a $J(-1;\ 1;\ -1)^\top = 0$.
+
+#### 6. Priorytet zadań
+
+Ułóż kilka zadań $(J_1, \dot x_1), (J_2, \dot x_2)$ od najważniejszego. **Priorytet zadań** (task priority) rozwiązuje każde w swobodzie zostawionej przez wyższe.
+
+$$\dot q_1 = J_1^+\dot x_1, \qquad \dot q_2 = \dot q_1 + (J_2N_1)^+(\dot x_2 - J_2\dot q_1)$$
+
+Słownie: rozwiąż zadanie 1. Potem dodaj dla zadania 2 poprawkę, której zadanie 1 nie czuje. $N_1 = I - J_1^+J_1$.
+
+**Jak obliczyć**
+
+1. **Rozwiąż** zadanie 1 i zbuduj $N_1$.
+2. **Znajdź**, czego zadaniu 2 jeszcze brakuje.
+3. **Pseudoodwróć** $J_2N_1$.
+4. **Dodaj** poprawkę.
+
+*Prosty przykład.* Zadanie 1 rusza tylko przegubem 1, a zadanie 2 tylko przegubem 2. Oba spełnione są w pełni.
+
+*Trudniejszy przykład.* $J_1 = [1\ 1\ 0]$, $\dot x_1 = 2$, $J_2 = [0\ 1\ 1]$, $\dot x_2 = 4$. Wtedy $\dot q_1 = (1;\ 1;\ 0)$, a zadaniu 2 brakuje $3$. $J_2N_1 = [-0{,}5\ \ 0{,}5\ \ 1]$, poprawka to $(-1;\ 1;\ 2)$, a $\dot q_2 = (0;\ 2;\ 2)$.
+
+*Sprawdzenie.* $J_1\dot q_2 = 2$ i $J_2\dot q_2 = 4$. Oba zadania zachodzą.
+
+### W robotyce
+
+- Ramiona siedmioosiowe odsuwają łokieć od przeszkód, a narzędzie stoi.
+- Roboty kroczące stawiają kontakt stóp nad ruch tułowia i nad ruch ramienia.
+- Numeryczna kinematyka odwrotna to sposób, w jaki symulatory stawiają dłoń w klikniętym punkcie.
+
+### Typowe błędy
+
+1. **„Kinematyka odwrotna ma jedno rozwiązanie”.** Może mieć dwa, nieskończenie wiele lub żadnego.
+2. **„$\arccos$ daje oba łokcie”.** Daje tylko dodatni. Ujemny dopisz samodzielnie.
+3. **„Błąd orientacji to różnica kątów Eulera”.** Użyj wektora obrotu $C_dC^\top$.
+4. **„Niższe zadanie może wymienić się z wyższym”.** Nigdy nie zmienia wyższego zadania.
 
 ## Przykład obliczeniowy
 
-Ramię 2R, $l_1 = l_2 = 1$, cel $(1, 1)$. Wtedy $\cos q_2 = (2 - 2)/2 = 0$, więc $q_2 = \pm 90°$.
+Ramię 2R ma $l = (0{,}8;\ 0{,}5)$ m. Dosięgnij $(0{,}693;\ 0{,}9)$ analitycznie, potem sprawdź jeden krok Newtona.
 
-- $q_2 = +90°$: $q_1 = 45° - \operatorname{atan2}(1, 1) = 0°$. Sprawdzenie: $(\cos 0 + \cos 90°,\ \sin 0 + \sin 90°) = (1, 1)$.
-- $q_2 = -90°$: $q_1 = 45° - \operatorname{atan2}(-1, 1) = 90°$. Sprawdzenie: $(\cos 90° + \cos 0,\ \sin 90° + \sin 0) = (1, 1)$.
+1. **Kwadrat odległości:** $0{,}693^2 + 0{,}9^2 = 1{,}29$.
+2. **Łokieć:** $\cos q_2 = (1{,}29 - 0{,}64 - 0{,}25)/0{,}8 = 0{,}5$, więc $q_2 = \pm 60^\circ$.
+3. **Bark, $+60^\circ$:** $52{,}4^\circ - 22{,}4^\circ = 30^\circ$.
+4. **Bark, $-60^\circ$:** $52{,}4^\circ + 22{,}4^\circ = 74{,}8^\circ$.
+5. **Newton z** $(20^\circ;\ 70^\circ)$: jeden krok daje $(29{,}3^\circ;\ 62{,}7^\circ)$.
+6. **Sprawdzenie.** Błąd spadł z $0{,}139$ do $0{,}015$ m i zmierza do pierwszego rozwiązania.
 
-Przestrzeń zerowa: płaskie ramię 3R o jednostkowych członach w $q = (0, 90°, -90°)$ ma jakobian położeniowy $\begin{bmatrix} -1 & -1 & 0 \\ 2 & 1 & 1 \end{bmatrix}$. Wektor $(1, -1, -1)$ spełnia $J n = 0$: obracanie przegubów z takimi względnymi prędkościami porusza członami, ale chwytak stoi w miejscu.
+### Polecenia Pythona
+
+Biblioteka to **numpy**.
+
+| Obliczenie | Polecenie | Wynik |
+|---|---|---|
+| Kierunek punktu | `np.arctan2(y, x)` | $52{,}4^\circ$ |
+| Kąt łokcia | `np.arccos(c)` | $1{,}047$ rad |
+| Krok tłumiony | `J.T @ np.linalg.solve(J @ J.T + lam**2 * np.eye(2), e)` | krok przegubów |
+| Operator rzutowania | `np.eye(n) - np.linalg.pinv(J) @ J` | macierz $3\times3$ |
+
+```python
+import numpy as np
+
+l1, l2 = 0.8, 0.5
+p = np.array([0.69282, 0.9])
+c = (p @ p - l1**2 - l2**2) / (2 * l1 * l2)
+for q2 in (np.arccos(c), -np.arccos(c)):
+    q1 = np.arctan2(p[1], p[0]) - np.arctan2(l2 * np.sin(q2), l1 + l2 * np.cos(q2))
+    print(np.degrees([q1, q2]).round(1))        # [30. 60.] then [ 74.8 -60. ]
+
+J = np.array([[1, 1, 0], [0, 1, 1]])
+N = np.eye(3) - np.linalg.pinv(J) @ J
+print((N @ [3, 0, 0]).round(3))                 # [ 1. -1.  1.]
+```
+
+Numpy nie ma polecenia na kinematykę odwrotną. Wzór lub pętlę piszesz sam.

@@ -220,6 +220,22 @@
       ],
       "success_criteria": "You can do physics-based motion optimisation for articulated characters and robots.",
       "status": "coming-soon"
+    },
+    {
+      "number": 15,
+      "id": "robot-learning-vla-and-jepa",
+      "title": "Robot Learning: VLA and JEPA",
+      "priority": "P1",
+      "eth": {
+        "code": "263-5911-00L",
+        "title": "Robot Learning: From Fundamentals to Foundation Models"
+      },
+      "mit": [
+        "6.4210 Robotic Manipulation",
+        "6.S184 Flow Matching and Diffusion Models"
+      ],
+      "success_criteria": "You can build a small flow-matching policy and a small JEPA world model that plans, explain how they scale to current VLAs, and compare two policies with valid statistics.",
+      "status": "active"
     }
   ],
   "recommended_order": [
@@ -235,7 +251,8 @@
   ],
   "order_notes": [
     "Then P2 subjects by interest.",
-    "Subjects 1 and 2 can run in parallel."
+    "Subjects 1 and 2 can run in parallel.",
+    "Subject 15 can start after subject 1."
   ],
   "pass_rules": {
     "topic_done": {

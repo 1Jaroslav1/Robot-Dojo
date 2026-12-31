@@ -1,0 +1,215 @@
+{
+  "entries": {
+    "rl.m1.t1-1": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "For one observation, the expert action is −1 in half of the data and 1 in the other half. Which constant prediction minimises the mean squared error?",
+          "answer": 0,
+          "tolerance": 0.001,
+          "explanation": "The minimiser of the squared error is the mean, which is 0. The expert never took that action."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: behaviour cloning is supervised learning on pairs of observations and expert actions.",
+          "answer": true,
+          "explanation": "It needs no reward and no interaction with the robot during training."
+        },
+        {
+          "type": "mcq",
+          "prompt": "A policy outputs end-effector poses. What does the robot still need before it can move its joints?",
+          "options": [
+            "A language model",
+            "A larger data set",
+            "Inverse kinematics or a task-space controller",
+            "A reward function"
+          ],
+          "answer": [
+            2
+          ],
+          "explanation": "End-effector targets must be turned into joint commands."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m1.t1-1.L1": {
+      "title": "Best constant action"
+    },
+    "rl.m1.t1-1.L2": {
+      "title": "Implement clone_linear"
+    },
+    "rl.m1.t1-1.L3": {
+      "title": "Clone a nonlinear expert"
+    },
+    "rl.m1.t1-1.L4": {
+      "title": "Joint space against end-effector space"
+    },
+    "rl.m1.t1-2": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "A policy errs with probability 0.01 per step, and after the first error every step (including that one) costs 1. What is the expected cost over 100 steps?",
+          "answer": 37.237,
+          "tolerance": 0.1,
+          "explanation": "The formula is T − (1 − ε)(1 − (1 − ε)^T)/ε, which gives about 37.2."
+        },
+        {
+          "type": "mcq",
+          "prompt": "The learner cannot recover from its errors. How does the worst-case cost of cloning grow with the horizon T?",
+          "options": [
+            "With √T",
+            "It does not depend on T",
+            "With log T",
+            "With T²"
+          ],
+          "answer": [
+            3
+          ],
+          "explanation": "An early error can spoil all later steps, which gives a bound of order εT²."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: a small error on the training data guarantees a small error when the policy runs on the robot.",
+          "answer": false,
+          "explanation": "The policy visits states that the expert never showed, and the training error says nothing about them."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m1.t1-2.L1": {
+      "title": "Expected number of errors"
+    },
+    "rl.m1.t1-2.L2": {
+      "title": "Implement cliff_cost"
+    },
+    "rl.m1.t1-2.L3": {
+      "title": "Simulate the cliff"
+    },
+    "rl.m1.t1-2.L4": {
+      "title": "A policy that can recover"
+    },
+    "rl.m1.t1-3": {
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Which data does DAgger add in each round?",
+          "options": [
+            "Only the states with the highest reward",
+            "States visited by the learner, labelled by the expert",
+            "Random states with random actions",
+            "States visited by the expert, labelled by the learner"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "This makes the training distribution match the states that the learner reaches."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: DAgger needs an expert who can label new states after the first demonstrations.",
+          "answer": true,
+          "explanation": "This is its main cost on a real robot."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why can letting a half-trained policy collect data be a problem on a real robot?",
+          "options": [
+            "It makes the data set smaller",
+            "It removes the expert labels",
+            "It can reach unsafe states",
+            "It makes supervised learning impossible"
+          ],
+          "answer": [
+            2
+          ],
+          "explanation": "The learner drives the robot during collection, so mistakes happen on real hardware."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m1.t1-3.L1": {
+      "title": "Order one DAgger round"
+    },
+    "rl.m1.t1-3.L2": {
+      "title": "Implement dagger"
+    },
+    "rl.m1.t1-3.L3": {
+      "title": "DAgger against cloning"
+    },
+    "rl.m1.t1-3.L4": {
+      "title": "Ask the expert only when unsure"
+    },
+    "rl.m1.t1-4": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "A policy succeeds in 8 of 10 trials. Give the 95% Wilson interval (z = 1.96).",
+          "answer": [
+            0.49,
+            0.943
+          ],
+          "tolerance": 0.006,
+          "explanation": "The interval is about 0.49 to 0.94. Ten trials say very little.",
+          "answer_labels": [
+            "low",
+            "high"
+          ]
+        },
+        {
+          "type": "numeric",
+          "prompt": "A policy succeeds in 10 of 10 trials. What is the lower end of the 95% Wilson interval (z = 1.96)?",
+          "answer": 0.722,
+          "tolerance": 0.006,
+          "explanation": "The lower end is n/(n + z²) = 10/13.84, about 0.72. A perfect score is not proof of a perfect policy."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: 8 of 10 against 6 of 10 successes shows that the first policy is better.",
+          "answer": false,
+          "explanation": "The two intervals overlap widely, so chance explains this difference easily."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m1.t1-4.L1": {
+      "title": "Interval for 8 of 10"
+    },
+    "rl.m1.t1-4.L2": {
+      "title": "Implement wilson"
+    },
+    "rl.m1.t1-4.L3": {
+      "title": "Clopper–Pearson and coverage"
+    },
+    "rl.m1.t1-4.L4": {
+      "title": "How many trials are enough"
+    }
+  }
+}

@@ -6,6 +6,19 @@ To handle all three cases you need four tools: the **rank** (rząd macierzy), th
 
 ## Concept
 
+### Guess first
+
+Take one minute and answer before you read on. A wrong guess is fine.
+
+Two equations in two unknowns, drawn as two lines in a plane. How many solutions can there be: exactly one, or are other counts possible?
+
+<details>
+<summary>Answer</summary>
+
+One, none or infinitely many. The lines can cross, stay parallel or lie on top of each other. This lesson finds which case you have, for any size.
+
+</details>
+
 ### Intuition
 
 Write $Ax$ column by column: $Ax = x_1 a_1 + x_2 a_2 + \dots + x_n a_n$, where $a_j$ is column $j$ of $A$ ($m\times n$). The equation $Ax = b$ asks one question: *can $b$ be built from the columns of $A$, and in how many ways?*
@@ -35,15 +48,33 @@ In words: every column is either a pivot (an independent direction) or a free co
 3. **Build one special solution per free column.** Set that free variable to 1 and the other free variables to 0. Solve the rows of $R$ for the pivot variables.
 4. **Read the basis.** The $n - r$ special solutions form a basis of $\mathcal{N}(A)$.
 
-*Simple example.* $A = \begin{bmatrix}1&2\\2&4\end{bmatrix}$. Subtract $2\times$ row 1 from row 2: the second row becomes $(0, 0)$. So $R = \begin{bmatrix}1&2\\0&0\end{bmatrix}$, one pivot, $r = 1$. Column 2 is free: set $x_2 = 1$, then $x_1 + 2x_2 = 0$ gives $x_1 = -2$. The null space is spanned by $(-2, 1)$. Check: $A(-2,1)^\top = (-2+2,\ -4+4) = (0,0)$. Rank–nullity: $1 + 1 = 2$.
+*Simple example.* $A = \begin{bmatrix}1&2\\2&4\end{bmatrix}$.
+
+**Step 1, eliminate.** $R_2 \leftarrow R_2 - 2R_1 = (2 - 2,\ 4 - 4) = (0, 0)$, so $R = \begin{bmatrix}1&2\\0&0\end{bmatrix}$.
+
+**Step 2, count.** One pivot, so $r = 1$. Column 2 is free.
+
+**Step 3, solve.** Set $x_2 = 1$. Row 1 reads $x_1 + 2x_2 = 0$, so $x_1 = -2$.
+
+**Step 4, read.** $\mathcal{N}(A)$ is spanned by $(-2, 1)$.
+
+*Check.* $A(-2,1)^\top = (-2+2,\ -4+4) = (0,0)$. Rank–nullity: $1 + 1 = 2$.
 
 *Harder example.* $B = \begin{bmatrix}1&2&0&1\\2&4&1&4\\3&6&1&5\end{bmatrix}$ ($3\times4$).
 
-1. $R_2 \leftarrow R_2 - 2R_1 = (0,0,1,2)$ and $R_3 \leftarrow R_3 - 3R_1 = (0,0,1,2)$. Then $R_3 \leftarrow R_3 - R_2 = (0,0,0,0)$.
-2. $R = \begin{bmatrix}1&2&0&1\\0&0&1&2\\0&0&0&0\end{bmatrix}$. The pivots are in columns 1 and 3, so $r = 2$. Columns 2 and 4 are free.
-3. Set $x_2 = 1,\ x_4 = 0$: row 2 gives $x_3 = 0$, row 1 gives $x_1 = -2$, so $z_1 = (-2, 1, 0, 0)$. Set $x_2 = 0,\ x_4 = 1$: row 2 gives $x_3 = -2$, row 1 gives $x_1 = -1$, so $z_2 = (-1, 0, -2, 1)$.
+**Step 1, eliminate.** $R_2 \leftarrow R_2 - 2R_1 = (0,0,1,2)$, $R_3 \leftarrow R_3 - 3R_1 = (0,0,1,2)$, $R_3 \leftarrow R_3 - R_2 = (0,0,0,0)$.
 
-*Check.* $Bz_2$ has rows $-1+0+0+1 = 0$, $-2+0-2+4 = 0$ and $-3+0-2+5 = 0$. Rank–nullity: $2 + 2 = 4$.
+$$R = \begin{bmatrix}1&2&0&1\\0&0&1&2\\0&0&0&0\end{bmatrix}$$
+
+In words: two rows survive.
+
+**Step 2, count.** The pivots are in columns 1 and 3, so $r = 2$. Columns 2 and 4 are free.
+
+**Step 3, solve.** With $x_2 = 1$, $x_4 = 0$: row 2 gives $x_3 = 0$ and row 1 gives $x_1 = -2$. With $x_2 = 0$, $x_4 = 1$: row 2 gives $x_3 = -2$ and row 1 gives $x_1 = -1$.
+
+**Step 4, read.** $z_1 = (-2, 1, 0, 0)$, $z_2 = (-1, 0, -2, 1)$.
+
+*Check.* The rows of $Bz_2$ are $-1+0+0+1 = 0$, $-2+0-2+4 = 0$ and $-3+0-2+5 = 0$. Rank–nullity: $2 + 2 = 4$.
 
 #### 2. The three cases of $Ax = b$
 
@@ -62,13 +93,33 @@ Solve with the same elimination, applied to $b$ as well. Then the answer is one 
 3. **Find a particular solution $x_p$.** Set all free variables to 0 and read the pivot variables.
 4. **Add the null space.** Every solution is $x_p + t_1 z_1 + \dots + t_{n-r} z_{n-r}$.
 
-*Simple example.* With $A = \begin{bmatrix}1&2\\2&4\end{bmatrix}$ and $b = (3, 6)$: row 2 minus $2\times$ row 1 gives $0 = 0$, no contradiction. Setting $x_2 = 0$ gives $x_p = (3, 0)$, so $x = (3,0) + t(-2,1)$: a whole line of solutions. With $b = (3, 5)$ the same step gives $0 = -1$, a contradiction, so there is no solution.
+*Simple example.* $A = \begin{bmatrix}1&2\\2&4\end{bmatrix}$, $b = (3, 6)$.
 
-*Harder example.* Solve $Bx = b$ with $b = (2, 5, 7)$. The same row operations turn $b$ into $(2,\ 5-4,\ 7-6) = (2, 1, 1)$, then $(2, 1, 0)$: the last row is $0 = 0$, so the system is solvable. Setting $x_2 = x_4 = 0$ in $R$ gives $x_1 = 2$, $x_3 = 1$, so $x_p = (2,0,1,0)$ and
+**Step 1, eliminate.** Row 2 minus $2\times$ row 1 gives $(0, 0 \mid 6 - 6 = 0)$.
 
-$$x = (2,0,1,0) + s\,(-2,1,0,0) + t\,(-1,0,-2,1).$$
+**Step 2, contradiction.** The row reads $0 = 0$, so there is none.
 
-*Check.* $Bx_p$ has rows $2$, $4+1 = 5$ and $6+1 = 7$, which is $b$.
+**Step 3, particular.** Set $x_2 = 0$. Row 1 gives $x_1 = 3$, so $x_p = (3, 0)$.
+
+**Step 4, add.** $x = (3,0) + t(-2,1)$, a whole line of solutions.
+
+With $b = (3, 5)$ step 1 gives $0 = -1$. Step 2 finds a contradiction, so there is no solution.
+
+*Harder example.* $Bx = b$, $b = (2, 5, 7)$.
+
+**Step 1, eliminate.** The same row operations turn $b$ into $(2,\ 5-4,\ 7-6) = (2, 1, 1)$, then $(2, 1, 0)$.
+
+**Step 2, contradiction.** The last row reads $0 = 0$, so the system is solvable.
+
+**Step 3, particular.** Set $x_2 = x_4 = 0$. The rows of $R$ give $x_1 = 2$, $x_3 = 1$, so $x_p = (2,0,1,0)$.
+
+**Step 4, add.**
+
+$$x = (2,0,1,0) + s\,(-2,1,0,0) + t\,(-1,0,-2,1)$$
+
+In words: one solution plus any mix of the null-space vectors.
+
+*Check.* The rows of $Bx_p$ are $2$, $4+1 = 5$ and $6+1 = 7$, which is $b$.
 
 #### 3. Least squares
 
@@ -89,19 +140,33 @@ The standard use is a line fit $y = c_0 + c_1 t$ to points $(t_i, y_i)$. The unk
 3. **Solve $A^\top A\,p = A^\top y$** with the $2\times2$ inverse of T0.2.
 4. **Check the residual.** $r = y - Ap$ must satisfy $A^\top r = 0$: the residuals add up to 0 and $\sum t_i r_i = 0$.
 
-*Simple example.* Points $(0,2)$, $(1,2)$, $(2,5)$. Then $A^\top A = \begin{bmatrix}3&3\\3&5\end{bmatrix}$ and $A^\top y = (2+2+5,\ 0+2+10) = (9, 12)$. The determinant is $15 - 9 = 6$, so
+*Simple example.* Points $(0,2)$, $(1,2)$, $(2,5)$.
 
-$$p = \frac16\begin{bmatrix}5&-3\\-3&3\end{bmatrix}\begin{bmatrix}9\\12\end{bmatrix} = \frac16\begin{bmatrix}45-36\\-27+36\end{bmatrix} = \begin{bmatrix}1.5\\1.5\end{bmatrix}.$$
+**Step 1, build.** $A = \begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}$, $y = (2, 2, 5)$.
 
-The fitted values are $1.5,\ 3,\ 4.5$, so the residual is $(0.5, -1, 0.5)$. Check: $0.5 - 1 + 0.5 = 0$ and $0 - 1 + 1 = 0$.
+**Step 2, form.** $A^\top A = \begin{bmatrix}3&3\\3&5\end{bmatrix}$, $A^\top y = (2+2+5,\ 0+2+10) = (9, 12)$.
 
-*Harder example.* Four points $(0,1)$, $(1,3)$, $(2,2)$, $(3,5)$. Now $A^\top A = \begin{bmatrix}4&6\\6&14\end{bmatrix}$, $A^\top y = (11,\ 0+3+4+15) = (11, 22)$ and $\det = 56 - 36 = 20$. Then
+**Step 3, solve.** The determinant is $15 - 9 = 6$.
 
-$$p = \frac1{20}\begin{bmatrix}14&-6\\-6&4\end{bmatrix}\begin{bmatrix}11\\22\end{bmatrix} = \frac1{20}\begin{bmatrix}154-132\\-66+88\end{bmatrix} = \begin{bmatrix}1.1\\1.1\end{bmatrix}.$$
+$$p = \frac16\begin{bmatrix}5&-3\\-3&3\end{bmatrix}\begin{bmatrix}9\\12\end{bmatrix} = \frac16\begin{bmatrix}45-36\\-27+36\end{bmatrix} = \begin{bmatrix}1.5\\1.5\end{bmatrix}$$
 
-The fitted values are $1.1,\ 2.2,\ 3.3,\ 4.4$, so $r = (-0.1,\ 0.8,\ -1.3,\ 0.6)$.
+In words: the line is $y = 1.5 + 1.5t$.
 
-*Check.* $\sum r_i = 0$ and $\sum t_i r_i = 0 + 0.8 - 2.6 + 1.8 = 0$.
+**Step 4, check.** The fitted values are $1.5,\ 3,\ 4.5$, so $r = (0.5, -1, 0.5)$. Then $0.5 - 1 + 0.5 = 0$ and $0 - 1 + 1 = 0$.
+
+*Harder example.* Points $(0,1)$, $(1,3)$, $(2,2)$, $(3,5)$.
+
+**Step 1, build.** The rows of $A$ are $(1,0)$, $(1,1)$, $(1,2)$, $(1,3)$, and $y = (1, 3, 2, 5)$.
+
+**Step 2, form.** $A^\top A = \begin{bmatrix}4&6\\6&14\end{bmatrix}$, $A^\top y = (1+3+2+5,\ 0+3+4+15) = (11, 22)$.
+
+**Step 3, solve.** The determinant is $56 - 36 = 20$.
+
+$$p = \frac1{20}\begin{bmatrix}14&-6\\-6&4\end{bmatrix}\begin{bmatrix}11\\22\end{bmatrix} = \frac1{20}\begin{bmatrix}154-132\\-66+88\end{bmatrix} = \begin{bmatrix}1.1\\1.1\end{bmatrix}$$
+
+In words: the line is $y = 1.1 + 1.1t$.
+
+**Step 4, check.** The fitted values are $1.1,\ 2.2,\ 3.3,\ 4.4$, so $r = (-0.1,\ 0.8,\ -1.3,\ 0.6)$. Then $\sum r_i = 0$ and $\sum t_i r_i = 0 + 0.8 - 2.6 + 1.8 = 0$.
 
 With weights $w_i > 0$, minimise $\sum_i w_i r_i^2$: multiply row $i$ of $A$ and entry $i$ of $y$ by $\sqrt{w_i}$ and solve the ordinary problem. A weight of 0 removes a point.
 
@@ -121,15 +186,31 @@ The matrix $P = I - A^+A$ projects onto the null space, so $x = A^+ b + P z$ sol
 3. **Compute $x = A^+ b$.**
 4. **Add a preference.** $x = A^+b + (I - A^+A)z$ moves toward $z$ without breaking $Ax = b$.
 
-*Simple example.* One equation $x_1 + x_2 = 2$, so $A = [1\ \ 1]$. Then $AA^\top = 2$, $A^+ = (\tfrac12, \tfrac12)^\top$ and $x = (1, 1)$, the shortest of all points on the line $x_1 + x_2 = 2$.
+*Simple example.* $x_1 + x_2 = 2$, so $A = [1\ \ 1]$, $b = 2$.
 
-*Harder example.* $A = \begin{bmatrix}1&0&1\\0&1&1\end{bmatrix}$ and $b = (1, 2)$. Here $AA^\top = \begin{bmatrix}2&1\\1&2\end{bmatrix}$ with inverse $\tfrac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}$, so
+**Step 1, form.** $AA^\top = 1 + 1 = 2$, its inverse is $\tfrac12$.
 
-$$A^+ = A^\top (AA^\top)^{-1} = \frac13\begin{bmatrix}2&-1\\-1&2\\1&1\end{bmatrix}, \qquad x = A^+b = \frac13(2-2,\ -1+4,\ 1+2) = (0, 1, 1).$$
+**Step 2, build.** $A^+ = A^\top\cdot\tfrac12 = (\tfrac12, \tfrac12)^\top$.
 
-The null space is spanned by $n = (1, 1, -1)$ and $P = I - A^+A = \tfrac13 nn^\top$. With the preference $z = (3, 0, 0)$ we get $Pz = \tfrac13 n\,(n\cdot z) = (1, 1, -1)$ and $x = (1, 2, 0)$.
+**Step 3, compute.** $x = A^+ b = (1, 1)$, the shortest point on the line $x_1 + x_2 = 2$.
 
-*Check.* $Ax = (0+0+1,\ 0+1+1) = (1, 2)$ and $x\cdot n = 0 + 1 - 1 = 0$, so $x$ has no null-space part. For the second answer, $A(1,2,0) = (1, 2)$ too.
+**Step 4, prefer.** With $z = (1, 0)$: $Pz = (I - A^+A)z = (\tfrac12, -\tfrac12)$, so $x = (1.5, 0.5)$. It still adds up to 2.
+
+*Harder example.* $A = \begin{bmatrix}1&0&1\\0&1&1\end{bmatrix}$, $b = (1, 2)$.
+
+**Step 1, form.** $AA^\top = \begin{bmatrix}2&1\\1&2\end{bmatrix}$, with inverse $\tfrac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}$.
+
+**Step 2, build.**
+
+$$A^+ = A^\top (AA^\top)^{-1} = \frac13\begin{bmatrix}2&-1\\-1&2\\1&1\end{bmatrix}$$
+
+In words: row 1 of $A^\top$, $(1, 0)$, picks the first row of the inverse.
+
+**Step 3, compute.** $x = A^+b = \tfrac13(2-2,\ -1+4,\ 1+2) = (0, 1, 1)$.
+
+**Step 4, prefer.** The null space is spanned by $n = (1, 1, -1)$, and $P = I - A^+A = \tfrac13 nn^\top$. With $z = (3, 0, 0)$: $Pz = \tfrac13 n\,(n\cdot z) = (1, 1, -1)$, so $x = (1, 2, 0)$.
+
+*Check.* $Ax = (0+0+1,\ 0+1+1) = (1, 2)$ and $x\cdot n = 0 + 1 - 1 = 0$ for the first answer. For the second, $A(1,2,0)^\top = (1, 2)$ too.
 
 **Which numpy call?** `np.linalg.solve(A, b)` for a square invertible $A$ (never `inv(A) @ b`). `np.linalg.lstsq(A, b)` for tall or rank-deficient problems. `np.linalg.pinv(A)` when you need the matrix $A^+$ itself, for example to build $I - A^+A$.
 
@@ -153,10 +234,116 @@ The null space is spanned by $n = (1, 1, -1)$ and $P = I - A^+A = \tfrac13 nn^\t
 
 A planar arm has three joints and a $2\times3$ Jacobian $J = \begin{bmatrix}1&1&0\\0&1&1\end{bmatrix}$ at the current pose. The task velocity is $v = (2, 1)$ m/s. Find joint velocities $\dot q$ (rad/s) that produce $v$ with the smallest norm, then add a preference to move joint 3.
 
+**Goal A: see what freedom the arm has.**
+
 1. **Rank and null space.** $J$ is already in a form with pivots in columns 1 and 2, so $r = 2$ and the null space has dimension $3 - 2 = 1$. Set the free variable $q_3 = 1$: row 2 gives $q_2 = -1$, row 1 gives $q_1 = 1$. So $n = (1, -1, 1)$. Check: $Jn = (1-1,\ -1+1) = (0, 0)$.
+
+**Goal B: find the cheapest joint velocities.**
+
 2. **Pseudo-inverse.** $JJ^\top = \begin{bmatrix}2&1\\1&2\end{bmatrix}$ with inverse $\tfrac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}$. With $J^\top = \begin{bmatrix}1&0\\1&1\\0&1\end{bmatrix}$ we get $J^+ = J^\top (JJ^\top)^{-1} = \tfrac13\begin{bmatrix}2&-1\\1&1\\-1&2\end{bmatrix}$.
 3. **Minimum-norm velocity.** $\dot q = J^+v = \tfrac13(4-1,\ 2+1,\ -2+2) = (1, 1, 0)$ rad/s, with norm $\sqrt2 \approx 1.41$. Check: $J\dot q = (1+1,\ 1+0) = (2, 1)$ m/s.
+
+**Goal C: use the spare freedom.**
+
 4. **Null-space projector.** $P = I - J^+J = \tfrac13 nn^\top$ (it projects onto the single direction $n$).
 5. **Secondary goal.** To push joint 3 up, take $\dot q_0 = (0, 0, 3)$. Then $P\dot q_0 = \tfrac13 n\,(n\cdot\dot q_0) = \tfrac13 n\cdot 3 = (1, -1, 1)$ and
    $$\dot q = (1,1,0) + (1,-1,1) = (2, 0, 1) \text{ rad/s}.$$
 6. **Check.** $J\dot q = (2+0,\ 0+1) = (2, 1)$ m/s: the task is unchanged. The first answer is orthogonal to the null space, $(1,1,0)\cdot n = 0$, which is why it has the smallest norm. The second has norm $\sqrt5 \approx 2.24$: moving joint 3 cost extra joint speed, but not any end-effector motion.
+
+### Practice
+
+Each problem shows less than the one before. Work on paper, then open the answer.
+
+#### Practice 1: finish the last step
+
+Solve $x_1 + 3x_2 = 4$, $2x_1 + 6x_2 = 8$.
+
+**Goal: simplify the system.** $R_2 - 2R_1 = (0, 0 \mid 0)$, no contradiction.
+
+**Goal: find one solution.** With $x_2 = 0$: $x_p = (4, 0)$.
+
+**Goal: describe all solutions. This step is yours.**
+
+<details>
+<summary>Answer</summary>
+
+The null space is spanned by $(-3, 1)$, so $x = (4, 0) + t\,(-3, 1)$.
+
+</details>
+
+#### Practice 2: finish the last two steps
+
+Fit a line to $(0, 0)$, $(1, 1)$, $(2, 1)$.
+
+**Goal: write the system.** The rows of $A$ are $(1,0)$, $(1,1)$, $(1,2)$, and $y = (0, 1, 1)$.
+
+**Goal: form the normal equations.** $A^\top A = \begin{bmatrix}3&3\\3&5\end{bmatrix}$, $A^\top y = (2, 3)$.
+
+**Goal: solve and check. Both steps are yours.**
+
+<details>
+<summary>Answer</summary>
+
+$p = \tfrac16(5\cdot2 - 3\cdot3,\ -3\cdot2 + 3\cdot3) = (\tfrac16, \tfrac12)$. Residual $r = (-\tfrac16, \tfrac13, -\tfrac16)$, which adds up to 0, and $\sum t_i r_i = \tfrac13 - \tfrac13 = 0$.
+
+</details>
+
+#### Practice 3: on your own
+
+Find the shortest $x$ with $x_1 + 2x_2 + 2x_3 = 9$.
+
+<details>
+<summary>Answer</summary>
+
+**Goal: build the pseudo-inverse.** $AA^\top = 1 + 4 + 4 = 9$, $A^+ = \tfrac19(1, 2, 2)^\top$.
+
+**Goal: get the solution.** $x = A^+\cdot 9 = (1, 2, 2)$.
+
+**Goal: check.** $1 + 4 + 4 = 9$. It points along the row of $A$, so it has no null-space part.
+
+</details>
+
+### Python commands
+
+Most of these come from **numpy**, imported as `np`.
+
+| Calculation | Command | Result |
+|---|---|---|
+| Rank of $J$ | `np.linalg.matrix_rank(J)` | $2$ |
+| Pseudo-inverse $J^+$ | `np.linalg.pinv(J)` | the matrix of step 2 |
+| Minimum-norm solution $J^+v$ | `np.linalg.pinv(J) @ v` | $(1, 1, 0)$ |
+| The same in one call | `np.linalg.lstsq(J, v, rcond=None)[0]` | $(1, 1, 0)$ |
+| Projector $I - J^+J$ | `np.eye(3) - J_pinv @ J` | $\tfrac13 nn^\top$ |
+| Norm | `np.linalg.norm(dq)` | $1.414$ |
+| Line through $(0,2)$, $(1,2)$, $(2,5)$ | `np.polyfit([0, 1, 2], [2, 2, 5], 1)` | slope $1.5$, then intercept $1.5$ |
+
+```python
+import numpy as np
+
+J = np.array([[1, 1, 0], [0, 1, 1]])
+v = np.array([2, 1])
+
+np.linalg.matrix_rank(J)        # 2
+J_pinv = np.linalg.pinv(J)      # 1/3 * [[2 -1] [1 1] [-1 2]]
+dq = J_pinv @ v                 # [1. 1. 0.]
+
+P = np.eye(3) - J_pinv @ J      # null-space projector
+dq0 = np.array([0, 0, 3])
+P @ dq0                         # [ 1. -1.  1.]
+dq2 = dq + P @ dq0              # [2. 0. 1.]
+
+np.allclose(J @ dq2, v)         # True
+np.linalg.norm(dq), np.linalg.norm(dq2)   # 1.414, 2.236
+```
+
+`lstsq` returns four things, and `[0]` picks the solution. `np.polyfit` lists the slope first, the reverse of $p = (c_0, c_1)$.
+
+Numpy has no command for the **null space** or the **reduced row echelon form**. Two other libraries do. They run on your own computer, not in the Robot Dojo editor:
+
+| Calculation | Command | Result |
+|---|---|---|
+| Null space, unit length | `scipy.linalg.null_space(J)` | $\pm(0.577,\ -0.577,\ 0.577)$, which is $n/\sqrt3$ |
+| Null space, exact | `sympy.Matrix(J).nullspace()` | $(1, -1, 1)$ |
+| Reduced row echelon form | `sympy.Matrix(J).rref()` | $R$ and the pivot columns `(0, 1)` |
+
+Tasks L1, L3 and L4 block some of these commands, such as `matrix_rank`, `lstsq` and `pinv`, because there you write the algorithms yourself. Use them only to check your answer.

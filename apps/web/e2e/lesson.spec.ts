@@ -13,7 +13,7 @@ test("lesson page follows the C.3 template", async ({ page }) => {
   expect(headings.filter((h) => order.includes(h))).toEqual(order);
   await expect(page.getByTestId("lesson-header")).toContainText(t11.topic.id === "rd.m1.t1-1" ? "Rotation representations" : "");
   await expect(page.getByTestId("task")).toHaveCount(4);
-  await expect(page.getByTestId("lab")).toBeVisible();
+  await expect(page.getByTestId("lesson-widget").getByTestId("lab")).toBeVisible();
   await page.waitForLoadState("networkidle");
   expect(errors).toEqual([]);
 });

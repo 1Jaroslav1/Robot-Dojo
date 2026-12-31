@@ -1,40 +1,203 @@
 ## Why it matters
 
-A Franka arm has seven joints but a hand pose has only six numbers, so for most poses there is a one-parameter family of joint configurations: the elbow can swing without moving the hand. Controllers on such arms use that spare freedom to stay away from joint limits and obstacles while the hand keeps doing its job. The same idea, stacked several levels deep, lets ANYmal's whole-body controller keep its feet planted while it reaches with an arm.
+A Franka arm has seven joints, but a hand pose is only six numbers. So for most poses the elbow can swing while the hand stays still.
+
+Controllers use this spare freedom to avoid joint limits and obstacles. The same stacking of goals lets a legged robot keep its feet planted while it reaches.
 
 ## Concept
 
-**Inverse kinematics** finds $q$ with $x(q) = x_d$. For a 2R arm there is a closed form with two solutions: $\cos q_2 = \frac{x^2 + y^2 - l_1^2 - l_2^2}{2 l_1 l_2}$, $q_2 = \pm\arccos(\cdot)$, then $q_1 = \operatorname{atan2}(y, x) - \operatorname{atan2}(l_2 \sin q_2,\ l_1 + l_2 \cos q_2)$.
+### Intuition
 
-For general arms, iterate a Newton / Gauss–Newton step with damping:
+Forward kinematics answers: joints are here, where is the hand? **Inverse kinematics** (kinematyka odwrotna) asks the reverse: the hand should be there, which joint angles do it?
 
-$$
-e = \begin{bmatrix} p_d - p(q) \\ \operatorname{rotvec}\!\left(C_d\, C(q)^\top\right) \end{bmatrix}, \qquad q \leftarrow q + J^\top\!\left(J J^\top + \lambda^2 I\right)^{-1} e .
-$$
+There may be two answers, many answers or none. A two-link arm reaches most points with the elbow on either side.
 
-The orientation error is a world-frame rotation vector, matching the world-frame $J_R$.
+A redundant arm has motions that the hand never feels. Hold your palm on a table and move your elbow.
 
-**Redundancy.** If $n \gt m$, every $\dot q$ of the form
+Those spare motions can serve a second goal. The first goal stays untouched.
 
-$$
-\dot q = J^{+}\dot x + \left(I - J^{+}J\right)\dot q_0
-$$
+In the lab, keep the target fixed and move the null-space slider. Watch the elbow move while the hand stays.
 
-achieves $J\dot q = \dot x$, because $N = I - J^{+}J$ projects onto the null space of $J$. Choosing $\dot q_0 = -k_0\nabla H(q)$ for a cost $H$ (for example distance from the joint-range centres) improves a secondary goal without disturbing the hand.
+<Lab id="arm-lab" mode="redundancy" robot="7dof" />
 
-**Task priority** (Siciliano–Slotine) stacks tasks $(J_1, \dot x_1), (J_2, \dot x_2), \dots$:
+### Definition
 
-$$
-\dot q_1 = J_1^{+}\dot x_1, \qquad \dot q_k = \dot q_{k-1} + \left(J_k N_{k-1}\right)^{+}\left(\dot x_k - J_k \dot q_{k-1}\right),
-$$
+#### 1. Analytic inverse kinematics of a 2R arm
 
-where $N_{k-1}$ projects onto the common null space of tasks $1, \dots, k-1$. A lower task never changes what a higher task achieves.
+Let the target be $(x, y)$ (m) and the link lengths $l_1, l_2$. An **analytic solution** (rozwiązanie analityczne) is a closed formula.
+
+$$\cos q_2 = \frac{x^2+y^2-l_1^2-l_2^2}{2 l_1 l_2}$$
+
+$$q_1 = \operatorname{atan2}(y, x) - \operatorname{atan2}(l_2\sin q_2,\ l_1 + l_2\cos q_2)$$
+
+In words: the distance to the target fixes the elbow angle. The shoulder then points at the target, minus the angle the bent elbow adds. $\operatorname{atan2}(y,x)$ is the direction of the point $(x,y)$.
+
+**How to solve**
+
+1. **Compute** $\cos q_2$. If it is outside $[-1, 1]$, there is no solution.
+2. **Take both** $q_2 = +\arccos$ and $q_2 = -\arccos$.
+3. **Compute** $q_1$ for each.
+4. **Verify** with forward kinematics.
+
+*Simple example.* $l = (1,1)$, target $(2, 0)$: $\cos q_2 = 1$, so $q = (0, 0)$.
+
+*Harder example.* $l = (0.8, 0.5)$, target $(0.693, 0.9)$: $\cos q_2 = (1.29 - 0.89)/0.8 = 0.5$. So $q_2 = \pm60^\circ$, with $q_1 = 30^\circ$ for $+60^\circ$ and $q_1 = 74.8^\circ$ for $-60^\circ$.
+
+*Check.* For $(30^\circ, 60^\circ)$: $x = 0.8\cos30^\circ + 0.5\cos 90^\circ = 0.693$, $y = 0.4 + 0.5 = 0.9$.
+
+#### 2. Iterative inverse kinematics
+
+Most arms have no formula. Start from a guess $q$ and improve it. Let $e$ be the error between the target and the current hand pose.
+
+$$q \leftarrow q + J^\top(JJ^\top + \lambda^2 I)^{-1} e$$
+
+In words: treat the error as a small velocity, take one damped least squares step (T2.3), and repeat.
+
+**How to iterate**
+
+1. **Compute** the hand pose by forward kinematics.
+2. **Form** the error $e$.
+3. **Stop** if $\lVert e\rVert$ is below the tolerance.
+4. **Compute** $J$ at the current $q$.
+5. **Solve** for the step, limit its size and add it to $q$.
+
+*Simple example.* One slider: the hand is at $x = q$ and the target is 5. From $q = 2$ the step is $3$ when $\lambda = 0$.
+
+*Harder example.* $l = (0.8, 0.5)$, target $(0.693, 0.9)$, start $q = (20^\circ, 70^\circ)$, $\lambda = 0.1$. The error is $(-0.059, 0.126)$, of length $0.139$. One step gives $q = (29.3^\circ, 62.7^\circ)$.
+
+*Check.* The new error length is $0.015$, about nine times smaller.
+
+#### 3. The orientation error
+
+Positions subtract. Rotations do not. With desired rotation $C_d$ and current rotation $C$, the **orientation error** (błąd orientacji) is the rotation vector (T1.1) of $C_d C^\top$.
+
+$$e_R = \operatorname{rotvec}(C_d C^\top)$$
+
+In words: it is the axis times the angle that would turn $C$ into $C_d$, written in the world frame. This matches the world-frame $J_R$ (T2.1).
+
+**How to compute**
+
+1. **Multiply** $C_d$ by $C^\top$.
+2. **Take** the rotation vector of the product.
+3. **Stack** it under the position error to get six numbers.
+
+*Simple example.* $C = R_x(20^\circ)$, $C_d = R_x(50^\circ)$: the error is $30^\circ$ about $x$, $e_R = (0.524, 0, 0)$.
+
+*Harder example.* $C = R_z(90^\circ)$, $C_d = R_z(90^\circ)R_x(30^\circ)$. Then $C_d C^\top = R_y(30^\circ)$, so $e_R = (0, 0.524, 0)$.
+
+*Check.* The hand's own $x$ axis points along world $y$. A turn about it is a turn about world $y$.
+
+#### 4. The null space
+
+A task with $m$ numbers and $n > m$ joints leaves $n - m$ spare motions. The **null space** (przestrzeń zerowa) of $J$ holds all $\dot q$ with $J\dot q = 0$. The **projector** (operator rzutowania) $N$ keeps only that part of a vector.
+
+$$N = I - J^+J, \qquad \dot q = J^+\dot x + N\dot q_0$$
+
+In words: first the rates that move the hand, then any extra rates $\dot q_0$ with their hand-moving part removed.
+
+**How to compute**
+
+1. **Compute** $J^+$ (T2.3).
+2. **Form** $N = I - J^+J$.
+3. **Multiply** $N$ by the wished rates $\dot q_0$.
+4. **Add** the result to $J^+\dot x$.
+
+*Simple example.* $J = [1\ \ 1]$: $N = \begin{bmatrix} 0.5 & -0.5 \\ -0.5 & 0.5 \end{bmatrix}$. The two joints move in opposite directions.
+
+*Harder example.* $J = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \end{bmatrix}$. The null space is spanned by $(1, -1, 1)$. So $N$ applied to $\dot q_0 = (3, 0, 0)$ gives $(1, -1, 1)$.
+
+*Check.* $J(1,-1,1)^\top = (0, 0)$.
+
+#### 5. A secondary goal
+
+Choose a **cost** (funkcja kosztu) $H(q)$ that is small where you like to be. Its gradient $\nabla H$ points uphill.
+
+$$\dot q_0 = -k_0\,\nabla H(q)$$
+
+In words: move downhill on $H$, with strength $k_0$, inside the null space only.
+
+**How to use it**
+
+1. **Write** $H$, such as the squared distance from joint mid-range.
+2. **Differentiate** it.
+3. **Multiply** by $-k_0$.
+4. **Project** with $N$.
+
+*Simple example.* $H = \tfrac12 q_1^2$ has $\nabla H = (q_1, 0)$, pulling joint 1 to zero.
+
+*Harder example.* With the $3$-joint $J$ above, $q = (0.6, 0, 0)$, $H = \tfrac12\lVert q\rVert^2$ and $k_0 = 5$. Then $\dot q_0 = (-3, 0, 0)$ and $N\dot q_0 = (-1, 1, -1)$.
+
+*Check.* Joint 1 moves towards zero, and $J(-1, 1, -1)^\top = 0$.
+
+#### 6. Task priority
+
+Stack several tasks $(J_1, \dot x_1), (J_2, \dot x_2)$ in order of importance. **Task priority** (priorytet zadań) solves each inside the space the higher ones left free.
+
+$$\dot q_1 = J_1^+\dot x_1, \qquad \dot q_2 = \dot q_1 + (J_2N_1)^+(\dot x_2 - J_2\dot q_1)$$
+
+In words: solve task 1. Then add the correction for task 2 that task 1 does not feel. $N_1 = I - J_1^+J_1$.
+
+**How to compute**
+
+1. **Solve** task 1 and build $N_1$.
+2. **Find** what task 2 still lacks.
+3. **Pseudo-invert** $J_2N_1$.
+4. **Add** the correction.
+
+*Simple example.* Task 1 moves joint 1 only and task 2 moves joint 2 only. Both are met fully.
+
+*Harder example.* $J_1 = [1\ 1\ 0]$, $\dot x_1 = 2$, $J_2 = [0\ 1\ 1]$, $\dot x_2 = 4$. Then $\dot q_1 = (1,1,0)$ and task 2 lacks $3$. $J_2N_1 = [-0.5\ \ 0.5\ \ 1]$, the correction is $(-1, 1, 2)$ and $\dot q_2 = (0, 2, 2)$.
+
+*Check.* $J_1\dot q_2 = 2$ and $J_2\dot q_2 = 4$. Both tasks hold.
+
+### In robotics
+
+- Seven-joint arms move the elbow away from obstacles while the tool stays.
+- Legged robots rank foot contact above body motion and above arm motion.
+- Numerical IK is how most simulators place a hand at a clicked point.
+
+### Common mistakes
+
+1. **"Inverse kinematics has one solution."** It may have two, infinitely many or none.
+2. **"$\arccos$ gives both elbows."** It gives only the positive one. Add the negative one yourself.
+3. **"Subtract Euler angles for the orientation error."** Use the rotation vector of $C_dC^\top$.
+4. **"A lower task can trade off with a higher one."** It never changes the higher task.
 
 ## Worked example
 
-2R arm, $l_1 = l_2 = 1$, target $(1, 1)$. Then $\cos q_2 = (2 - 2)/2 = 0$, so $q_2 = \pm 90°$.
+A 2R arm has $l = (0.8, 0.5)$ m. Reach $(0.693, 0.9)$ analytically, then check one Newton step.
 
-- $q_2 = +90°$: $q_1 = 45° - \operatorname{atan2}(1, 1) = 0°$. Check: $(\cos 0 + \cos 90°,\ \sin 0 + \sin 90°) = (1, 1)$.
-- $q_2 = -90°$: $q_1 = 45° - \operatorname{atan2}(-1, 1) = 90°$. Check: $(\cos 90° + \cos 0,\ \sin 90° + \sin 0) = (1, 1)$.
+1. **Distance squared:** $0.693^2 + 0.9^2 = 1.29$.
+2. **Elbow:** $\cos q_2 = (1.29 - 0.64 - 0.25)/0.8 = 0.5$, so $q_2 = \pm 60^\circ$.
+3. **Shoulder, $+60^\circ$:** $52.4^\circ - 22.4^\circ = 30^\circ$.
+4. **Shoulder, $-60^\circ$:** $52.4^\circ + 22.4^\circ = 74.8^\circ$.
+5. **Newton from** $(20^\circ, 70^\circ)$: one step reaches $(29.3^\circ, 62.7^\circ)$.
+6. **Check.** The error fell from $0.139$ to $0.015$ m, heading to the first solution.
 
-Null space: a planar 3R arm with unit links at $q = (0, 90°, -90°)$ has position Jacobian $\begin{bmatrix} -1 & -1 & 0 \\ 2 & 1 & 1 \end{bmatrix}$. The vector $(1, -1, -1)$ satisfies $J n = 0$: turning the joints at those relative rates moves the links but keeps the hand still.
+### Python commands
+
+The library is **numpy**.
+
+| Calculation | Command | Result |
+|---|---|---|
+| Direction of a point | `np.arctan2(y, x)` | $52.4^\circ$ |
+| Elbow angle | `np.arccos(c)` | $1.047$ rad |
+| Damped step | `J.T @ np.linalg.solve(J @ J.T + lam**2 * np.eye(2), e)` | joint step |
+| Projector | `np.eye(n) - np.linalg.pinv(J) @ J` | $3\times3$ matrix |
+
+```python
+import numpy as np
+
+l1, l2 = 0.8, 0.5
+p = np.array([0.69282, 0.9])
+c = (p @ p - l1**2 - l2**2) / (2 * l1 * l2)
+for q2 in (np.arccos(c), -np.arccos(c)):
+    q1 = np.arctan2(p[1], p[0]) - np.arctan2(l2 * np.sin(q2), l1 + l2 * np.cos(q2))
+    print(np.degrees([q1, q2]).round(1))        # [30. 60.] then [ 74.8 -60. ]
+
+J = np.array([[1, 1, 0], [0, 1, 1]])
+N = np.eye(3) - np.linalg.pinv(J) @ J
+print((N @ [3, 0, 0]).round(3))                 # [ 1. -1.  1.]
+```
+
+Numpy has no inverse kinematics command. You write the formula or the loop.

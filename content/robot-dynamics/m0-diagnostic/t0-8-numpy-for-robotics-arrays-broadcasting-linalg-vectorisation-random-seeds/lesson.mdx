@@ -6,6 +6,19 @@ On the diagnostic, broadcasting and `np.linalg.solve` were the weak spots. This 
 
 ## Concept
 
+### Guess first
+
+Take one minute and answer before you read on. A wrong guess is fine.
+
+A table has 3 rows and 4 columns of numbers. You want to add 10 to the first column, 20 to the second and so on. How many numbers do you have to write down?
+
+<details>
+<summary>Answer</summary>
+
+Four, one per column. The same row of numbers is reused for every table row. NumPy does this by itself, and it is called broadcasting.
+
+</details>
+
 ### Intuition
 
 An array is a block of numbers plus a **shape** (kształt), such as `(1000, 3)` for 1000 points in 3D. Instead of "for every point, for every coordinate", you write one expression on whole blocks and let NumPy run the loop in C. This is **vectorisation** (wektoryzacja).
@@ -28,11 +41,25 @@ An array has `a.shape`, `a.ndim` (number of axes) and `a.dtype` (`float64`, `int
 
 Other indexing tools: a slice `a[1:3, :]`, a new axis `a[:, None]` (shape gains a 1), and the ellipsis `a[..., 0]`, which means "all leading axes, last index 0".
 
-*Simple example.* `a = np.arange(6).reshape(2, 3)` is `[[0,1,2],[3,4,5]]`. `a.sum(axis=0)` has shape `(3,)` and equals `[3, 5, 7]` (down the columns). `a.sum(axis=1)` has shape `(2,)` and equals `[3, 12]` (along the rows).
+*Simple example.* `a = np.arange(6).reshape(2, 3)`, that is `[[0,1,2],[3,4,5]]`, operation `a.sum(axis=0)`.
 
-*Harder example.* `x = np.arange(24).reshape(2, 3, 4)`. `x.sum(axis=1)` has shape `(2, 4)`: for the first block, the column sums of `[[0,1,2,3],[4,5,6,7],[8,9,10,11]]` are `[12, 15, 18, 21]`, and for the second block `[48, 51, 54, 57]`. `x[..., 0]` has shape `(2, 3)` and equals `[[0, 4, 8], [12, 16, 20]]`.
+**Step 1, shape.** `(2, 3)`.
 
-*Check.* The total is unchanged by any reduction order: `x.sum(axis=1).sum() == x.sum() == 276`.
+**Step 2, cross out.** Axis 0 is the `2`.
+
+**Step 3, result.** Shape `(3,)`: the column sums `[3, 5, 7]`. With `axis=1` the shape is `(2,)` and the result `[3, 12]`.
+
+*Harder example.* `x = np.arange(24).reshape(2, 3, 4)`, operation `x.sum(axis=1)`.
+
+**Step 1, shape.** `(2, 3, 4)`.
+
+**Step 2, cross out.** Axis 1 is the `3`.
+
+**Step 3, result.** Shape `(2, 4)`. The first block `[[0,1,2,3],[4,5,6,7],[8,9,10,11]]` gives `[12, 15, 18, 21]`, the second gives `[48, 51, 54, 57]`.
+
+The index `x[..., 0]` has shape `(2, 3)` and equals `[[0, 4, 8], [12, 16, 20]]`.
+
+*Check.* `x.sum(axis=1).sum() == x.sum() == 276`.
 
 #### 2. Views and copies
 
@@ -51,11 +78,21 @@ A **view** (widok) is a new array object that looks at the **same memory**: writ
 2. **Test it:** `np.shares_memory(a, b)` returns `True` for a view.
 3. **Never rely on it by guessing.** If you need independence, call `.copy()`.
 
-*Simple example.* With `a = np.arange(6).reshape(2, 3)`: `b = a[0]` is a view (`np.shares_memory(a, b)` is `True`), so `b[0] = 9` changes `a[0, 0]`. But `c = a[:, [0, 2]]` is a copy (`False`), so changing `c` does not touch `a`.
+*Simple example.* `a = np.arange(6).reshape(2, 3)`, `b = a[0]`, `c = a[:, [0, 2]]`.
 
-*Harder example.* `v = a.T` is a view of shape `(3, 2)`: after `v[0, 1] = 50`, the original has `a[1, 0] == 50`. But `a.T.reshape(6)` must read the memory in a different order, so NumPy copies and returns `[0, 3, 1, 4, 2, 5]`. Writing into that result never changes `a`.
+**Step 1, operation.** `a[0]` is basic indexing, `a[:, [0, 2]]` uses a list of indices.
 
-*Check.* `np.shares_memory(a, a.T)` is `True` and `np.shares_memory(a, a.T.reshape(6))` is `False`.
+**Step 2, test.** `np.shares_memory(a, b)` is `True`, `np.shares_memory(a, c)` is `False`.
+
+**Step 3, copy.** So `b[0] = 9` changes `a[0, 0]`, while writing into `c` does not touch `a`.
+
+*Harder example.* `v = a.T`, `w = a.T.reshape(6)`.
+
+**Step 1, operation.** A transpose keeps the memory. This reshape must read the memory in another order.
+
+**Step 2, test.** `np.shares_memory(a, v)` is `True`, `np.shares_memory(a, w)` is `False`.
+
+**Step 3, copy.** After `v[0, 1] = 50` we have `a[1, 0] == 50`. `w` is a copy `[0, 3, 1, 4, 2, 5]` of the earlier values, and writing into it never changes `a`.
 
 #### 3. Broadcasting
 
@@ -72,11 +109,29 @@ A **view** (widok) is a new array object that looks at the **same memory**: writ
 3. **Compare column by column.** Equal, or one is 1: take the larger. Otherwise the operation raises `ValueError`.
 4. **Read the result shape** from the last row.
 
-*Simple example.* `[[1,2,3],[4,5,6]] + [10,20,30]` has shapes `(2, 3)` and `(3,)`, padded to `(2, 3)` and `(1, 3)`. Result `(2, 3)`: `[[11,22,33],[14,25,36]]`. A standard use is centring a point cloud, `P - P.mean(axis=0)` with shapes `(N, 3)` and `(3,)`.
+*Simple example.* `[[1,2,3],[4,5,6]] + [10,20,30]`.
 
-*Harder example.* An array of shape `(2, 1, 4)` plus one of shape `(3, 1)`. Pad the second to `(1, 3, 1)`. Column by column: $2$ vs $1\to2$, $1$ vs $3\to3$, $4$ vs $1\to4$. The result has shape `(2, 3, 4)`. And `(3,) + (4,)` fails: $3$ vs $4$, neither is 1.
+**Step 1, write.** `(2, 3)` and `(3,)`.
 
-*Check.* A column `[[1],[2],[3]]` plus a row `[10,20,30,40]` has shapes `(3, 1)` and `(4,)`, padded to `(3, 1)` and `(1, 4)`. The result is `(3, 4)` with row $i$ equal to $a_i + [10,20,30,40]$, so the first row is `[11, 21, 31, 41]`. A frequent bug: `(N,)` minus `(N, 1)` silently gives an `(N, N)` matrix.
+**Step 2, pad.** `(2, 3)` and `(1, 3)`.
+
+**Step 3, compare.** $2$ against $1$ gives $2$, $3$ against $3$ gives $3$.
+
+**Step 4, result.** Shape `(2, 3)`: `[[11,22,33],[14,25,36]]`.
+
+A standard use is centring a point cloud, `P - P.mean(axis=0)`, with shapes `(N, 3)` and `(3,)`.
+
+*Harder example.* Shapes `(2, 1, 4)` and `(3, 1)`.
+
+**Step 1, write.** `(2, 1, 4)` and `(3, 1)`.
+
+**Step 2, pad.** `(2, 1, 4)` and `(1, 3, 1)`.
+
+**Step 3, compare.** $2$ against $1$ gives $2$, $1$ against $3$ gives $3$, $4$ against $1$ gives $4$.
+
+**Step 4, result.** Shape `(2, 3, 4)`. By contrast `(3,)` with `(4,)` fails: neither size is 1.
+
+*Check.* The column `[[1],[2],[3]]` plus the row `[10,20,30,40]` has shape `(3, 4)`, and its first row is `[11, 21, 31, 41]`. A frequent bug: `(N,)` minus `(N, 1)` silently gives an `(N, N)` matrix.
 
 #### 4. Linear algebra and batches
 
@@ -93,11 +148,27 @@ To solve $Ax = b$ use `np.linalg.solve(A, b)`. It uses an LU factorisation: abou
 
 `np.einsum` names the axes explicitly. `np.einsum("nij,nj->ni", A, b)` means "for every $n$, $A_nb_n$", the batched product.
 
-*Simple example.* One system, $A = \begin{bmatrix}2&1\\1&3\end{bmatrix}$ and $b = (3, 5)$: `np.linalg.solve(A, b)` returns `[0.8, 1.4]`. Check: $2\cdot0.8 + 1.4 = 3$ and $0.8 + 3\cdot1.4 = 5$.
+*Simple example.* One system, $A = \begin{bmatrix}2&1\\1&3\end{bmatrix}$ and $b = (3, 5)$, taken as a batch of $N = 1$.
 
-*Harder example.* Two systems at once: `A = np.stack([np.diag([1, 2, 4]), 2 * np.eye(3)])` has shape `(2, 3, 3)` and `b = np.array([[1, 2, 4], [2, 4, 6]])` has shape `(2, 3)`. The call `np.linalg.solve(A, b[..., None])[..., 0]` returns `[[1, 1, 1], [1, 2, 3]]` with shape `(2, 3)`. Without `[..., None]` NumPy raises `ValueError: ... size 2 is different from 3`.
+**Step 1, shapes.** `A` `(1, 2, 2)`, `b` `(1, 2)`.
 
-*Check.* Apply the batch back: `np.einsum("nij,nj->ni", A, x)` gives `[[1, 2, 4], [2, 4, 6]]`, which is `b`.
+**Step 2, column.** `b[..., None]` has shape `(1, 2, 1)`.
+
+**Step 3, solve.** The result has shape `(1, 2, 1)`.
+
+**Step 4, drop.** `[..., 0]` gives `[[0.8, 1.4]]`.
+
+*Harder example.* `A = np.stack([np.diag([1, 2, 4]), 2 * np.eye(3)])`, `b = np.array([[1, 2, 4], [2, 4, 6]])`.
+
+**Step 1, shapes.** `A` `(2, 3, 3)`, `b` `(2, 3)`.
+
+**Step 2, column.** `b[..., None]` has shape `(2, 3, 1)`. Without it NumPy raises `ValueError`.
+
+**Step 3, solve.** `np.linalg.solve(A, b[..., None])` has shape `(2, 3, 1)`.
+
+**Step 4, drop.** `[..., 0]` gives `[[1, 1, 1], [1, 2, 3]]`.
+
+*Check.* `np.einsum("nij,nj->ni", A, x)` gives back `[[1, 2, 4], [2, 4, 6]]`, which is `b`.
 
 #### 5. Random numbers and tolerances
 
@@ -111,11 +182,23 @@ Floats are rounded in binary, so `0.1 + 0.2 == 0.3` is `False` (the difference i
 2. **Draw all random data from it.**
 3. **Compare with a tolerance** that fits the size of the quantity.
 
-*Simple example.* `np.random.default_rng(0).normal(size=2)` is `[0.1257, -0.1321]` every time. Two generators with seed `0` give identical sequences, but two draws from one generator differ.
+*Simple example.* Two draws from seed 0.
 
-*Harder example.* The $30^\circ$ rotation $C = \begin{bmatrix}\cos30^\circ&-\sin30^\circ\\\sin30^\circ&\cos30^\circ\end{bmatrix}$ should satisfy $C^\top C = I$. The test `(C.T @ C == np.eye(2)).all()` returns `False`, because the entries differ by about $7\cdot10^{-18}$. The test `np.allclose(C.T @ C, np.eye(2), atol=1e-12)` returns `True`.
+**Step 1, generator.** `rng = np.random.default_rng(0)`.
 
-*Check.* A rotation also needs $\det C = +1$: orthogonality alone also admits reflections ($\det = -1$).
+**Step 2, draw.** `rng.normal(size=2)` is `[0.1257, -0.1321]` every time the script runs.
+
+**Step 3, compare.** A second generator with seed 0 gives an identical sequence, so `np.allclose` returns `True`. A second draw from the same `rng` differs.
+
+*Harder example.* Test that the $30^\circ$ rotation $C = \begin{bmatrix}\cos30^\circ&-\sin30^\circ\\\sin30^\circ&\cos30^\circ\end{bmatrix}$ satisfies $C^\top C = I$.
+
+**Step 1, generator.** No random data is needed here.
+
+**Step 2, draw.** Build `C` from `np.cos` and `np.sin`.
+
+**Step 3, compare.** `(C.T @ C == np.eye(2)).all()` returns `False`, because entries differ by about $7\cdot10^{-18}$. `np.allclose(C.T @ C, np.eye(2), atol=1e-12)` returns `True`.
+
+*Check.* A rotation also needs $\det C = +1$: orthogonality alone admits reflections.
 
 ### In robotics
 
@@ -136,10 +219,71 @@ Floats are rounded in binary, so `0.1 + 0.2 == 0.3` is `False` (the difference i
 
 A depth camera returns three points $P = \{(1,0,0),\ (0,2,0),\ (1,1,1)\}$ m in its own frame. The camera is turned by $90^\circ$ about $z$ and mounted $0.5$ m above the robot base: $C = \begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}$ and $t = (0, 0, 0.5)$ m. Express all points in the base frame, then centre them, without loops, and predict every shape.
 
+**Goal A: know every shape before computing.**
+
 1. **Shapes.** `P` is `(3, 3)` (3 points, 3 coordinates), `C` is `(3, 3)` and `t` is `(3,)`.
+
+**Goal B: move the points to the base frame.**
+
 2. **Transform.** The formula for one point is $p' = Cp + t$. For a stack of row vectors the same thing is `Q = P @ C.T + t`. Shapes: `(3, 3) @ (3, 3) = (3, 3)`, then `(3, 3) + (3,)` broadcasts $t$ to every row, giving `(3, 3)`.
 3. **Compute row by row.** $C(1,0,0) = (0,1,0)$, $C(0,2,0) = (-2,0,0)$ and $C(1,1,1) = (-1,1,1)$. Adding $t$:
    $$Q = \begin{bmatrix}0&1&0.5\\-2&0&0.5\\-1&1&1.5\end{bmatrix}.$$
+
+**Goal C: describe the cloud and confirm.**
+
 4. **Centre.** `Q.mean(axis=0)` has shape `(3,)` and equals $(-1,\ 0.667,\ 0.833)$. Then `Q - Q.mean(axis=0)` is again `(3, 3)`, by the same broadcast rule.
 5. **Distances to the centroid.** `np.linalg.norm(Q - Q.mean(axis=0), axis=1)` has shape `(3,)`: $(1.106,\ 1.247,\ 0.745)$ m.
 6. **Check.** A rotation preserves lengths. `np.linalg.norm(P @ C.T, axis=1)` is $(1,\ 2,\ 1.732)$, the same as `np.linalg.norm(P, axis=1)`. Use `np.allclose` for this comparison, not `==`.
+
+### Practice
+
+Each problem shows less than the one before. Work on paper, then open the answer.
+
+#### Practice 1: finish the last step
+
+Predict the shape of `a.mean(axis=2)` for `a` of shape `(5, 2, 3)`.
+
+**Goal: write the shape.** `(5, 2, 3)`.
+
+**Goal: find the reduced axis.** Axis 2 is the `3`.
+
+**Goal: read the result. This step is yours.**
+
+<details>
+<summary>Answer</summary>
+
+`(5, 2)`.
+
+</details>
+
+#### Practice 2: finish the last two steps
+
+What is the shape of the sum of arrays of shapes `(4, 1, 5)` and `(2, 1)`?
+
+**Goal: align the shapes.** `(4, 1, 5)` and `(2, 1)`, aligned on the right.
+
+**Goal: pad the shorter one.** `(1, 2, 1)`.
+
+**Goal: compare and read the result. Both steps are yours.**
+
+<details>
+<summary>Answer</summary>
+
+$4$ against $1$, $1$ against $2$, $5$ against $1$. The result is `(4, 2, 5)`.
+
+</details>
+
+#### Practice 3: on your own
+
+Solve both systems in one call: `A = np.stack([np.diag([2, 4]), np.eye(2)])`, `b = np.array([[4, 8], [3, 5]])`.
+
+<details>
+<summary>Answer</summary>
+
+**Goal: fix the shapes.** `b[..., None]` is `(2, 2, 1)`.
+
+**Goal: solve.** `np.linalg.solve(A, b[..., None])[..., 0]` gives `[[2, 2], [3, 5]]`.
+
+**Goal: check.** `np.einsum("nij,nj->ni", A, x)` returns `b`.
+
+</details>

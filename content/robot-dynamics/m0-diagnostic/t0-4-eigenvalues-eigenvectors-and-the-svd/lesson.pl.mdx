@@ -6,6 +6,19 @@ Diagnostyka pominęła dokładnie jeden punkt: wartości szczególne $\operatorn
 
 ## Koncepcja
 
+### Najpierw zgadnij
+
+Poświęć minutę i odpowiedz, zanim przeczytasz dalej. Błędna odpowiedź nic nie szkodzi.
+
+Macierz rozciąga jeden kierunek 3 razy, a prostopadły odwraca, nie zmieniając długości. Jakie są oba współczynniki rozciągnięcia?
+
+<details>
+<summary>Odpowiedź</summary>
+
+$3$ i $1$. Odwrócenie zmienia zwrot, nie długość, więc współczynnik nigdy nie jest ujemny. Ta lekcja nazywa je wartościami osobliwymi i odróżnia od wartości własnych.
+
+</details>
+
 ### Intuicja
 
 Większość wektorów zmienia kierunek, gdy działa na nie macierz. **Wektor własny** (eigenvector) jest wyjątkowy: $A$ tylko go rozciąga, o współczynnik $\lambda$, czyli **wartość własną** (eigenvalue). Ujemne $\lambda$ dodatkowo go odwraca. Para zespolona oznacza, że odwzorowanie obraca w jakiejś płaszczyźnie i żaden rzeczywisty kierunek nie zostaje zachowany.
@@ -33,11 +46,27 @@ gdzie **ślad** (trace) $\operatorname{tr}A$ to suma elementów przekątnej. Sł
 3. **Dla każdego $\lambda$ rozwiąż $(A - \lambda I)v = 0$.** Macierz jest osobliwa, więc jej dwa wiersze są proporcjonalne. Odczytaj $v$ z jednego wiersza.
 4. **Sprawdź.** Pomnóż $Av$ i porównaj z $\lambda v$.
 
-*Prosty przykład.* $A = \begin{bmatrix}3&1\\0&2\end{bmatrix}$. Jest trójkątna, więc wartości własne to elementy przekątnej, $\lambda = 3$ i $2$ (ślad $5$, wyznacznik $6$). Dla $\lambda = 3$: $(A - 3I)v = \begin{bmatrix}0&1\\0&-1\end{bmatrix}v = 0$ daje $v = (1, 0)$. Dla $\lambda = 2$: $\begin{bmatrix}1&1\\0&0\end{bmatrix}v = 0$ daje $v = (1, -1)$. Sprawdzenie: $A(1,-1)^\top = (3-1,\ -2) = (2,-2) = 2\,(1,-1)$.
+*Prosty przykład.* $A = \begin{bmatrix}3&1\\0&2\end{bmatrix}$.
 
-*Trudniejszy przykład.* $A = \begin{bmatrix}1&2\\3&2\end{bmatrix}$, więc $\operatorname{tr} = 3$, $\det = 2 - 6 = -4$ i $\lambda^2 - 3\lambda - 4 = (\lambda - 4)(\lambda + 1)$, czyli $\lambda_1 = 4$ i $\lambda_2 = -1$. Dla $\lambda = 4$: $\begin{bmatrix}-3&2\\3&-2\end{bmatrix}v = 0$ daje $v = (2, 3)$. Dla $\lambda = -1$: $\begin{bmatrix}2&2\\3&3\end{bmatrix}v = 0$ daje $v = (1, -1)$.
+**Krok 1, wielomian.** $\operatorname{tr}A = 3+2 = 5$, $\det A = 3\cdot2 - 1\cdot0 = 6$, więc $\lambda^2 - 5\lambda + 6 = 0$.
 
-*Sprawdzenie.* $A(2,3)^\top = (2+6,\ 6+6) = (8, 12) = 4\,(2,3)$ i $A(1,-1)^\top = (-1, 1) = -1\,(1,-1)$. Suma $4 + (-1) = 3 = \operatorname{tr}A$, a iloczyn $-4 = \det A$. Zauważ też, że oba wektory własne *nie* są prostopadłe, bo $A$ nie jest symetryczna. Macierz taka jak $\begin{bmatrix}1&-2\\2&1\end{bmatrix}$ ma $\operatorname{tr} = 2$, $\det = 5$ i $\lambda = 1 \pm 2i$: obraca, więc nie ma rzeczywistego wektora własnego.
+**Krok 2, rozwiąż.** $(\lambda-3)(\lambda-2) = 0$, więc $\lambda = 3$ i $2$.
+
+**Krok 3, wektory.** Dla $\lambda = 3$: $(A - 3I)v = \begin{bmatrix}0&1\\0&-1\end{bmatrix}v = 0$ daje $v = (1;\ 0)$. Dla $\lambda = 2$: $\begin{bmatrix}1&1\\0&0\end{bmatrix}v = 0$ daje $v = (1;\ -1)$.
+
+**Krok 4, sprawdź.** $A(1,-1)^\top = (3-1;\ 0-2) = (2,-2) = 2\,(1,-1)$.
+
+*Trudniejszy przykład.* $A = \begin{bmatrix}1&2\\3&2\end{bmatrix}$.
+
+**Krok 1, wielomian.** $\operatorname{tr}A = 3$, $\det A = 2 - 6 = -4$, więc $\lambda^2 - 3\lambda - 4 = 0$.
+
+**Krok 2, rozwiąż.** $(\lambda - 4)(\lambda + 1) = 0$, więc $\lambda_1 = 4$, $\lambda_2 = -1$.
+
+**Krok 3, wektory.** Dla $\lambda = 4$: $\begin{bmatrix}-3&2\\3&-2\end{bmatrix}v = 0$ daje $v = (2;\ 3)$. Dla $\lambda = -1$: $\begin{bmatrix}2&2\\3&3\end{bmatrix}v = 0$ daje $v = (1;\ -1)$.
+
+**Krok 4, sprawdź.** $A(2,3)^\top = (2+6;\ 6+6) = 4\,(2,3)$, $A(1,-1)^\top = (-1;\ 1) = -1\,(1,-1)$.
+
+Te dwa wektory własne nie są prostopadłe, bo $A$ nie jest symetryczna. Macierz taka jak $\begin{bmatrix}1&-2\\2&1\end{bmatrix}$ ma $\lambda = 1 \pm 2i$: obraca, więc nie ma rzeczywistego wektora własnego.
 
 #### 2. Macierze symetryczne i dodatnia określoność
 
@@ -52,11 +81,25 @@ Dla macierzy **symetrycznej** ($A = A^\top$) **twierdzenie spektralne** (spectra
 1. **Minory.** Policz $A_{11}$, potem $\det$ lewego górnego bloku $2\times2$, potem $\det A$. Wszystkie muszą być dodatnie.
 2. **Cholesky.** Wypełniaj $L$ kolumna po kolumnie: $L_{jj} = \sqrt{A_{jj} - \sum_{k<j}L_{jk}^2}$ i $L_{ij} = \bigl(A_{ij} - \sum_{k<j}L_{ik}L_{jk}\bigr)/L_{jj}$ dla $i > j$. Algorytm zawodzi dokładnie wtedy, gdy pojawia się pierwiastek z liczby niedodatniej.
 
-*Prosty przykład.* $S = \begin{bmatrix}5&2\\2&2\end{bmatrix}$: $\operatorname{tr} = 7$, $\det = 6$, więc $\lambda^2 - 7\lambda + 6 = (\lambda-6)(\lambda-1)$ i $\lambda = 6, 1$. Wektory własne: $(2, 1)$ dla $6$ i $(1, -2)$ dla $1$. Ich iloczyn skalarny to $2 - 2 = 0$, tak jak obiecuje twierdzenie. Obie wartości własne są dodatnie, więc $S$ jest dodatnio określona.
+*Prosty przykład.* $S = \begin{bmatrix}5&2\\2&2\end{bmatrix}$.
 
-*Trudniejszy przykład.* $S = \begin{bmatrix}4&1&0\\1&3&1\\0&1&2\end{bmatrix}$. Minory: $4$, potem $4\cdot3 - 1 = 11$, potem $\det S = 4(6-1) - 1\,(2-0) = 18$. Wszystkie dodatnie. Cholesky: $L_{11} = 2$, $L_{21} = 1/2$, $L_{31} = 0$; $L_{22} = \sqrt{3 - 0{,}25} = 1{,}658$, $L_{32} = (1 - 0)/1{,}658 = 0{,}603$; $L_{33} = \sqrt{2 - 0{,}364} = 1{,}279$.
+**Krok 1, minory.** $5 > 0$, $\det S = 10 - 4 = 6 > 0$.
 
-*Sprawdzenie.* Kwadrat $L_{11}L_{22}L_{33}$ to $(2\cdot1{,}658\cdot1{,}279)^2 = 18{,}0 = \det S$. Dodatnia przekątna nie wystarcza: $\begin{bmatrix}1&3\\3&1\end{bmatrix}$ ma wartości własne $4$ i $-2$.
+**Krok 2, Cholesky.** $L_{11} = \sqrt5 = 2{,}236$, $L_{21} = 2/2{,}236 = 0{,}894$, $L_{22} = \sqrt{2 - 0{,}8} = 1{,}095$.
+
+Oba testy przechodzą, więc $S$ jest dodatnio określona. Jej wartości własne to $6$ i $1$, a wektory własne $(2;\ 1)$ i $(1;\ -2)$ są prostopadłe.
+
+*Trudniejszy przykład.* $S = \begin{bmatrix}4&1&0\\1&3&1\\0&1&2\end{bmatrix}$.
+
+**Krok 1, minory.** $4$, $4\cdot3 - 1\cdot1 = 11$, $\det S = 4\,(3\cdot2 - 1\cdot1) - 1\,(1\cdot2 - 1\cdot0) + 0 = 20 - 2 = 18$. Wszystkie dodatnie.
+
+**Krok 2, Cholesky.**
+
+- $L_{11} = \sqrt4 = 2$, $L_{21} = 1/2 = 0{,}5$, $L_{31} = 0/2 = 0$
+- $L_{22} = \sqrt{3 - 0{,}5^2} = \sqrt{2{,}75} = 1{,}658$, $L_{32} = (1 - 0\cdot0{,}5)/1{,}658 = 0{,}603$
+- $L_{33} = \sqrt{2 - 0^2 - 0{,}603^2} = \sqrt{1{,}636} = 1{,}279$
+
+*Sprawdzenie.* $(2\cdot1{,}658\cdot1{,}279)^2 = 18{,}0 = \det S$. Sama dodatnia przekątna $S$ nie wystarcza: $\begin{bmatrix}1&3\\3&1\end{bmatrix}$ ma wartości własne $4$ i $-2$.
 
 #### 3. Rozkład SVD
 
@@ -74,15 +117,33 @@ gdzie $p = \min(m, n)$, a kolumna po kolumnie $A v_i = \sigma_i u_i$. Słowami: 
 4. **Zbuduj $u_i = A v_i / \sigma_i$.** To ustala znaki, tak że $U\Sigma V^\top$ naprawdę równa się $A$.
 5. **Sprawdź**, że $u_1 \perp u_2$ i że $\sum_i \sigma_i u_i v_i^\top = A$.
 
-*Prosty przykład.* $A = \operatorname{diag}(4, -1)$. Wtedy $A^\top A = \operatorname{diag}(16, 1)$, więc $\sigma = (4, 1)$ i $v_1 = (1,0)$, $v_2 = (0,1)$. Następnie $u_1 = Av_1/4 = (1, 0)$ i $u_2 = Av_2/1 = (0, -1)$. Minus z $-1$ mieszka w $u_2$, a nie w $\sigma_2$.
+*Prosty przykład.* $A = \operatorname{diag}(4;\ -1)$.
 
-*Trudniejszy przykład.* $A = \begin{bmatrix}1&2\\0&1\end{bmatrix}$. Wtedy $A^\top A = \begin{bmatrix}1&2\\2&5\end{bmatrix}$ z $\operatorname{tr} = 6$, $\det = 1$, więc $\lambda = 3 \pm 2\sqrt2 = 5{,}828;\ 0{,}172$ i
+**Krok 1, utwórz.** $A^\top A = \operatorname{diag}(16;\ 1)$.
 
-$$\sigma_1 = 1+\sqrt2 = 2{,}414, \qquad \sigma_2 = \sqrt2 - 1 = 0{,}414.$$
+**Krok 2, rozkład.** $\lambda = 16;\ 1$, $v_1 = (1,0)$, $v_2 = (0,1)$.
 
-Dla $\lambda_1$: $\begin{bmatrix}-4{,}828&2\\2&-0{,}828\end{bmatrix}v = 0$ daje $v_1 \propto (1, 2{,}414)$, więc $v_1 = (0{,}383;\ 0{,}924)$ i, prostopadle do niego, $v_2 = (-0{,}924;\ 0{,}383)$. Wtedy $Av_1 = (2{,}231;\ 0{,}924)$, więc $u_1 = (0{,}924;\ 0{,}383)$, a $Av_2 = (-0{,}158;\ 0{,}383)$, więc $u_2 = (-0{,}383;\ 0{,}924)$.
+**Krok 3, pierwiastki.** $\sigma_1 = 4$, $\sigma_2 = 1$.
 
-*Sprawdzenie.* $u_1\cdot u_2 = -0{,}354 + 0{,}354 = 0$. Element $(1,1)$ sumy $\sum\sigma_i u_iv_i^\top$ to $2{,}414\cdot0{,}924\cdot0{,}383 + 0{,}414\cdot(-0{,}383)(-0{,}924) = 0{,}854 + 0{,}146 = 1$, czyli $A_{11}$. Ponadto $\sigma_1\sigma_2 = 1 = |\det A|$.
+**Krok 4, wyjścia.** $u_1 = Av_1/4 = (1;\ 0)$, $u_2 = Av_2/1 = (0;\ -1)$.
+
+**Krok 5, sprawdź.** $u_1\cdot u_2 = 0$ oraz $4\,u_1v_1^\top + 1\,u_2v_2^\top = \operatorname{diag}(4;\ -1)$. Znak minus siedzi w $u_2$, a nie w $\sigma_2$.
+
+*Trudniejszy przykład.* $A = \begin{bmatrix}1&2\\0&1\end{bmatrix}$.
+
+**Krok 1, utwórz.** $A^\top A = \begin{bmatrix}1&2\\2&5\end{bmatrix}$ (element $(2,2)$ to $2\cdot2 + 1\cdot1 = 5$).
+
+**Krok 2, rozkład.** $\operatorname{tr} = 6$, $\det = 1$, więc $\lambda = 3 \pm 2\sqrt2 = 5{,}828;\ 0{,}172$. Dla $\lambda_1$ wiersz 1 to $-4{,}828\,x + 2y = 0$, więc $v_1 = (0{,}383;\ 0{,}924)$, a prostopadły do niego jest $v_2 = (-0{,}924;\ 0{,}383)$.
+
+**Krok 3, pierwiastki.**
+
+$$\sigma_1 = 1+\sqrt2 = 2{,}414, \qquad \sigma_2 = \sqrt2 - 1 = 0{,}414$$
+
+Słownie: pierwiastki z obu wartości własnych.
+
+**Krok 4, wyjścia.** $Av_1 = (2{,}231;\ 0{,}924)$, więc $u_1 = Av_1/2{,}414 = (0{,}924;\ 0{,}383)$. $Av_2 = (-0{,}158;\ 0{,}383)$, więc $u_2 = Av_2/0{,}414 = (-0{,}383;\ 0{,}924)$.
+
+**Krok 5, sprawdź.** $u_1\cdot u_2 = -0{,}354 + 0{,}354 = 0$. Element $(1,1)$ sumy to $2{,}414\cdot0{,}924\cdot0{,}383 + 0{,}414\cdot(-0{,}383)(-0{,}924) = 0{,}854 + 0{,}146 = 1 = A_{11}$.
 
 #### 4. Co mówi SVD
 
@@ -127,11 +188,72 @@ Błąd to $\lVert A - A_1\rVert_2 = \sigma_2 = 0{,}414$, a współczynnik uwarun
 
 Płaskie ramię 2R o $l_1 = l_2 = 1$ m w pozycji $q = (0,\ 60^\circ)$. Jego jakobian ma wiersze $\bigl(-(\sin q_1 + \sin q_{12}),\ -\sin q_{12}\bigr)$ i $\bigl(\cos q_1 + \cos q_{12},\ \cos q_{12}\bigr)$, gdzie $q_{12} = q_1 + q_2$. Przeanalizuj, jak dobrze dłoń może się poruszać.
 
+**Cel A: zapisać macierz ramienia.**
+
 1. **Jakobian.** $\sin 60^\circ = 0{,}866$ i $\cos 60^\circ = 0{,}5$, więc
    $$J = \begin{bmatrix}-0{,}866&-0{,}866\\1{,}5&0{,}5\end{bmatrix}.$$
+
+**Cel B: znaleźć współczynniki rozciągnięcia.**
+
 2. **Utwórz $J^\top J$.** Elementy to iloczyny skalarne kolumn: $0{,}75 + 2{,}25 = 3$, $0{,}75 + 0{,}75 = 1{,}5$ i $0{,}75 + 0{,}25 = 1$, więc $J^\top J = \begin{bmatrix}3&1{,}5\\1{,}5&1\end{bmatrix}$.
 3. **Wartości własne.** $\operatorname{tr} = 4$ i $\det = 3 - 2{,}25 = 0{,}75$, więc $\lambda = 2 \pm \sqrt{4 - 0{,}75} = 3{,}803;\ 0{,}197$.
 4. **Wartości szczególne.** $\sigma = \sqrt\lambda = 1{,}950;\ 0{,}444$ m/s na rad/s.
+
+**Cel C: odczytać, co znaczą dla ramienia.**
+
 5. **Odczyty.** Manipulowalność $w = \sigma_1\sigma_2 = 0{,}866 = |\det J|$ (sprawdzenie: $|{-0{,}866}\cdot0{,}5 + 0{,}866\cdot1{,}5| = 0{,}866$). Współczynnik uwarunkowania $\kappa = 1{,}950/0{,}444 = 4{,}39$. Dłoń porusza się 4,4 razy szybciej wzdłuż $u_1$ niż wzdłuż $u_2$.
 6. **Wartości własne samego $J$.** $\operatorname{tr}J = -0{,}366$ i $\det J = 0{,}866$ dają ujemny wyróżnik, więc są zespolone ($-0{,}18 \pm 0{,}91i$). Nic nie mówią o tym, jak szybko dłoń może się poruszać. Mówią to wartości szczególne.
 7. **W stronę osobliwości.** Przy $q_2 = 0$ ramię jest wyprostowane, a dwie kolumny $J$ są proporcjonalne, więc $\sigma_2 = 0$. Elipsa zapada się w odcinek i żadna prędkość przegubów nie porusza dłoni wzdłuż ramienia.
+
+### Ćwiczenia
+
+Każde zadanie pokazuje mniej niż poprzednie. Licz na kartce, potem otwórz odpowiedź.
+
+#### Ćwiczenie 1: dokończ ostatni krok
+
+Znajdź wektor własny macierzy $\begin{bmatrix}5&4\\1&2\end{bmatrix}$ dla większej wartości własnej.
+
+**Cel: zapisać wielomian.** $\operatorname{tr} = 7$, $\det = 6$, $\lambda^2 - 7\lambda + 6 = 0$.
+
+**Cel: znaleźć wartości własne.** $\lambda = 6;\ 1$.
+
+**Cel: znaleźć wektor. Ten krok należy do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+$(A - 6I)v = 0$, wiersz 1 to $-v_1 + 4v_2 = 0$, więc $v = (4;\ 1)$.
+
+</details>
+
+#### Ćwiczenie 2: dokończ dwa ostatnie kroki
+
+Czy $S = \begin{bmatrix}3&1\\1&2\end{bmatrix}$ jest dodatnio określona? Znajdź $L$.
+
+**Cel: sprawdzić minory.** $3 > 0$, $\det S = 5 > 0$.
+
+**Cel: zacząć $L$.** $L_{11} = \sqrt3 = 1{,}732$.
+
+**Cel: dokończyć $L$. Oba pozostałe elementy należą do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+$L_{21} = 1/1{,}732 = 0{,}577$, $L_{22} = \sqrt{2 - 0{,}333} = 1{,}291$. Zatem $S$ jest dodatnio określona.
+
+</details>
+
+#### Ćwiczenie 3: samodzielnie
+
+Znajdź SVD macierzy $A = \begin{bmatrix}0&2\\3&0\end{bmatrix}$.
+
+<details>
+<summary>Odpowiedź</summary>
+
+**Cel: znaleźć rozciągnięcia i kierunki wejściowe.** $A^\top A = \operatorname{diag}(9;\ 4)$, $\sigma = (3;\ 2)$, $v_1 = (1,0)$, $v_2 = (0,1)$.
+
+**Cel: znaleźć kierunki wyjściowe.** $u_1 = Av_1/3 = (0;\ 1)$, $u_2 = Av_2/2 = (1;\ 0)$.
+
+**Cel: sprawdzić.** $3\,u_1v_1^\top + 2\,u_2v_2^\top = A$, a także $3\cdot2 = 6 = |\det A|$.
+
+</details>

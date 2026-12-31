@@ -1,0 +1,176 @@
+{
+  "id": "rl.m6.t6-3",
+  "code": "T6.3",
+  "slug": "planning-with-the-cross-entropy-method",
+  "file_slug": "t6-3-planning-with-the-cross-entropy-method",
+  "module_id": "rl.m6",
+  "order": 3,
+  "title": "Planning with the cross-entropy method",
+  "minutes": 195,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Turn a predictor into a controller.",
+    "Write the cross-entropy method.",
+    "Explain why only the first action is executed."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain the role of the samples, the elites and the replanning.",
+      "verified_by": [
+        "quiz:rl.m6.t6-3"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement the method and come close to a known optimum.",
+      "verified_by": [
+        "task:rl.m6.t6-3.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m6.t6-3.q1",
+        "prompt": "The cross-entropy method runs 30 iterations with 300 samples each. How many action sequences are evaluated?",
+        "explanation": "30 · 300 = 9000.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 9000,
+        "tolerance": 0
+      },
+      {
+        "id": "rl.m6.t6-3.q2",
+        "prompt": "How does the method update its sampling distribution?",
+        "explanation": "The best samples are called elites.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "It keeps the distribution fixed",
+          "It follows the gradient of the cost",
+          "It refits the mean and spread to the best samples",
+          "It keeps the worst samples"
+        ],
+        "answer": [
+          2
+        ]
+      },
+      {
+        "id": "rl.m6.t6-3.q3",
+        "prompt": "Why does model predictive control execute only the first action or the first few actions?",
+        "explanation": "Replanning turns an open-loop plan into feedback.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The other actions are always wrong",
+          "It saves memory",
+          "New observations correct the errors of the model",
+          "The robot can store only one action"
+        ],
+        "answer": [
+          2
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m6.t6-3.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Count the model calls",
+      "statement": "Count the model evaluations of 30 iterations with 300 samples.",
+      "reference_answer": "9000",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m6.t6-3.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement cem",
+      "statement": "Implement `cem(cost, mean, std, n, k, iters, rng)`.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m6.t6-3.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Against the exact optimum",
+      "statement": "Compare the result with the exact least-squares optimum of a double integrator and with random shooting.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m6.t6-3.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "When the planner cheats",
+      "statement": "Show a case in which the planner exploits an error of the learned model, and add a penalty that prevents it.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "DreamerV3",
+      "url": "https://arxiv.org/abs/2301.04104"
+    },
+    {
+      "title": "TD-MPC2",
+      "url": "https://arxiv.org/abs/2310.16828"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈13 h / 4 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

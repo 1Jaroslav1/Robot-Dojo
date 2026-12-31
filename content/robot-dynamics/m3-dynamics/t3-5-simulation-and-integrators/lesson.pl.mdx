@@ -1,27 +1,216 @@
 ## Dlaczego to ważne
 
-Każdy symulator robotów, od MuJoCo i Isaac Sim po Drake, wykonuje tę samą pętlę: dynamika prosta, a potem krok metody całkowania (integratora). Polityka (policy) wytrenowana w symulatorze, który po cichu dodaje energię, uczy się wykorzystywać tę fałszywą energię. Na prawdziwym robocie ANYmal czy Franka zawodzi, dlatego wybór metody całkowania jest częścią zmniejszania luki między symulacją a rzeczywistością (sim-to-real).
+Każdy symulator robota działa w tej samej pętli: oblicz przyspieszenia, potem przejdź do następnej chwili.
+
+Symulator, który po cichu zyskuje energię, wprowadza w błąd uczony sterownik. Sterownik wykorzystuje fałszywą energię, a potem zawodzi na prawdziwym robocie.
 
 ## Koncepcja
 
-Dynamika prosta daje przyspieszenie:
+### Intuicja
 
-$$\ddot q = M(q)^{-1}\left(\tau - b(q,\dot q) - g(q)\right).$$
+Symulator widzi świat tylko w wybranych chwilach. Ruch pomiędzy nimi musi zgadnąć.
 
-Trzy popularne sposoby wykonania kroku z $(q_k,\dot q_k)$ z krokiem całkowania $h$:
+Najprostsze zgadnięcie mówi: zachowaj bieżącą prędkość i przyspieszenie przez cały krok. Na huśtawce za każdym razem trochę przestrzeliwuje, więc huśtawka wznosi się coraz wyżej.
 
-- **Jawna metoda Eulera:** $q_{k+1} = q_k + h\dot q_k$, $\dot q_{k+1} = \dot q_k + h\ddot q_k$. Jest pierwszego rzędu, a dla oscylatora w każdym kroku **zwiększa** energię.
-- **Półniejawna (symplektyczna) metoda Eulera:** $\dot q_{k+1} = \dot q_k + h\ddot q_k$, a następnie $q_{k+1} = q_k + h\dot q_{k+1}$. Nadal jest pierwszego rzędu, ale błąd energii pozostaje **ograniczony**: oscyluje i nie dryfuje. To domyślny wybór w większości silników fizycznych.
-- **RK4** (klasyczna metoda Rungego–Kutty 4. rzędu): cztery obliczenia prawej strony na krok, czwarty rząd dokładności, bardzo mały błąd. Nie jest symplektyczna, więc w długich symulacjach powoli traci energię.
+Mała zmiana kolejności naprawia większość tego. Najpierw zaktualizuj prędkość i użyj nowej dla położenia.
 
-Dla oscylatora liniowego o częstości $\omega$ jawna metoda Eulera mnoży energię przez $1 + \omega^2h^2$ w każdym kroku. Symplektyczna metoda Eulera jest stabilna tylko dla $\omega h$ mniejszego od 2. Sztywne kontakty (duże $\omega$) zmuszają do małego $h$ albo do metod niejawnych.
+Dokładniejsza metoda zagląda w kilka punktów wewnątrz kroku.
+
+W laboratorium zwiększ krok czasu. Obserwuj, która krzywa energii pierwsza odbiega od pozostałych.
+
+<Lab id="dynamics-lab" mode="integrator-compare" system="pendulum" l1={0.6} q1={46} dt={20} />
+
+### Definicja
+
+#### 1. Stan i dynamika prosta
+
+**Stan** (state) to para $(q, \dot q)$. **Dynamika prosta** (forward dynamics, T3.3) daje przyspieszenie.
+
+$$\ddot q = M(q)^{-1}\big(\tau - b(q,\dot q) - g(q)\big)$$
+
+Słownie: ze stanu i momentów dostajesz, jak zmienia się prędkość.
+
+**Jak wyznaczyć**
+
+1. **Oblicz** $M$, $b$ i $g$.
+2. **Odejmij** $b + g$ od $\tau$.
+3. **Rozwiąż** układ z $M$.
+
+*Prosty przykład.* Spadająca masa ma $\ddot q = -9{,}81$.
+
+*Trudniejszy przykład.* Wahadło długości $l = 0{,}6$ m w $q = 0{,}8$ rad bez silnika: $\ddot q = -(9{,}81/0{,}6)\sin 0{,}8 = -11{,}73$ rad/s².
+
+*Sprawdzenie.* Znak jest ujemny: grawitacja ciągnie z powrotem do $q = 0$.
+
+#### 2. Jawna metoda Eulera
+
+**Całkowanie numeryczne** (integrator) przesuwa stan o **krok** $h$ (s). **Jawna metoda Eulera** (explicit Euler) używa tylko starego stanu.
+
+$$q_{k+1} = q_k + h\,\dot q_k, \qquad \dot q_{k+1} = \dot q_k + h\,\ddot q_k$$
+
+Słownie: obie aktualizacje używają wartości z początku kroku.
+
+**Jak wykonać krok**
+
+1. **Oblicz** $\ddot q_k$.
+2. **Przesuń** położenie starą prędkością.
+3. **Przesuń** prędkość.
+
+*Prosty przykład.* $q = 0$, $\dot q = 1$, $\ddot q = 2$, $h = 0{,}1$: nowe $q = 0{,}1$, $\dot q = 1{,}2$.
+
+*Trudniejszy przykład.* Wahadło ze spoczynku w $0{,}8$ z $h = 0{,}02$: $q_1 = 0{,}8$ i $\dot q_1 = -0{,}235$.
+
+*Sprawdzenie.* Położenie nie drgnęło, bo stara prędkość była zerowa.
+
+#### 3. Symplektyczna metoda Eulera
+
+**Symplektyczna (półniejawna) metoda Eulera** (semi-implicit Euler) najpierw aktualizuje prędkość.
+
+$$\dot q_{k+1} = \dot q_k + h\,\ddot q_k, \qquad q_{k+1} = q_k + h\,\dot q_{k+1}$$
+
+Słownie: położenie używa nowej prędkości. Koszt jest taki sam jak w metodzie jawnej.
+
+**Jak wykonać krok**
+
+1. **Oblicz** $\ddot q_k$.
+2. **Przesuń** prędkość.
+3. **Przesuń** położenie tą nową prędkością.
+
+*Prosty przykład.* Liczby powyżej dają $\dot q = 1{,}2$, potem $q = 0{,}12$.
+
+*Trudniejszy przykład.* Wahadło: $\dot q_1 = -0{,}235$ i $q_1 = 0{,}8 - 0{,}02\cdot0{,}235 = 0{,}7953$.
+
+*Sprawdzenie.* Położenie już w pierwszym kroku rusza w stronę dołu.
+
+#### 4. Metoda Rungego–Kutty czwartego rzędu
+
+**RK4** próbkuje nachylenie cztery razy w kroku. Niech $y = (q, \dot q)$ i $f(y) = (\dot q, \ddot q)$.
+
+$$y_{k+1} = y_k + \frac h6\,(k_1 + 2k_2 + 2k_3 + k_4)$$
+
+Słownie: weź średnią ważoną czterech nachyleń. Tu $k_1 = f(y_k)$, $k_2 = f(y_k + \tfrac h2 k_1)$, $k_3 = f(y_k + \tfrac h2 k_2)$ i $k_4 = f(y_k + h k_3)$.
+
+**Jak wykonać krok**
+
+1. **Oblicz** $k_1$ na początku.
+2. **Oblicz** $k_2$ i $k_3$ w środku.
+3. **Oblicz** $k_4$ na końcu.
+4. **Uśrednij** z wagami 1, 2, 2, 1.
+
+*Prosty przykład.* Przy stałym przyspieszeniu RK4 jest dokładna.
+
+*Trudniejszy przykład.* Wahadło daje $q_1 = 0{,}79766$ i $\dot q_1 = -0{,}23440$.
+
+*Sprawdzenie.* $q_1$ leży między wartościami Eulera $0{,}8$ i $0{,}7953$, blisko $0{,}8 - \tfrac12\cdot11{,}73\cdot0{,}02^2 = 0{,}79765$.
+
+#### 5. Stabilność i dryf energii
+
+Dla oscylatora $\ddot x = -\omega^2 x$ o częstości $\omega$ (rad/s) o zachowaniu decyduje iloczyn $\omega h$. **Dryf energii** (energy drift) to powolna zmiana, której być nie powinno.
+
+$$E_{k+1} = (1 + \omega^2h^2)\,E_k \quad \text{(jawny Euler)}$$
+
+Słownie: jawna metoda Eulera w każdym kroku mnoży energię przez ten sam czynnik większy od 1.
+
+Metoda symplektyczna trzyma energię ograniczoną, jeśli $\omega h < 2$. RK4 jest stabilna do około $\omega h = 2{,}8$ i traci trochę energii.
+
+Metoda **niejawna** (implicit) używa nowego stanu po prawej stronie. Jest stabilna przy dużym $h$, ale tłumi ruch i wymaga rozwiązania równania w każdym kroku.
+
+**Jak dobrać krok**
+
+1. **Oszacuj** największe $\omega$.
+2. **Oblicz** $\omega h$.
+3. **Trzymaj** je wyraźnie poniżej granicy metody.
+
+*Prosty przykład.* $\omega = 5$, $h = 0{,}1$: czynnik metody jawnej to $1{,}25$.
+
+*Trudniejszy przykład.* Wahadło przez 10 s z $h = 0{,}02$. Licz energię od najniższego punktu, start to $1{,}785$ J/kg. Jawny Euler kończy z $12{,}2$. Symplektyczny trzyma się w 4%. RK4 zmienia się o mniej niż 0,001%.
+
+*Sprawdzenie.* Prawie siedem razy więcej energii niż na starcie nie może pochodzić z samej grawitacji.
+
+#### 6. Tarcie, ograniczenia i kontakt
+
+Prawdziwe przeguby dodają momenty zależne od stanu. **Tarcie** (friction) z częścią lepką $d$ i suchą $\mu$ to
+
+$$\tau_f = -d\,\dot q - \mu\tanh(\dot q/\varepsilon)$$
+
+Słownie: przeciwdziała ruchowi. Gładki $\tanh$ zastępuje skok, a $\varepsilon$ to mała prędkość.
+
+**Ograniczenie przegubu** (joint limit) lub **kontakt** (contact) można modelować sztywną sprężyną z tłumikiem. Działa tylko po przekroczeniu granicy. Dla piłki o zagłębieniu $\delta$, prędkości $v$ w górę, sztywności $k$ i tłumieniu $c$:
+
+$$F = \max(0,\ k\delta - cv) \quad \text{gdy } \delta > 0, \qquad F = 0 \text{ w przeciwnym razie}$$
+
+Słownie: podłoże może pchać, ale nigdy nie ciągnie.
+
+**Jak je dodać**
+
+1. **Oblicz** każdy dodatkowy moment ze stanu.
+2. **Dodaj** go do $\tau$.
+3. **Dobierz** $h$ tak, by kontakt trwał co najmniej 20 kroków.
+
+*Prosty przykład.* Dla $\dot q = 0$ tarcie jest zerowe.
+
+*Trudniejszy przykład.* $d = 0{,}5$, $\mu = 0{,}2$, $\dot q = 2$: $\tau_f = -1{,}2$ N·m. Ograniczenie w 1 rad z $k = 200$, $c = 5$, $q = 1{,}05$, $\dot q = 0{,}4$ daje $-10 - 2 = -12$ N·m.
+
+*Sprawdzenie.* Kontakt z $m = 0{,}2$ kg i $k = 5000$ trwa $\pi\sqrt{m/k} \approx 0{,}02$ s, więc $h \le 0{,}001$ s.
+
+### W robotyce
+
+- Silniki fizyczne najczęściej używają dla robotów metody symplektycznej.
+- Symulatory do uczenia wymieniają większy krok na szybkość.
+- O wielkości kroku decydują sztywne kontakty.
+
+### Typowe błędy
+
+1. **„Mniejszy krok usuwa dryf”.** Spowalnia dryf jawnego Eulera, ale go nie usuwa.
+2. **„RK4 zachowuje energię”.** Jest bardzo dokładna, ale nie symplektyczna.
+3. **„Symplektyczny Euler jest tak samo niedokładny”.** Jego błąd pozostaje ograniczony.
+4. **„Sztywniejszy kontakt jest zawsze realistyczniejszy”.** Wymaga mniejszego kroku, inaczej wybucha.
 
 ## Przykład obliczeniowy
 
-Wahadło o długości $l = 1$ m, puszczone ze spoczynku przy $q_0 = 1$ rad, krok $h = 0.01$ s. Energia na jednostkę masy powyżej najniższego punktu: $E_0 = 9.81(1 - \cos 1) = 4.51$ J/kg.
+Wahadło długości $0{,}6$ m startuje ze spoczynku w $q = 0{,}8$ rad. Zrób jeden krok $h = 0{,}02$ s każdą metodą.
 
-- Po 10 s jawnej metody Eulera $E \approx 9.6$ J/kg: wahadło wychyla się coraz wyżej.
-- Symplektyczna metoda Eulera pozostaje w granicach około 1.5% od 4.51 J/kg i nie wykazuje trendu.
-- RK4 kończy z błędem względnym około $2\times10^{-8}$, nieco poniżej $E_0$.
+1. **Przyspieszenie:** $-11{,}73$ rad/s².
+2. **Jawny Euler:** $q_1 = 0{,}8$, $\dot q_1 = -0{,}2346$.
+3. **Symplektyczny:** $\dot q_1 = -0{,}2346$, $q_1 = 0{,}7953$.
+4. **RK4:** $q_1 = 0{,}79766$, $\dot q_1 = -0{,}23440$.
+5. **Energia** na jednostkę masy $\tfrac12 l^2\dot q^2 - 9{,}81\,l\cos q$: $-4{,}1008$ na starcie, a po kroku $-4{,}0909$, $-4{,}1107$ i $-4{,}1008$.
+6. **Sprawdzenie.** Jawny Euler zyskał energię, symplektyczny tyle samo stracił, RK4 ją zachowała.
 
-Jeden krok jawny ze spoczynku: $\ddot q = -9.81\sin 1 = -8.25$ rad/s², więc $\dot q_1 = -0.0825$ rad/s i $q_1 = 1$ (położenie korzysta ze starej prędkości). Symplektyczna metoda Eulera daje natomiast $q_1 = 1 - 0.000825$.
+### Polecenia Pythona
+
+Biblioteka to **numpy**.
+
+| Obliczenie | Polecenie | Wynik |
+|---|---|---|
+| Przyspieszenie | `-9.81 / l * np.sin(q)` | $-11{,}73$ |
+| Dynamika prosta | `np.linalg.solve(M, tau - h_v)` | przyspieszenia |
+| Gładki znak | `np.tanh(qd / eps)` | $\approx \pm1$ |
+| Siła kontaktu | `max(0.0, k * delta - c * v)` | $\ge 0$ |
+
+```python
+import numpy as np
+
+l, h = 0.6, 0.02
+f = lambda s: np.array([s[1], -9.81 / l * np.sin(s[0])])
+E = lambda s: 0.5 * l**2 * s[1]**2 - 9.81 * l * np.cos(s[0])
+
+def step(kind, s):
+    if kind == "euler":
+        return s + h * f(s)
+    if kind == "semi":
+        v = s[1] + h * f(s)[1]
+        return np.array([s[0] + h * v, v])
+    k1 = f(s)
+    k2 = f(s + h / 2 * k1)
+    k3 = f(s + h / 2 * k2)
+    k4 = f(s + h * k3)
+    return s + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+
+s0 = np.array([0.8, 0.0])
+for kind in ("euler", "semi", "rk4"):
+    s = step(kind, s0)
+    print(kind, s.round(4), round(float(E(s)), 4))   # -4.0909, -4.1107, -4.1008
+```
+
+Numpy nie ma ogólnej metody całkowania. Biblioteka scipy ma `solve_ivp`, ale tylko na twoim komputerze.

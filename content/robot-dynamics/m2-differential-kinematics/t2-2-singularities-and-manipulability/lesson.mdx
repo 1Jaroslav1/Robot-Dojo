@@ -1,31 +1,176 @@
 ## Why it matters
 
-A UR5 that is asked to move its tool straight through a point where its wrist axes line up will suddenly spin joints 4 and 6 at enormous rates. These are singular configurations: the Jacobian loses rank and some end-effector directions cannot be produced at all. Knowing where they are, and how close you are to one, is what lets a controller slow down or steer around them.
+A UR5 is asked to move its tool in a straight line. Near a pose where two wrist axes line up, joints 4 and 6 suddenly spin at enormous rates.
+
+Such poses are **singularities** (osobliwości). Knowing where they are, and how close you are, lets a controller slow down or steer around them.
 
 ## Concept
 
-At a singular configuration the Jacobian loses rank. For a square $J$ that means $\det J = 0$. In general, use the singular value decomposition
+### Intuition
 
-$$
-J = U \Sigma V^\top, \qquad \Sigma = \operatorname{diag}(\sigma_1 \ge \dots \ge \sigma_m \ge 0).
-$$
+Stretch your arm fully. You can swing your hand sideways, but you cannot push it further out. One direction of motion is gone.
 
-The columns $u_i$ of $U$ are end-effector directions, and $\sigma_i$ says how much end-effector velocity a unit joint rate buys along $u_i$. When $\sigma_m \to 0$, the direction $u_m$ is lost: no joint rate moves the end-effector that way.
+Close to that pose the direction is not gone yet, only very expensive. A tiny hand motion there needs a large joint motion.
 
-The image of the unit ball $\lVert\dot q\rVert \le 1$ is the **manipulability ellipsoid**, with semi-axes $\sigma_i u_i$. Its volume is proportional to the **manipulability index**
+A robot does the same. For each pose there are easy directions and hard directions. An ellipse drawn at the hand shows them: long where motion is easy, thin where it is hard.
 
-$$
-w(q) = \sqrt{\det\left(J J^\top\right)} = \sigma_1 \sigma_2 \cdots \sigma_m .
-$$
+In the lab, bring the second joint towards zero. Watch the ellipse collapse into a line.
 
-For the planar 2R arm, $\det J = l_1 l_2 \sin q_2$, so it is singular exactly when $q_2 = 0$ (stretched) or $q_2 = \pi$ (folded), whatever $q_1$ is. A UR5 has three kinds: the **elbow** ($\sin q_3 = 0$), the **wrist** ($\sin q_5 = 0$, axes 4 and 6 aligned) and the **shoulder** (the wrist point lies on the axis of joint 1).
+<Lab id="arm-lab" mode="manipulability" l2={[0.8, 0.5]} q={[0.52, 1.05]} />
+
+### Definition
+
+#### 1. Rank loss and the determinant
+
+The Jacobian $J$ ($m\times n$) maps joint rates to hand velocity (T2.1). Its **rank** (rząd) is the number of independent hand directions it can produce.
+
+A pose is **singular** (osobliwa) when the rank is lower than usual. For a square $J$ this means
+
+$$\det J = 0$$
+
+In words: the determinant vanishes, so some hand velocity cannot be produced by any joint rates.
+
+**How to find the singularities of a square Jacobian**
+
+1. **Write** $J$ in symbols.
+2. **Compute** $\det J$ and simplify.
+3. **Set** $\det J = 0$ and solve for the joint angles.
+
+*Simple example.* $J = \operatorname{diag}(q_1, 2)$ has $\det J = 2q_1$. It is singular at $q_1 = 0$.
+
+*Harder example.* For a planar 2R arm (T2.1) the determinant simplifies to
+
+$$\det J = l_1 l_2 \sin q_2$$
+
+In words: only the elbow angle matters. The arm is singular when stretched ($q_2 = 0$) or folded ($q_2 = \pi$).
+
+*Check.* With $l = (0.8, 0.5)$ and $q_2 = 60^\circ$: $0.4 \sin 60^\circ = 0.346$. This equals $(-0.9)(0) - (-0.5)(0.693)$.
+
+#### 2. The singular value decomposition
+
+The determinant exists only for square matrices. The **singular value decomposition** (rozkład według wartości osobliwych, SVD) works for any $J$.
+
+$$J = U\,\Sigma\,V^\top$$
+
+In words: $V^\top$ picks joint directions, $\Sigma$ stretches them, and $U$ places the result in hand space. $U$ ($m\times m$) and $V$ ($n\times n$) are rotations or reflections.
+
+The diagonal of $\Sigma$ holds the **singular values** $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$. The column $u_i$ of $U$ is a hand direction. A unit joint rate along $v_i$ gives hand speed $\sigma_i$ along $u_i$.
+
+**How to compute it by hand for two rows**
+
+1. **Form** $JJ^\top$, a $2\times2$ matrix.
+2. **Find** its eigenvalues.
+3. **Take square roots.** These are $\sigma_1$ and $\sigma_2$.
+4. **Find** the unit eigenvectors. These are $u_1$ and $u_2$.
+
+*Simple example.* $J = \operatorname{diag}(4, 1)$ has $\sigma = (4, 1)$ with $u_1 = (1,0)$ and $u_2 = (0,1)$.
+
+*Harder example.* $J = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$. Then $JJ^\top = \begin{bmatrix} 5 & 4 \\ 4 & 5 \end{bmatrix}$ with eigenvalues $9$ and $1$. So $\sigma = (3, 1)$, $u_1 = (1,1)/\sqrt2$, $u_2 = (1,-1)/\sqrt2$.
+
+*Check.* $\sigma_1\sigma_2 = 3 = |\det J| = |4 - 1|$. A singular pose is one with a zero singular value.
+
+#### 3. The manipulability ellipsoid
+
+Take all joint rates of length at most 1, that is $\lVert\dot q\rVert \le 1$. The set of hand velocities they produce is the **manipulability ellipsoid** (elipsoida manipulowalności). In a plane it is an ellipse.
+
+$$\text{axis } i = \sigma_i\, u_i$$
+
+In words: each axis points along $u_i$ and has length $\sigma_i$.
+
+**How to draw it**
+
+1. **Compute** the SVD of $J$.
+2. **Draw** each direction $u_i$ from the hand.
+3. **Scale** it by $\sigma_i$.
+4. **Join** the axis ends with an ellipse.
+
+*Simple example.* $\sigma = (4, 1)$ along $x$ and $y$: an ellipse 4 times longer along $x$.
+
+*Harder example.* For $J$ with $\sigma = (3, 1)$ above, the long axis has length 3 along the diagonal $(1,1)$. The short one has length 1 along $(1,-1)$.
+
+*Check.* The joint rate $(1,1)/\sqrt2$ gives $J\dot q = (3,3)/\sqrt2$, a vector of length 3.
+
+#### 4. The manipulability index
+
+One number often suffices. The **manipulability index** (wskaźnik manipulowalności) is
+
+$$w(q) = \sqrt{\det(JJ^\top)} = \sigma_1\sigma_2\cdots\sigma_m$$
+
+In words: $w$ is the product of the axis lengths, proportional to the ellipsoid's volume. $w = 0$ means singular.
+
+**How to compute it**
+
+1. **Multiply** $J$ by its transpose.
+2. **Take** the determinant.
+3. **Take** the square root.
+
+*Simple example.* $J = \operatorname{diag}(4, 1)$: $w = \sqrt{16\cdot1} = 4$.
+
+*Harder example.* Three joints move a point in a plane, $J = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \end{bmatrix}$. Then $JJ^\top = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$, so $w = \sqrt3 \approx 1.732$.
+
+*Check.* The eigenvalues are 3 and 1, so $\sigma = (\sqrt3, 1)$ and the product is $\sqrt3$.
+
+#### 5. Kinds of singularity
+
+A **boundary singularity** (osobliwość brzegowa) occurs at the edge of the workspace. An **internal singularity** occurs inside it, when joint axes align.
+
+A UR5 has three kinds. The **elbow** kind has $\sin q_3 = 0$. The **wrist** kind has $\sin q_5 = 0$: axes 4 and 6 become parallel. The **shoulder** kind puts the wrist point on the axis of joint 1.
+
+**How to check a pose**
+
+1. **Compute** the smallest singular value $\sigma_{\min}$.
+2. **Compare** it with a small threshold.
+3. **Read** $u_{\min}$ to see which hand direction is lost.
+
+*Simple example.* A stretched 2R arm along $x$ loses the $x$ direction.
+
+*Harder example.* At $l = (0.8, 0.5)$, $q = (30^\circ, 10^\circ)$ the singular values are $1.388$ and $0.050$. The weak direction is $u_2 = (0.82, 0.57)$, close to the direction of the arm.
+
+*Check.* $w = 1.388\cdot0.050 \approx 0.069 = 0.4\sin 10^\circ$.
+
+### In robotics
+
+- Controllers watch $\sigma_{\min}$ and add damping near zero (T2.3).
+- Task placement chooses where $w$ stays large along the whole path.
+- A redundant arm can change its elbow to raise $w$ without moving the hand (T2.4).
+
+### Common mistakes
+
+1. **"$\det J$ works for any arm."** It needs a square $J$. Use the SVD otherwise.
+2. **"Singular means the robot cannot move."** Only some directions are lost.
+3. **"Only exact singularities matter."** Near ones already demand large joint rates.
+4. **"A large $w$ means equal ease in all directions."** $w$ is a product and hides a thin ellipse.
 
 ## Worked example
 
-2R arm, $l_1 = 1$, $l_2 = 0.5$.
+A 2R arm has $l = (0.8, 0.5)$ m and $q = (30^\circ, 60^\circ)$. Analyse the pose.
 
-At $q = (0, 90°)$: $J = \begin{bmatrix} -0.5 & -0.5 \\ 1 & 0 \end{bmatrix}$, $\det J = 0.5 = l_1 l_2 \sin 90°$, so $w = 0.5$.
+1. **Jacobian** (from T2.1): $J = \begin{bmatrix} -0.9 & -0.5 \\ 0.693 & 0 \end{bmatrix}$.
+2. **Determinant:** $\det J = 0.346$, so the pose is not singular.
+3. **SVD:** $\sigma = (1.207, 0.287)$, with $u_1 = (-0.84, 0.54)$ and $u_2 = (0.54, 0.84)$.
+4. **Ellipse:** 1.207 m/s along $u_1$, only 0.287 m/s along $u_2$, per unit joint rate.
+5. **Index:** $w = 1.207\cdot0.287 = 0.346$.
+6. **Check.** $w$ equals $|\det J|$, as it must for a square $J$.
 
-At $q = (0, 10°)$: $\det J = 0.5 \sin 10° \approx 0.087$. The singular values of $J$ are about $1.49$ and $0.058$. The small one belongs to $u_2 \approx (1, 0.05)$, which is almost the radial direction: the nearly stretched arm can barely move its hand further out or back in, while it can still sweep sideways at about $1.49$ m/s per rad/s.
+### Python commands
 
-At $q = (0, 0)$: $\sigma_2 = 0$ and $w = 0$. The radial direction $u_2 = (1, 0)$ is lost completely.
+The library is **numpy**.
+
+| Calculation | Command | Result |
+|---|---|---|
+| Determinant | `np.linalg.det(J)` | $0.346$ |
+| SVD | `U, s, Vt = np.linalg.svd(J)` | $s = (1.207, 0.287)$ |
+| Index | `np.sqrt(np.linalg.det(J @ J.T))` | $0.346$ |
+| Rank | `np.linalg.matrix_rank(J)` | $2$ |
+| Eigenvalues of the harder SVD | `np.linalg.eigvalsh(A @ A.T)` | $1, 9$ |
+
+```python
+import numpy as np
+
+J = np.array([[-0.9, -0.5], [0.69282, 0.0]])
+print(np.linalg.det(J).round(3))              # 0.346
+U, s, Vt = np.linalg.svd(J)
+print(s.round(3))                             # [1.207 0.287]
+print(np.sqrt(np.linalg.det(J @ J.T)).round(3))   # 0.346
+print(np.linalg.matrix_rank(J))               # 2
+```

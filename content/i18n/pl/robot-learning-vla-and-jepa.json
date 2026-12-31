@@ -1,0 +1,152 @@
+{
+  "locale": "pl",
+  "entries": {
+    "rl.m0.t0-1": {
+      "title": "Prawdopodobieństwo w uczeniu robotów"
+    },
+    "rl.m0.t0-2": {
+      "title": "Sieci neuronowe i ręczna propagacja wsteczna"
+    },
+    "rl.m0.t0-3": {
+      "title": "Optymalizatory, przeuczenie i normalizacja"
+    },
+    "rl.m0.t0-4": {
+      "title": "Czytanie kodu PyTorch"
+    },
+    "rl.m1.t1-1": {
+      "title": "Klonowanie zachowań i przestrzenie akcji"
+    },
+    "rl.m1.t1-2": {
+      "title": "Przesunięcie rozkładu i narastanie błędu"
+    },
+    "rl.m1.t1-3": {
+      "title": "DAgger"
+    },
+    "rl.m1.t1-4": {
+      "title": "Wiarygodne wskaźniki sukcesu"
+    },
+    "rl.m2.t2-1": {
+      "title": "Mechanizm uwagi od podstaw"
+    },
+    "rl.m2.t2-2": {
+      "title": "Bloki transformera, pozycje i maski przyczynowe"
+    },
+    "rl.m2.t2-3": {
+      "title": "Od obrazów do tokenów"
+    },
+    "rl.m3.t3-1": {
+      "title": "Dlaczego regresja uśrednia i co daje zmienna ukryta"
+    },
+    "rl.m3.t3-2": {
+      "title": "Flow matching w jednym wymiarze"
+    },
+    "rl.m3.t3-3": {
+      "title": "Trenowanie pola przepływu"
+    },
+    "rl.m3.t3-4": {
+      "title": "Dyfuzja i konwencje zapisu"
+    },
+    "rl.m4.t4-1": {
+      "title": "Porcje akcji i uśrednianie w czasie"
+    },
+    "rl.m4.t4-2": {
+      "title": "ACT i Diffusion Policy"
+    },
+    "rl.m4.t4-3": {
+      "title": "Tokeny akcji: od przedziałów do FAST"
+    },
+    "rl.m5.t5-1": {
+      "title": "Modele wizyjno-językowe"
+    },
+    "rl.m5.t5-2": {
+      "title": "Linia rozwojowa modeli VLA"
+    },
+    "rl.m5.t5-3": {
+      "title": "Trenowanie i dostrajanie VLA"
+    },
+    "rl.m5.t5-4": {
+      "title": "Opóźnienie i praca w czasie rzeczywistym"
+    },
+    "rl.m5.t5-5": {
+      "title": "Czy robot wykonuje polecenie?"
+    },
+    "rl.m6.t6-1": {
+      "title": "Tyle uczenia ze wzmocnieniem, ile trzeba"
+    },
+    "rl.m6.t6-2": {
+      "title": "Dynamika w przestrzeni ukrytej"
+    },
+    "rl.m6.t6-3": {
+      "title": "Planowanie metodą entropii krzyżowej"
+    },
+    "rl.m6.t6-4": {
+      "title": "Planowanie od pikseli do obrazu celu"
+    },
+    "rl.m7.t7-1": {
+      "title": "Energia, wspólne osadzanie i predykcja"
+    },
+    "rl.m7.t7-2": {
+      "title": "Zapadanie się reprezentacji, wariancja i kowariancja"
+    },
+    "rl.m7.t7-3": {
+      "title": "Stop-gradient, predyktor i wolne cele"
+    },
+    "rl.m7.t7-4": {
+      "title": "Predykcja z maskowaniem: od I-JEPA do V-JEPA"
+    },
+    "rl.m7.t7-5": {
+      "title": "SIGReg, LeJEPA i LeWorldModel"
+    },
+    "rl.m8.t8-1": {
+      "title": "JEPA warunkowana akcją"
+    },
+    "rl.m8.t8-2": {
+      "title": "Cechy przydatne w sterowaniu"
+    },
+    "rl.m8.t8-3": {
+      "title": "Hybrydy VLA i JEPA"
+    },
+    "rl.m8.t8-4": {
+      "title": "Porównywanie polityk i problemy otwarte"
+    },
+    "rl.m0": {
+      "title": "Podstawy uczenia maszynowego"
+    },
+    "rl.m1": {
+      "title": "Uczenie przez naśladowanie i dlaczego zawodzi"
+    },
+    "rl.m2": {
+      "title": "Uwaga i widzenie"
+    },
+    "rl.m3": {
+      "title": "Modele generatywne dla akcji"
+    },
+    "rl.m4": {
+      "title": "Współczesne polityki naśladowcze"
+    },
+    "rl.m5": {
+      "title": "Od modeli wizyjno-językowych do VLA"
+    },
+    "rl.m6": {
+      "title": "Modele świata i planowanie"
+    },
+    "rl.m7": {
+      "title": "Uczenie samonadzorowane i JEPA"
+    },
+    "rl.m8": {
+      "title": "JEPA dla robotów, hybrydy i uczciwe porównania"
+    },
+    "subject:robot-learning-vla-and-jepa": {
+      "title": "Uczenie robotów: VLA i JEPA",
+      "source_course": {
+        "summary": "Od sieci neuronowych do polityk, które widzą, czytają i działają (VLA), oraz do modeli świata, które przewidują w przestrzeni cech (JEPA). Każdą ideę budujesz jako mały eksperyment w numpy i uczysz się uczciwie oceniać wyniki robotów."
+      },
+      "prerequisites": [
+        "algebra liniowa",
+        "rachunek różniczkowy wielu zmiennych",
+        "Python z numpy",
+        "podstawy kinematyki i dynamiki robotów"
+      ]
+    }
+  }
+}

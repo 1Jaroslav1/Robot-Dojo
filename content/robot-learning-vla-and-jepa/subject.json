@@ -1,0 +1,107 @@
+{
+  "id": "robot-learning-vla-and-jepa",
+  "code": "rl",
+  "title": "Robot Learning: VLA and JEPA",
+  "source_course": {
+    "eth_code": "263-5911-00L",
+    "title": "Robot Learning: From Fundamentals to Foundation Models",
+    "lecturers": [
+      "Mees"
+    ],
+    "summary": "From neural networks to policies that see, read and act (VLA), and to world models that predict in feature space (JEPA). You build each idea as a small numpy experiment and learn to judge robot results honestly."
+  },
+  "cross_check": [
+    "MIT 6.4210 Robotic Manipulation",
+    "MIT 6.S184 Introduction to Flow Matching and Diffusion Models"
+  ],
+  "prerequisites": [
+    "linear algebra",
+    "multivariable calculus",
+    "Python with numpy",
+    "basic robot kinematics and dynamics"
+  ],
+  "notation": [
+    {
+      "symbol": "o",
+      "meaning": "the observation"
+    },
+    {
+      "symbol": "a",
+      "meaning": "the action"
+    },
+    {
+      "symbol": "A",
+      "meaning": "a chunk of actions"
+    },
+    {
+      "symbol": "ε",
+      "meaning": "Gaussian noise"
+    },
+    {
+      "symbol": "τ",
+      "meaning": "the flow time from 0 (noise) to 1 (clean action)"
+    },
+    {
+      "symbol": "z",
+      "meaning": "a latent feature vector"
+    }
+  ],
+  "estimated_hours": {
+    "min": 95,
+    "max": 115
+  },
+  "modules": [
+    "m0-learning-foundations",
+    "m1-imitation",
+    "m2-attention-and-vision",
+    "m3-generative-models",
+    "m4-modern-imitation",
+    "m5-vla",
+    "m6-world-models",
+    "m7-jepa",
+    "m8-jepa-for-robots"
+  ],
+  "final_exam": "final-exam",
+  "references": [
+    {
+      "title": "ETH 263-5911-00L Robot Learning: From Fundamentals to Foundation Models.",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "MIT 6.4210 Robotic Manipulation (Fall 2026).",
+      "url": "https://manipulation.csail.mit.edu/Fall2026/index.html"
+    },
+    {
+      "title": "MIT 6.S184 Introduction to Flow Matching and Diffusion Models.",
+      "url": "https://diffusion.csail.mit.edu/2026/index.html"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot).",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "pi0: A Vision-Language-Action Flow Model for General Robot Control.",
+      "url": "https://arxiv.org/abs/2410.24164"
+    },
+    {
+      "title": "OpenVLA: An Open-Source Vision-Language-Action Model.",
+      "url": "https://arxiv.org/abs/2406.09246"
+    },
+    {
+      "title": "V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning.",
+      "url": "https://arxiv.org/abs/2506.09985"
+    },
+    {
+      "title": "VICReg: Variance-Invariance-Covariance Regularization.",
+      "url": "https://arxiv.org/abs/2105.04906"
+    },
+    {
+      "title": "LeWorldModel.",
+      "url": "https://arxiv.org/abs/2603.19312"
+    },
+    {
+      "title": "EB-JEPA teaching examples.",
+      "url": "https://github.com/facebookresearch/eb_jepa"
+    }
+  ]
+}

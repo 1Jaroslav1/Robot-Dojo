@@ -1,0 +1,172 @@
+{
+  "id": "rl.m7.t7-3",
+  "code": "T7.3",
+  "slug": "stop-gradient-predictor-and-slow-targets",
+  "file_slug": "t7-3-stop-gradient-predictor-and-slow-targets",
+  "module_id": "rl.m7",
+  "order": 3,
+  "title": "Stop-gradient, predictor and slow targets",
+  "minutes": 170,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Describe BYOL and SimSiam.",
+    "Explain the roles of the stop-gradient, the predictor and the moving-average target.",
+    "Separate proven results from observed ones."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can state which parts prevent collapse in the linear theory and which part is only helpful.",
+      "verified_by": [
+        "quiz:rl.m7.t7-3"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can run an ablation that removes one part at a time.",
+      "verified_by": [
+        "task:rl.m7.t7-3.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m7.t7-3.q1",
+        "prompt": "The target weight is 1, the online weight is 0 and the decay is 0.99. What is the target after one moving-average update?",
+        "explanation": "0.99 · 1 + 0.01 · 0 = 0.99.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 0.99,
+        "tolerance": 0.0001
+      },
+      {
+        "id": "rl.m7.t7-3.q2",
+        "prompt": "Which parts are essential against collapse in the linear theory of BYOL and SimSiam?",
+        "explanation": "SimSiam works without a moving average, which shows that the slow target is helpful but not essential.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The stop-gradient and the predictor",
+          "A large batch",
+          "The image resolution",
+          "The moving average alone"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rl.m7.t7-3.q3",
+        "prompt": "True or false: stop-gradient methods are proven to avoid collapse for every deep network.",
+        "explanation": "The theory covers simplified, mostly linear networks. For deep networks the evidence is empirical.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "truefalse",
+        "answer": false
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m7.t7-3.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "One moving-average step",
+      "statement": "Compute a moving-average target of 1 after one step with decay 0.99 and an online weight of 0.",
+      "reference_answer": "0.99",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m7.t7-3.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement ema_update",
+      "statement": "Implement `ema_update(target, online, decay)` and its half-life.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m7.t7-3.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Four ablations",
+      "statement": "Train the four ablations of a linear model and compare the singular values of the encoder.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m7.t7-3.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Why the linear model survives",
+      "statement": "Explain with the eigenvalues of the predictor why the linear model does not collapse.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "I-JEPA",
+      "url": "https://arxiv.org/abs/2301.08243"
+    },
+    {
+      "title": "VICReg",
+      "url": "https://arxiv.org/abs/2105.04906"
+    },
+    {
+      "title": "Dawid & LeCun, lecture notes on latent-variable energy-based models",
+      "url": "https://arxiv.org/abs/2306.02572"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈14 h / 5 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

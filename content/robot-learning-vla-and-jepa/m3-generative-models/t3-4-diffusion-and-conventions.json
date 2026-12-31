@@ -1,0 +1,172 @@
+{
+  "id": "rl.m3.t3-4",
+  "code": "T3.4",
+  "slug": "diffusion-and-conventions",
+  "file_slug": "t3-4-diffusion-and-conventions",
+  "module_id": "rl.m3",
+  "order": 4,
+  "title": "Diffusion and conventions",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "Describe the noising and denoising process.",
+    "Relate noise prediction to velocity prediction.",
+    "Convert between time and sign conventions used by different codebases."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can recognise a paper's convention from its path equation.",
+      "verified_by": [
+        "quiz:rl.m3.t3-4"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can convert a velocity from the convention of this course to one with reversed time.",
+      "verified_by": [
+        "task:rl.m3.t3-4.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m3.t3-4.q1",
+        "prompt": "A codebase uses the reversed time t = 1 − τ. Which t belongs to τ = 0.3?",
+        "explanation": "1 − 0.3 = 0.7.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 0.7,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rl.m3.t3-4.q2",
+        "prompt": "With t = 1 − τ, noise sits at t = 1. What is the velocity with respect to t?",
+        "explanation": "Reversing time flips the sign of the derivative.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "ε − A",
+          "−ε",
+          "A − ε",
+          "A + ε"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rl.m3.t3-4.q3",
+        "prompt": "What does the network of a typical DDPM-style diffusion policy predict?",
+        "explanation": "From the predicted noise the sampler computes a slightly cleaner action.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The success rate",
+          "The noise that was added",
+          "The reward",
+          "The next image"
+        ],
+        "answer": [
+          1
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m3.t3-4.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Reverse the time",
+      "statement": "Convert τ = 0.3 to the reversed time t = 1 − τ.",
+      "reference_answer": "0.7",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m3.t3-4.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement to_reversed",
+      "statement": "Implement `to_reversed(tau, v)` that returns the time and the velocity in the reversed convention.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m3.t3-4.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Recover action and noise",
+      "statement": "Recover the clean action and the noise from a path point, its time and its velocity.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m3.t3-4.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Noise and velocity",
+      "statement": "Derive the relation between the noise prediction of a diffusion model and the velocity of the straight path.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "MIT 6.S184 Introduction to Flow Matching and Diffusion Models",
+      "url": "https://diffusion.csail.mit.edu/2026/index.html"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 4 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

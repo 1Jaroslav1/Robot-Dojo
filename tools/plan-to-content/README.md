@@ -20,7 +20,8 @@ The output is deterministic. Keys are written in schema order with 2-space inden
 
 The converter generates these files, and on every run only these are overwritten or deleted when stale:
 
-- `content/curriculum.json`, `content/site/labs.json`, `content/site/gamification.json`, `content/_conversion-report.md`
+- `content/curriculum.json`, `content/site/labs.json`, `content/site/gamification.json`
+- `content/_conversion-report.md` for Robot Dynamics, `content/_conversion-report.<subject-id>.md` for every other subject
 - `content/<subject>/subject.json`, `content/<subject>/final-exam.json`
 - `content/<subject>/<module-slug>/module.json`, `content/<subject>/<module-slug>/t<M>-<N>-<slug>.json`
 
@@ -171,5 +172,5 @@ Topic `slug` is the kebab-case title, and `file_slug` is `t1-1-<slug>`.
 
 1. Write the plan in the same format.
 2. Create `overlays/<subject-id>/00-base.overlay.json` with `subject.id` (a curriculum id), `subject.code`, module slugs and levels.
-3. Run with `--plan <plan> --overlay overlays/<subject-id>`. Work through `content/_conversion-report.md`, and add per-module overlays and authored files until the report lists only real authoring work.
+3. Run with `--plan <plan> --overlay overlays/<subject-id>`. Add the subject to the Part A table and convert the Robot Dynamics plan first, because it writes `curriculum.json`. Work through `content/_conversion-report.<subject-id>.md`, and add per-module overlays and authored files until the report lists only real authoring work.
 4. `site/gamification.json` belts are tied to the converted subject. Merging belts for several subjects is not implemented yet.

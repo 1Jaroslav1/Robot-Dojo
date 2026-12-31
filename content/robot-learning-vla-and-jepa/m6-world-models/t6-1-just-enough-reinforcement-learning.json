@@ -1,0 +1,169 @@
+{
+  "id": "rl.m6.t6-1",
+  "code": "T6.1",
+  "slug": "just-enough-reinforcement-learning",
+  "file_slug": "t6-1-just-enough-reinforcement-learning",
+  "module_id": "rl.m6",
+  "order": 1,
+  "title": "Just enough reinforcement learning",
+  "minutes": 195,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Define states, actions, rewards, returns and values.",
+    "Explain policy gradients and actor–critic learning.",
+    "Say what reinforcement learning adds to a cloned VLA."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain when a policy can become better than its demonstrations.",
+      "verified_by": [
+        "quiz:rl.m6.t6-1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement value iteration on a small grid.",
+      "verified_by": [
+        "task:rl.m6.t6-1.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m6.t6-1.q1",
+        "prompt": "The rewards are 1, 1 and 1, and the discount is 0.5. What is the return?",
+        "explanation": "1 + 0.5 + 0.25 = 1.75.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 1.75,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rl.m6.t6-1.q2",
+        "prompt": "A state gives reward 1 at every step forever, and the discount is 0.9. What is its value?",
+        "explanation": "1/(1 − 0.9) = 10.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 10,
+        "tolerance": 0.01
+      },
+      {
+        "id": "rl.m6.t6-1.q3",
+        "prompt": "What can reinforcement learning give a cloned policy?",
+        "explanation": "Cloning copies the data. A reward tells the policy which behaviour to repeat more often.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "It becomes independent of the reward",
+          "It needs no evaluation any more",
+          "It no longer needs actions",
+          "It can become better than the demonstrations"
+        ],
+        "answer": [
+          3
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m6.t6-1.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "A discounted return",
+      "statement": "Compute the return of the rewards 1, 1, 1 with discount 0.5.",
+      "reference_answer": "1.75",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m6.t6-1.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement value_iteration",
+      "statement": "Implement `value_iteration(P, R, gamma, tol)`.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m6.t6-1.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "REINFORCE with a baseline",
+      "statement": "Implement the REINFORCE gradient for a two-armed bandit and add a baseline.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m6.t6-1.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Advantage-weighted cloning",
+      "statement": "Weight cloned actions by their advantage and show that the policy beats a mixed-quality data set.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "DreamerV3",
+      "url": "https://arxiv.org/abs/2301.04104"
+    },
+    {
+      "title": "TD-MPC2",
+      "url": "https://arxiv.org/abs/2310.16828"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈13 h / 4 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

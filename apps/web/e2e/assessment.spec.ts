@@ -66,7 +66,9 @@ test("diagnostic: below 70 % shows refresher links", async ({ page }) => {
 test("progress page shows belts and badges", async ({ page }) => {
   await page.goto("/en/progress/");
   await expect(page.locator("[data-belt]")).toHaveCount(7);
-  await expect(page.locator('[data-badge="black-belt-l4"]')).toBeVisible();
+  // one set of badges per active subject; only Robot Dynamics has belts
+  await expect(page.locator('[data-badge="black-belt-l4"]')).toHaveCount(2);
+  await expect(page.locator('[data-badge="black-belt-l4"]').first()).toBeVisible();
 });
 
 test("[pl] diagnostic report: refresher areas in Polish, weak areas link refresher lessons", async ({ page }) => {

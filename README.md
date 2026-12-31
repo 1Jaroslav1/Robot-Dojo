@@ -37,7 +37,7 @@ step-by-step lessons and Python tasks graded right in your browser.
 | M6 | Rotorcraft (quadrotor) |
 | Final | Final exam |
 
-More subjects (for example Recursive Estimation) are planned; a new subject is a plan file in the same format plus an overlay folder.
+A second subject, **Robot Learning: VLA and JEPA**, has its outline and quick checks; its lessons and code tasks are still to be written. More subjects (for example Recursive Estimation) are planned; a new subject is a plan file in the same format plus an overlay folder.
 
 ## 🧱 How it is built
 

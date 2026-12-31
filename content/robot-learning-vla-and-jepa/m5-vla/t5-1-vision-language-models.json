@@ -1,0 +1,180 @@
+{
+  "id": "rl.m5.t5-1",
+  "code": "T5.1",
+  "slug": "vision-language-models",
+  "file_slug": "t5-1-vision-language-models",
+  "module_id": "rl.m5",
+  "order": 1,
+  "title": "Vision-language models",
+  "minutes": 170,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Explain contrastive image–text training.",
+    "Describe how image tokens enter a language model.",
+    "Say what a pretrained model gives to a robot."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain what the contrastive loss pulls together and pushes apart.",
+      "verified_by": [
+        "quiz:rl.m5.t5-1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement the contrastive loss on a small batch of embeddings.",
+      "verified_by": [
+        "task:rl.m5.t5-1.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m5.t5-1.q1",
+        "prompt": "What does contrastive image–text training pull together?",
+        "explanation": "Pairs that do not belong together are pushed apart.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The actions of two robots",
+          "The embeddings of all images",
+          "The pixels of two images",
+          "The embeddings of an image and its own caption"
+        ],
+        "answer": [
+          3
+        ]
+      },
+      {
+        "id": "rl.m5.t5-1.q2",
+        "prompt": "A softmax contrastive loss sees a batch of 8 pairs, and all similarities are equal. What is the loss?",
+        "explanation": "Each pair is chosen with probability 1/8, so the loss is ln 8 ≈ 2.079.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 2.0794,
+        "tolerance": 0.005
+      },
+      {
+        "id": "rl.m5.t5-1.q3",
+        "prompt": "How do images enter a typical vision-language model?",
+        "explanation": "The language model then processes image and text tokens together.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "As one number per image",
+          "As tokens from a vision encoder, projected to the language model's width",
+          "As actions",
+          "As file names in the prompt"
+        ],
+        "answer": [
+          1
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m5.t5-1.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Loss of an untrained model",
+      "statement": "Compute the contrastive loss of a batch of 8 when all similarities are equal.",
+      "reference_answer": "ln 8",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m5.t5-1.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement clip_loss",
+      "statement": "Implement `clip_loss(I, T, temp)` for normalised embeddings.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m5.t5-1.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Toy retrieval",
+      "statement": "Train two linear encoders on toy pairs and report the retrieval accuracy.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m5.t5-1.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Softmax against sigmoid loss",
+      "statement": "Compare the softmax and the sigmoid version of the loss for small batches.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "pi0: A Vision-Language-Action Flow Model",
+      "url": "https://arxiv.org/abs/2410.24164"
+    },
+    {
+      "title": "OpenVLA",
+      "url": "https://arxiv.org/abs/2406.09246"
+    },
+    {
+      "title": "LIBERO-Plus robustness benchmark",
+      "url": "https://arxiv.org/abs/2510.13626"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈14 h / 5 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

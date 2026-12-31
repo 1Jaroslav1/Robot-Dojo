@@ -1,28 +1,219 @@
 ## Why it matters
 
-ANYmal's whole-body controller needs $M(q)$ and $b + g$ for 18 degrees of freedom hundreds of times per second. Deriving them symbolically does not scale. Recursive algorithms (RNEA, CRBA, ABA, as in Pinocchio or RBDL) compute them numerically in microseconds from a link table, and the same code works for any robot.
+A legged robot has about 18 degrees of freedom. Its controller needs the mass matrix and the weight terms hundreds of times per second.
+
+Writing Lagrange equations by hand for that is hopeless. **Recursive algorithms** (algorytmy rekurencyjne) compute the same numbers from a list of links, for any robot.
 
 ## Concept
 
-**Projected Newton–Euler.** Each link $i$ contributes through its COM Jacobian $J_{S_i}$ and rotational Jacobian $J_{R_i}$:
+### Intuition
 
-$$M = \sum_i J_{S_i}^\top m_i J_{S_i} + J_{R_i}^\top I_i J_{R_i},\qquad g = -\sum_i J_{S_i}^\top m_i\, g_{vec}.$$
+Look at the arm one link at a time. Each link is a single rigid body, and you already know its physics (T3.1).
 
-**RNEA** (recursive Newton–Euler, inverse dynamics, $O(n)$):
+First walk from the base to the tip and ask how each link moves. The motion of a link is its parent's motion plus its own joint.
 
-1. Outward pass: propagate $\omega_i$, $\dot\omega_i$ and accelerations from the base to the tip. Start the base with acceleration $-g_{vec}$ and gravity comes for free.
-2. Inward pass: each link needs force $m_i a_{C_i}$ and moment $I_i\dot\omega_i + \omega_i\times I_i\omega_i$. Sum them from the tip back, and $\tau_i$ is the moment about joint axis $i$.
+Then walk back from the tip and ask what force each link needs. A joint must supply the force for its link and for everything beyond it.
 
-**CRBA** (composite rigid body, $M$ in $O(n^2)$): treat links $i..n$ as one rigid composite. A unit $\ddot q_i$ spins it about axis $i$, and projecting the resulting wrench on axes $j \le i$ gives column $i$ of $M$.
+In the lab, move the arm and watch the matrix $M$. Stretch the arm and see the first entry grow.
 
-**ABA** (articulated body, forward dynamics, $O(n)$) avoids building $M$ at all. It pays off for long chains.
+<Lab id="dynamics-lab" mode="arm" robot="2R" am1={2} am2={1} a1={50} a2={40} payload={false} />
+
+### Definition
+
+#### 1. Link Jacobians
+
+For link $i$, the **linear Jacobian** $J_{S_i}$ maps $\dot q$ to the velocity of its centre of mass. The **rotational Jacobian** $J_{R_i}$ maps $\dot q$ to its angular velocity. Both are built as in T2.1.
+
+$$v_i = J_{S_i}\dot q, \qquad \omega_i = J_{R_i}\dot q$$
+
+In words: each link has its own small Jacobian. Joints beyond link $i$ give zero columns.
+
+**How to build them**
+
+1. **Take** the centre of mass of link $i$.
+2. **Make** a column for each joint up to $i$ by the revolute rule.
+3. **Fill** the remaining columns with zeros.
+
+*Simple example.* One link of length 2 along $x$ with its mass at the tip: $J_{S_1} = (0, 2)^\top$.
+
+*Harder example.* A 2R arm with $l = (0.8, 0.5)$ and masses at the link ends, at $q = (30^\circ, 60^\circ)$:
+
+$$J_{S_1} = \begin{bmatrix} -0.4 & 0 \\ 0.693 & 0 \end{bmatrix}, \qquad J_{S_2} = \begin{bmatrix} -0.9 & -0.5 \\ 0.693 & 0 \end{bmatrix}$$
+
+In words: joint 2 cannot move the first mass.
+
+*Check.* $J_{S_2}$ is the hand Jacobian of T2.1.
+
+#### 2. Projected Newton–Euler
+
+Each link's kinetic energy, written with its Jacobians, gives its share of $M$. This is the **projected Newton–Euler** method (rzutowany Newton–Euler). $m_i$ is the link mass and $I_i$ its inertia about the centre of mass.
+
+$$M = \sum_i J_{S_i}^\top m_i J_{S_i} + J_{R_i}^\top I_i J_{R_i}, \qquad g = -\sum_i J_{S_i}^\top m_i\, g_{vec}$$
+
+In words: add up, over the links, how much each resists and how much each weighs. $g_{vec} = (0, -9.81)$ m/s².
+
+**How to compute**
+
+1. **Build** the two Jacobians of each link.
+2. **Form** each product.
+3. **Sum** the products.
+
+*Simple example.* One point mass of 3 kg with $J = (0,2)^\top$: $M = 3\cdot4 = 12$.
+
+*Harder example.* With $m = (2, 1)$ and the Jacobians above, the two parts are
+
+$$\begin{bmatrix} 1.28 & 0 \\ 0 & 0 \end{bmatrix} + \begin{bmatrix} 1.29 & 0.45 \\ 0.45 & 0.25 \end{bmatrix}$$
+
+In words: the sum is $\begin{bmatrix} 2.57 & 0.45 \\ 0.45 & 0.25 \end{bmatrix}$.
+
+*Check.* This is the Lagrange matrix of T3.2.
+
+#### 3. The forward pass
+
+The **recursive Newton–Euler algorithm** (RNEA) computes $\tau$ from $q, \dot q, \ddot q$. Its first pass goes base to tip and finds each link's motion. For a planar arm, let $\theta_i$ be the absolute angle of link $i$ and $r_i$ the vector along it.
+
+$$a_i = a_{i-1} + \ddot\theta_i\,(z\times r_i) - \dot\theta_i^2\, r_i$$
+
+In words: the end of link $i$ accelerates like its joint, plus a part from turning faster, plus a part pointing back along the link.
+
+**How to run it**
+
+1. **Start** the base with acceleration $-g_{vec}$, that is 9.81 upwards.
+2. **Add** the joint rate to the parent's angular rate.
+3. **Add** the joint acceleration likewise.
+4. **Compute** the link acceleration with the formula.
+
+*Simple example.* At rest every point has the base acceleration $(0, 9.81)$.
+
+*Harder example.* With $\dot q = (1, 0.5)$, $\ddot q = (0.5, -1)$ the motion parts are $a_1 = (-0.893, -0.054)$ and $a_2 = (-0.643, -1.179)$ m/s², before adding gravity.
+
+*Check.* The base trick replaces a separate gravity step.
+
+#### 4. The backward pass
+
+The second pass goes tip to base. Let $f_i$ be the force through joint $i$ and $n_i$ the torque there. For point masses at the link ends:
+
+$$f_i = m_i(a_i + a_0) + f_{i+1}, \qquad n_i = r_i \times m_i(a_i + a_0) + r_i\times f_{i+1} + n_{i+1}$$
+
+In words: a joint passes on everything beyond it, adding its own link. $a_0 = -g_{vec}$, and $\tau_i = n_i$.
+
+**How to run it**
+
+1. **Start** beyond the tip with zero force and torque.
+2. **Compute** the force of the last link.
+3. **Add** the torque terms.
+4. **Move** one joint down and repeat.
+
+*Simple example.* One horizontal link of length 2 with 3 kg at its end, at rest: $\tau = 2\cdot29.43 = 58.86$ N·m.
+
+*Harder example.* Here $f_2 = (-0.643, 8.631)$, $f_1 = (-2.429, 28.144)$ N, so $\tau = (20.79, 0.321)$ N·m.
+
+*Check.* T3.2 gave the same torques from Lagrange.
+
+#### 5. Building $M$ column by column
+
+With $\dot q = 0$ and no gravity, RNEA returns $M\ddot q$. Choose $\ddot q = e_j$, a 1 in place $j$ and zeros elsewhere.
+
+$$M e_j = \operatorname{RNEA}(q,\ 0,\ e_j)$$
+
+In words: a unit acceleration of one joint reveals one column of $M$.
+
+The **composite rigid-body algorithm** (CRBA) does this faster: it treats all links beyond joint $j$ as one rigid body.
+
+**How to build $M$**
+
+1. **Set** $\ddot q = e_j$.
+2. **Run** RNEA without gravity or velocities.
+3. **Store** the result as column $j$.
+4. **Repeat** for every joint.
+
+*Simple example.* One joint: a single call returns $ml^2$.
+
+*Harder example.* For the pose above, $e_1$ returns $(2.57, 0.45)$ and $e_2$ returns $(0.45, 0.25)$.
+
+*Check.* The two results form a symmetric matrix.
+
+#### 6. Forward dynamics
+
+**Forward dynamics** (dynamika prosta) asks for $\ddot q$ when $\tau$ is given.
+
+$$\ddot q = M^{-1}(\tau - b - g)$$
+
+In words: take away velocity effects and weight, then divide by the inertia.
+
+The **articulated-body algorithm** (ABA) reaches $\ddot q$ without building $M$. Its cost grows linearly with the number of joints $n$.
+
+**How to compute with $M$**
+
+1. **Run** RNEA with $\ddot q = 0$ to get $b + g$.
+2. **Build** $M$.
+3. **Solve** $M\ddot q = \tau - (b+g)$.
+
+*Simple example.* $M = 12$, $b+g = 0$, $\tau = 24$: $\ddot q = 2$.
+
+*Harder example.* With $\dot q = (1, 0.5)$ and $\tau = (20, 5)$: $\ddot q = (-4.73, 27.14)$ rad/s².
+
+*Check.* The tiny $M_{22}$ explains the large elbow acceleration.
+
+### In robotics
+
+- Libraries such as Pinocchio and RBDL implement RNEA, CRBA and ABA.
+- Whole-body controllers call them in every control cycle.
+- Simulators use forward dynamics at each time step (T3.5).
+
+### Common mistakes
+
+1. **"Gravity needs its own pass."** Accelerate the base upward instead.
+2. **"$\tau_i$ is the torque from link $i$ alone."** It carries every link beyond.
+3. **"Form $M^{-1}$ explicitly."** Solve the linear system instead.
+4. **"RNEA gives accelerations."** It gives torques. ABA gives accelerations.
 
 ## Worked example
 
-2R arm, point masses $m_1 = m_2 = 1$ kg, $l_1 = l_2 = 1$ m, at $q = (0, \pi/2)$:
+A 2R arm with point masses $(2, 1)$ kg, $l = (0.8, 0.5)$, at $q = (30^\circ, 60^\circ)$, $\dot q = (1, 0.5)$, $\ddot q = (0.5, -1)$.
 
-- Elbow mass: $J_{S_1} = \begin{pmatrix}0 & 0\\ 1 & 0\end{pmatrix}$, so $J_{S_1}^\top J_{S_1} = \begin{pmatrix}1 & 0\\ 0 & 0\end{pmatrix}$.
-- Tip mass: $J_{S_2} = \begin{pmatrix}-1 & -1\\ 1 & 0\end{pmatrix}$, so $J_{S_2}^\top J_{S_2} = \begin{pmatrix}2 & 1\\ 1 & 1\end{pmatrix}$.
-- Sum: $M = \begin{pmatrix}3 & 1\\ 1 & 1\end{pmatrix}$.
+1. **Accelerations:** $a_1 = (-0.893, -0.054)$, $a_2 = (-0.643, -1.179)$.
+2. **Add** $a_0 = (0, 9.81)$ and multiply by the masses: $f_2 = (-0.643, 8.631)$.
+3. **Elbow:** $n_2 = r_2\times f_2 = 0.321$, with $r_2 = (0, 0.5)$.
+4. **Shoulder:** $f_1 = (-2.429, 28.144)$ and $\tau_1 = 20.79$.
+5. **Result:** $\tau = (20.79, 0.321)$ N·m.
+6. **Check.** $\tau = M\ddot q + b + g$ with the values of T3.2.
 
-The Lagrange formula with $\cos q_2 = 0$ gives $M_{11} = 2 + 1 + 0 = 3$, $M_{12} = 1$, $M_{22} = 1$: the same matrix. RNEA with $\dot q = 0$, $\ddot q = e_1$ and no gravity returns the first column $(3, 1)$.
+### Python commands
+
+The library is **numpy**.
+
+| Calculation | Command | Result |
+|---|---|---|
+| Sum of link terms | `m1 * J1.T @ J1 + m2 * J2.T @ J2` | $M$ |
+| Planar cross product | `r[0] * f[1] - r[1] * f[0]` | torque |
+| Unit vector | `np.eye(2)[j]` | $e_j$ |
+| Solve for accelerations | `np.linalg.solve(M, tau - h)` | $(-4.73, 27.14)$ |
+
+```python
+import numpy as np
+
+m, l = [2.0, 1.0], [0.8, 0.5]
+th = np.radians([30, 90])                      # absolute link angles
+r = [l[i] * np.array([np.cos(th[i]), np.sin(th[i])]) for i in range(2)]
+
+def rnea(qd, qdd, g=9.81):
+    w, al = np.cumsum(qd), np.cumsum(qdd)
+    a, acc = np.array([0.0, g]), []
+    for i in range(2):
+        a = a + al[i] * np.array([-r[i][1], r[i][0]]) - w[i]**2 * r[i]
+        acc.append(a)
+    f, n, tau = np.zeros(2), 0.0, np.zeros(2)
+    for i in (1, 0):
+        f = f + m[i] * acc[i]
+        n = n + r[i][0] * f[1] - r[i][1] * f[0]
+        tau[i] = n
+    return tau
+
+print(rnea([1, 0.5], [0.5, -1]).round(3))      # [20.792  0.321]
+M = np.column_stack([rnea([0, 0], e, g=0) for e in np.eye(2)])
+print(M.round(3))                              # [[2.57 0.45] [0.45 0.25]]
+print(np.linalg.solve(M, [20, 5] - rnea([1, 0.5], [0, 0])).round(2))   # [-4.73 27.14]
+```
+
+Numpy has no RNEA command. Libraries such as Pinocchio have it, on your own computer only.

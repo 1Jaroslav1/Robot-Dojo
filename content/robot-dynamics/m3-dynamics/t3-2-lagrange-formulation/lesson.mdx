@@ -1,31 +1,218 @@
 ## Why it matters
 
-A Franka Panda arm compensates gravity at 1 kHz: every millisecond it computes the torques that hold its own links still. Those torques, and the inertia and Coriolis terms a fast trajectory needs, come straight out of the Lagrange equations. The same recipe gives the equations of motion of a cart-pole, a double pendulum or a legged robot's swing leg.
+A robot arm must hold itself up. Every millisecond its controller computes the torques that cancel its own weight, and then those that produce the wanted motion.
+
+The **Lagrange method** (metoda Lagrange'a) gives these torques from energy alone. You never have to work out the forces inside the joints.
 
 ## Concept
 
-Write the kinetic energy $T(q,\dot q)$ and the potential energy $U(q)$ in generalised coordinates $q$, form $L = T - U$, and apply
+### Intuition
 
-$$\frac{d}{dt}\frac{\partial L}{\partial \dot q} - \frac{\partial L}{\partial q} = \tau.$$
+Think of a swing. High up it has stored energy. At the bottom that energy has become speed. Energy moves back and forth between the two forms.
 
-For any robot, $T = \tfrac12\dot q^\top M(q)\dot q$, so the result always has the same structure:
+If you know how much energy of each kind the arm has in every pose, its motion follows. A motor only adds or removes energy.
 
-$$M(q)\,\ddot q + b(q,\dot q) + g(q) = \tau + J^\top F_{ext}.$$
+The result has three parts for every robot: the effort to change speed, the effects of moving while turning, and the weight.
 
-Here $M$ is the symmetric positive-definite mass matrix, $b$ holds the Coriolis and centrifugal terms (quadratic in $\dot q$), and $g = \partial U/\partial q$. External forces enter through the Jacobian transpose of the point where they act.
+In the lab, release the two links and watch the energy plot. Then change a mass and watch the matrix $M$ change.
 
-For the vertical 2R arm with point masses $m_1$ (elbow) and $m_2$ (tip) and gravity along $-y$:
+<Lab id="dynamics-lab" mode="double-pendulum" m1={1.5} m2={0.8} l1={0.8} l2={0.6} q1={70} q2={40} />
 
-$$M = \begin{pmatrix}(m_1+m_2)l_1^2 + m_2l_2^2 + 2m_2l_1l_2\cos q_2 & m_2l_2^2 + m_2l_1l_2\cos q_2\\ m_2l_2^2 + m_2l_1l_2\cos q_2 & m_2l_2^2\end{pmatrix}.$$
+### Definition
+
+#### 1. Coordinates and energies
+
+The **generalised coordinates** (współrzędne uogólnione) $q$ are the $n$ numbers that fix the pose, here joint angles (rad). $\dot q$ are their rates. The **kinetic energy** (energia kinetyczna) is $T$ and the **potential energy** (energia potencjalna) is $U$, both in joules.
+
+$$L = T - U$$
+
+In words: the **Lagrangian** (lagranżjan) $L$ is motion energy minus stored energy.
+
+**How to build it**
+
+1. **Choose** $q$.
+2. **Write** the position of every mass in terms of $q$.
+3. **Differentiate** to get velocities.
+4. **Add** $T = \sum \tfrac12 m v^2$ and $U = \sum m g h$, with $h$ the height.
+5. **Subtract** $U$ from $T$.
+
+*Simple example.* A mass moving straight up at height $h = q$: $L = \tfrac12 m\dot q^2 - mgq$.
+
+*Harder example.* A pendulum: mass $m$ on a rod of length $l$, $q$ from hanging down. The mass is at $(l\sin q, -l\cos q)$, so
+
+$$L = \tfrac12 ml^2\dot q^2 + mgl\cos q$$
+
+In words: speed is $l\dot q$, and height is $-l\cos q$.
+
+*Check.* At $\dot q = 0$ the largest $L$ is at $q = 0$, where the height is lowest.
+
+#### 2. The Lagrange equation
+
+For each coordinate $q_i$, with $\tau_i$ the motor effort (N·m) on it:
+
+$$\frac{d}{dt}\frac{\partial L}{\partial \dot q_i} - \frac{\partial L}{\partial q_i} = \tau_i$$
+
+In words: how fast the momentum-like term changes, minus the pull of the energy landscape, equals the motor effort.
+
+**How to apply**
+
+1. **Differentiate** $L$ by $\dot q_i$.
+2. **Differentiate** the result by time.
+3. **Differentiate** $L$ by $q_i$.
+4. **Subtract** and set equal to $\tau_i$.
+
+*Simple example.* The falling mass gives $m\ddot q + mg = \tau$.
+
+*Harder example.* For the pendulum: $\partial L/\partial\dot q = ml^2\dot q$ and $\partial L/\partial q = -mgl\sin q$. So
+
+$$ml^2\ddot q + mgl\sin q = \tau$$
+
+With $m = 1.5$, $l = 0.8$, held still at $q = 30^\circ$: $\tau = 1.5\cdot9.81\cdot0.8\cdot0.5 = 5.886$ N·m.
+
+*Check.* The torque is weight $14.72$ N times the horizontal arm $0.4$ m.
+
+#### 3. The mass matrix
+
+For every robot the kinetic energy is quadratic in the rates.
+
+$$T = \tfrac12\,\dot q^\top M(q)\,\dot q$$
+
+In words: the **mass matrix** (macierz mas) $M$ ($n\times n$) says how hard each acceleration is. It is symmetric and depends on the pose.
+
+**How to read it off**
+
+1. **Write** $T$ in full.
+2. **Take** the factor of $\tfrac12\dot q_i^2$ as $M_{ii}$.
+3. **Take** the factor of $\dot q_1\dot q_2$ as $M_{12} = M_{21}$.
+
+*Simple example.* The pendulum has $M = ml^2$.
+
+*Harder example.* A vertical 2R arm with point masses $m_1$ at the elbow and $m_2$ at the tip has
+
+$$M = \begin{bmatrix}(m_1+m_2)l_1^2 + m_2l_2^2 + 2m_2l_1l_2 c_2 & m_2l_2^2 + m_2l_1l_2 c_2\\ m_2l_2^2 + m_2l_1l_2 c_2 & m_2l_2^2\end{bmatrix}$$
+
+In words: $c_2 = \cos q_2$. With $m = (2, 1)$, $l = (0.8, 0.5)$ and $q_2 = 60^\circ$, $M = \begin{bmatrix} 2.57 & 0.45 \\ 0.45 & 0.25 \end{bmatrix}$.
+
+*Check.* $M_{22} = 1\cdot0.5^2 = 0.25$: the second motor sees only the tip mass.
+
+#### 4. Coriolis and centrifugal terms
+
+Because $M$ depends on $q$, the equations gain terms in products of rates. Collect them in $b(q, \dot q)$. Terms in $\dot q_i^2$ are **centrifugal** (odśrodkowe). Terms in $\dot q_i\dot q_j$ are **Coriolis** (Coriolisa).
+
+For the 2R arm, with $h = m_2 l_1 l_2 \sin q_2$:
+
+$$b = \begin{bmatrix} -h\,(2\dot q_1\dot q_2 + \dot q_2^2) \\ h\,\dot q_1^2 \end{bmatrix}$$
+
+In words: a turning first link flings the second, and the second pushes back on the first.
+
+**How to compute**
+
+1. **Compute** $h$.
+2. **Form** the rate products.
+3. **Insert** them.
+
+*Simple example.* At rest, $\dot q = 0$, so $b = 0$.
+
+*Harder example.* The pose above with $\dot q = (1, 0.5)$: $h = 0.346$ and $b = (-0.433, 0.346)$ N·m.
+
+*Check.* At $q_2 = 0$, $h = 0$ and both terms vanish.
+
+#### 5. The gravity vector
+
+The **gravity vector** (wektor grawitacji) $g(q)$ is the slope of the potential energy.
+
+$$g(q) = \frac{\partial U}{\partial q}$$
+
+In words: $g_i$ is the torque needed at joint $i$ to hold the arm still.
+
+For the 2R arm, with $\gamma = 9.81$ m/s² and $c_{12} = \cos(q_1+q_2)$:
+
+$$g(q) = \gamma\begin{bmatrix} (m_1+m_2)l_1c_1 + m_2l_2c_{12} \\ m_2l_2c_{12} \end{bmatrix}$$
+
+In words: each joint carries the weight beyond it times its horizontal distance. $c_1 = \cos q_1$.
+
+**How to compute**
+
+1. **Write** $U$.
+2. **Differentiate** by each $q_i$.
+3. **Insert** the pose.
+
+*Simple example.* The pendulum: $g = mgl\sin q$.
+
+*Harder example.* At $q = (30^\circ, 60^\circ)$: $c_{12} = 0$, so $g = (20.39, 0)$ N·m.
+
+*Check.* The tip is straight above the elbow, so the elbow needs no torque.
+
+#### 6. The full equation and external forces
+
+Putting the parts together, with $F_{ext}$ a force from the environment at a point with Jacobian $J$ (T2.1):
+
+$$M(q)\ddot q + b(q,\dot q) + g(q) = \tau + J^\top F_{ext}$$
+
+In words: inertia, velocity effects and weight are balanced by motors and outside forces.
+
+**How to compute torques for a motion**
+
+1. **Evaluate** $M$, $b$ and $g$.
+2. **Multiply** $M\ddot q$.
+3. **Add** $b$ and $g$.
+4. **Subtract** $J^\top F_{ext}$.
+
+*Simple example.* At rest with no outside force, $\tau = g$.
+
+*Harder example.* The pendulum at $30^\circ$ with $F_{ext} = (4, 0)$ N at the mass. The position is $(l\sin q, -l\cos q)$, so $J = (l\cos q, l\sin q)^\top$ and $J^\top F_{ext} = 2.771$. Holding needs $\tau = 5.886 - 2.771 = 3.115$ N·m.
+
+*Check.* The push helps the motor, so less torque is needed.
+
+### In robotics
+
+- Gravity compensation sends $g(q)$ to the motors.
+- Trajectory controllers add $M\ddot q + b$ as feed-forward.
+- Simulators solve the same equation for $\ddot q$ (T3.5).
+
+### Common mistakes
+
+1. **"$L = T + U$."** It is $T - U$.
+2. **"$\partial L/\partial q$ is zero because $T$ has only rates."** $T$ often depends on $q$ through $M$.
+3. **"The mass matrix is constant."** For a jointed arm it depends on the pose.
+4. **"The outside force is added as $F$."** It enters as $J^\top F_{ext}$.
 
 ## Worked example
 
-Single pendulum: mass $m$ on a rod of length $l$, angle $q$ from the downward vertical. The mass is at $(l\sin q,\ -l\cos q)$, so
+A 2R arm has $m = (2, 1)$ kg, $l = (0.8, 0.5)$ m, $q = (30^\circ, 60^\circ)$, $\dot q = (1, 0.5)$ and $\ddot q = (0.5, -1)$. Find $\tau$.
 
-$$T = \tfrac12 m l^2\dot q^2,\qquad U = -m g l\cos q,\qquad L = \tfrac12 ml^2\dot q^2 + mgl\cos q.$$
+1. **Mass matrix:** $\begin{bmatrix} 2.57 & 0.45 \\ 0.45 & 0.25 \end{bmatrix}$.
+2. **Inertia part:** $M\ddot q = (0.835, -0.025)$.
+3. **Velocity part:** $b = (-0.433, 0.346)$.
+4. **Weight:** $g = (20.39, 0)$.
+5. **Sum:** $\tau = (20.79, 0.321)$ N·m.
+6. **Check.** Weight gives most of the shoulder torque, $20.39$ of $20.79$.
 
-Then $\partial L/\partial\dot q = ml^2\dot q$, its time derivative is $ml^2\ddot q$, and $\partial L/\partial q = -mgl\sin q$. The equation of motion is
+### Python commands
 
-$$ml^2\ddot q + mgl\sin q = \tau.$$
+The library is **numpy**.
 
-With $m = 2$ kg, $l = 0.5$ m and the rod horizontal ($q = \pi/2$), holding still needs $\tau = 2\cdot 9.81\cdot 0.5 = 9.81$ N·m. For the 2R arm with $m_1 = m_2 = 1$ kg, $l_1 = l_2 = 1$ m and $q_2 = 0$: $M = \begin{pmatrix}5 & 2\\ 2 & 1\end{pmatrix}$ kg·m².
+| Calculation | Command | Result |
+|---|---|---|
+| Matrix times vector | `M @ qdd` | $(0.835, -0.025)$ |
+| Torques | `M @ qdd + b + g` | $(20.79, 0.321)$ |
+| Degrees to radians | `np.radians([30, 60])` | $(0.524, 1.047)$ |
+| Transposed Jacobian times force | `J.T @ F` | $2.771$ |
+
+```python
+import numpy as np
+
+m1, m2, l1, l2, G = 2.0, 1.0, 0.8, 0.5, 9.81
+q = np.radians([30, 60])
+qd, qdd = np.array([1.0, 0.5]), np.array([0.5, -1.0])
+c2, h = np.cos(q[1]), m2 * l1 * l2 * np.sin(q[1])
+a = m2 * l2**2 + m2 * l1 * l2 * c2
+M = np.array([[(m1 + m2) * l1**2 + m2 * l2**2 + 2 * m2 * l1 * l2 * c2, a],
+              [a, m2 * l2**2]])
+b = np.array([-h * (2 * qd[0] * qd[1] + qd[1]**2), h * qd[0]**2])
+g = G * np.array([(m1 + m2) * l1 * np.cos(q[0]) + m2 * l2 * np.cos(q.sum()),
+                  m2 * l2 * np.cos(q.sum())])
+print((M @ qdd + b + g).round(3))     # [20.792  0.321]
+```
+
+Numpy cannot differentiate symbolically. The library sympy can, on your own computer only.

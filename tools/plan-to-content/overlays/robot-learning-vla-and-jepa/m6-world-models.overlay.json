@@ -1,0 +1,217 @@
+{
+  "entries": {
+    "rl.m6.t6-1": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "The rewards are 1, 1 and 1, and the discount is 0.5. What is the return?",
+          "answer": 1.75,
+          "tolerance": 0.001,
+          "explanation": "1 + 0.5 + 0.25 = 1.75."
+        },
+        {
+          "type": "numeric",
+          "prompt": "A state gives reward 1 at every step forever, and the discount is 0.9. What is its value?",
+          "answer": 10,
+          "tolerance": 0.01,
+          "explanation": "1/(1 − 0.9) = 10."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What can reinforcement learning give a cloned policy?",
+          "options": [
+            "It becomes independent of the reward",
+            "It needs no evaluation any more",
+            "It no longer needs actions",
+            "It can become better than the demonstrations"
+          ],
+          "answer": [
+            3
+          ],
+          "explanation": "Cloning copies the data. A reward tells the policy which behaviour to repeat more often."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m6.t6-1.L1": {
+      "title": "A discounted return"
+    },
+    "rl.m6.t6-1.L2": {
+      "title": "Implement value_iteration"
+    },
+    "rl.m6.t6-1.L3": {
+      "title": "REINFORCE with a baseline"
+    },
+    "rl.m6.t6-1.L4": {
+      "title": "Advantage-weighted cloning"
+    },
+    "rl.m6.t6-2": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "Each prediction step multiplies the error by 1.1. By which factor has the error grown after 5 steps?",
+          "answer": 1.61051,
+          "tolerance": 0.005,
+          "explanation": "1.1⁵ ≈ 1.61."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: Dreamer trains its policy on rollouts imagined in the latent space of its world model.",
+          "answer": true,
+          "explanation": "The actor and the critic learn from predicted latent states."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why predict in a latent space instead of in pixels?",
+          "options": [
+            "The state is smaller, and useless detail can be left out",
+            "Latent vectors contain no errors",
+            "Pixels cannot be predicted at all",
+            "No data is needed"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "The price is that the latent space must keep what matters for the task."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m6.t6-2.L1": {
+      "title": "Error growth in five steps"
+    },
+    "rl.m6.t6-2.L2": {
+      "title": "Implement fit_latent"
+    },
+    "rl.m6.t6-2.L3": {
+      "title": "Error against horizon"
+    },
+    "rl.m6.t6-2.L4": {
+      "title": "Disagreement of an ensemble"
+    },
+    "rl.m6.t6-3": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "The cross-entropy method runs 30 iterations with 300 samples each. How many action sequences are evaluated?",
+          "answer": 9000,
+          "tolerance": 0,
+          "explanation": "30 · 300 = 9000."
+        },
+        {
+          "type": "mcq",
+          "prompt": "How does the method update its sampling distribution?",
+          "options": [
+            "It keeps the distribution fixed",
+            "It follows the gradient of the cost",
+            "It refits the mean and spread to the best samples",
+            "It keeps the worst samples"
+          ],
+          "answer": [
+            2
+          ],
+          "explanation": "The best samples are called elites."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why does model predictive control execute only the first action or the first few actions?",
+          "options": [
+            "The other actions are always wrong",
+            "It saves memory",
+            "New observations correct the errors of the model",
+            "The robot can store only one action"
+          ],
+          "answer": [
+            2
+          ],
+          "explanation": "Replanning turns an open-loop plan into feedback."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m6.t6-3.L1": {
+      "title": "Count the model calls"
+    },
+    "rl.m6.t6-3.L2": {
+      "title": "Implement cem"
+    },
+    "rl.m6.t6-3.L3": {
+      "title": "Against the exact optimum"
+    },
+    "rl.m6.t6-3.L4": {
+      "title": "When the planner cheats"
+    },
+    "rl.m6.t6-4": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "A 16 × 16 grey image is encoded into 8 numbers. By which factor is it compressed?",
+          "answer": 32.0,
+          "tolerance": 0,
+          "explanation": "256/8 = 32."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Which cost does planning to a goal image use in latent space?",
+          "options": [
+            "The number of pixels in the image",
+            "The training loss of the encoder",
+            "The distance between the predicted latent and the latent of the goal image",
+            "The length of the instruction"
+          ],
+          "answer": [
+            2
+          ],
+          "explanation": "The planner searches for actions that make this distance small."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: a world model with a small one-step error always gives good plans.",
+          "answer": false,
+          "explanation": "Errors add up over the horizon, and the planner looks for actions where the model is wrong in its favour."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m6.t6-4.L1": {
+      "title": "Compression factor"
+    },
+    "rl.m6.t6-4.L2": {
+      "title": "Implement pca_encoder"
+    },
+    "rl.m6.t6-4.L3": {
+      "title": "Plan to a goal image"
+    },
+    "rl.m6.t6-4.L4": {
+      "title": "Add a distractor"
+    }
+  }
+}

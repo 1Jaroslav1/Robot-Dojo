@@ -5,6 +5,7 @@ import { invalidate, useFrame } from "@react-three/fiber";
 import { type Chain, fk, transformVector, translationOf } from "@robot-dojo/rd-core/src/kin";
 import { FrameAxes, LAB_COLORS } from "@/shared/lab";
 import { toMatrix4 } from "@/shared/lab/three/convert";
+import { Gripper } from "./gripper";
 
 const Y = new Vector3(0, 1, 0);
 const tmpA = new Vector3();
@@ -35,76 +36,25 @@ export interface ArmModelProps {
   /** Link radius (m); joints are drawn 1.7× wider. */
   radius?: number;
   frameSize?: number;
-  /** Draw a two-finger gripper at the end-effector instead of the bare triad. */
+  /** Mount a two-finger gripper on the end-effector, pointing along its z axis, instead of the triad. */
   gripper?: boolean;
-  /** Gripper approach axis in the end-effector frame (x for planar arms, z for spatial ones). */
-  gripperAxis?: "x" | "z";
-  /** Gripper size multiplier on top of the link radius (default 2 × radius / 0.05). */
-  gripperScale?: number;
   /** Opening 0 (closed) … 1 (open), read every rendered frame. */
   gripperOpen?: RefObject<number>;
   /** Futuristic look: tapered housings, glowing accent strips and ringed joints instead of plain sticks. */
   sleek?: boolean;
 }
 
-/** Box centred at (x, y) with size (w along the approach axis, h across it, d out of the plane). */
-function Part({ x, y, w, h, d, color, metal = 0.35, rough = 0.5 }: { x: number; y: number; w: number; h: number; d: number; color: string; metal?: number; rough?: number }) {
-  return (
-    <mesh position={[x, y, 0]}>
-      <boxGeometry args={[w, h, d]} />
-      <meshStandardMaterial color={color} metalness={metal} roughness={rough} />
-    </mesh>
-  );
-}
-
-/**
- * Two-finger parallel gripper drawn in the end-effector frame (x = approach axis, fingertips at the
- * origin): wrist flange, housing with an actuator cap, two guided fingers with grip pads and tips.
- * `s` scales it with the link radius (1 = radius 0.05).
- */
-function Gripper({ s, body, ring, pad, fingers }: { s: number; body: string; ring: string; pad: string; fingers: RefObject<(Object3D | null)[]> }) {
-  const gap = 0.075; // half opening between the finger pads
-  return (
-    <group scale={s}>
-      {/* wrist flange, axis along x */}
-      <mesh position={[-0.34, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.075, 0.075, 0.05, 28]} />
-        <meshStandardMaterial color={ring} metalness={0.6} roughness={0.35} />
-      </mesh>
-      <mesh position={[-0.305, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.055, 0.055, 0.04, 28]} />
-        <meshStandardMaterial color={body} metalness={0.5} roughness={0.4} />
-      </mesh>
-      {/* housing and actuator cap */}
-      <Part x={-0.22} y={0} w={0.14} h={0.2} d={0.13} color={body} />
-      <Part x={-0.19} y={0} w={0.04} h={0.215} d={0.14} color={ring} metal={0.6} rough={0.35} />
-      {/* guide rail the fingers slide on */}
-      <Part x={-0.125} y={0} w={0.05} h={0.2} d={0.1} color={ring} metal={0.6} rough={0.35} />
-      {[1, -1].map((side, k) => (
-        <group key={side} ref={(g) => void (fingers.current[k] = g)} scale={[1, side, 1]}>
-          {/* finger carriage, finger body, tapered tip and the rubber grip pad on the inner face */}
-          <Part x={-0.1} y={gap + 0.03} w={0.05} h={0.06} d={0.11} color={ring} metal={0.6} rough={0.35} />
-          <Part x={-0.05} y={gap + 0.02} w={0.1} h={0.04} d={0.09} color={body} />
-          <Part x={-0.012} y={gap + 0.014} w={0.024} h={0.028} d={0.07} color={body} />
-          <Part x={-0.03} y={gap + 0.002} w={0.07} h={0.014} d={0.075} color={pad} metal={0} rough={0.9} />
-        </group>
-      ))}
-    </group>
-  );
-}
-
 /**
  * Stick-and-cylinder arm: links between consecutive link-frame origins (rd-core fk), a cylinder per
  * joint along its axis, optional triads for every link frame and the end-effector.
  */
-export function ArmModel({ chain, q, qRef, color = LAB_COLORS.link, jointColor = LAB_COLORS.neutral, opacity = 1, showFrames = false, radius = 0.03, frameSize = 0.15, gripper = false, gripperAxis = "x", gripperScale, gripperOpen, sleek = false }: ArmModelProps) {
+export function ArmModel({ chain, q, qRef, color = LAB_COLORS.link, jointColor = LAB_COLORS.neutral, opacity = 1, showFrames = false, radius = 0.03, frameSize = 0.15, gripper = false, gripperOpen, sleek = false }: ArmModelProps) {
   const n = chain.joints.length;
   const links = useRef<(Object3D | null)[]>([]);
   const joints = useRef<(Object3D | null)[]>([]);
   const frames = useRef<(Group | null)[]>([]);
   const ee = useRef<Group>(null);
   const grip = useRef<Group>(null);
-  const fingers = useRef<(Object3D | null)[]>([]);
   const transparent = opacity < 1;
 
   const update = useMemo(
@@ -151,10 +101,6 @@ export function ArmModel({ chain, q, qRef, color = LAB_COLORS.link, jointColor =
     }
   });
   useFrame(() => {
-    if (gripperOpen) {
-      const off = (gripperOpen.current - 1) * 0.05;
-      fingers.current.forEach((g, k) => g && (g.position.y = (k === 0 ? 1 : -1) * off));
-    }
     if (qRef?.current) update(qRef.current);
   });
 
@@ -203,11 +149,14 @@ export function ArmModel({ chain, q, qRef, color = LAB_COLORS.link, jointColor =
         ),
       )}
       {showFrames && Array.from({ length: n + 1 }, (_, i) => <FrameAxes key={`f${i}`} ref={(g) => void (frames.current[i] = g)} size={frameSize * 0.7} lineWidth={1.5} opacity={0.8} />)}
-      <FrameAxes ref={ee} size={frameSize} lineWidth={2.5} opacity={opacity} />
+      {!gripper && <FrameAxes ref={ee} size={frameSize} lineWidth={2.5} opacity={opacity} />}
       {gripper && (
         <group ref={grip} matrixAutoUpdate={false}>
-          <group rotation={gripperAxis === "z" ? [0, -Math.PI / 2, 0] : [0, 0, 0]}>
-            <Gripper s={gripperScale ?? (radius / 0.05) * 2} body={color} ring={jointColor} pad={LAB_COLORS.target} fingers={fingers} />
+          {/* the gripper points along +x; turn that onto the end-effector z axis, jaws opening along x */}
+          <group rotation={[0, -Math.PI / 2, 0]}>
+            <group rotation={[Math.PI / 2, 0, 0]}>
+              <Gripper open={gripperOpen} />
+            </group>
           </group>
         </group>
       )}

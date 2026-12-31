@@ -1,0 +1,225 @@
+{
+  "entries": {
+    "rl.m0.t0-1": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "X has mean 3. What is the mean of 2X + 1?",
+          "answer": 7,
+          "tolerance": 0.001,
+          "explanation": "Expectation is linear: 2 · 3 + 1 = 7."
+        },
+        {
+          "type": "numeric",
+          "prompt": "Compute KL(N(0, 1) ‖ N(1, 1)).",
+          "answer": 0.5,
+          "tolerance": 0.001,
+          "explanation": "For equal unit variances the KL divergence is half the squared distance of the means: 1²/2 = 0.5."
+        },
+        {
+          "type": "mcq",
+          "prompt": "A policy outputs the mean of a Gaussian with fixed variance. Maximising the likelihood of the expert actions is the same as minimising which loss?",
+          "options": [
+            "The entropy of the actions",
+            "The absolute error",
+            "The squared error",
+            "The number of wrong actions"
+          ],
+          "answer": [
+            2
+          ],
+          "explanation": "The log-likelihood of a fixed-variance Gaussian is a constant minus the scaled squared error."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m0.t0-1.L1": {
+      "title": "KL of two Gaussians by hand"
+    },
+    "rl.m0.t0-1.L2": {
+      "title": "Implement kl_gauss"
+    },
+    "rl.m0.t0-1.L3": {
+      "title": "KL divergence from samples"
+    },
+    "rl.m0.t0-1.L4": {
+      "title": "KL in d dimensions"
+    },
+    "rl.m0.t0-2": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "y = w2 · relu(w1 · x) with w1 = 2, w2 = 3 and x = 1. What is ∂y/∂w1?",
+          "answer": 3,
+          "tolerance": 0.001,
+          "explanation": "The relu is active, so ∂y/∂w1 = w2 · x = 3."
+        },
+        {
+          "type": "numeric",
+          "prompt": "How many parameters does a fully connected layer from 3 inputs to 64 outputs have, biases included?",
+          "answer": 256,
+          "tolerance": 0,
+          "explanation": "3 · 64 weights plus 64 biases = 256."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: a deep network without nonlinearities can only represent a linear (affine) map.",
+          "answer": true,
+          "explanation": "A product of matrices is one matrix, so extra layers add no expressive power."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m0.t0-2.L1": {
+      "title": "Gradients of a tiny network"
+    },
+    "rl.m0.t0-2.L2": {
+      "title": "Implement forward and backward"
+    },
+    "rl.m0.t0-2.L3": {
+      "title": "Numerical gradient check"
+    },
+    "rl.m0.t0-2.L4": {
+      "title": "Any number of layers"
+    },
+    "rl.m0.t0-3": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "L(w) = w². Start at w = 1 and take one gradient descent step with learning rate 0.1. What is the new w?",
+          "answer": 0.8,
+          "tolerance": 0.001,
+          "explanation": "The gradient is 2w = 2, so w = 1 − 0.1 · 2 = 0.8."
+        },
+        {
+          "type": "mcq",
+          "prompt": "The training loss keeps falling while the validation loss rises. What is happening?",
+          "options": [
+            "The learning rate is too large",
+            "The network is underfitting",
+            "The gradients are exactly zero",
+            "The network is overfitting"
+          ],
+          "answer": [
+            3
+          ],
+          "explanation": "The network fits details of the training set that do not carry over to new data."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Over which values does layer normalisation compute its mean and variance?",
+          "options": [
+            "The same feature across the whole batch",
+            "The features of a single example",
+            "All training examples",
+            "All weights of the layer"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "Layer normalisation works per example, so it does not depend on the batch size."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m0.t0-3.L1": {
+      "title": "One gradient descent step"
+    },
+    "rl.m0.t0-3.L2": {
+      "title": "Implement adam_step"
+    },
+    "rl.m0.t0-3.L3": {
+      "title": "Gradient descent against Adam"
+    },
+    "rl.m0.t0-3.L4": {
+      "title": "Layer normalisation with gradients"
+    },
+    "rl.m0.t0-4": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "A batch of shape (32, 10) goes through nn.Linear(10, 4). What is the output shape?",
+          "answer": [
+            32,
+            4
+          ],
+          "tolerance": 0,
+          "explanation": "Only the last dimension changes, from 10 to 4.",
+          "answer_labels": [
+            "rows",
+            "columns"
+          ]
+        },
+        {
+          "type": "mcq",
+          "prompt": "A training loop never calls zero_grad. What happens?",
+          "options": [
+            "The network forgets its weights",
+            "The loss is not computed",
+            "Gradients of all steps add up",
+            "The weights are never updated"
+          ],
+          "answer": [
+            2
+          ],
+          "explanation": "PyTorch adds new gradients to the stored ones until they are cleared."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What does calling detach() on a tensor do?",
+          "options": [
+            "It sets the tensor to zero",
+            "It cuts the tensor off from the gradient computation",
+            "It copies the tensor to the GPU",
+            "It starts the backward pass"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "No gradient flows back through the detached tensor. This is the stop-gradient used in later modules."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m0.t0-4.L1": {
+      "title": "Shape of a linear layer"
+    },
+    "rl.m0.t0-4.L2": {
+      "title": "Implement in numpy the forward pass of a given"
+    },
+    "rl.m0.t0-4.L3": {
+      "title": "Three bugs in a training loop"
+    },
+    "rl.m0.t0-4.L4": {
+      "title": "Read a real action head"
+    }
+  }
+}

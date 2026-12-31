@@ -1,0 +1,174 @@
+{
+  "id": "rl.m5.t5-4",
+  "code": "T5.4",
+  "slug": "latency-and-real-time-execution",
+  "file_slug": "t5-4-latency-and-real-time-execution",
+  "module_id": "rl.m5",
+  "order": 4,
+  "title": "Latency and real-time execution",
+  "minutes": 170,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Separate the control rate from the rate at which the network runs.",
+    "Explain systems with a slow and a fast part.",
+    "Explain real-time chunking."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain why a robot can be controlled at 50 Hz by a network that runs twice per second.",
+      "verified_by": [
+        "quiz:rl.m5.t5-4"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can simulate a policy with an inference delay and measure the jump between chunks.",
+      "verified_by": [
+        "task:rl.m5.t5-4.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m5.t5-4.q1",
+        "prompt": "Inference takes 60 ms and a control step takes 20 ms. How many control steps pass during one inference?",
+        "explanation": "60/20 = 3.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 3,
+        "tolerance": 0
+      },
+      {
+        "id": "rl.m5.t5-4.q2",
+        "prompt": "A policy executes 25 actions of each chunk at 50 Hz. How many seconds lie between two predictions?",
+        "explanation": "25/50 = 0.5 seconds. The controller runs at 50 Hz, the network does not.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 0.5,
+        "tolerance": 0.001,
+        "unit": "s"
+      },
+      {
+        "id": "rl.m5.t5-4.q3",
+        "prompt": "What problem does real-time chunking solve?",
+        "explanation": "The robot keeps moving during inference, so the new chunk must agree with the actions already committed.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "Joining a new chunk smoothly to the one that is still being executed",
+          "Collecting more demonstrations",
+          "Translating the instruction",
+          "Compressing the camera image"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m5.t5-4.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Steps lost to inference",
+      "statement": "Compute how many 20 ms control steps pass during an inference delay of 60 ms.",
+      "reference_answer": "3",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m5.t5-4.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement run_with_delay",
+      "statement": "Implement `run_with_delay(policy, step, o0, delay, h_exec, T)` that starts each inference before the old chunk ends.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m5.t5-4.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Blend two chunks",
+      "statement": "Blend the old chunk into the new one and measure the reduction of the largest jump.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m5.t5-4.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Condition on committed actions",
+      "statement": "Condition a flow sampler on the actions that are already committed and compare it with blending.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "pi0: A Vision-Language-Action Flow Model",
+      "url": "https://arxiv.org/abs/2410.24164"
+    },
+    {
+      "title": "OpenVLA",
+      "url": "https://arxiv.org/abs/2406.09246"
+    },
+    {
+      "title": "LIBERO-Plus robustness benchmark",
+      "url": "https://arxiv.org/abs/2510.13626"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈14 h / 5 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "id": "rl.m3",
+  "slug": "m3-generative-models",
+  "number": 3,
+  "kind": "standard",
+  "title": "Generative models for actions",
+  "estimated_hours": 12,
+  "topics": [
+    "t3-1-why-regression-averages-and-what-a-latent-variable-adds",
+    "t3-2-flow-matching-in-one-dimension",
+    "t3-3-training-a-flow-field",
+    "t3-4-diffusion-and-conventions"
+  ],
+  "project": {
+    "id": "rl.m3.project",
+    "title": "Project 3: A policy with two right answers",
+    "statement": "Build a flow-matching policy that steers around an obstacle on the left or on the right. Compare it with a squared-error policy trained on the same demonstrations.",
+    "pass_criteria": [
+      {
+        "id": "pc1",
+        "text": "the squared-error policy hits the obstacle and the report explains why",
+        "metrics": []
+      },
+      {
+        "id": "pc2",
+        "text": "at least 95% of the flow samples avoid the obstacle",
+        "metrics": []
+      },
+      {
+        "id": "pc3",
+        "text": "both sides receive at least 30% of the samples",
+        "metrics": []
+      }
+    ],
+    "widget": null,
+    "files": {
+      "statement_mdx": null,
+      "starters": [],
+      "tests_hidden": null,
+      "solution": null
+    },
+    "status": "todo"
+  },
+  "test": {
+    "id": "rl.m3.test",
+    "duration_minutes": 60,
+    "pass_threshold": 0.8,
+    "quick_questions": {
+      "count": 8,
+      "from_pools": [
+        "rl.m3.t3-1",
+        "rl.m3.t3-2",
+        "rl.m3.t3-3",
+        "rl.m3.t3-4"
+      ],
+      "randomised": true
+    },
+    "graded_tasks": [
+      {
+        "id": "rl.m3.test.a",
+        "label": "a",
+        "statement": "Implement an Euler sampler for a given velocity field.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": null,
+          "starter": null,
+          "tests_visible": null,
+          "tests_hidden": null,
+          "solution": null
+        },
+        "status": "todo"
+      },
+      {
+        "id": "rl.m3.test.b",
+        "label": "b",
+        "statement": "Implement the conversion between two flow conventions.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": null,
+          "starter": null,
+          "tests_visible": null,
+          "tests_hidden": null,
+          "solution": null
+        },
+        "status": "todo"
+      }
+    ]
+  },
+  "diagnostic": null,
+  "notes": [
+    "plan heading: \"Generative models for actions (≈12 h)\""
+  ]
+}

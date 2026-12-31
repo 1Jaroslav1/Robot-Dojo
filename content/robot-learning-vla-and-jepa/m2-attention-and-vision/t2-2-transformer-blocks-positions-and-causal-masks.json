@@ -1,0 +1,170 @@
+{
+  "id": "rl.m2.t2-2",
+  "code": "T2.2",
+  "slug": "transformer-blocks-positions-and-causal-masks",
+  "file_slug": "t2-2-transformer-blocks-positions-and-causal-masks",
+  "module_id": "rl.m2",
+  "order": 2,
+  "title": "Transformer blocks, positions and causal masks",
+  "minutes": 200,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "Assemble a transformer block from attention, a feed-forward network, residual connections and normalisation.",
+    "Explain why positions must be added.",
+    "Use a causal mask."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain what information a token can reach through a causal mask.",
+      "verified_by": [
+        "quiz:rl.m2.t2-2"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can show numerically that attention without positions ignores token order.",
+      "verified_by": [
+        "task:rl.m2.t2-2.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m2.t2-2.q1",
+        "prompt": "A causal mask is used on a sequence of 8 tokens. How many tokens can the third token attend to, itself included?",
+        "explanation": "It sees the tokens 1, 2 and 3.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 3,
+        "tolerance": 0
+      },
+      {
+        "id": "rl.m2.t2-2.q2",
+        "prompt": "Self-attention gets no position information and no mask. What happens when the input tokens are shuffled?",
+        "explanation": "Attention without positions is permutation equivariant, so it cannot use token order.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The outputs do not move at all",
+          "The outputs are shuffled in the same way",
+          "The outputs become zero",
+          "The attention weights no longer sum to 1"
+        ],
+        "answer": [
+          1
+        ]
+      },
+      {
+        "id": "rl.m2.t2-2.q3",
+        "prompt": "What is the main purpose of a residual connection?",
+        "explanation": "The block only has to learn a correction to its input.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "It turns images into patches",
+          "It hides future tokens",
+          "It reduces the number of tokens",
+          "It gives signals and gradients a direct path through the block"
+        ],
+        "answer": [
+          3
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m2.t2-2.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Mask for four tokens",
+      "statement": "Draw the causal mask for four tokens.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m2.t2-2.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement causal_mask",
+      "statement": "Implement `causal_mask(n)` and prove by test that future tokens do not change past outputs.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m2.t2-2.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Sinusoidal positions",
+      "statement": "Implement sinusoidal position encodings and show that they break permutation equivariance.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m2.t2-2.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "A full transformer block",
+      "statement": "Implement a full pre-norm transformer block and count its parameters in closed form.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "Georgia Tech CS 8803-VLM (Fall 2026)",
+      "url": "https://faculty.cc.gatech.edu/~zk15/teaching/AY2026_cs8803vlm_fall/index.html"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈10 h / 3 topics, rounded to 5 min"
+  ]
+}

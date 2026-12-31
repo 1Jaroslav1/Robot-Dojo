@@ -6,6 +6,19 @@ Sterownik musi połączyć to w jedną odpowiedź: gdzie leży detal widziany od
 
 ## Koncepcja
 
+### Najpierw zgadnij
+
+Poświęć minutę i odpowiedz, zanim przeczytasz dalej. Błędna odpowiedź nic nie szkodzi.
+
+Układ B jest obrócony o pół obrotu wokół osi z układu A. Jego początek leży w A w punkcie $(3;\ 0;\ 0)$. Punkt ma w B współrzędne $(1;\ 0;\ 0)$. Gdzie go widać z układu A?
+
+<details>
+<summary>Odpowiedź</summary>
+
+W punkcie $(2;\ 0;\ 0)$. Oś x układu B wskazuje do tyłu, więc krok wzdłuż niej prowadzi z 3 do 2. Najpierw był obrót, potem przesunięcie. Reszta lekcji robi dokładnie to.
+
+</details>
+
 ### Intuicja
 
 Przyklej do każdej części mały zestaw trzech strzałek: do kamery, chwytaka, stołu. Każdy zestaw to **układ współrzędnych** (frame). Ma początek i trzy osie.
@@ -35,15 +48,35 @@ Słownie: obróć liczby z B na kierunki układu A, a potem dodaj położenie po
 1. **Obróć.** Oblicz $C_{AB}\,{}_B p$.
 2. **Przesuń.** Dodaj ${}_A r_{AB}$.
 
-*Prosty przykład.* $C_{AB} = I$, ${}_A r_{AB} = (2;\ 0;\ 1)$ m i ${}_B p = (1;\ 1;\ 1)$ m. Obrót nic nie zmienia, więc ${}_A p = (3;\ 1;\ 2)$ m.
+*Prosty przykład.* $C_{AB} = I$, ${}_A r_{AB} = (2;\ 0;\ 1)$ m i ${}_B p = (1;\ 1;\ 1)$ m.
 
-*Trudniejszy przykład.* Niech $C_{AB}$ będzie obrotem wokół z z $\cos = 0{,}6$, $\sin = 0{,}8$, a ${}_A r_{AB} = (2;\ 1;\ 0{,}5)$ m:
+**Krok 1, obróć.**
+
+$$C_{AB}\,{}_B p = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}\begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}$$
+
+Słownie: macierz jednostkowa niczego nie obraca.
+
+**Krok 2, przesuń.** ${}_A p = (1+2;\ 1+0;\ 1+1) = (3;\ 1;\ 2)$ m.
+
+*Trudniejszy przykład.* $C_{AB}$ obraca wokół z, przy $\cos = 0{,}6$ i $\sin = 0{,}8$, ${}_A r_{AB} = (2;\ 1;\ 0{,}5)$ m, ${}_B p = (1;\ 2;\ 0)$ m.
 
 $$C_{AB} = \begin{bmatrix} 0{,}6 & -0{,}8 & 0 \\ 0{,}8 & 0{,}6 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
 
-Słownie: obrót o $53{,}13^\circ$ wokół z. Dla ${}_B p = (1;\ 2;\ 0)$ m obrót daje $(0{,}6 - 1{,}6;\ 0{,}8 + 1{,}2;\ 0) = (-1;\ 2;\ 0)$. Przesunięcie daje ${}_A p = (1;\ 3;\ 0{,}5)$ m.
+Słownie: obrót o $53{,}13^\circ$ wokół z.
 
-*Sprawdzenie.* Odległość punktu od początku B nie może zależeć od układu. W B to $\sqrt{1 + 4} = \sqrt5$. W A wektor ${}_A p - {}_A r_{AB} = (-1;\ 2;\ 0)$ ma długość $\sqrt5$.
+**Krok 1, obróć.** Każdy wiersz $C_{AB}$ razy ${}_B p$:
+
+$$\text{x: } 0{,}6\cdot1 - 0{,}8\cdot2 + 0\cdot0 = -1$$
+
+$$\text{y: } 0{,}8\cdot1 + 0{,}6\cdot2 + 0\cdot0 = 2$$
+
+$$\text{z: } 0\cdot1 + 0\cdot2 + 1\cdot0 = 0$$
+
+Słownie: obrócony wektor to $(-1;\ 2;\ 0)$.
+
+**Krok 2, przesuń.** ${}_A p = (-1+2;\ 2+1;\ 0+0{,}5) = (1;\ 3;\ 0{,}5)$ m.
+
+*Sprawdzenie.* Odległość punktu od początku B nie może zależeć od układu. W B to $\sqrt{1+4} = \sqrt5$. W A wektor ${}_A p - {}_A r_{AB} = (-1;\ 2;\ 0)$ też ma długość $\sqrt5$.
 
 #### 2. Przekształcenie jednorodne
 
@@ -55,20 +88,48 @@ Słownie: obrót siedzi w lewym górnym bloku, przesunięcie w ostatniej kolumni
 
 **Jak tego użyć krok po kroku**
 
-1. **Zbuduj.** Zacznij od macierzy jednostkowej $4\times4$. Wstaw $C_{AB}$ w lewy górny blok, a ${}_A r_{AB}$ w ostatnią kolumnę.
+1. **Zbuduj.** Zacznij od macierzy jednostkowej $4\times4$. Wstaw $C_{AB}$ w lewy górny róg, a ${}_A r_{AB}$ w ostatnią kolumnę.
 2. **Rozszerz.** Dopisz 1 pod punktem.
 3. **Pomnóż.** Oblicz $T_{AB}$ razy rozszerzony punkt.
-4. **Odetnij.** Usuń końcową 1.
+4. **Odrzuć.** Usuń końcową jedynkę.
 
-*Prosty przykład.* Dla $C = I$ i $r = (2;\ 0;\ 1)$ pierwszy wiersz $T$ to $(1;\ 0;\ 0;\ 2)$. Daje $1\cdot1 + 0 + 0 + 2 = 3$, jak w idei 1.
+*Prosty przykład.* $C_{AB} = I$, ${}_A r_{AB} = (2;\ 0;\ 1)$, ${}_B p = (1;\ 1;\ 1)$.
 
-*Trudniejszy przykład.* Weź macierz $C_{AB} = \tfrac13\begin{bmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{bmatrix}$ i ${}_A r_{AB} = (0{,}3;\ -0{,}6;\ 0{,}9)$ m:
+**Krok 1, zbuduj.**
+
+$$T_{AB} = \begin{bmatrix} 1 & 0 & 0 & 2 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 1 & 1 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: bez obrotu, tylko przesunięcie.
+
+**Krok 2, rozszerz.** $(1;\ 1;\ 1;\ 1)$.
+
+**Krok 3, pomnóż.** Wiersz 1 to $1\cdot1 + 0\cdot1 + 0\cdot1 + 2\cdot1 = 3$. Wiersze 2, 3 i 4 dają $1$, $2$ i $1$.
+
+**Krok 4, odrzuć.** ${}_A p = (3;\ 1;\ 2)$.
+
+*Trudniejszy przykład.* $C_{AB} = \tfrac13\begin{bmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{bmatrix}$, ${}_A r_{AB} = (0{,}3;\ -0{,}6;\ 0{,}9)$ m, ${}_B p = (0{,}3;\ 0{,}6;\ 0{,}9)$ m.
+
+**Krok 1, zbuduj.**
 
 $$T_{AB} = \begin{bmatrix} 2/3 & -1/3 & 2/3 & 0{,}3 \\ 2/3 & 2/3 & -1/3 & -0{,}6 \\ -1/3 & 2/3 & 2/3 & 0{,}9 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
 
-Słownie: obrót o $60^\circ$ wokół przekątnej $(1;\ 1;\ 1)$ i przesunięcie. Dla ${}_B p = (0{,}3;\ 0{,}6;\ 0{,}9)$ wiersz 1 daje $0{,}2 - 0{,}2 + 0{,}6 + 0{,}3 = 0{,}9$. Wiersze 2 i 3 dają $-0{,}3$ i $1{,}8$. Zatem ${}_A p = (0{,}9;\ -0{,}3;\ 1{,}8)$ m.
+Słownie: obrót o $60^\circ$ wokół przekątnej $(1,1,1)$ i przesunięcie.
 
-*Sprawdzenie.* Wzór z idei 1: $C_{AB}\,{}_B p = (0{,}6;\ 0{,}3;\ 0{,}9)$. Dodanie $(0{,}3;\ -0{,}6;\ 0{,}9)$ daje $(0{,}9;\ -0{,}3;\ 1{,}8)$.
+**Krok 2, rozszerz.** $(0{,}3;\ 0{,}6;\ 0{,}9;\ 1)$.
+
+**Krok 3, pomnóż.** Każdy wiersz razy rozszerzony punkt:
+
+$$\text{1: } \tfrac23\cdot0{,}3 - \tfrac13\cdot0{,}6 + \tfrac23\cdot0{,}9 + 0{,}3\cdot1 = 0{,}9$$
+
+$$\text{2: } \tfrac23\cdot0{,}3 + \tfrac23\cdot0{,}6 - \tfrac13\cdot0{,}9 - 0{,}6\cdot1 = -0{,}3$$
+
+$$\text{3: } -\tfrac13\cdot0{,}3 + \tfrac23\cdot0{,}6 + \tfrac23\cdot0{,}9 + 0{,}9\cdot1 = 1{,}8$$
+
+Słownie: wiersze 1–3 to nowe współrzędne, a wiersz 4 daje 1.
+
+**Krok 4, odrzuć.** ${}_A p = (0{,}9;\ -0{,}3;\ 1{,}8)$ m.
+
+*Sprawdzenie.* Wzór z idei 1 daje $C_{AB}\,{}_B p = (0{,}6;\ 0{,}3;\ 0{,}9)$. Po dodaniu $(0{,}3;\ -0{,}6;\ 0{,}9)$ wychodzi $(0{,}9;\ -0{,}3;\ 1{,}8)$.
 
 #### 3. Składanie
 
@@ -80,22 +141,45 @@ Słownie: wewnętrzna litera B pojawia się dwa razy i skraca się jak w ułamku
 
 **Jak składać krok po kroku**
 
-1. **Nazwij.** Przy każdym przekształceniu zapisz obie nazwy układów.
-2. **Uporządkuj.** Ustaw czynniki tak, żeby sąsiednie nazwy się zgadzały.
-3. **Pomnóż bloki.** $C_{AC} = C_{AB}C_{BC}$ i ${}_A r_{AC} = C_{AB}\,{}_B r_{BC} + {}_A r_{AB}$.
+1. **Nazwij.** Zapisz nazwy obu układów przy każdym przekształceniu.
+2. **Ustaw.** Ułóż czynniki tak, by sąsiednie nazwy się zgadzały.
+3. **Pomnóż bloki.** $C_{AC} = C_{AB}C_{BC}$, ${}_A r_{AC} = C_{AB}\,{}_B r_{BC} + {}_A r_{AB}$.
 
-*Prosty przykład.* Dwa czyste przesunięcia $(1;\ 2;\ 0)$ i $(0;\ 3;\ 1)$ dają jedno przesunięcie $(1;\ 5;\ 1)$.
+*Prosty przykład.* Dwa czyste przesunięcia: $(1;\ 2;\ 0)$ z A do B i $(0;\ 3;\ 1)$ z B do C.
 
-*Trudniejszy przykład.* Weź $T_{AB}$ z idei 1. Niech $C_{BC} = \operatorname{diag}(1;\ -1;\ -1)$, czyli pół obrotu wokół x, a ${}_B r_{BC} = (0;\ 1;\ 0{,}2)$ m. Wtedy:
+**Krok 1, nazwij.** Przekształcenia to $T_{AB}$ i $T_{BC}$, oba z $C = I$.
 
-- $C_{AC} = C_{AB}C_{BC}$: druga i trzecia kolumna $C_{AB}$ zmieniają znak.
-- ${}_A r_{AC} = C_{AB}(0;\ 1;\ 0{,}2) + (2;\ 1;\ 0{,}5) = (-0{,}8;\ 0{,}6;\ 0{,}2) + (2;\ 1;\ 0{,}5) = (1{,}2;\ 1{,}6;\ 0{,}7)$.
+**Krok 2, ustaw.** $T_{AC} = T_{AB}\,T_{BC}$.
+
+**Krok 3, pomnóż bloki.** $C_{AC} = I\cdot I = I$. ${}_A r_{AC} = I\,(0;\ 3;\ 1) + (1;\ 2;\ 0) = (1;\ 5;\ 1)$.
+
+*Trudniejszy przykład.* Weź $T_{AB}$ z idei 1. Układ C jest obrócony o pół obrotu wokół x układu B i ma ${}_B r_{BC} = (0;\ 1;\ 0{,}2)$ m.
+
+**Krok 1, nazwij.**
+
+$$C_{AB} = \begin{bmatrix} 0{,}6 & -0{,}8 & 0 \\ 0{,}8 & 0{,}6 & 0 \\ 0 & 0 & 1 \end{bmatrix}, \quad {}_A r_{AB} = (2;\ 1;\ 0{,}5), \quad C_{BC} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & -1 \end{bmatrix}$$
+
+Słownie: to bloki macierzy $T_{AB}$ i $T_{BC}$.
+
+**Krok 2, ustaw.** $T_{AC} = T_{AB}\,T_{BC}$.
+
+**Krok 3, pomnóż bloki.** Dla obrotu mnóż wiersz przez kolumnę. Element $(1,2)$, potem $(2,2)$, potem $(3,3)$:
+
+$$0{,}6\cdot0 + (-0{,}8)\cdot(-1) + 0\cdot0 = 0{,}8, \quad 0{,}8\cdot0 + 0{,}6\cdot(-1) + 0\cdot0 = -0{,}6, \quad 0\cdot0 + 0\cdot0 + 1\cdot(-1) = -1$$
+
+Pierwsza kolumna jest przepisana z $C_{AB}$. Dla przesunięcia:
+
+$$C_{AB}\,{}_B r_{BC} = (0{,}6\cdot0 - 0{,}8\cdot1;\ 0{,}8\cdot0 + 0{,}6\cdot1;\ 1\cdot0{,}2) = (-0{,}8;\ 0{,}6;\ 0{,}2)$$
+
+Słownie: przesunięcie układu C obrócone na kierunki układu A.
+
+$${}_A r_{AC} = (-0{,}8;\ 0{,}6;\ 0{,}2) + (2;\ 1;\ 0{,}5) = (1{,}2;\ 1{,}6;\ 0{,}7)$$
 
 $$T_{AC} = \begin{bmatrix} 0{,}6 & 0{,}8 & 0 & 1{,}2 \\ 0{,}8 & -0{,}6 & 0 & 1{,}6 \\ 0 & 0 & -1 & 0{,}7 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
 
-Słownie: jedna macierz z C prosto do A.
+Słownie: jedna macierz prosto z C do A.
 
-*Sprawdzenie.* Przenieś ${}_C p = (1;\ 1;\ 1)$ w dwóch krokach: najpierw do B, $(1;\ 0;\ -0{,}8)$, potem do A, $(2{,}6;\ 1{,}8;\ -0{,}3)$. $T_{AC}$ daje to samo w jednym kroku.
+*Sprawdzenie.* Przenieś ${}_C p = (1,1,1)$ w dwóch krokach: najpierw do B, co daje $(1;\ 0;\ -0{,}8)$, potem do A, co daje $(2{,}6;\ 1{,}8;\ -0{,}3)$. $T_{AC}$ daje to samo w jednym kroku.
 
 #### 4. Odwrotność
 
@@ -105,21 +189,50 @@ $$T_{BA} = T_{AB}^{-1} = \begin{bmatrix} C_{AB}^\top & -C_{AB}^\top\,{}_A r_{AB}
 
 Słownie: transponuj obrót, potem obróć przesunięcie transponowaną macierzą i zmień mu znak. Nowe przesunięcie to ${}_B r_{BA}$: początek A widziany z B.
 
-**Jak odwracać krok po kroku**
+**Jak odwrócić krok po kroku**
 
 1. **Rozdziel** $T_{AB}$ na $C$ i $r$.
 2. **Transponuj** $C$.
 3. **Obróć przesunięcie.** Oblicz $-C^\top r$.
 4. **Złóż** macierz $4\times4$.
 
-*Prosty przykład.* Czyste przesunięcie $(2;\ 0;\ 1)$ ma odwrotne przesunięcie $(-2;\ 0;\ -1)$.
+*Prosty przykład.* Czyste przesunięcie.
 
-*Trudniejszy przykład.* Odwróć $T_{AB}$ z idei 2. $C^\top = \tfrac13\begin{bmatrix} 2 & 2 & -1 \\ -1 & 2 & 2 \\ 2 & -1 & 2 \end{bmatrix}$. Obróć przesunięcie i zmień znak:
+**Krok 1, rozdziel.** $C = I$, $r = (2;\ 0;\ 1)$.
 
-- $C^\top r = \tfrac13(0{,}6 - 1{,}2 - 0{,}9;\ -0{,}3 - 1{,}2 + 1{,}8;\ 0{,}6 + 0{,}6 + 1{,}8) = (-0{,}5;\ 0{,}1;\ 1{,}0)$
-- $-C^\top r = (0{,}5;\ -0{,}1;\ -1{,}0)$ m
+**Krok 2, transponuj.** $C^\top = I$.
 
-*Sprawdzenie.* Przenieś punkt ${}_A p = (0{,}9;\ -0{,}3;\ 1{,}8)$ z powrotem. $C^\top {}_A p = (-0{,}2;\ 0{,}7;\ 1{,}9)$. Dodanie $(0{,}5;\ -0{,}1;\ -1{,}0)$ daje $(0{,}3;\ 0{,}6;\ 0{,}9)$, czyli pierwotne ${}_B p$.
+**Krok 3, obróć przesunięcie.** $-I\,r = (-2;\ 0;\ -1)$.
+
+**Krok 4, złóż.**
+
+$$T_{BA} = \begin{bmatrix} 1 & 0 & 0 & -2 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 1 & -1 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: przesunięcie w przeciwną stronę.
+
+*Trudniejszy przykład.* Odwróć $T_{AB}$ z idei 2.
+
+**Krok 1, rozdziel.** $C = \tfrac13\begin{bmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{bmatrix}$, $r = (0{,}3;\ -0{,}6;\ 0{,}9)$.
+
+**Krok 2, transponuj.** Wiersze stają się kolumnami: $C^\top = \tfrac13\begin{bmatrix} 2 & 2 & -1 \\ -1 & 2 & 2 \\ 2 & -1 & 2 \end{bmatrix}$.
+
+**Krok 3, obróć przesunięcie.** Każdy wiersz $C^\top$ razy $r$:
+
+$$\tfrac13(2\cdot0{,}3 + 2\cdot(-0{,}6) - 1\cdot0{,}9) = -0{,}5$$
+
+$$\tfrac13(-1\cdot0{,}3 + 2\cdot(-0{,}6) + 2\cdot0{,}9) = 0{,}1$$
+
+$$\tfrac13(2\cdot0{,}3 - 1\cdot(-0{,}6) + 2\cdot0{,}9) = 1{,}0$$
+
+Zatem $C^\top r = (-0{,}5;\ 0{,}1;\ 1{,}0)$. Zmień znak: $-C^\top r = (0{,}5;\ -0{,}1;\ -1{,}0)$ m.
+
+**Krok 4, złóż.**
+
+$$T_{BA} = \begin{bmatrix} 2/3 & 2/3 & -1/3 & 0{,}5 \\ -1/3 & 2/3 & 2/3 & -0{,}1 \\ 2/3 & -1/3 & 2/3 & -1{,}0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: droga z A z powrotem do B.
+
+*Sprawdzenie.* Przenieś ${}_A p = (0{,}9;\ -0{,}3;\ 1{,}8)$ z powrotem. $C^\top {}_A p = (-0{,}2;\ 0{,}7;\ 1{,}9)$. Po dodaniu $(0{,}5;\ -0{,}1;\ -1{,}0)$ wychodzi $(0{,}3;\ 0{,}6;\ 0{,}9)$, czyli pierwotne ${}_B p$.
 
 #### 5. Interpretacja czynna i bierna
 
@@ -131,17 +244,39 @@ $$\text{biernie: } {}_A p = C_{AB}\,{}_B p \qquad \text{czynnie: } {}_A p' = C\,
 
 Słownie: indeksy po obu stronach pokazują, o które czytanie chodzi. W biernym wzorze litera układu się zmienia, w czynnym nie.
 
-**Jak je odróżnić krok po kroku**
+**Jak je odróżnić i policzyć krok po kroku**
 
-1. **Spójrz na układy** na wejściu i wyjściu.
-2. **Różne układy** oznaczają czytanie bierne: jeden punkt, dwa opisy.
-3. **Ten sam układ** oznacza czytanie czynne: dwa punkty, jeden opis.
+1. **Nazwij układy** wejścia i wyjścia.
+2. **Rozstrzygnij.** Różne układy to interpretacja bierna, ten sam układ to czynna.
+3. **Oblicz** iloczyn i powiedz, co się stało.
 
-*Prosty przykład.* Obrót o $180^\circ$ wokół z zastosowany czynnie do $(1;\ 0;\ 0)$ daje $(-1;\ 0;\ 0)$: punkt przeszedł na drugą stronę.
+*Prosty przykład.* Obróć $(1;\ 0;\ 0)$, zapisany w A, o $180^\circ$ wokół osi z układu A.
 
-*Trudniejszy przykład.* Weź obrót wokół z z $\cos = 0{,}6$, $\sin = 0{,}8$ i $(1;\ 2;\ 0)$. Czynnie: $(-1;\ 2;\ 0)$, punkt obrócony o $+53{,}13^\circ$. Z $C^\top$ zamiast tego wychodzi $(2{,}2;\ 0{,}4;\ 0)$: punkt obrócony o $-53{,}13^\circ$.
+**Krok 1, nazwij układy.** Wejście w A, wyjście w A.
 
-*Sprawdzenie.* Oba wyniki mają długość $\sqrt5$, jak wejście.
+**Krok 2, rozstrzygnij.** Ten sam układ, więc czynna.
+
+**Krok 3, oblicz.**
+
+$$p' = \begin{bmatrix} -1 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & 1 \end{bmatrix}\begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix} = \begin{bmatrix} -1 \\ 0 \\ 0 \end{bmatrix}$$
+
+Słownie: punkt przeszedł na drugą stronę.
+
+*Trudniejszy przykład.* Obrót wokół z z idei 1 i liczby $(1;\ 2;\ 0)$, czytane na dwa sposoby.
+
+**Krok 1, nazwij układy.** Przypadek (a): wejście w A, wyjście w A. Przypadek (b): wejście ${}_A p$, wyjście ${}_B p$.
+
+**Krok 2, rozstrzygnij.** (a) jest czynna i używa $C$. (b) jest bierna z A do B i używa $C_{BA} = C^\top$.
+
+**Krok 3, oblicz.**
+
+$$\text{(a) } C p = (0{,}6\cdot1 - 0{,}8\cdot2;\ 0{,}8\cdot1 + 0{,}6\cdot2;\ 0) = (-1;\ 2;\ 0)$$
+
+$$\text{(b) } C^\top p = (0{,}6\cdot1 + 0{,}8\cdot2;\ -0{,}8\cdot1 + 0{,}6\cdot2;\ 0) = (2{,}2;\ 0{,}4;\ 0)$$
+
+Słownie: w (a) punkt obrócił się o $+53{,}13^\circ$. W (b) punkt stoi, a obrócił się układ, więc liczby wyglądają jak obrócone o $-53{,}13^\circ$.
+
+*Sprawdzenie.* Oba wyniki mają długość $\sqrt5$, tak jak wejście.
 
 ### W robotyce
 
@@ -169,17 +304,102 @@ Kamera K jest przymocowana do narzędzia E na ramieniu o podstawie B w układzie
 
 Kamera widzi pudełko w ${}_K p = (0{,}1;\ -0{,}2;\ 0{,}7)$. Znajdź je w pokoju, a potem sprawdź.
 
-1. **Do układu narzędzia.** Obrót daje $(-0{,}1;\ 0{,}2;\ 0{,}7)$; przesunięcie daje ${}_E p = (-0{,}1;\ 0{,}25;\ 0{,}8)$.
-2. **Do układu podstawy.** Obrót daje $(0{,}1;\ 0{,}25;\ -0{,}8)$; przesunięcie daje ${}_B p = (0{,}6;\ 0{,}45;\ -0{,}2)$.
-3. **Do pokoju.** Obrót daje $(0{,}8\cdot0{,}6 - 0{,}6\cdot0{,}45;\ 0{,}6\cdot0{,}6 + 0{,}8\cdot0{,}45;\ -0{,}2) = (0{,}21;\ 0{,}72;\ -0{,}2)$; przesunięcie daje ${}_I p = (2{,}21;\ 1{,}72;\ 0{,}2)$.
-4. **Jedna macierz.** Pomnożenie trzech przekształceń daje:
+**Cel A: znaleźć pudełko, układ po układzie.**
+
+1. **Do układu narzędzia.** Użyj $T_{EK}$. Obrót $\operatorname{diag}(-1;\ -1;\ 1)$ zmienia znaki x i y punktu ${}_K p$: $(-0{,}1;\ 0{,}2;\ 0{,}7)$. Po przesunięciu ${}_E p = (-0{,}1+0;\ 0{,}2+0{,}05;\ 0{,}7+0{,}1) = (-0{,}1;\ 0{,}25;\ 0{,}8)$.
+2. **Do układu podstawy.** Użyj $T_{BE}$. Obrót $\operatorname{diag}(-1;\ 1;\ -1)$ daje $(0{,}1;\ 0{,}25;\ -0{,}8)$. Po przesunięciu ${}_B p = (0{,}1+0{,}5;\ 0{,}25+0{,}2;\ -0{,}8+0{,}6) = (0{,}6;\ 0{,}45;\ -0{,}2)$.
+3. **Do pokoju.** Użyj $T_{IB}$. Obrót to $(0{,}8\cdot0{,}6 - 0{,}6\cdot0{,}45;\ 0{,}6\cdot0{,}6 + 0{,}8\cdot0{,}45;\ -0{,}2) = (0{,}21;\ 0{,}72;\ -0{,}2)$. Przesunięcie $(2;\ 1;\ 0{,}4)$ daje ${}_I p = (2{,}21;\ 1{,}72;\ 0{,}2)$.
+
+**Cel B: zastąpić trzy ruchy jedną macierzą.**
+
+4. **Kamera w układzie podstawy.** $C_{BK} = C_{BE}C_{EK} = \operatorname{diag}(1;\ -1;\ -1)$. Przesunięcie to $C_{BE}(0;\ 0{,}05;\ 0{,}1) + (0{,}5;\ 0{,}2;\ 0{,}6) = (0{,}5;\ 0{,}25;\ 0{,}5)$.
+5. **Jedna macierz.** $C_{IK} = C_{IB}C_{BK}$ zmienia znaki drugiej i trzeciej kolumny $C_{IB}$. Przesunięcie to $C_{IB}(0{,}5;\ 0{,}25;\ 0{,}5) + (2;\ 1;\ 0{,}4) = (0{,}25;\ 0{,}5;\ 0{,}5) + (2;\ 1;\ 0{,}4) = (2{,}25;\ 1{,}5;\ 0{,}9)$.
 
 $$T_{IK} = \begin{bmatrix} 0{,}8 & 0{,}6 & 0 & 2{,}25 \\ 0{,}6 & -0{,}8 & 0 & 1{,}5 \\ 0 & 0 & -1 & 0{,}9 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
 
 Słownie: poza kamery w pokoju.
 
-5. **Odwróć.** Tutaj $C^\top = C$, a $-C^\top r = (-2{,}7;\ -0{,}15;\ 0{,}9)$.
-6. **Sprawdzenie.** $T_{KI}\,{}_I p$: wiersz 1 daje $0{,}8\cdot2{,}21 + 0{,}6\cdot1{,}72 - 2{,}7 = 0{,}1$. Wiersze 2 i 3 dają $-0{,}2$ i $0{,}7$. To pierwotny punkt.
+**Cel C: wrócić i sprawdzić.**
+
+6. **Odwróć.** Tutaj $C^\top = C$, bo macierz jest symetryczna. $C^\top r = (0{,}8\cdot2{,}25 + 0{,}6\cdot1{,}5;\ 0{,}6\cdot2{,}25 - 0{,}8\cdot1{,}5;\ -0{,}9) = (2{,}7;\ 0{,}15;\ -0{,}9)$. Zatem $-C^\top r = (-2{,}7;\ -0{,}15;\ 0{,}9)$.
+7. **Sprawdzenie.** $T_{KI}\,{}_I p$: wiersz 1 to $0{,}8\cdot2{,}21 + 0{,}6\cdot1{,}72 - 2{,}7 = 0{,}1$. Wiersz 2 to $0{,}6\cdot2{,}21 - 0{,}8\cdot1{,}72 - 0{,}15 = -0{,}2$. Wiersz 3 to $-0{,}2 + 0{,}9 = 0{,}7$. To punkt wyjściowy.
+
+### Ćwiczenia
+
+Każde zadanie pokazuje mniej niż poprzednie. Licz na kartce, potem otwórz odpowiedź.
+
+#### Ćwiczenie 1: dokończ ostatni krok
+
+Chwytak G jest widziany z podstawy B. $C_{BG}$ obraca wokół z, przy $\cos = 0{,}8$ i $\sin = -0{,}6$, a ${}_B r_{BG} = (1;\ 0;\ 2)$. Znajdź ${}_B p$ dla ${}_G p = (0{,}5;\ 1;\ 0)$.
+
+**Cel: obrócić liczby na kierunki układu B.**
+
+$$C_{BG}\,{}_G p = \begin{bmatrix} 0{,}8 & 0{,}6 & 0 \\ -0{,}6 & 0{,}8 & 0 \\ 0 & 0 & 1 \end{bmatrix}\begin{bmatrix} 0{,}5 \\ 1 \\ 0 \end{bmatrix} = \begin{bmatrix} 1 \\ 0{,}5 \\ 0 \end{bmatrix}$$
+
+Słownie: punkt jest obrócony, ale jeszcze nie przesunięty.
+
+**Cel: przenieść do początku B. Ten krok należy do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+Dodaj przesunięcie: ${}_B p = (1+1;\ 0{,}5+0;\ 0+2) = (2;\ 0{,}5;\ 2)$.
+
+</details>
+
+#### Ćwiczenie 2: dokończ dwa ostatnie kroki
+
+Kamera K jest widziana z pokoju I, a przedmiot O z kamery. Znajdź $T_{IO}$.
+
+$$C_{IK} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & -1 \end{bmatrix}, \quad {}_I r_{IK} = (0;\ 2;\ 3), \quad C_{KO} = \begin{bmatrix} 0{,}6 & -0{,}8 & 0 \\ 0{,}8 & 0{,}6 & 0 \\ 0 & 0 & 1 \end{bmatrix}, \quad {}_K r_{KO} = (1;\ 1;\ 2)$$
+
+Słownie: dwie pozy, które trzeba złożyć.
+
+**Cel: ustawić czynniki w kolejności.** $T_{IO} = T_{IK}\,T_{KO}$, bo oba K sąsiadują ze sobą.
+
+**Cel: wyznaczyć obrót, a potem przesunięcie. Oba kroki należą do ciebie.**
+
+<details>
+<summary>Odpowiedź</summary>
+
+$C_{IK}$ zmienia znaki drugiego i trzeciego wiersza $C_{KO}$:
+
+$$C_{IO} = \begin{bmatrix} 0{,}6 & -0{,}8 & 0 \\ -0{,}8 & -0{,}6 & 0 \\ 0 & 0 & -1 \end{bmatrix}$$
+
+Słownie: to orientacja przedmiotu w pokoju. Przesunięcie to:
+
+$${}_I r_{IO} = C_{IK}\,{}_K r_{KO} + {}_I r_{IK} = (1;\ -1;\ -2) + (0;\ 2;\ 3) = (1;\ 1;\ 1)$$
+
+Słownie: przedmiot leży w pokoju w punkcie $(1;\ 1;\ 1)$.
+
+</details>
+
+#### Ćwiczenie 3: samodzielnie
+
+Odwróć $T_{AB}$, a potem sprawdź wynik na punkcie ${}_B p = (1;\ 1;\ 1)$.
+
+$$T_{AB} = \begin{bmatrix} 0 & 0 & 1 & 2 \\ 1 & 0 & 0 & -1 \\ 0 & 1 & 0 & 4 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: obrót, który zamienia osie, oraz przesunięcie.
+
+<details>
+<summary>Odpowiedź</summary>
+
+**Cel: cofnąć obrót.**
+
+$$C^\top = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{bmatrix}$$
+
+Słownie: wiersze stały się kolumnami.
+
+**Cel: cofnąć przesunięcie.** $C^\top r = (-1;\ 4;\ 2)$, więc $-C^\top r = (1;\ -4;\ -2)$.
+
+$$T_{BA} = \begin{bmatrix} 0 & 1 & 0 & 1 \\ 0 & 0 & 1 & -4 \\ 1 & 0 & 0 & -2 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+Słownie: droga z A z powrotem do B.
+
+**Cel: sprawdzić.** W przód: ${}_A p = (3;\ 0;\ 5)$. Z powrotem: $(0;\ 5;\ 3) + (1;\ -4;\ -2) = (1;\ 1;\ 1)$.
+
+</details>
 
 ### Polecenia Pythona
 

@@ -6,6 +6,19 @@ The diagnostic missed exactly one point: the singular values of $\operatorname{d
 
 ## Concept
 
+### Guess first
+
+Take one minute and answer before you read on. A wrong guess is fine.
+
+A matrix stretches one direction by a factor of 3 and flips the perpendicular one without changing its length. What are the two stretch factors?
+
+<details>
+<summary>Answer</summary>
+
+$3$ and $1$. A flip changes direction, not length, so the factor is never negative. This lesson calls these factors singular values and tells them apart from eigenvalues.
+
+</details>
+
 ### Intuition
 
 Most vectors change direction when a matrix acts on them. An **eigenvector** (wektor własny) is special: $A$ only stretches it, by a factor $\lambda$, the **eigenvalue** (wartość własna). A negative $\lambda$ also flips it. A complex pair means the map rotates in some plane and no real direction is kept.
@@ -33,11 +46,27 @@ where the **trace** $\operatorname{tr}A$ is the sum of the diagonal entries. In 
 3. **For each $\lambda$, solve $(A - \lambda I)v = 0$.** The matrix is singular, so its two rows are proportional. Read $v$ off one row.
 4. **Check.** Multiply $Av$ and compare with $\lambda v$.
 
-*Simple example.* $A = \begin{bmatrix}3&1\\0&2\end{bmatrix}$. It is triangular, so the eigenvalues are the diagonal entries, $\lambda = 3$ and $2$ (trace $5$, determinant $6$). For $\lambda = 3$: $(A - 3I)v = \begin{bmatrix}0&1\\0&-1\end{bmatrix}v = 0$ gives $v = (1, 0)$. For $\lambda = 2$: $\begin{bmatrix}1&1\\0&0\end{bmatrix}v = 0$ gives $v = (1, -1)$. Check: $A(1,-1)^\top = (3-1,\ -2) = (2,-2) = 2\,(1,-1)$.
+*Simple example.* $A = \begin{bmatrix}3&1\\0&2\end{bmatrix}$.
 
-*Harder example.* $A = \begin{bmatrix}1&2\\3&2\end{bmatrix}$, so $\operatorname{tr} = 3$, $\det = 2 - 6 = -4$ and $\lambda^2 - 3\lambda - 4 = (\lambda - 4)(\lambda + 1)$, giving $\lambda_1 = 4$ and $\lambda_2 = -1$. For $\lambda = 4$: $\begin{bmatrix}-3&2\\3&-2\end{bmatrix}v = 0$ gives $v = (2, 3)$. For $\lambda = -1$: $\begin{bmatrix}2&2\\3&3\end{bmatrix}v = 0$ gives $v = (1, -1)$.
+**Step 1, polynomial.** $\operatorname{tr}A = 3+2 = 5$, $\det A = 3\cdot2 - 1\cdot0 = 6$, so $\lambda^2 - 5\lambda + 6 = 0$.
 
-*Check.* $A(2,3)^\top = (2+6,\ 6+6) = (8, 12) = 4\,(2,3)$ and $A(1,-1)^\top = (-1, 1) = -1\,(1,-1)$. The sum $4 + (-1) = 3 = \operatorname{tr}A$ and the product $-4 = \det A$. Also note that the two eigenvectors are *not* perpendicular, because $A$ is not symmetric. A matrix such as $\begin{bmatrix}1&-2\\2&1\end{bmatrix}$ has $\operatorname{tr} = 2$, $\det = 5$ and $\lambda = 1 \pm 2i$: it rotates, so it has no real eigenvector.
+**Step 2, solve.** $(\lambda-3)(\lambda-2) = 0$, so $\lambda = 3$ and $2$.
+
+**Step 3, vectors.** For $\lambda = 3$: $(A - 3I)v = \begin{bmatrix}0&1\\0&-1\end{bmatrix}v = 0$ gives $v = (1, 0)$. For $\lambda = 2$: $\begin{bmatrix}1&1\\0&0\end{bmatrix}v = 0$ gives $v = (1, -1)$.
+
+**Step 4, check.** $A(1,-1)^\top = (3-1,\ 0-2) = (2,-2) = 2\,(1,-1)$.
+
+*Harder example.* $A = \begin{bmatrix}1&2\\3&2\end{bmatrix}$.
+
+**Step 1, polynomial.** $\operatorname{tr}A = 3$, $\det A = 2 - 6 = -4$, so $\lambda^2 - 3\lambda - 4 = 0$.
+
+**Step 2, solve.** $(\lambda - 4)(\lambda + 1) = 0$, so $\lambda_1 = 4$, $\lambda_2 = -1$.
+
+**Step 3, vectors.** For $\lambda = 4$: $\begin{bmatrix}-3&2\\3&-2\end{bmatrix}v = 0$ gives $v = (2, 3)$. For $\lambda = -1$: $\begin{bmatrix}2&2\\3&3\end{bmatrix}v = 0$ gives $v = (1, -1)$.
+
+**Step 4, check.** $A(2,3)^\top = (2+6,\ 6+6) = 4\,(2,3)$, $A(1,-1)^\top = (-1, 1) = -1\,(1,-1)$.
+
+The two eigenvectors are not perpendicular, because $A$ is not symmetric. A matrix such as $\begin{bmatrix}1&-2\\2&1\end{bmatrix}$ has $\lambda = 1 \pm 2i$: it rotates, so it has no real eigenvector.
 
 #### 2. Symmetric matrices and positive definiteness
 
@@ -52,11 +81,25 @@ For a **symmetric** matrix ($A = A^\top$) the **spectral theorem** (twierdzenie 
 1. **Minors.** Compute $A_{11}$, then $\det$ of the top-left $2\times2$ block, then $\det A$. All must be positive.
 2. **Cholesky.** Fill $L$ column by column: $L_{jj} = \sqrt{A_{jj} - \sum_{k<j}L_{jk}^2}$ and $L_{ij} = \bigl(A_{ij} - \sum_{k<j}L_{ik}L_{jk}\bigr)/L_{jj}$ for $i > j$. The algorithm fails exactly when a square root of a non-positive number appears.
 
-*Simple example.* $S = \begin{bmatrix}5&2\\2&2\end{bmatrix}$: $\operatorname{tr} = 7$, $\det = 6$, so $\lambda^2 - 7\lambda + 6 = (\lambda-6)(\lambda-1)$ and $\lambda = 6, 1$. Eigenvectors: $(2, 1)$ for $6$ and $(1, -2)$ for $1$. Their dot product is $2 - 2 = 0$, as the theorem promises. Both eigenvalues are positive, so $S$ is positive definite.
+*Simple example.* $S = \begin{bmatrix}5&2\\2&2\end{bmatrix}$.
 
-*Harder example.* $S = \begin{bmatrix}4&1&0\\1&3&1\\0&1&2\end{bmatrix}$. Minors: $4$, then $4\cdot3 - 1 = 11$, then $\det S = 4(6-1) - 1\,(2-0) = 18$. All positive. Cholesky: $L_{11} = 2$, $L_{21} = 1/2$, $L_{31} = 0$; $L_{22} = \sqrt{3 - 0.25} = 1.658$, $L_{32} = (1 - 0)/1.658 = 0.603$; $L_{33} = \sqrt{2 - 0.364} = 1.279$.
+**Step 1, minors.** $5 > 0$, $\det S = 10 - 4 = 6 > 0$.
 
-*Check.* $L_{11}L_{22}L_{33}$ squared is $(2\cdot1.658\cdot1.279)^2 = 18.0 = \det S$. Positive diagonal entries do not suffice: $\begin{bmatrix}1&3\\3&1\end{bmatrix}$ has eigenvalues $4$ and $-2$.
+**Step 2, Cholesky.** $L_{11} = \sqrt5 = 2.236$, $L_{21} = 2/2.236 = 0.894$, $L_{22} = \sqrt{2 - 0.8} = 1.095$.
+
+Both tests pass, so $S$ is positive definite. Its eigenvalues are $6$ and $1$, with perpendicular eigenvectors $(2, 1)$ and $(1, -2)$.
+
+*Harder example.* $S = \begin{bmatrix}4&1&0\\1&3&1\\0&1&2\end{bmatrix}$.
+
+**Step 1, minors.** $4$, $4\cdot3 - 1\cdot1 = 11$, $\det S = 4\,(3\cdot2 - 1\cdot1) - 1\,(1\cdot2 - 1\cdot0) + 0 = 20 - 2 = 18$. All are positive.
+
+**Step 2, Cholesky.**
+
+- $L_{11} = \sqrt4 = 2$, $L_{21} = 1/2 = 0.5$, $L_{31} = 0/2 = 0$
+- $L_{22} = \sqrt{3 - 0.5^2} = \sqrt{2.75} = 1.658$, $L_{32} = (1 - 0\cdot0.5)/1.658 = 0.603$
+- $L_{33} = \sqrt{2 - 0^2 - 0.603^2} = \sqrt{1.636} = 1.279$
+
+*Check.* $(2\cdot1.658\cdot1.279)^2 = 18.0 = \det S$. A positive diagonal of $S$ alone is not enough: $\begin{bmatrix}1&3\\3&1\end{bmatrix}$ has eigenvalues $4$ and $-2$.
 
 #### 3. The SVD
 
@@ -74,15 +117,33 @@ with $p = \min(m, n)$ and, column by column, $A v_i = \sigma_i u_i$. In words: $
 4. **Build $u_i = A v_i / \sigma_i$.** This fixes the signs, so that $U\Sigma V^\top$ really equals $A$.
 5. **Check** that $u_1 \perp u_2$ and that $\sum_i \sigma_i u_i v_i^\top = A$.
 
-*Simple example.* $A = \operatorname{diag}(4, -1)$. Then $A^\top A = \operatorname{diag}(16, 1)$, so $\sigma = (4, 1)$ and $v_1 = (1,0)$, $v_2 = (0,1)$. Then $u_1 = Av_1/4 = (1, 0)$ and $u_2 = Av_2/1 = (0, -1)$. The minus sign of $-1$ lives in $u_2$, not in $\sigma_2$.
+*Simple example.* $A = \operatorname{diag}(4, -1)$.
 
-*Harder example.* $A = \begin{bmatrix}1&2\\0&1\end{bmatrix}$. Then $A^\top A = \begin{bmatrix}1&2\\2&5\end{bmatrix}$ with $\operatorname{tr} = 6$, $\det = 1$, so $\lambda = 3 \pm 2\sqrt2 = 5.828,\ 0.172$ and
+**Step 1, form.** $A^\top A = \operatorname{diag}(16, 1)$.
 
-$$\sigma_1 = 1+\sqrt2 = 2.414, \qquad \sigma_2 = \sqrt2 - 1 = 0.414.$$
+**Step 2, eigen.** $\lambda = 16,\ 1$, $v_1 = (1,0)$, $v_2 = (0,1)$.
 
-For $\lambda_1$: $\begin{bmatrix}-4.828&2\\2&-0.828\end{bmatrix}v = 0$ gives $v_1 \propto (1, 2.414)$, so $v_1 = (0.383, 0.924)$ and, perpendicular to it, $v_2 = (-0.924, 0.383)$. Then $Av_1 = (2.231, 0.924)$, so $u_1 = (0.924, 0.383)$, and $Av_2 = (-0.158, 0.383)$, so $u_2 = (-0.383, 0.924)$.
+**Step 3, roots.** $\sigma_1 = 4$, $\sigma_2 = 1$.
 
-*Check.* $u_1\cdot u_2 = -0.354 + 0.354 = 0$. The $(1,1)$ entry of $\sum\sigma_i u_iv_i^\top$ is $2.414\cdot0.924\cdot0.383 + 0.414\cdot(-0.383)(-0.924) = 0.854 + 0.146 = 1$, which is $A_{11}$. Also $\sigma_1\sigma_2 = 1 = |\det A|$.
+**Step 4, outputs.** $u_1 = Av_1/4 = (1, 0)$, $u_2 = Av_2/1 = (0, -1)$.
+
+**Step 5, check.** $u_1\cdot u_2 = 0$ and $4\,u_1v_1^\top + 1\,u_2v_2^\top = \operatorname{diag}(4, -1)$. The minus sign lives in $u_2$, not in $\sigma_2$.
+
+*Harder example.* $A = \begin{bmatrix}1&2\\0&1\end{bmatrix}$.
+
+**Step 1, form.** $A^\top A = \begin{bmatrix}1&2\\2&5\end{bmatrix}$ (entry $(2,2)$ is $2\cdot2 + 1\cdot1 = 5$).
+
+**Step 2, eigen.** $\operatorname{tr} = 6$, $\det = 1$, so $\lambda = 3 \pm 2\sqrt2 = 5.828,\ 0.172$. For $\lambda_1$, row 1 reads $-4.828\,x + 2y = 0$, so $v_1 = (0.383, 0.924)$ and, perpendicular to it, $v_2 = (-0.924, 0.383)$.
+
+**Step 3, roots.**
+
+$$\sigma_1 = 1+\sqrt2 = 2.414, \qquad \sigma_2 = \sqrt2 - 1 = 0.414$$
+
+In words: the square roots of the two eigenvalues.
+
+**Step 4, outputs.** $Av_1 = (2.231, 0.924)$, so $u_1 = Av_1/2.414 = (0.924, 0.383)$. $Av_2 = (-0.158, 0.383)$, so $u_2 = Av_2/0.414 = (-0.383, 0.924)$.
+
+**Step 5, check.** $u_1\cdot u_2 = -0.354 + 0.354 = 0$. Entry $(1,1)$ of the sum is $2.414\cdot0.924\cdot0.383 + 0.414\cdot(-0.383)(-0.924) = 0.854 + 0.146 = 1 = A_{11}$.
 
 #### 4. What the SVD tells you
 
@@ -127,11 +188,72 @@ The error is $\lVert A - A_1\rVert_2 = \sigma_2 = 0.414$ and the condition numbe
 
 The planar 2R arm with $l_1 = l_2 = 1$ m at $q = (0,\ 60^\circ)$. Its Jacobian has rows $\bigl(-(\sin q_1 + \sin q_{12}),\ -\sin q_{12}\bigr)$ and $\bigl(\cos q_1 + \cos q_{12},\ \cos q_{12}\bigr)$, where $q_{12} = q_1 + q_2$. Analyse how well the hand can move.
 
+**Goal A: set up the matrix of the arm.**
+
 1. **Jacobian.** $\sin 60^\circ = 0.866$ and $\cos 60^\circ = 0.5$, so
    $$J = \begin{bmatrix}-0.866&-0.866\\1.5&0.5\end{bmatrix}.$$
+
+**Goal B: find the stretch factors.**
+
 2. **Form $J^\top J$.** The entries are the dot products of the columns: $0.75 + 2.25 = 3$, $0.75 + 0.75 = 1.5$ and $0.75 + 0.25 = 1$, so $J^\top J = \begin{bmatrix}3&1.5\\1.5&1\end{bmatrix}$.
 3. **Eigenvalues.** $\operatorname{tr} = 4$ and $\det = 3 - 2.25 = 0.75$, so $\lambda = 2 \pm \sqrt{4 - 0.75} = 3.803,\ 0.197$.
 4. **Singular values.** $\sigma = \sqrt\lambda = 1.950,\ 0.444$ m/s per rad/s.
+
+**Goal C: read what they mean for the arm.**
+
 5. **Readings.** Manipulability $w = \sigma_1\sigma_2 = 0.866 = |\det J|$ (check: $|{-0.866}\cdot0.5 + 0.866\cdot1.5| = 0.866$). Condition number $\kappa = 1.950/0.444 = 4.39$. The hand moves 4.4 times faster along $u_1$ than along $u_2$.
 6. **Eigenvalues of $J$ itself.** $\operatorname{tr}J = -0.366$ and $\det J = 0.866$ give a negative discriminant, so they are complex ($-0.18 \pm 0.91i$). They say nothing about how fast the hand can move. The singular values do.
 7. **Towards the singularity.** At $q_2 = 0$ the arm is stretched and the two columns of $J$ are proportional, so $\sigma_2 = 0$. The ellipse collapses to a segment and no joint speed moves the hand along the arm.
+
+### Practice
+
+Each problem shows less than the one before. Work on paper, then open the answer.
+
+#### Practice 1: finish the last step
+
+Find an eigenvector of $\begin{bmatrix}5&4\\1&2\end{bmatrix}$ for its larger eigenvalue.
+
+**Goal: write the polynomial.** $\operatorname{tr} = 7$, $\det = 6$, $\lambda^2 - 7\lambda + 6 = 0$.
+
+**Goal: find the eigenvalues.** $\lambda = 6,\ 1$.
+
+**Goal: find the vector. This step is yours.**
+
+<details>
+<summary>Answer</summary>
+
+$(A - 6I)v = 0$, row 1 is $-v_1 + 4v_2 = 0$, so $v = (4, 1)$.
+
+</details>
+
+#### Practice 2: finish the last two steps
+
+Is $S = \begin{bmatrix}3&1\\1&2\end{bmatrix}$ positive definite? Find $L$.
+
+**Goal: test the minors.** $3 > 0$, $\det S = 5 > 0$.
+
+**Goal: start $L$.** $L_{11} = \sqrt3 = 1.732$.
+
+**Goal: finish $L$. Both remaining entries are yours.**
+
+<details>
+<summary>Answer</summary>
+
+$L_{21} = 1/1.732 = 0.577$, $L_{22} = \sqrt{2 - 0.333} = 1.291$. So $S$ is positive definite.
+
+</details>
+
+#### Practice 3: on your own
+
+Find the SVD of $A = \begin{bmatrix}0&2\\3&0\end{bmatrix}$.
+
+<details>
+<summary>Answer</summary>
+
+**Goal: find the stretches and input directions.** $A^\top A = \operatorname{diag}(9, 4)$, $\sigma = (3, 2)$, $v_1 = (1,0)$, $v_2 = (0,1)$.
+
+**Goal: find the output directions.** $u_1 = Av_1/3 = (0, 1)$, $u_2 = Av_2/2 = (1, 0)$.
+
+**Goal: check.** $3\,u_1v_1^\top + 2\,u_2v_2^\top = A$, and $3\cdot2 = 6 = |\det A|$.
+
+</details>

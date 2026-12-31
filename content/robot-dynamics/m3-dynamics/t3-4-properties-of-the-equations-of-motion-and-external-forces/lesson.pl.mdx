@@ -1,25 +1,202 @@
 ## Dlaczego to ważne
 
-Ramię Franka wycierające stół albo noga robota ANYmal napierająca na podłoże musi wiedzieć, jakie momenty w przegubach wytwarzają jaką siłę kontaktu. To odwzorowanie opisuje $J^\top$. Właściwości strukturalne równań ruchu sprawiają, że regulatory oparte na pasywności i regulatory impedancyjne są stabilne w sposób dowodliwy: $M$ jest dodatnio określona, a $\dot M - 2C$ jest skośnie symetryczna (antysymetryczna).
+Ramię wyciera stół albo noga pcha w podłoże. Robot musi wiedzieć, jakie momenty w przegubach dają jaką siłę kontaktu.
+
+Równania ruchu mają też stałą strukturę. Na niej opiera się dowody stabilności sterowników siły i impedancji.
 
 ## Koncepcja
 
-- **$M(q)$ jest symetryczna i dodatnio określona**, ponieważ energia kinetyczna $\tfrac12\dot q^\top M\dot q$ jest dodatnia dla każdego ruchu.
-- **Skośna symetria.** Jeśli $b = C(q,\dot q)\dot q$, a $C$ zbudowano z symboli Christoffela, to $N = \dot M - 2C$ spełnia $z^\top N z = 0$ dla każdego $z$. W rezultacie bilans energii ma postać $\dot E = \dot q^\top(\tau + J^\top F_{ext})$.
-- **Zewnętrzne siły i momenty (wrench).** Siła $F_{ext}$ (wywierana przez otoczenie na robota) w punkcie o jakobianie $J$ wchodzi do równań jako $J^\top F_{ext}$. Utrzymanie bezruchu wbrew niej wymaga
+### Intuicja
 
-$$\tau = g(q) - J^\top F_{ext}.$$
+Napierz na ścianę zgiętą ręką, a potem wyprostowaną. Wyprostowaną prawie nie używasz mięśni, bo ciężar niosą kości.
 
-- **Elipsoida sił.** Momenty w przegubach $\lVert\tau\rVert \le 1$ dają siły na efektorze końcowym spełniające $F^\top JJ^\top F \le 1$. Jej osie są takie same jak osie elipsoidy prędkości, a długości półosi są odwrotnościami.
-- **Kontakty jako więzy.** $J_c\ddot q + \dot J_c\dot q = 0$, rozwiązywane razem z $M\ddot q + h = \tau + J_c^\top\lambda$.
+Ta sama siła na dłoni kosztuje więc różne momenty w różnych pozach. Tam, gdzie dłoń porusza się szybko, pcha słabo.
+
+Wewnątrz ramienia zmienna bezwładność nigdy nie tworzy energii. Tylko przenosi ją między przegubami.
+
+W laboratorium dodaj ładunek i poruszaj ramieniem. Obserwuj, jak momenty trzymające zmieniają się z pozą.
+
+<Lab id="dynamics-lab" mode="arm" robot="2R" am1={2} am2={1} a1={20} a2={50} payload={true} payloadMass={0.8} />
+
+### Definicja
+
+#### 1. Macierz mas jest dodatnio określona
+
+Macierz symetryczna jest **dodatnio określona** (positive definite), jeśli $z^\top M z > 0$ dla każdego $z \ne 0$. Wszystkie jej wartości własne są wtedy dodatnie.
+
+$$T = \tfrac12\,\dot q^\top M\dot q > 0 \quad \text{dla } \dot q \ne 0$$
+
+Słownie: każdy ruch ma dodatnią energię kinetyczną. Dlatego $M$ zawsze da się odwrócić.
+
+**Jak sprawdzić**
+
+1. **Sprawdź**, że $M = M^\top$.
+2. **Oblicz** wartości własne.
+3. **Potwierdź**, że wszystkie są dodatnie.
+
+*Prosty przykład.* $\operatorname{diag}(3;\ 1)$ ma wartości własne 3 i 1.
+
+*Trudniejszy przykład.* $M = \begin{bmatrix} 2{,}57 & 0{,}45 \\ 0{,}45 & 0{,}25 \end{bmatrix}$ (T3.2) ma wartości własne $0{,}166$ i $2{,}654$.
+
+*Sprawdzenie.* Ich iloczyn to $\det M = 0{,}44$.
+
+#### 2. Macierz Christoffela i skośna symetria
+
+Człon prędkościowy można zapisać jako $b = C(q,\dot q)\,\dot q$. Wiele macierzy $C$ to spełnia. Ta zbudowana z **symboli Christoffela** (Christoffel symbols) to
+
+$$C_{ij} = \sum_k \tfrac12\left(\frac{\partial M_{ij}}{\partial q_k} + \frac{\partial M_{ik}}{\partial q_j} - \frac{\partial M_{jk}}{\partial q_i}\right)\dot q_k$$
+
+Słownie: $C$ zbiera to, jak $M$ zmienia się z pozą. Dla niej $N = \dot M - 2C$ jest **skośnie symetryczna** (skew-symmetric): $N^\top = -N$.
+
+Dla ramienia 2R, z $h = m_2 l_1 l_2 \sin q_2$:
+
+$$C = \begin{bmatrix} -h\dot q_2 & -h(\dot q_1+\dot q_2) \\ h\dot q_1 & 0 \end{bmatrix}$$
+
+**Jak sprawdzić własność**
+
+1. **Oblicz** $\dot M$, różniczkując $M$ po czasie.
+2. **Utwórz** $N = \dot M - 2C$.
+3. **Potwierdź** $N + N^\top = 0$.
+
+*Prosty przykład.* Stała $M$ ma $C = 0$ i $\dot M = 0$.
+
+*Trudniejszy przykład.* $q_2 = 60^\circ$, $\dot q = (1;\ 0{,}5)$: $h = 0{,}346$,
+
+$$C = \begin{bmatrix} -0{,}173 & -0{,}520 \\ 0{,}346 & 0 \end{bmatrix}, \qquad N = \begin{bmatrix} 0 & 0{,}866 \\ -0{,}866 & 0 \end{bmatrix}$$
+
+Słownie: przekątna jest zerowa, a dwa pozostałe elementy są przeciwne.
+
+*Sprawdzenie.* $C\dot q = (-0{,}433;\ 0{,}346)$, czyli $b$ z T3.2.
+
+#### 3. Bilans energii
+
+Niech $E = T + U$ to energia całkowita. Ze skośnej symetrii wynika
+
+$$\dot E = \dot q^\top\left(\tau + J^\top F_{ext}\right)$$
+
+Słownie: energia zmienia się tylko przez moc silników i sił zewnętrznych. $J$ to jakobian punktu kontaktu.
+
+**Jak użyć**
+
+1. **Oblicz** moc silników $\dot q^\top\tau$.
+2. **Dodaj** moc zewnętrzną.
+3. **Porównaj** ze zmianą energii.
+
+*Prosty przykład.* Bez silników i sił: $E$ jest stała.
+
+*Trudniejszy przykład.* $\tau = (4;\ -2)$ N·m i $\dot q = (1;\ 0{,}5)$: $\dot E = 4 - 1 = 3$ W.
+
+*Sprawdzenie.* Symulator, którego energia dryfuje bez silników, ma błąd (T3.5).
+
+#### 4. Siły zewnętrzne
+
+Siła $F_{ext}$, którą otoczenie działa na końcówkę, wchodzi jako $J^\top F_{ext}$. W spoczynku daje to
+
+$$\tau = g(q) - J^\top F_{ext}$$
+
+Słownie: silniki niosą ciężar ramienia, minus pomoc siły zewnętrznej.
+
+**Jak obliczyć momenty trzymające**
+
+1. **Oblicz** $g(q)$.
+2. **Zbuduj** jakobian końcówki.
+3. **Zapisz** siłę, którą działa otoczenie.
+4. **Odejmij** $J^\top F_{ext}$.
+
+*Prosty przykład.* Siła skierowana prosto w podstawę wyprostowanego ramienia nie wymaga momentu.
+
+*Trudniejszy przykład.* $q = (30^\circ;\ 60^\circ)$, ładunek 0,5 kg, $F_{ext} = (0;\ -4{,}905)$. Z $J$ z T2.1 $J^\top F_{ext} = (-3{,}398;\ 0)$. Zatem $\tau = (23{,}79;\ 0)$ N·m.
+
+*Sprawdzenie.* Ładunek dodaje $4{,}905\cdot0{,}693 = 3{,}4$ N·m w barku.
+
+#### 5. Elipsoida sił
+
+Weź wszystkie momenty z $\lVert\tau\rVert \le 1$. Siły, jakie dają na końcówce, tworzą **elipsoidę sił** (force ellipsoid). Z SVD $J = U\Sigma V^\top$ (T2.2):
+
+$$\text{promień siły}_i = \frac{1}{\sigma_i} \quad \text{wzdłuż } u_i$$
+
+Słownie: osie są takie jak w elipsoidzie prędkości, z odwróconymi długościami.
+
+**Jak obliczyć**
+
+1. **Oblicz** SVD macierzy $J$.
+2. **Zachowaj** kierunki $u_i$.
+3. **Odwróć** każdą wartość osobliwą.
+
+*Prosty przykład.* $\sigma = (2;\ 0{,}5)$ daje promienie sił $(0{,}5;\ 2)$.
+
+*Trudniejszy przykład.* Dla $q = (30^\circ;\ 60^\circ)$ wartości $\sigma = (1{,}207;\ 0{,}287)$ dają promienie $(0{,}83;\ 3{,}49)$ N na N·m.
+
+*Sprawdzenie.* Ramię pcha najmocniej tam, gdzie porusza się najwolniej.
+
+#### 6. Kontakty jako więzy
+
+Kontakt trzymający punkt w miejscu daje **więz** (constraint) $J_c\dot q = 0$. Po zróżniczkowaniu $J_c\ddot q + \dot J_c\dot q = 0$. Nieznaną siłę kontaktu $\lambda$ wyznacza się razem z $\ddot q$. Niech $h_v = b + g$.
+
+$$\begin{bmatrix} M & -J_c^\top \\ J_c & 0 \end{bmatrix}\begin{bmatrix} \ddot q \\ \lambda \end{bmatrix} = \begin{bmatrix} \tau - h_v \\ -\dot J_c\dot q \end{bmatrix}$$
+
+Słownie: górne wiersze to prawo ruchu, dolne mówią, że punkt stoi.
+
+**Jak rozwiązać**
+
+1. **Zbuduj** macierz blokową.
+2. **Zbuduj** prawą stronę.
+3. **Rozwiąż** układ równań.
+4. **Podziel** wynik na $\ddot q$ i $\lambda$.
+
+*Prosty przykład.* Klocek 2 kg na podłodze: $\lambda = 19{,}62$ N w górę, $\ddot q = 0$.
+
+*Trudniejszy przykład.* Końcówka przypięta w $q = (30^\circ;\ 60^\circ)$, w spoczynku, $\tau = 0$: $\ddot q = 0$ i $\lambda = (0;\ 29{,}43)$ N.
+
+*Sprawdzenie.* Ściana niesie cały ciężar, $3\cdot9{,}81 = 29{,}43$ N.
+
+### W robotyce
+
+- Sterowniki impedancji używają skośnej symetrii w dowodach stabilności.
+- $J^\top$ zamienia żądaną siłę kontaktu na momenty.
+- Roboty kroczące rozwiązują układ z więzami dla stóp podporowych.
+
+### Typowe błędy
+
+1. **„Każda $C$ z $C\dot q = b$ daje skośną symetrię”.** Gwarantuje ją tylko wybór Christoffela.
+2. **„$N$ jest zerowa”.** Zerowe jest tylko $z^\top N z$.
+3. **„$F_{ext}$ to siła, którą działa robot”.** To siła działająca na robota.
+4. **„Elipsoidy sił i prędkości mają te same długości”.** Ich długości są odwrotne.
 
 ## Przykład obliczeniowy
 
-Ramię 2R, $l_1 = l_2 = 1$ m, masy punktowe $m_1 = m_2 = 1$ kg, wyprostowane poziomo ($q = 0$), trzyma na końcówce ładunek o masie 1 kg.
+Ramię 2R z $m = (2;\ 1)$ kg, $l = (0{,}8;\ 0{,}5)$ m, dla $q = (30^\circ;\ 60^\circ)$, trzyma ładunek 0,5 kg.
 
-1. Grawitacja ramienia: $g(q) = 9.81\,(2\cdot 1 + 1,\ 1) = (29.43,\ 9.81)$ N·m.
-2. Jakobian końcówki dla $q = 0$: $J = \begin{pmatrix}0 & 0\\ 2 & 1\end{pmatrix}$.
-3. Ładunek ciągnie robota w dół: $F_{ext} = (0, -9.81)$ N, zatem $J^\top F_{ext} = (-19.62,\ -9.81)$.
-4. $\tau = g - J^\top F_{ext} = (49.05,\ 19.62)$ N·m.
+1. **Ciężar:** $g = (20{,}39;\ 0)$ N·m.
+2. **Jakobian:** $J = \begin{bmatrix} -0{,}9 & -0{,}5 \\ 0{,}693 & 0 \end{bmatrix}$.
+3. **Siła na robota:** $(0;\ -4{,}905)$ N.
+4. **Iloczyn:** $J^\top F_{ext} = (-3{,}398;\ 0)$.
+5. **Momenty:** $\tau = (23{,}79;\ 0)$ N·m.
+6. **Sprawdzenie.** Łokieć jest prosto pod końcówką, więc nie potrzebuje momentu.
 
-Sprawdzenie: ładunek dodaje $9.81 \cdot 2$ m w barku i $9.81\cdot 1$ m w łokciu, czyli dokładnie tę różnicę.
+### Polecenia Pythona
+
+Biblioteka to **numpy**.
+
+| Obliczenie | Polecenie | Wynik |
+|---|---|---|
+| Wartości własne | `np.linalg.eigvalsh(M)` | $(0{,}166;\ 2{,}654)$ |
+| Reszta skośności | `np.abs(N + N.T).max()` | $0$ |
+| Momenty trzymające | `g - J.T @ F` | $(23{,}79;\ 0)$ |
+| Promienie sił | `1 / np.linalg.svd(J)[1]` | $(0{,}83;\ 3{,}49)$ |
+| Macierz blokowa | `np.block([[M, -J.T], [J, np.zeros((2, 2))]])` | $4\times4$ |
+
+```python
+import numpy as np
+
+M = np.array([[2.57, 0.45], [0.45, 0.25]])
+J = np.array([[-0.9, -0.5], [0.69282, 0.0]])
+g = np.array([20.39009, 0.0])
+print(np.linalg.eigvalsh(M).round(3))              # [0.166 2.654]
+print((g - J.T @ [0, -4.905]).round(2))            # [23.79  0.  ]
+print((1 / np.linalg.svd(J)[1]).round(2))          # [0.83 3.49]
+
+A = np.block([[M, -J.T], [J, np.zeros((2, 2))]])
+x = np.linalg.solve(A, np.concatenate([-g, [0, 0]]))
+print(x[2:].round(2))                              # contact force [ 0.   29.43]
+```

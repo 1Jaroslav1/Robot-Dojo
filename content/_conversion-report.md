@@ -316,5 +316,5 @@ Status legend: ready = taken from the plan; draft = authored by the overlay, nee
 
 ### Curriculum
 
-- active subjects: robot-dynamics; 13 coming-soon
-- recommended_order lists only the numbered subjects; notes kept: Then P2 subjects by interest. / Subjects 1 and 2 can run in parallel.
+- active subjects: robot-dynamics, robot-learning-vla-and-jepa; 13 coming-soon
+- recommended_order lists only the numbered subjects; notes kept: Then P2 subjects by interest. / Subjects 1 and 2 can run in parallel. / Subject 15 can start after subject 1.

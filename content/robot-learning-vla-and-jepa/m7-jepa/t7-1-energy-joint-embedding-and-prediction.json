@@ -1,0 +1,177 @@
+{
+  "id": "rl.m7.t7-1",
+  "code": "T7.1",
+  "slug": "energy-joint-embedding-and-prediction",
+  "file_slug": "t7-1-energy-joint-embedding-and-prediction",
+  "module_id": "rl.m7",
+  "order": 1,
+  "title": "Energy, joint embedding and prediction",
+  "minutes": 170,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Describe a model as an energy that is low for compatible pairs.",
+    "Compare generative, joint-embedding and joint-embedding predictive architectures.",
+    "Explain why JEPA predicts features instead of pixels."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can draw the three architectures and mark where each loss is computed.",
+      "verified_by": [
+        "quiz:rl.m7.t7-1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can show on toy data that pixel loss spends effort on unpredictable detail.",
+      "verified_by": [
+        "task:rl.m7.t7-1.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m7.t7-1.q1",
+        "prompt": "What does a JEPA predict?",
+        "explanation": "JEPA stands for Joint-Embedding Predictive Architecture.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The pixels of the hidden part",
+          "The reward",
+          "The features of the hidden or future part",
+          "The class label"
+        ],
+        "answer": [
+          2
+        ]
+      },
+      {
+        "id": "rl.m7.t7-1.q2",
+        "prompt": "True or false: in an energy-based model, compatible pairs should have low energy.",
+        "explanation": "Training must also keep the energy of incompatible pairs high, or the model collapses.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "truefalse",
+        "answer": true
+      },
+      {
+        "id": "rl.m7.t7-1.q3",
+        "prompt": "What is the main argument for predicting features instead of pixels?",
+        "explanation": "Leaves moving in the wind cost a pixel model a lot of effort and rarely matter for a robot.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The model may ignore detail that cannot be predicted",
+          "Pixels contain no information",
+          "Features need no encoder",
+          "It removes the need for data"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m7.t7-1.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Sort five training methods",
+      "statement": "Sort five training methods into generative, joint-embedding and predictive joint-embedding.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m7.t7-1.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement energy",
+      "statement": "Implement `energy(sx, sy, pred)`, the squared distance between a predicted and a target feature.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m7.t7-1.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Pixel loss against feature loss",
+      "statement": "Compare a pixel loss with a feature loss on data with one predictable and many random dimensions.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m7.t7-1.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Pixels or features: argue both",
+      "statement": "Write a one-page argument for and against predicting pixels in a robot world model.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "I-JEPA",
+      "url": "https://arxiv.org/abs/2301.08243"
+    },
+    {
+      "title": "VICReg",
+      "url": "https://arxiv.org/abs/2105.04906"
+    },
+    {
+      "title": "Dawid & LeCun, lecture notes on latent-variable energy-based models",
+      "url": "https://arxiv.org/abs/2306.02572"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈14 h / 5 topics, rounded to 5 min"
+  ]
+}

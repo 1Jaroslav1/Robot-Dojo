@@ -1,0 +1,93 @@
+{
+  "id": "rl.m6",
+  "slug": "m6-world-models",
+  "number": 6,
+  "kind": "standard",
+  "title": "World models and planning",
+  "estimated_hours": 13,
+  "topics": [
+    "t6-1-just-enough-reinforcement-learning",
+    "t6-2-latent-dynamics",
+    "t6-3-planning-with-the-cross-entropy-method",
+    "t6-4-planning-from-pixels-to-a-goal-image"
+  ],
+  "project": {
+    "id": "rl.m6.project",
+    "title": "Project 6: Reach a goal image",
+    "statement": "Learn a latent dynamics model from random interaction with a moving dot. Plan from pixels to a goal image and compare the planner with random actions.",
+    "pass_criteria": [
+      {
+        "id": "pc1",
+        "text": "the planner succeeds in at least 14 of 20 episodes",
+        "metrics": []
+      },
+      {
+        "id": "pc2",
+        "text": "random actions are reported as a baseline",
+        "metrics": []
+      },
+      {
+        "id": "pc3",
+        "text": "the report shows the prediction error over the planning horizon",
+        "metrics": []
+      }
+    ],
+    "widget": null,
+    "files": {
+      "statement_mdx": null,
+      "starters": [],
+      "tests_hidden": null,
+      "solution": null
+    },
+    "status": "todo"
+  },
+  "test": {
+    "id": "rl.m6.test",
+    "duration_minutes": 60,
+    "pass_threshold": 0.8,
+    "quick_questions": {
+      "count": 8,
+      "from_pools": [
+        "rl.m6.t6-1",
+        "rl.m6.t6-2",
+        "rl.m6.t6-3",
+        "rl.m6.t6-4"
+      ],
+      "randomised": true
+    },
+    "graded_tasks": [
+      {
+        "id": "rl.m6.test.a",
+        "label": "a",
+        "statement": "Implement the cross-entropy method for a given cost.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": null,
+          "starter": null,
+          "tests_visible": null,
+          "tests_hidden": null,
+          "solution": null
+        },
+        "status": "todo"
+      },
+      {
+        "id": "rl.m6.test.b",
+        "label": "b",
+        "statement": "Implement value iteration.",
+        "grading": "hidden-tests",
+        "files": {
+          "statement_mdx": null,
+          "starter": null,
+          "tests_visible": null,
+          "tests_hidden": null,
+          "solution": null
+        },
+        "status": "todo"
+      }
+    ]
+  },
+  "diagnostic": null,
+  "notes": [
+    "plan heading: \"World models and planning (≈13 h)\""
+  ]
+}

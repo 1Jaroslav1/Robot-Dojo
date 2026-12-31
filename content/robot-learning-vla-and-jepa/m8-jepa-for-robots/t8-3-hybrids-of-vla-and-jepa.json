@@ -1,0 +1,177 @@
+{
+  "id": "rl.m8.t8-3",
+  "code": "T8.3",
+  "slug": "hybrids-of-vla-and-jepa",
+  "file_slug": "t8-3-hybrids-of-vla-and-jepa",
+  "module_id": "rl.m8",
+  "order": 3,
+  "title": "Hybrids of VLA and JEPA",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Compare using JEPA as a planner with using it as a training signal.",
+    "Describe VLA-JEPA.",
+    "Describe models that predict video and actions together."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain which parts of a hybrid run on the robot and which exist only in training.",
+      "verified_by": [
+        "quiz:rl.m8.t8-3"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can add an auxiliary feature-prediction loss to a policy and test whether it helps.",
+      "verified_by": [
+        "task:rl.m8.t8-3.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m8.t8-3.q1",
+        "prompt": "How does VLA-JEPA use its JEPA part?",
+        "explanation": "The policy learns to predict future features during training and acts directly at run time.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "As a replacement for the actions",
+          "As an extra training signal that is not needed when the robot runs",
+          "As a camera driver",
+          "As a planner that searches at every step"
+        ],
+        "answer": [
+          1
+        ]
+      },
+      {
+        "id": "rl.m8.t8-3.q2",
+        "prompt": "What is the main run-time difference between a VLA and a JEPA planner?",
+        "explanation": "Direct output is fast. Search is slower but can handle a new goal without new demonstrations.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The VLA outputs actions directly, the planner searches for them",
+          "The VLA needs no camera",
+          "The planner needs no goal",
+          "The planner never uses a neural network"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rl.m8.t8-3.q3",
+        "prompt": "True or false: an auxiliary loss should be judged by comparing the same policy with and without it.",
+        "explanation": "Otherwise other changes, such as more data, can explain the gain.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "truefalse",
+        "answer": true
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m8.t8-3.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Sort four hybrids",
+      "statement": "Sort four designs into planner, auxiliary loss and joint video–action model.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m8.t8-3.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement joint_loss",
+      "statement": "Implement `joint_loss(action_loss, feature_pred, feature_target, weight)` without a gradient into the target.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m8.t8-3.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Does the extra loss help",
+      "statement": "Compare a policy with and without the auxiliary loss at three data sizes and report intervals.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m8.t8-3.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Propose a hybrid experiment",
+      "statement": "Write a proposal for one hybrid experiment with a hypothesis, a control and a stopping rule.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "V-JEPA 2",
+      "url": "https://arxiv.org/abs/2506.09985"
+    },
+    {
+      "title": "DINO-WM",
+      "url": "https://arxiv.org/abs/2411.04983"
+    },
+    {
+      "title": "VLA-JEPA",
+      "url": "https://arxiv.org/abs/2602.10098"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 4 topics, rounded to 5 min"
+  ]
+}

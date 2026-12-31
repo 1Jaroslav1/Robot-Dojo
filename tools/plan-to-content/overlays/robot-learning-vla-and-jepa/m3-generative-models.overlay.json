@@ -1,0 +1,218 @@
+{
+  "entries": {
+    "rl.m3.t3-1": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "Expert actions are −2 or 2 with equal probability. What does a perfectly trained squared-error policy predict?",
+          "answer": 0,
+          "tolerance": 0.001,
+          "explanation": "It predicts the mean. If −2 and 2 steer around an obstacle, 0 drives into it."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Which two terms form the loss of a variational autoencoder?",
+          "options": [
+            "A reward term and a value term",
+            "A variance term and a covariance term",
+            "A reconstruction term and a KL term",
+            "A contrastive term and a mask term"
+          ],
+          "answer": [
+            2
+          ],
+          "explanation": "The KL term keeps the latent distribution close to the prior, so that new samples can be drawn."
+        },
+        {
+          "type": "numeric",
+          "prompt": "Compute KL(N(1, 1) ‖ N(0, 1)), the KL term of a one-dimensional encoder output.",
+          "answer": 0.5,
+          "tolerance": 0.001,
+          "explanation": "½(μ² + σ² − 1 − ln σ²) = ½(1 + 1 − 1 − 0) = 0.5."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m3.t3-1.L1": {
+      "title": "Average of two good actions"
+    },
+    "rl.m3.t3-1.L2": {
+      "title": "Implement vae_loss"
+    },
+    "rl.m3.t3-1.L3": {
+      "title": "Check the reparameterised draw"
+    },
+    "rl.m3.t3-1.L4": {
+      "title": "A VAE on two-mode actions"
+    },
+    "rl.m3.t3-2": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "The path is x = τA + (1 − τ)ε. Compute x for A = 2, ε = −1 and τ = 0.25.",
+          "answer": -0.25,
+          "tolerance": 0.001,
+          "explanation": "0.25 · 2 + 0.75 · (−1) = −0.25."
+        },
+        {
+          "type": "numeric",
+          "prompt": "On the same path with A = 2 and ε = −1, what is the velocity target?",
+          "answer": 3,
+          "tolerance": 0.001,
+          "explanation": "The derivative of x with respect to τ is A − ε = 3."
+        },
+        {
+          "type": "mcq",
+          "prompt": "In this course's convention, how is an action generated?",
+          "options": [
+            "Start from an expert action and integrate from τ = 1 to τ = 0",
+            "Search over all actions",
+            "Average many noise samples",
+            "Start from noise and integrate from τ = 0 to τ = 1"
+          ],
+          "answer": [
+            3
+          ],
+          "explanation": "τ = 0 is pure noise and τ = 1 is the clean action."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m3.t3-2.L1": {
+      "title": "One point on the path"
+    },
+    "rl.m3.t3-2.L2": {
+      "title": "Implement flow_pair"
+    },
+    "rl.m3.t3-2.L3": {
+      "title": "Sample two modes exactly"
+    },
+    "rl.m3.t3-2.L4": {
+      "title": "Why one step gives the mean"
+    },
+    "rl.m3.t3-3": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "A flow policy uses 10 equal Euler steps from τ = 0 to τ = 1. How large is one step?",
+          "answer": 0.1,
+          "tolerance": 0.001,
+          "explanation": "1/10 = 0.1."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "True or false: training with the flow-matching loss needs an ODE solver.",
+          "answer": false,
+          "explanation": "Training samples a time and compares one velocity. Only sampling integrates the flow."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What does the network of a flow-matching action head receive?",
+          "options": [
+            "The noisy action, the time and the observation",
+            "Only the observation",
+            "Only the clean action",
+            "The reward and the value"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "It predicts the velocity at one point of the path, given what the robot sees."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m3.t3-3.L1": {
+      "title": "Inputs and output of the head"
+    },
+    "rl.m3.t3-3.L2": {
+      "title": "Implement fm_loss"
+    },
+    "rl.m3.t3-3.L3": {
+      "title": "Learn the two moons"
+    },
+    "rl.m3.t3-3.L4": {
+      "title": "Condition the flow"
+    },
+    "rl.m3.t3-4": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "A codebase uses the reversed time t = 1 − τ. Which t belongs to τ = 0.3?",
+          "answer": 0.7,
+          "tolerance": 0.001,
+          "explanation": "1 − 0.3 = 0.7."
+        },
+        {
+          "type": "mcq",
+          "prompt": "With t = 1 − τ, noise sits at t = 1. What is the velocity with respect to t?",
+          "options": [
+            "ε − A",
+            "−ε",
+            "A − ε",
+            "A + ε"
+          ],
+          "answer": [
+            0
+          ],
+          "explanation": "Reversing time flips the sign of the derivative."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What does the network of a typical DDPM-style diffusion policy predict?",
+          "options": [
+            "The success rate",
+            "The noise that was added",
+            "The reward",
+            "The next image"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "From the predicted noise the sampler computes a slightly cleaner action."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m3.t3-4.L1": {
+      "title": "Reverse the time"
+    },
+    "rl.m3.t3-4.L2": {
+      "title": "Implement to_reversed"
+    },
+    "rl.m3.t3-4.L3": {
+      "title": "Recover action and noise"
+    },
+    "rl.m3.t3-4.L4": {
+      "title": "Noise and velocity"
+    }
+  }
+}

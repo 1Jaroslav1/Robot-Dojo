@@ -1,0 +1,177 @@
+{
+  "id": "rl.m8.t8-2",
+  "code": "T8.2",
+  "slug": "features-that-are-useful-for-control",
+  "file_slug": "t8-2-features-that-are-useful-for-control",
+  "module_id": "rl.m8",
+  "order": 2,
+  "title": "Features that are useful for control",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Explain why features can avoid collapse and still ignore the robot.",
+    "Describe the inverse-dynamics loss.",
+    "Test features for controllable content."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can construct a data set on which a healthy-looking encoder keeps only the background.",
+      "verified_by": [
+        "quiz:rl.m8.t8-2"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can add an inverse-dynamics loss and show that the action becomes recoverable.",
+      "verified_by": [
+        "task:rl.m8.t8-2.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m8.t8-2.q1",
+        "prompt": "The background differs between episodes and never changes within one. Which useless features make the prediction loss small?",
+        "explanation": "The background is easy to predict, and it differs between episodes, so the features do not collapse to a point.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "Random features that change every frame",
+          "Features that describe only the action",
+          "No features can do this",
+          "Features that describe only the background"
+        ],
+        "answer": [
+          3
+        ]
+      },
+      {
+        "id": "rl.m8.t8-2.q2",
+        "prompt": "What does an inverse-dynamics model predict?",
+        "explanation": "To predict the action, the features must keep what the robot changed.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The action between two consecutive observations",
+          "The next observation",
+          "The background",
+          "The reward"
+        ],
+        "answer": [
+          0
+        ]
+      },
+      {
+        "id": "rl.m8.t8-2.q3",
+        "prompt": "True or false: features that have not collapsed are always useful for control.",
+        "explanation": "They may vary between scenes and still ignore the robot.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "truefalse",
+        "answer": false
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m8.t8-2.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "What inverse dynamics needs",
+      "statement": "Name the inputs and the output of an inverse-dynamics model.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m8.t8-2.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement inverse_dynamics_r2",
+      "statement": "Implement `inverse_dynamics_r2(Z, Znext, A)`, the quality of a linear action prediction from two features.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m8.t8-2.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Background or robot",
+      "statement": "Compare that score for features of the background and features of the robot.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m8.t8-2.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Add the inverse-dynamics loss",
+      "statement": "Train an encoder on images with a random background per episode, with and without the inverse-dynamics loss.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "V-JEPA 2",
+      "url": "https://arxiv.org/abs/2506.09985"
+    },
+    {
+      "title": "DINO-WM",
+      "url": "https://arxiv.org/abs/2411.04983"
+    },
+    {
+      "title": "VLA-JEPA",
+      "url": "https://arxiv.org/abs/2602.10098"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 4 topics, rounded to 5 min"
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "id": "rl.m2.t2-1",
+  "code": "T2.1",
+  "slug": "attention-from-scratch",
+  "file_slug": "t2-1-attention-from-scratch",
+  "module_id": "rl.m2",
+  "order": 1,
+  "title": "Attention from scratch",
+  "minutes": 200,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "Compute queries, keys and values.",
+    "Explain attention as a weighted average.",
+    "Explain why scores are divided by the square root of the key size."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain what each row of the attention matrix means.",
+      "verified_by": [
+        "quiz:rl.m2.t2-1"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement scaled dot-product attention whose rows sum to 1.",
+      "verified_by": [
+        "task:rl.m2.t2-1.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m2.t2-1.q1",
+        "prompt": "Three attention scores are equal. What weight does each value receive after the softmax?",
+        "explanation": "Equal scores give equal weights that sum to 1.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 0.3333333333333333,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rl.m2.t2-1.q2",
+        "prompt": "The key size is 64. By which number are the scores divided in scaled dot-product attention?",
+        "explanation": "The scores are divided by √64 = 8.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 8,
+        "tolerance": 0
+      },
+      {
+        "id": "rl.m2.t2-1.q3",
+        "prompt": "Why are the scores divided by √d?",
+        "explanation": "For random vectors the variance of a dot product grows with d. Scaling keeps the weights spread out.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "Otherwise the weights would not sum to 1",
+          "It hides future tokens",
+          "It makes the matrix symmetric",
+          "Otherwise large scores push the softmax towards a single token"
+        ],
+        "answer": [
+          3
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m2.t2-1.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Weights for equal scores",
+      "statement": "Compute the attention weights for the scores 0, 0 and 0.",
+      "reference_answer": "(1/3, 1/3, 1/3)",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m2.t2-1.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement attention",
+      "statement": "Implement `attention(Q, K, V, mask)` with a numerically stable softmax.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m2.t2-1.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "What scaling does",
+      "statement": "Measure how the largest weight changes with the key size, with and without scaling.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m2.t2-1.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Multi-head attention without loops",
+      "statement": "Implement multi-head attention without loops and check it against a loop version.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "Georgia Tech CS 8803-VLM (Fall 2026)",
+      "url": "https://faculty.cc.gatech.edu/~zk15/teaching/AY2026_cs8803vlm_fall/index.html"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈10 h / 3 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

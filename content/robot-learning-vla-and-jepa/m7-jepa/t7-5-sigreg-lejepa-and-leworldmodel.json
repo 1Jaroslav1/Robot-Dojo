@@ -1,0 +1,172 @@
+{
+  "id": "rl.m7.t7-5",
+  "code": "T7.5",
+  "slug": "sigreg-lejepa-and-leworldmodel",
+  "file_slug": "t7-5-sigreg-lejepa-and-leworldmodel",
+  "module_id": "rl.m7",
+  "order": 5,
+  "title": "SIGReg, LeJEPA and LeWorldModel",
+  "minutes": 170,
+  "minutes_source": "derived-from-module-hours",
+  "level": "senior",
+  "objectives": [
+    "Explain how SIGReg shapes the distribution of the features.",
+    "Describe LeJEPA and LeWorldModel.",
+    "State what such a regulariser cannot guarantee."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain why random one-dimensional projections can test a high-dimensional distribution.",
+      "verified_by": [
+        "quiz:rl.m7.t7-5"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can score features by the normality of their random projections.",
+      "verified_by": [
+        "task:rl.m7.t7-5.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m7.t7-5.q1",
+        "prompt": "Which distribution does SIGReg push the features towards?",
+        "explanation": "It tests many random one-dimensional projections of the features for normality.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The distribution of the pixels",
+          "A uniform distribution over the classes",
+          "An isotropic Gaussian",
+          "A single point"
+        ],
+        "answer": [
+          2
+        ]
+      },
+      {
+        "id": "rl.m7.t7-5.q2",
+        "prompt": "A vector follows a standard Gaussian in 64 dimensions. What is the variance of its projection on a unit direction?",
+        "explanation": "Every unit projection of a standard Gaussian has variance 1.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 1,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rl.m7.t7-5.q3",
+        "prompt": "True or false: features that pass such a distribution test are guaranteed to contain what a robot needs.",
+        "explanation": "The test sees only the shape of the distribution. An encoder of a random background can pass it too.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "truefalse",
+        "answer": false
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m7.t7-5.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Variance of a projection",
+      "statement": "Give the variance of a standard Gaussian vector projected on a unit direction.",
+      "reference_answer": "1",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m7.t7-5.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement project",
+      "statement": "Implement `project(Z, n_dirs, rng)` that returns projections on random unit directions.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m7.t7-5.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Score the projections",
+      "statement": "Score each projection by its distance to a standard normal and compare healthy and collapsed features.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m7.t7-5.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Pass the test, learn nothing",
+      "statement": "Build features that pass the test and still contain nothing useful for control.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "I-JEPA",
+      "url": "https://arxiv.org/abs/2301.08243"
+    },
+    {
+      "title": "VICReg",
+      "url": "https://arxiv.org/abs/2105.04906"
+    },
+    {
+      "title": "Dawid & LeCun, lecture notes on latent-variable energy-based models",
+      "url": "https://arxiv.org/abs/2306.02572"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈14 h / 5 topics, rounded to 5 min",
+    "L1: answer moved from statement to reference_answer"
+  ]
+}

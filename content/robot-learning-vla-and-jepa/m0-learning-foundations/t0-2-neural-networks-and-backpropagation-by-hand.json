@@ -1,0 +1,155 @@
+{
+  "id": "rl.m0.t0-2",
+  "code": "T0.2",
+  "slug": "neural-networks-and-backpropagation-by-hand",
+  "file_slug": "t0-2-neural-networks-and-backpropagation-by-hand",
+  "module_id": "rl.m0",
+  "order": 2,
+  "title": "Neural networks and backpropagation by hand",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "beginner",
+  "objectives": [
+    "Write a small network as a chain of matrix products and nonlinearities.",
+    "Derive its gradients with the chain rule.",
+    "Check gradients numerically."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can count the parameters of a fully connected network and say why it needs a nonlinearity.",
+      "verified_by": [
+        "quiz:rl.m0.t0-2"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can implement backpropagation for a two-layer network and match finite differences.",
+      "verified_by": [
+        "task:rl.m0.t0-2.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m0.t0-2.q1",
+        "prompt": "y = w2 · relu(w1 · x) with w1 = 2, w2 = 3 and x = 1. What is ∂y/∂w1?",
+        "explanation": "The relu is active, so ∂y/∂w1 = w2 · x = 3.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 3,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rl.m0.t0-2.q2",
+        "prompt": "How many parameters does a fully connected layer from 3 inputs to 64 outputs have, biases included?",
+        "explanation": "3 · 64 weights plus 64 biases = 256.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 256,
+        "tolerance": 0
+      },
+      {
+        "id": "rl.m0.t0-2.q3",
+        "prompt": "True or false: a deep network without nonlinearities can only represent a linear (affine) map.",
+        "explanation": "A product of matrices is one matrix, so extra layers add no expressive power.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "truefalse",
+        "answer": true
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m0.t0-2.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Gradients of a tiny network",
+      "statement": "Compute the output and both weight gradients of y = w2 · relu(w1 · x) at w1 = 2, w2 = 3, x = 1.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m0.t0-2.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement forward and backward",
+      "statement": "Implement `forward` and `backward` for a two-layer tanh network with a squared-error loss.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m0.t0-2.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Numerical gradient check",
+      "statement": "Write a numerical gradient check that uses central differences and reports the relative error per parameter array.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m0.t0-2.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Any number of layers",
+      "statement": "Extend the code to any number of layers and train it to fit sin(x) on [−3, 3].",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "Goodfellow, Bengio & Courville, Deep Learning (free online book)",
+      "url": "https://www.deeplearningbook.org/"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 4 topics, rounded to 5 min"
+  ]
+}

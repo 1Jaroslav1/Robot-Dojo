@@ -6,6 +6,19 @@ If the adding-up is done carelessly, the orientation slowly stops being a rotati
 
 ## Concept
 
+### Guess first
+
+Take one minute and answer before you read on. A wrong guess is fine.
+
+A wheel spins about its axle. One dot is on the rim and another is halfway to the axle. Which dot moves faster?
+
+<details>
+<summary>Answer</summary>
+
+The dot on the rim, twice as fast. Both turn through the same angle each second, but the outer one travels a longer circle. This lesson computes that speed from the turn rate and the position.
+
+</details>
+
 ### Intuition
 
 A spinning body turns about some line at each moment. The **angular velocity** (prędkość kątowa) $\omega$ is an arrow along that line. Its length says how fast the body turns, in rad/s.
@@ -35,13 +48,45 @@ In words: the matrix times $r$ gives the velocity of the point. It is $3\times3$
 3. **Mirror** below with the opposite signs.
 4. **Multiply** by $r$.
 
-*Simple example.* $\omega = (0, 2, 0)$ rad/s and $r = (0, 0, 1)$ m. The point moves with $v = (2, 0, 0)$ m/s: spinning about y carries the z direction towards x.
+*Simple example.* $\omega = (0, 2, 0)$ rad/s, $r = (0, 0, 1)$ m, so $\omega_1 = 0$, $\omega_2 = 2$, $\omega_3 = 0$.
 
-*Harder example.* $\omega = (2, -1, 0.5)$, $r = (1, 1, 4)$:
+**Step 1, zeros.** The three diagonal entries are 0.
 
-$$[\omega]_\times = \begin{bmatrix} 0 & -0.5 & -1 \\ 0.5 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}, \qquad v = [\omega]_\times r = \begin{bmatrix} -4.5 \\ -7.5 \\ 3 \end{bmatrix}$$
+**Step 2, fill above.** Entries $(1,2)$, $(1,3)$, $(2,3)$ are $0$, $2$, $0$.
 
-In words: the velocity of this point is $(-4.5, -7.5, 3)$ m/s.
+**Step 3, mirror.**
+
+$$[\omega]_\times = \begin{bmatrix} 0 & 0 & 2 \\ 0 & 0 & 0 \\ -2 & 0 & 0 \end{bmatrix}$$
+
+In words: the lower part repeats the upper part with flipped signs.
+
+**Step 4, multiply.**
+
+$$v = (0\cdot0 + 0\cdot0 + 2\cdot1,\ 0,\ -2\cdot0 + 0\cdot0 + 0\cdot1) = (2, 0, 0)$$
+
+In words: spinning about y carries the z direction towards x, at 2 m/s.
+
+*Harder example.* $\omega = (2, -1, 0.5)$, $r = (1, 1, 4)$, so $\omega_1 = 2$, $\omega_2 = -1$, $\omega_3 = 0.5$.
+
+**Step 1, zeros.** The diagonal is 0.
+
+**Step 2, fill above.** $(1,2) = -\omega_3 = -0.5$, $(1,3) = \omega_2 = -1$, $(2,3) = -\omega_1 = -2$.
+
+**Step 3, mirror.**
+
+$$[\omega]_\times = \begin{bmatrix} 0 & -0.5 & -1 \\ 0.5 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}$$
+
+In words: entries $(2,1)$, $(3,1)$, $(3,2)$ are $0.5$, $1$, $2$.
+
+**Step 4, multiply.** Each row times $r$:
+
+$$0\cdot1 - 0.5\cdot1 - 1\cdot4 = -4.5$$
+
+$$0.5\cdot1 + 0\cdot1 - 2\cdot4 = -7.5$$
+
+$$1\cdot1 + 2\cdot1 + 0\cdot4 = 3$$
+
+In words: the velocity is $v = (-4.5, -7.5, 3)$ m/s.
 
 *Check.* $v$ is perpendicular to $\omega$ and to $r$: $v\cdot\omega = -9 + 7.5 + 1.5 = 0$ and $v\cdot r = -4.5 - 7.5 + 12 = 0$.
 
@@ -61,15 +106,45 @@ Why this holds: each column of $C_{IB}$ is an axis of B. The tip of each axis is
 2. **Build** $[\omega]_\times$.
 3. **Multiply** on the right for ${}_B\omega$, on the left for ${}_I\omega$.
 
-*Simple example.* At $C_{IB} = I$ with $\omega = (0,0,3)$, $\dot C = [\omega]_\times$. The first column is $(0, 3, 0)$: the x axis starts moving towards y.
+*Simple example.* $C_{IB} = I$, ${}_B\omega = (0,0,3)$.
 
-*Harder example.* Take $C_{IB} = \tfrac13\begin{bmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{bmatrix}$ and ${}_B\omega = (2, -1, 0.5)$:
+**Step 1, know the frame.** The reading is in B.
 
-$$\dot C_{IB} = C_{IB}\,[{}_B\omega]_\times = \begin{bmatrix} 0.5 & 1 & 0 \\ 0 & -1 & -2 \\ 1 & 1.5 & -1 \end{bmatrix}$$
+**Step 2, build.**
+
+$$[{}_B\omega]_\times = \begin{bmatrix} 0 & -3 & 0 \\ 3 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}$$
+
+In words: only the z rate is not zero.
+
+**Step 3, multiply.** $\dot C_{IB} = I\,[{}_B\omega]_\times = [{}_B\omega]_\times$. The first column is $(0, 3, 0)$: the x axis starts moving towards y.
+
+*Harder example.* $C_{IB} = \tfrac13\begin{bmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{bmatrix}$, ${}_B\omega = (2, -1, 0.5)$.
+
+**Step 1, know the frame.** The reading is in B, so multiply on the right.
+
+**Step 2, build.** This is the matrix of the harder example in idea 1:
+
+$$[{}_B\omega]_\times = \begin{bmatrix} 0 & -0.5 & -1 \\ 0.5 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}$$
+
+In words: the reading written as a matrix.
+
+**Step 3, multiply.** Row $i$ of $C_{IB}$ times column $j$. The three columns are $(0, 0.5, 1)$, $(-0.5, 0, 2)$ and $(-1, -2, 0)$. Row 1:
+
+$$\tfrac13(0 - 0.5 + 2) = 0.5, \quad \tfrac13(-1 + 0 + 4) = 1, \quad \tfrac13(-2 + 2 + 0) = 0$$
+
+Row 2:
+
+$$\tfrac13(0 + 1 - 1) = 0, \quad \tfrac13(-1 + 0 - 2) = -1, \quad \tfrac13(-2 - 4 + 0) = -2$$
+
+Row 3:
+
+$$\tfrac13(0 + 1 + 2) = 1, \quad \tfrac13(0.5 + 0 + 4) = 1.5, \quad \tfrac13(1 - 4 + 0) = -1$$
+
+$$\dot C_{IB} = \begin{bmatrix} 0.5 & 1 & 0 \\ 0 & -1 & -2 \\ 1 & 1.5 & -1 \end{bmatrix}$$
 
 In words: these are the velocities of the three body axes.
 
-*Check.* The other side gives the same. ${}_I\omega = C_{IB}\,{}_B\omega = (2, 0.5, -1)$. Entry $(1,1)$ of $[{}_I\omega]_\times C_{IB}$ is $1\cdot\tfrac23 + 0.5\cdot(-\tfrac13) = 0.5$.
+*Check.* The other side gives the same. ${}_I\omega = C_{IB}\,{}_B\omega = (2, 0.5, -1)$. Row 1 of $[{}_I\omega]_\times$ is $(0, 1, 0.5)$. Times column 1 of $C_{IB}$: $\tfrac13(0 + 2 - 0.5) = 0.5$.
 
 #### 3. Euler-angle rates are not the angular velocity
 
@@ -87,21 +162,70 @@ $$E(\chi) = \begin{bmatrix} 0 & -\sin\chi_z & \cos\chi_y \cos\chi_z \\ 0 & \cos\
 
 In words: the three axes stacked as columns. Its determinant is $-\cos\chi_y$, so $E$ cannot be inverted at pitch $\pm90^\circ$. This is gimbal lock seen through rates.
 
-**How to convert, step by step:**
+The two directions are separate tasks.
+
+**How to get $\omega$ from the rates, step by step:**
 
 1. **Build** $E$ from the current angles.
-2. **Rates to $\omega$:** multiply $E\,\dot\chi$.
-3. **$\omega$ to rates:** solve $E\,\dot\chi = \omega$ as a linear system (T0.3).
+2. **Multiply** $E\,\dot\chi$.
 
-*Simple example.* At $\chi = (0,0,0)$ the columns are the z, y and x axes. So rates $(0, 0, 2)$ give $\omega = (2, 0, 0)$.
+**How to get the rates from $\omega$, step by step:**
 
-*Harder example.* Take $\chi_z = 60^\circ$, $\chi_y = 30^\circ$ and $\dot\chi = (0.5, -0.4, 1.0)$ rad/s:
+1. **Build** $E$ from the current angles.
+2. **Write the equations** $E\,\dot\chi = \omega$, one per row.
+3. **Solve** them (T0.3).
 
-$$E = \begin{bmatrix} 0 & -0.866 & 0.433 \\ 0 & 0.5 & 0.75 \\ 1 & 0 & -0.5 \end{bmatrix}, \qquad {}_I\omega = \begin{bmatrix} 0.779 \\ 0.55 \\ 0 \end{bmatrix}$$
+*Simple example.* $\chi = (0,0,0)$, $\dot\chi = (0, 0, 2)$, which is a pure roll rate.
 
-In words: three angle rates combine into one arrow with no z part.
+**Step 1, build.** Put $\sin 0 = 0$ and $\cos 0 = 1$ into $E$:
 
-*Check.* Near the lock the rates explode. At $\chi_z = 0$ and ${}_I\omega = (1,0,0)$, pitch $30^\circ$ gives $\dot\chi = (0.58, 0, 1.15)$. Pitch $89^\circ$ gives $(57.3, 0, 57.3)$.
+$$E = \begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ 1 & 0 & 0 \end{bmatrix}$$
+
+In words: the columns are the z, y and x axes.
+
+**Step 2, multiply.** ${}_I\omega = (0 + 0 + 1\cdot2,\ 0,\ 0) = (2, 0, 0)$.
+
+Now go back from ${}_I\omega = (2, 0, 0)$.
+
+**Step 1, build.** The same $E$.
+
+**Step 2, write the equations.** $\dot\chi_x = 2$, $\dot\chi_y = 0$, $\dot\chi_z = 0$.
+
+**Step 3, solve.** $\dot\chi = (\dot\chi_z, \dot\chi_y, \dot\chi_x) = (0, 0, 2)$.
+
+*Harder example.* $\chi_z = 60^\circ$, $\chi_y = 30^\circ$, $\dot\chi = (0.5, -0.4, 1.0)$ rad/s.
+
+**Step 1, build.** $\sin 60^\circ = 0.866$, $\cos 60^\circ = 0.5$, $\sin 30^\circ = 0.5$, $\cos 30^\circ = 0.866$. So $\cos\chi_y\cos\chi_z = 0.433$ and $\cos\chi_y\sin\chi_z = 0.75$:
+
+$$E = \begin{bmatrix} 0 & -0.866 & 0.433 \\ 0 & 0.5 & 0.75 \\ 1 & 0 & -0.5 \end{bmatrix}$$
+
+In words: the three rotation axes as columns.
+
+**Step 2, multiply.**
+
+$$0\cdot0.5 + (-0.866)\cdot(-0.4) + 0.433\cdot1.0 = 0.779$$
+
+$$0\cdot0.5 + 0.5\cdot(-0.4) + 0.75\cdot1.0 = 0.55$$
+
+$$1\cdot0.5 + 0\cdot(-0.4) - 0.5\cdot1.0 = 0$$
+
+In words: ${}_I\omega = (0.779, 0.55, 0)$, one arrow with no z part.
+
+Now go back from this ${}_I\omega$. Write $a = \dot\chi_z$, $b = \dot\chi_y$, $c = \dot\chi_x$.
+
+**Step 1, build.** The same $E$.
+
+**Step 2, write the equations.**
+
+$$-0.866\,b + 0.433\,c = 0.779, \qquad 0.5\,b + 0.75\,c = 0.55, \qquad a - 0.5\,c = 0$$
+
+In words: one equation for each row of $E$.
+
+**Step 3, solve.** From the second equation $b = 1.1 - 1.5\,c$. Put it into the first: $-0.953 + 1.299\,c + 0.433\,c = 0.779$, so $c = 1.0$. Then $b = -0.4$ and $a = 0.5$.
+
+*Check.* The result $(0.5, -0.4, 1.0)$ is the rates we started with.
+
+**Near the lock the rates explode.** Take $\chi_z = 0$ and ${}_I\omega = (1,0,0)$. The equations give $\dot\chi_x = 1/\cos\chi_y$, $\dot\chi_y = 0$ and $\dot\chi_z = \tan\chi_y$. Pitch $30^\circ$ gives $(0.58, 0, 1.15)$. Pitch $89^\circ$ gives $(57.3, 0, 57.3)$.
 
 #### 4. Quaternion kinematics
 
@@ -117,9 +241,31 @@ In words: write $\omega$ as a quaternion with zero scalar part, multiply on the 
 2. **Multiply** $q \otimes (0,\omega)$.
 3. **Halve** all four numbers.
 
-*Simple example.* $q = (1,0,0,0)$ and $\omega = (2,0,0)$: $\dot q = (0, 1, 0, 0)$.
+With $q = (w, e)$ and a zero scalar on the right, the product of T1.1 becomes $(-e\cdot\omega,\; w\,\omega + e\times\omega)$.
 
-*Harder example.* $q = (0.5, 0.5, 0.5, 0.5)$ and $\omega = (2, -1, 0.5)$. The scalar part of the product is $-e\cdot\omega = -0.75$. The vector part is $w\,\omega + e\times\omega = (1.75, 0.25, -1.25)$. Halving gives $\dot q = (-0.375, 0.875, 0.125, -0.625)$.
+*Simple example.* $q = (1,0,0,0)$, $\omega = (2,0,0)$.
+
+**Step 1, build.** $(0, 2, 0, 0)$.
+
+**Step 2, multiply.** $w = 1$, $e = 0$. Scalar: $-0 = 0$. Vector: $1\cdot(2,0,0) + 0 = (2,0,0)$. The product is $(0, 2, 0, 0)$.
+
+**Step 3, halve.** $\dot q = (0, 1, 0, 0)$.
+
+*Harder example.* $q = (0.5, 0.5, 0.5, 0.5)$, $\omega = (2, -1, 0.5)$.
+
+**Step 1, build.** $(0, 2, -1, 0.5)$.
+
+**Step 2, multiply.** $w = 0.5$, $e = (0.5, 0.5, 0.5)$. Scalar part:
+
+$$-e\cdot\omega = -(0.5\cdot2 + 0.5\cdot(-1) + 0.5\cdot0.5) = -0.75$$
+
+The two vectors:
+
+$$w\,\omega = (1, -0.5, 0.25), \qquad e\times\omega = (0.25+0.5,\ 1-0.25,\ -0.5-1) = (0.75, 0.75, -1.5)$$
+
+Their sum is $(1.75, 0.25, -1.25)$. The product is $(-0.75, 1.75, 0.25, -1.25)$.
+
+**Step 3, halve.** $\dot q = (-0.375, 0.875, 0.125, -0.625)$.
 
 *Check.* A unit quaternion can only move along the sphere, so $q\cdot\dot q = 0$: $0.5\,(-0.375 + 0.875 + 0.125 - 0.625) = 0$.
 
@@ -139,17 +285,57 @@ Two repairs exist. For a quaternion, divide by its length. For a matrix, use the
 2. **Step.** Add $\Delta t$ times the rate.
 3. **Repair.** Normalise $q$, or re-orthonormalise $C$.
 
-*Simple example.* $C = I$, $\omega = (2,0,0)$, $\Delta t = 0.2$:
+*Simple example.* $C = I$, $\omega = (2,0,0)$, $\Delta t = 0.2$.
 
-$$C_1 = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & -0.4 \\ 0 & 0.4 & 1 \end{bmatrix}, \qquad C_1^\top C_1 = \operatorname{diag}(1, 1.16, 1.16)$$
+**Step 1, rate.**
 
-In words: the two turned columns became too long. The error is $\sqrt2\cdot0.16 = 0.226$.
+$$\dot C = I\,[\omega]_\times = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 0 & -2 \\ 0 & 2 & 0 \end{bmatrix}$$
 
-*Harder example.* $C = I$, $\omega = (2,-1,2)$, $\Delta t = 0.1$:
+In words: the y and z axes start to move.
 
-$$C_1 = \begin{bmatrix} 1 & -0.2 & -0.1 \\ 0.2 & 1 & -0.2 \\ 0.1 & 0.2 & 1 \end{bmatrix}$$
+**Step 2, step.**
 
-In words: $\det C_1 = 1.09$ and the orthogonality error is $0.127$. For the quaternion, $q_1 = (1, 0.1, -0.05, 0.1)$ has length $1.0112$. Dividing gives $(0.989, 0.099, -0.049, 0.099)$.
+$$C_1 = I + 0.2\,\dot C = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & -0.4 \\ 0 & 0.4 & 1 \end{bmatrix}$$
+
+In words: columns 2 and 3 now have length $\sqrt{1.16}$, so $C_1^\top C_1 = \operatorname{diag}(1, 1.16, 1.16)$ and the error is $\sqrt2\cdot0.16 = 0.226$.
+
+**Step 3, repair.** Here the columns are still perpendicular, so dividing each by its length gives the same result as the SVD:
+
+$$\begin{bmatrix} 1 & 0 & 0 \\ 0 & 0.928 & -0.371 \\ 0 & 0.371 & 0.928 \end{bmatrix}$$
+
+In words: a true rotation again.
+
+*Harder example.* $C = I$, $\omega = (2,-1,2)$, $\Delta t = 0.1$.
+
+**Step 1, rate.**
+
+$$\dot C = [\omega]_\times = \begin{bmatrix} 0 & -2 & -1 \\ 2 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}$$
+
+In words: the skew matrix of $\omega$.
+
+**Step 2, step.**
+
+$$C_1 = I + 0.1\,\dot C = \begin{bmatrix} 1 & -0.2 & -0.1 \\ 0.2 & 1 & -0.2 \\ 0.1 & 0.2 & 1 \end{bmatrix}$$
+
+The squared column lengths are $1.05$, $1.08$, $1.05$. The dot products of the column pairs are $0.02$, $-0.04$, $0.02$. So the error is:
+
+$$\sqrt{0.05^2 + 0.08^2 + 0.05^2 + 2\,(0.02^2 + 0.04^2 + 0.02^2)} = 0.127$$
+
+In words: the matrix is no longer a rotation.
+
+**Step 3, repair.** The SVD is not done by hand here. `U @ Vt` from numpy gives:
+
+$$\begin{bmatrix} 0.977 & -0.201 & -0.077 \\ 0.182 & 0.963 & -0.201 \\ 0.115 & 0.182 & 0.977 \end{bmatrix}$$
+
+In words: the nearest rotation to $C_1$.
+
+The same step with a quaternion, from $q = (1,0,0,0)$:
+
+**Step 1, rate.** $\dot q = \tfrac12(0, 2, -1, 2) = (0, 1, -0.5, 1)$.
+
+**Step 2, step.** $q_1 = (1, 0, 0, 0) + 0.1\,\dot q = (1, 0.1, -0.05, 0.1)$.
+
+**Step 3, repair.** The length is $\sqrt{1 + 0.01 + 0.0025 + 0.01} = 1.0112$. Dividing gives $(0.989, 0.099, -0.049, 0.099)$.
 
 *Check.* $\det C_1 = 1 + \Delta t^2\lVert\omega\rVert^2 = 1 + 0.01\cdot9 = 1.09$.
 
@@ -168,15 +354,45 @@ In words: multiply by the true rotation of one step. $C$ stays a rotation foreve
 3. **Rodrigues.** Add the three terms.
 4. **Apply** on the right of $C_k$.
 
-*Simple example.* $\omega = (0, \pi, 0)$, $\Delta t = 1$ s gives $\operatorname{diag}(-1,1,-1)$, exactly half a turn about y.
+*Simple example.* $\omega = (0, \pi, 0)$, $\Delta t = 1$ s, $C_k = I$.
 
-*Harder example.* $\omega = (2,-1,2)$, $\Delta t = 0.25$, so $\theta = 0.75$ and $u = \tfrac13(2,-1,2)$:
+**Step 1, angle.** $\theta = \pi\cdot1 = \pi$.
+
+**Step 2, axis.** $u = (0, 1, 0)$.
+
+**Step 3, Rodrigues.** $\sin\pi = 0$, $1 - \cos\pi = 2$.
+
+$$[u]_\times^2 = \begin{bmatrix} -1 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & -1 \end{bmatrix}, \qquad \exp = I + 0 + 2\,[u]_\times^2 = \begin{bmatrix} -1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -1 \end{bmatrix}$$
+
+In words: exactly half a turn about y.
+
+**Step 4, apply.** $C_{k+1} = I\cdot\exp = \operatorname{diag}(-1, 1, -1)$.
+
+*Harder example.* $\omega = (2,-1,2)$, $\Delta t = 0.25$, $C_k = I$.
+
+**Step 1, angle.** $\lVert\omega\rVert = \sqrt{4+1+4} = 3$, so $\theta = 0.75$.
+
+**Step 2, axis.** $u = \tfrac13(2,-1,2)$.
+
+**Step 3, Rodrigues.** $\sin 0.75 = 0.6816$, $1 - \cos 0.75 = 0.2683$.
+
+$$[u]_\times = \tfrac13\begin{bmatrix} 0 & -2 & -1 \\ 2 & 0 & -2 \\ 1 & 2 & 0 \end{bmatrix}, \qquad [u]_\times^2 = \tfrac19\begin{bmatrix} -5 & -2 & 4 \\ -2 & -8 & -2 \\ 4 & -2 & -5 \end{bmatrix}$$
+
+Each entry is $I + 0.6816\,[u]_\times + 0.2683\,[u]_\times^2$ at that place. A diagonal entry and two others:
+
+$$(1,1) = 1 + 0 - 0.2683\cdot\tfrac59 = 0.8509$$
+
+$$(1,2) = -0.6816\cdot\tfrac23 - 0.2683\cdot\tfrac29 = -0.5141$$
+
+$$(3,1) = 0.6816\cdot\tfrac13 + 0.2683\cdot\tfrac49 = 0.3465$$
 
 $$\exp = \begin{bmatrix} 0.8509 & -0.5141 & -0.1080 \\ 0.3948 & 0.7615 & -0.5141 \\ 0.3465 & 0.3948 & 0.8509 \end{bmatrix}$$
 
 In words: the exact turn of one step.
 
-*Check.* The axis does not move, $\exp\cdot u = u$, and $\exp^\top\exp = I$.
+**Step 4, apply.** $C_{k+1} = I\cdot\exp = \exp$.
+
+*Check.* The axis does not move, $\exp\cdot u = u$: row 1 gives $\tfrac13(2\cdot0.8509 + 0.5141 - 2\cdot0.1080) = 0.667$.
 
 ### In robotics
 
@@ -198,23 +414,113 @@ In words: the exact turn of one step.
 
 A body starts with $q_0 = (0.5, 0.5, 0.5, 0.5)$, so $C_0 = \begin{bmatrix}0&0&1\\1&0&0\\0&1&0\end{bmatrix}$. The gyroscope reads ${}_B\omega = (0.6, -1.2, 0.4)$ rad/s. Take one step of $\Delta t = 0.5$ s.
 
-1. **Skew matrix.**
+**Goal A: find how fast the body axes move.**
+
+1. **Skew matrix.** From $\omega_1 = 0.6$, $\omega_2 = -1.2$, $\omega_3 = 0.4$:
 
 $$[{}_B\omega]_\times = \begin{bmatrix} 0 & -0.4 & -1.2 \\ 0.4 & 0 & -0.6 \\ 1.2 & 0.6 & 0 \end{bmatrix}$$
 
 In words: the gyroscope reading as a matrix.
 
-2. **Rate.** $\dot C = C_0[{}_B\omega]_\times = \begin{bmatrix}1.2&0.6&0\\0&-0.4&-1.2\\0.4&0&-0.6\end{bmatrix}$. In the world frame ${}_I\omega = C_0\,{}_B\omega = (0.4, 0.6, -1.2)$.
-3. **Straight step.** $C_1 = C_0 + 0.5\,\dot C = \begin{bmatrix}0.6&0.3&1\\1&-0.2&-0.6\\0.2&1&-0.3\end{bmatrix}$. Its determinant is $1.49$, not 1.
-4. **Exact step.** $\lVert\omega\rVert = 1.4$, so $\theta = 0.7$, $\sin\theta = 0.6442$ and $1-\cos\theta = 0.2352$. Then:
+2. **Rate.** $\dot C = C_0[{}_B\omega]_\times$. Each row of $C_0$ has one 1, so it picks one row of the skew matrix: rows 3, 1, 2.
 
-$$C_0\exp = \begin{bmatrix} 0.581 & 0.219 & 0.784 \\ 0.808 & -0.270 & -0.523 \\ 0.098 & 0.938 & -0.334 \end{bmatrix}$$
+$$\dot C = \begin{bmatrix} 1.2 & 0.6 & 0 \\ 0 & -0.4 & -1.2 \\ 0.4 & 0 & -0.6 \end{bmatrix}$$
 
-In words: the true orientation after 0.5 s.
+In words: the velocities of the body axes. In the world frame ${}_I\omega = C_0\,{}_B\omega = (0.4, 0.6, -1.2)$.
 
-5. **Quaternion step.** $\dot q = \tfrac12 q_0\otimes(0,\omega) = (0.05, 0.55, -0.25, -0.35)$, so $q_1 = (0.525, 0.775, 0.375, 0.325)$ with length $1.0595$.
-6. **Repair.** $q_1/\lVert q_1\rVert = (0.496, 0.731, 0.354, 0.307)$.
-7. **Check.** The exact quaternion is $(0.494, 0.739, 0.347, 0.298)$. The repaired one is off by $1.5^\circ$, because one step of 0.5 s is large.
+**Goal B: see what a straight step does.**
+
+3. **Straight step.** $C_1 = C_0 + 0.5\,\dot C$:
+
+$$C_1 = \begin{bmatrix} 0.6 & 0.3 & 1 \\ 1 & -0.2 & -0.6 \\ 0.2 & 1 & -0.3 \end{bmatrix}$$
+
+In words: its determinant is $1.49$, not 1.
+
+**Goal C: take the exact step.**
+
+4. **Angle and axis.** $\lVert\omega\rVert = \sqrt{0.36+1.44+0.16} = 1.4$, so $\theta = 1.4\cdot0.5 = 0.7$ and $u = \omega/1.4 = (0.4286, -0.8571, 0.2857)$.
+5. **Exact step.** $\sin\theta = 0.6442$, $1-\cos\theta = 0.2352$. For example, entry $(1,2)$ of $\exp$ is $0.6442\cdot(-0.2857) + 0.2352\cdot(-0.3673) = -0.270$.
+
+$$\exp = \begin{bmatrix} 0.808 & -0.270 & -0.523 \\ 0.098 & 0.938 & -0.334 \\ 0.581 & 0.219 & 0.784 \end{bmatrix}, \qquad C_0\exp = \begin{bmatrix} 0.581 & 0.219 & 0.784 \\ 0.808 & -0.270 & -0.523 \\ 0.098 & 0.938 & -0.334 \end{bmatrix}$$
+
+In words: $C_0$ again reorders the rows, as rows 3, 1, 2. This is the true orientation after 0.5 s.
+
+**Goal D: take the same step with a quaternion.**
+
+6. **Quaternion rate.** With $w = 0.5$ and $e = (0.5, 0.5, 0.5)$: $-e\cdot\omega = 0.1$, $w\,\omega = (0.3, -0.6, 0.2)$ and $e\times\omega = (0.8, 0.1, -0.9)$. Halving $(0.1, 1.1, -0.5, -0.7)$ gives $\dot q = (0.05, 0.55, -0.25, -0.35)$.
+7. **Quaternion step.** $q_1 = q_0 + 0.5\,\dot q = (0.525, 0.775, 0.375, 0.325)$, with length $1.0595$.
+8. **Repair.** $q_1/1.0595 = (0.496, 0.731, 0.354, 0.307)$.
+
+**Goal E: judge the result.**
+
+9. **Check.** The exact quaternion is $(0.494, 0.739, 0.347, 0.298)$. The repaired one is off by $1.5^\circ$, because one step of 0.5 s is large.
+
+### Practice
+
+Each problem shows less than the one before. Work on paper, then open the answer.
+
+#### Practice 1: finish the last step
+
+Find the velocity of the point $r = (2, 0, 1)$ m when $\omega = (1, 3, -2)$ rad/s.
+
+**Goal: write the turn rate as a matrix.**
+
+$$[\omega]_\times = \begin{bmatrix} 0 & 2 & 3 \\ -2 & 0 & -1 \\ -3 & 1 & 0 \end{bmatrix}$$
+
+In words: zeros on the diagonal, and mirrored entries with opposite signs.
+
+**Goal: get the velocity. This step is yours.**
+
+<details>
+<summary>Answer</summary>
+
+Multiply each row by $r$: $v = (3, -5, -6)$ m/s.
+
+</details>
+
+#### Practice 2: finish the last two steps
+
+Find $\dot q$ for $q = (0, 1, 0, 0)$ and $\omega = (0, 0, 2)$.
+
+**Goal: write the turn rate as a quaternion.** $(0, 0, 0, 2)$.
+
+**Goal: get the rate of change. Both remaining steps are yours.**
+
+<details>
+<summary>Answer</summary>
+
+Multiply, with $w = 0$ and $e = (1, 0, 0)$: the scalar is $-e\cdot\omega = 0$ and the vector is $e\times\omega = (0, -2, 0)$. Then halve: $\dot q = (0, 0, -1, 0)$.
+
+</details>
+
+#### Practice 3: on your own
+
+Take one exact step from $C_k$ with ${}_B\omega = (0, 0, \pi)$ rad/s and $\Delta t = 0.5$ s.
+
+$$C_k = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{bmatrix}$$
+
+In words: the body starts turned a quarter turn about x.
+
+<details>
+<summary>Answer</summary>
+
+**Goal: find the turn of this step.** $\theta = \pi\cdot0.5 = \pi/2$, $u = (0, 0, 1)$.
+
+**Goal: write it as a matrix.**
+
+$$\exp = \begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+
+In words: a quarter turn about z.
+
+**Goal: apply it on the right.**
+
+$$C_{k+1} = C_k\exp = \begin{bmatrix} 0 & -1 & 0 \\ 0 & 0 & -1 \\ 1 & 0 & 0 \end{bmatrix}$$
+
+In words: the new orientation.
+
+**Goal: check.** The columns are perpendicular, have length 1, and $\det C_{k+1} = 1$.
+
+</details>
 
 ### Python commands
 

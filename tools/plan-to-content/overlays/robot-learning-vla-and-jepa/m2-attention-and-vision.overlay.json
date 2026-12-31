@@ -1,0 +1,167 @@
+{
+  "entries": {
+    "rl.m2.t2-1": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "Three attention scores are equal. What weight does each value receive after the softmax?",
+          "answer": 0.3333333333333333,
+          "tolerance": 0.001,
+          "explanation": "Equal scores give equal weights that sum to 1."
+        },
+        {
+          "type": "numeric",
+          "prompt": "The key size is 64. By which number are the scores divided in scaled dot-product attention?",
+          "answer": 8,
+          "tolerance": 0,
+          "explanation": "The scores are divided by √64 = 8."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why are the scores divided by √d?",
+          "options": [
+            "Otherwise the weights would not sum to 1",
+            "It hides future tokens",
+            "It makes the matrix symmetric",
+            "Otherwise large scores push the softmax towards a single token"
+          ],
+          "answer": [
+            3
+          ],
+          "explanation": "For random vectors the variance of a dot product grows with d. Scaling keeps the weights spread out."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m2.t2-1.L1": {
+      "title": "Weights for equal scores"
+    },
+    "rl.m2.t2-1.L2": {
+      "title": "Implement attention"
+    },
+    "rl.m2.t2-1.L3": {
+      "title": "What scaling does"
+    },
+    "rl.m2.t2-1.L4": {
+      "title": "Multi-head attention without loops"
+    },
+    "rl.m2.t2-2": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "A causal mask is used on a sequence of 8 tokens. How many tokens can the third token attend to, itself included?",
+          "answer": 3,
+          "tolerance": 0,
+          "explanation": "It sees the tokens 1, 2 and 3."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Self-attention gets no position information and no mask. What happens when the input tokens are shuffled?",
+          "options": [
+            "The outputs do not move at all",
+            "The outputs are shuffled in the same way",
+            "The outputs become zero",
+            "The attention weights no longer sum to 1"
+          ],
+          "answer": [
+            1
+          ],
+          "explanation": "Attention without positions is permutation equivariant, so it cannot use token order."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What is the main purpose of a residual connection?",
+          "options": [
+            "It turns images into patches",
+            "It hides future tokens",
+            "It reduces the number of tokens",
+            "It gives signals and gradients a direct path through the block"
+          ],
+          "answer": [
+            3
+          ],
+          "explanation": "The block only has to learn a correction to its input."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m2.t2-2.L1": {
+      "title": "Mask for four tokens"
+    },
+    "rl.m2.t2-2.L2": {
+      "title": "Implement causal_mask"
+    },
+    "rl.m2.t2-2.L3": {
+      "title": "Sinusoidal positions"
+    },
+    "rl.m2.t2-2.L4": {
+      "title": "A full transformer block"
+    },
+    "rl.m2.t2-3": {
+      "questions": [
+        {
+          "type": "numeric",
+          "prompt": "How many tokens does a 224 × 224 image give with 16 × 16 patches?",
+          "answer": 196,
+          "tolerance": 0,
+          "explanation": "224/16 = 14 patches per side, and 14² = 196."
+        },
+        {
+          "type": "numeric",
+          "prompt": "How many numbers does one flattened 16 × 16 RGB patch hold?",
+          "answer": 768,
+          "tolerance": 0,
+          "explanation": "16 · 16 · 3 = 768."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What does a convolution share across the image?",
+          "options": [
+            "The position encodings",
+            "One weight per pixel",
+            "The same small filter at every position",
+            "The same output value at every position"
+          ],
+          "answer": [
+            2
+          ],
+          "explanation": "Weight sharing keeps the parameter count small and lets a filter find a pattern anywhere."
+        }
+      ],
+      "verified_by": {
+        "ac1": [
+          "quiz"
+        ],
+        "ac2": [
+          "task:L2"
+        ]
+      }
+    },
+    "rl.m2.t2-3.L1": {
+      "title": "Count the image tokens"
+    },
+    "rl.m2.t2-3.L2": {
+      "title": "Implement patchify and unpatchify"
+    },
+    "rl.m2.t2-3.L3": {
+      "title": "Convolution against full connection"
+    },
+    "rl.m2.t2-3.L4": {
+      "title": "A tiny vision transformer"
+    }
+  }
+}

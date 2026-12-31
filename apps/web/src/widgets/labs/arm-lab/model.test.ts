@@ -25,6 +25,11 @@ describe("arm-lab params", () => {
     expect(hero.robot).toBe("ur5");
   });
 
+  it("default pose is the 2R home pose", () => {
+    expect(ARM_DEFAULTS.q).toEqual([0.4, 1.3]);
+    expect(ARM_DEFAULTS.q).toEqual(robotDefaults("2R", [1, 1], [1, 0.8, 0.5]).q);
+  });
+
   it("validate repairs joint vectors for the robot", () => {
     const s = validateArmState({ ...ARM_DEFAULTS, robot: "3R", q: [0, 1], stack: ["ee", "ee", "x"] });
     expect(s.q).toHaveLength(3);

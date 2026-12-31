@@ -1,32 +1,200 @@
 ## Why it matters
 
-A teleoperated Franka arm receives a desired hand velocity from a joystick and must send joint rates back, a thousand times per second. Inverting the Jacobian does that, but a plain inverse explodes as the arm approaches a singularity and the robot jerks or faults. Damped least squares is the standard fix used on real arms: it trades a little tracking accuracy for bounded joint rates.
+A teleoperated arm receives a desired hand velocity from a joystick. It must answer with joint rates, a thousand times per second.
+
+Inverting the Jacobian does that. A plain inverse explodes near a singularity, and the arm jerks or faults. **Damped least squares** (metoda tłumionych najmniejszych kwadratów) is the standard cure.
 
 ## Concept
 
-Given a desired end-effector velocity $\dot x$, we want $\dot q$ with $J\dot q = \dot x$.
+### Intuition
 
-- Square, non-singular $J$: $\dot q = J^{-1}\dot x$.
-- General $J$: the Moore–Penrose **pseudo-inverse** $\dot q = J^{+}\dot x$. For a redundant arm with full row rank, $J^{+} = J^\top (J J^\top)^{-1}$ gives the smallest $\lVert\dot q\rVert$ that achieves $\dot x$; otherwise it gives the least-squares best fit.
+You know where the hand should go and how fast. You ask: how must the joints move? This is the Jacobian question run backwards.
 
-In SVD form $J^{+} = \sum_i \frac{1}{\sigma_i} v_i u_i^\top$. As $\sigma_m \to 0$ the factor $1/\sigma_m$ blows up.
+Near a stretched pose one direction is very expensive. A plain inverse pays any price for it and demands huge joint speeds.
 
-**Damped least squares (DLS)** minimises $\lVert J\dot q - \dot x\rVert^2 + \lambda^2 \lVert\dot q\rVert^2$:
+Damping adds a second wish: keep the joint speeds small. The arm then accepts a small error to stay calm.
 
-$$
-\dot q = J^\top \left(J J^\top + \lambda^2 I\right)^{-1} \dot x = \sum_i \frac{\sigma_i}{\sigma_i^2 + \lambda^2}\, v_i u_i^\top \dot x .
-$$
+In the lab, drag the target along the line. Raise $\lambda$ and compare the joint rates of the two solvers.
 
-Each gain $\sigma/(\sigma^2 + \lambda^2)$ is at most $1/(2\lambda)$, so joint rates stay bounded even at a singularity. The price is a tracking error along the weak directions. A common compromise is **adaptive damping**: $\lambda = 0$ far from singularities and growing as $\sigma_{\min}$ drops below a threshold $\varepsilon$.
+<Lab id="arm-lab" mode="inverse-differential" l2={[0.8, 0.5]} q={[0.52, 1.05]} lambda={0.2} />
+
+### Definition
+
+#### 1. The inverse of a square Jacobian
+
+We look for joint rates $\dot q$ with $J\dot q = \dot x$, where $\dot x$ is the desired hand velocity (m/s). If $J$ is square and $\det J \ne 0$:
+
+$$\dot q = J^{-1}\dot x$$
+
+In words: multiply the desired velocity by the inverse matrix.
+
+**How to compute for a $2\times2$ matrix**
+
+1. **Compute** $\det J = ad - bc$ for $J = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$.
+2. **Swap** $a$ and $d$, and negate $b$ and $c$.
+3. **Divide** by the determinant.
+4. **Multiply** by $\dot x$.
+
+*Simple example.* $J = \operatorname{diag}(2, 4)$ and $\dot x = (2, 2)$ give $\dot q = (1, 0.5)$.
+
+*Harder example.* For $J = \begin{bmatrix} -0.9 & -0.5 \\ 0.693 & 0 \end{bmatrix}$ (T2.1), $\det J = 0.346$ and
+
+$$J^{-1} = \begin{bmatrix} 0 & 1.443 \\ -2 & -2.598 \end{bmatrix}$$
+
+For $\dot x = (0.2, 0.1)$ this gives $\dot q = (0.144, -0.660)$ rad/s.
+
+*Check.* $J\dot q = (-0.130 + 0.330,\ 0.100) = (0.2, 0.1)$.
+
+#### 2. The pseudo-inverse
+
+A **redundant** arm has more joints than task numbers, so $J$ is wide. The **pseudo-inverse** (pseudoodwrotność) $J^+$ picks one solution. When the rows of $J$ are independent:
+
+$$J^+ = J^\top (JJ^\top)^{-1}, \qquad \dot q = J^+\dot x$$
+
+In words: among all joint rates that give $\dot x$, this one is the shortest.
+
+**How to compute**
+
+1. **Form** $JJ^\top$.
+2. **Solve** $(JJ^\top)\,y = \dot x$ for $y$.
+3. **Multiply:** $\dot q = J^\top y$.
+
+*Simple example.* $J = [1\ \ 1]$ and $\dot x = 4$: $JJ^\top = 2$, $y = 2$, $\dot q = (2, 2)$.
+
+*Harder example.* $J = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \end{bmatrix}$, $\dot x = (3, 0)$. Here $JJ^\top = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$, so $y = (2, -1)$ and $\dot q = (2, 1, -1)$.
+
+*Check.* $J\dot q = (2+1,\ 1-1) = (3, 0)$. When no exact solution exists, $J^+$ gives the best least-squares fit.
+
+#### 3. Why the inverse blows up
+
+Write the SVD $J = \sum_i \sigma_i u_i v_i^\top$ (T2.2). Each term has one singular value $\sigma_i$, one hand direction $u_i$ and one joint direction $v_i$.
+
+$$J^+ = \sum_{\sigma_i > 0} \frac{1}{\sigma_i}\, v_i u_i^\top$$
+
+In words: the pseudo-inverse divides each direction of $\dot x$ by its singular value. A small $\sigma$ means a large joint rate.
+
+**How to judge a request**
+
+1. **Project** $\dot x$ on $u_i$.
+2. **Divide** by $\sigma_i$.
+3. **Read** the result as the joint speed along $v_i$.
+
+*Simple example.* $\sigma = 0.5$ and a request of $1$ m/s need $2$ rad/s.
+
+*Harder example.* At $l = (0.8, 0.5)$, $q = (30^\circ, 3^\circ)$ the small singular value is $0.015$. Asking $0.1$ m/s along $u_2$ needs $0.1/0.015 \approx 6.7$ rad/s.
+
+*Check.* A hundred times less hand speed than joint speed: the pose is nearly singular.
+
+#### 4. Damped least squares
+
+**Damped least squares** (DLS) minimises $\lVert J\dot q - \dot x\rVert^2 + \lambda^2\lVert\dot q\rVert^2$. The number $\lambda > 0$ is the **damping** (tłumienie).
+
+$$\dot q = J^\top (JJ^\top + \lambda^2 I)^{-1}\dot x$$
+
+In words: it is the pseudo-inverse with $\lambda^2$ added to the diagonal. Each direction gets the gain $\sigma/(\sigma^2+\lambda^2)$ instead of $1/\sigma$.
+
+**How to compute**
+
+1. **Form** $JJ^\top + \lambda^2 I$.
+2. **Solve** with $\dot x$ on the right.
+3. **Multiply** the solution by $J^\top$.
+
+*Simple example.* $J = 2$, $\lambda = 1$, $\dot x = 5$: $\dot q = 2\cdot 5/(4+1) = 2$. The hand gets $4$ instead of $5$.
+
+*Harder example.* $J = \operatorname{diag}(2, 0.1)$, $\dot x = (1, 1)$, $\lambda = 0.2$. The gains are $2/4.04 = 0.495$ and $0.1/0.05 = 2$. So $\dot q = (0.495, 2)$, while $J^{-1}$ gives $(0.5, 10)$.
+
+*Check.* The gain is largest at $\sigma = \lambda$, where it equals $1/(2\lambda) = 2.5$. Both gains are below it.
+
+#### 5. Adaptive damping
+
+Damping costs accuracy everywhere. **Adaptive damping** (tłumienie adaptacyjne) switches it on only near singularities, using the smallest singular value $\sigma_{\min}$ and a threshold $\varepsilon$:
+
+$$\lambda^2 = \begin{cases} 0 & \sigma_{\min} \ge \varepsilon \\ \left(1 - (\sigma_{\min}/\varepsilon)^2\right)\lambda_{\max}^2 & \sigma_{\min} < \varepsilon \end{cases}$$
+
+In words: zero damping far away, rising smoothly to $\lambda_{\max}$ at the singularity.
+
+**How to compute**
+
+1. **Get** $\sigma_{\min}$ from the SVD.
+2. **Compare** it with $\varepsilon$.
+3. **Apply** the formula and take the square root.
+
+*Simple example.* $\sigma_{\min} = 0$ gives $\lambda = \lambda_{\max}$.
+
+*Harder example.* $\varepsilon = 0.2$, $\lambda_{\max} = 0.3$, $\sigma_{\min} = 0.1$: $\lambda^2 = (1 - 0.25)\cdot0.09 = 0.0675$, so $\lambda = 0.260$.
+
+*Check.* At $\sigma_{\min} = \varepsilon$ both branches give zero, so there is no jump.
+
+#### 6. Joint-rate limits
+
+Each joint has a speed limit $\dot q_{\max,i}$. **Uniform scaling** (skalowanie równomierne) shrinks the whole vector by one factor $s$:
+
+$$\dot q \leftarrow s\,\dot q, \qquad s = \min\left(1,\ \min_i \frac{\dot q_{\max,i}}{|\dot q_i|}\right)$$
+
+In words: slow all joints by the same amount until the fastest one is within its limit.
+
+**How to apply**
+
+1. **Divide** each limit by the requested speed.
+2. **Take** the smallest ratio, but not above 1.
+3. **Multiply** all rates by it.
+
+*Simple example.* One joint asks 4 with a limit of 2: $s = 0.5$.
+
+*Harder example.* $\dot q = (3, -1)$ with limits $1.5$: $s = 0.5$, giving $(1.5, -0.5)$. Clipping each joint alone gives $(1.5, -1)$, a different direction.
+
+*Check.* $J(s\dot q) = s\,J\dot q$, so scaling keeps the hand direction.
+
+### In robotics
+
+- Franka and UR controllers use DLS for velocity teleoperation.
+- Inverse kinematics repeats a DLS step until the pose is reached (T2.4).
+- Trajectory tracking feeds $\dot x$ from the path plus a correction (T2.5).
+
+### Common mistakes
+
+1. **"The pseudo-inverse is safe near singularities."** It divides by tiny singular values.
+2. **"More damping is always better."** The hand lags and misses the path.
+3. **"Clip each joint to its limit."** The hand then moves in the wrong direction.
+4. **"$J^+J = I$."** For a wide $J$ only $JJ^+ = I$ holds.
 
 ## Worked example
 
-2R arm, $l_1 = l_2 = 1$, at $q = (0, 90°)$: $J = \begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}$, $\det J = 1$, and
+A 2R arm has $l = (0.8, 0.5)$ m at $q = (30^\circ, 3^\circ)$. The hand is asked to move outward, along $u_2$, at $0.1$ m/s.
 
-$$
-J^{-1} = \begin{bmatrix} 0 & 1 \\ -1 & -1 \end{bmatrix}.
-$$
+1. **Singular values:** $1.392$ and $0.015$. The request lies on the weak direction.
+2. **Request:** $\dot x = 0.1\,u_2 = (0.085, 0.052)$.
+3. **Pseudo-inverse:** $\lVert\dot q\rVert = 6.65$ rad/s.
+4. **DLS** with $\lambda = 0.2$: $\lVert\dot q\rVert = 0.037$ rad/s.
+5. **Price:** the hand moves at only $0.0006$ m/s.
+6. **Check.** The DLS gain is $0.015/(0.015^2 + 0.04) = 0.37$, and $0.1\cdot0.37 = 0.037$.
 
-To move the hand at $\dot x = (0.1, 0)$ m/s: $\dot q = J^{-1}\dot x = (0, -0.1)$ rad/s.
+### Python commands
 
-Near the stretched pose, $q = (0, 2°)$: the singular values are about $2.0$ and $0.0175$. Asking for $\dot x = (0.1, 0)$ (radially outward, the weak direction) gives with the pseudo-inverse $\lVert\dot q\rVert \approx 0.1/0.0175 \approx 5.7$ rad/s. With DLS and $\lambda = 0.1$, the gain on that direction is $0.0175 / (0.0175^2 + 0.01) \approx 1.7$, so $\lVert\dot q\rVert \approx 0.17$ rad/s, and the hand moves outward at only about $0.003$ m/s instead of $0.1$ m/s.
+The library is **numpy**.
+
+| Calculation | Command | Result |
+|---|---|---|
+| Inverse times vector | `np.linalg.solve(J, xd)` | $(0.144, -0.660)$ |
+| Pseudo-inverse | `np.linalg.pinv(J) @ xd` | shortest solution |
+| DLS | `J.T @ np.linalg.solve(J @ J.T + lam**2 * np.eye(m), xd)` | damped rates |
+| Smallest singular value | `np.linalg.svd(J)[1][-1]` | $0.015$ |
+| Scaling factor | `min(1, np.min(qmax / np.abs(qd)))` | $0.5$ |
+
+```python
+import numpy as np
+
+l1, l2 = 0.8, 0.5
+a, b = np.radians([30, 33])
+J = np.array([[-l1*np.sin(a) - l2*np.sin(b), -l2*np.sin(b)],
+              [ l1*np.cos(a) + l2*np.cos(b),  l2*np.cos(b)]])
+U, s, Vt = np.linalg.svd(J)
+print(s.round(3))                                   # [1.392 0.015]
+xd = 0.1 * U[:, 1]
+print(np.linalg.norm(np.linalg.pinv(J) @ xd).round(2))   # 6.65
+qd = J.T @ np.linalg.solve(J @ J.T + 0.2**2 * np.eye(2), xd)
+print(np.linalg.norm(qd).round(3))                  # 0.037
+print(np.linalg.norm(J @ qd).round(4))              # 0.0006
+```
+
+A task of this topic blocks `np.linalg.inv`. Write the $2\times2$ inverse by hand there, and use numpy only as a check.

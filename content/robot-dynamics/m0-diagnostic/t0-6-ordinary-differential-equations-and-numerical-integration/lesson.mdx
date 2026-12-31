@@ -4,6 +4,19 @@ A robot simulator is a loop that does one thing: given the state now, compute th
 
 ## Concept
 
+### Guess first
+
+Take one minute and answer before you read on. A wrong guess is fine.
+
+A cup of coffee cools faster when it is hotter. You predict its temperature in 10 minutes by assuming the current cooling rate stays the same. Will your guess be too low, too high or exact?
+
+<details>
+<summary>Answer</summary>
+
+Too low. Cooling slows down as the coffee gets colder, but your step kept the old rate. Explicit Euler makes exactly this kind of error.
+
+</details>
+
 ### Intuition
 
 An **ordinary differential equation** (równanie różniczkowe zwyczajne, ODE) does not tell you *where* the system is. It tells you *how fast it is changing* at every state. Integrating means following these velocity arrows in small steps. A small step follows the arrows faithfully. A large step overshoots, and for some equations the overshoot grows from step to step.
@@ -38,13 +51,39 @@ For a robot the state is $(q, \dot q)$ and the second row is $\ddot q = M^{-1}(\
 4. **Read the behaviour.** $\operatorname{Re}\lambda$ is the decay rate (1/s), $\operatorname{Im}\lambda$ is the oscillation frequency (rad/s).
 5. **Fit the initial condition** with the coefficients of $e^{\lambda_i t}$.
 
-*Simple example.* $\dot x = -3x$, $x(0) = 2$. Then $x(t) = 2e^{-3t}$ and $x(0.5) = 2e^{-1.5} = 0.446$. The **time constant** is $1/3$ s: after that time $x$ has fallen to $1/e = 37\%$.
+*Simple example.* $\dot x = -3x$, $x(0) = 2$.
 
-*Harder example.* $\ddot x + 3\dot x + 2x = 0$ with $x(0) = 1$ and $v(0) = 0$. With $s = (x, v)$ the matrix is $A = \begin{bmatrix}0&1\\-2&-3\end{bmatrix}$ with $\operatorname{tr} = -3$ and $\det = 2$, so $\lambda^2 + 3\lambda + 2 = 0$ and $\lambda = -1, -2$. Both are real and negative: the motion decays without oscillating. Write $x = c_1e^{-t} + c_2e^{-2t}$. The condition $x(0) = 1$ gives $c_1 + c_2 = 1$ and $v(0) = 0$ gives $-c_1 - 2c_2 = 0$, so $c_2 = -1$ and $c_1 = 2$:
+**Step 1, first order.** It is already first order.
 
-$$x(t) = 2e^{-t} - e^{-2t}, \qquad x(1) = 0.736 - 0.135 = 0.600 .$$
+**Step 2, matrix.** $A = -3$.
 
-*Check.* $x(0) = 2 - 1 = 1$ and $\dot x(0) = -2 + 2 = 0$. Also the equation holds: $\ddot x + 3\dot x + 2x$ applied to $e^{-t}$ gives $(1 - 3 + 2)e^{-t} = 0$, and to $e^{-2t}$ gives $(4 - 6 + 2)e^{-2t} = 0$.
+**Step 3, eigenvalues.** $\lambda = -3$.
+
+**Step 4, behaviour.** Decay at $3$ 1/s, no oscillation. The **time constant** is $1/3$ s: by then $x$ falls to $37\%$.
+
+**Step 5, initial condition.** $x(t) = 2e^{-3t}$, so $x(0.5) = 2e^{-1.5} = 0.446$.
+
+*Harder example.* $\ddot x + 3\dot x + 2x = 0$, $x(0) = 1$, $v(0) = 0$.
+
+**Step 1, first order.** $s = (x, v)$, $\dot x = v$, $\dot v = -2x - 3v$.
+
+**Step 2, matrix.**
+
+$$A = \begin{bmatrix}0&1\\-2&-3\end{bmatrix}$$
+
+In words: row 1 says $\dot x = v$, row 2 is the equation solved for $\ddot x$.
+
+**Step 3, eigenvalues.** $\operatorname{tr} = -3$, $\det = 0\cdot(-3) - 1\cdot(-2) = 2$, $\lambda^2 + 3\lambda + 2 = 0$, so $\lambda = -1,\ -2$.
+
+**Step 4, behaviour.** Both real and negative: decay without oscillation.
+
+**Step 5, initial condition.** $x = c_1e^{-t} + c_2e^{-2t}$. From $c_1 + c_2 = 1$ and $-c_1 - 2c_2 = 0$ we get $c_2 = -1$, $c_1 = 2$.
+
+$$x(t) = 2e^{-t} - e^{-2t}, \qquad x(1) = 0.736 - 0.135 = 0.600$$
+
+In words: the slower term wins as time passes.
+
+*Check.* $x(0) = 2 - 1 = 1$, $\dot x(0) = -2 + 2 = 0$. For $e^{-t}$ the left side gives $(1 - 3 + 2)e^{-t} = 0$, and for $e^{-2t}$ it gives $(4 - 6 + 2)e^{-2t} = 0$.
 
 #### 2. Three integrators
 
@@ -64,9 +103,25 @@ In words: Euler follows the slope at the start of the step; RK4 averages four sl
 2. **Combine them** with the formula of the method.
 3. **Advance** $t_{k+1} = t_k + h$ and repeat.
 
-*Simple example.* $\dot x = -x$, $x(0) = 1$, one step with $h = 0.5$. The exact value is $e^{-0.5} = 0.6065$. Euler: $1 + 0.5\cdot(-1) = 0.5$ (error $0.107$). RK4 on a linear equation multiplies by $1 + z + z^2/2 + z^3/6 + z^4/24$ with $z = -h = -0.5$, which is $1 - 0.5 + 0.125 - 0.0208 + 0.0026 = 0.6068$ (error $0.0002$).
+*Simple example.* $\dot x = -x$, $x(0) = 1$, $h = 0.5$. The exact value is $e^{-0.5} = 0.6065$.
 
-*Harder example.* The oscillator $\ddot x = -4x$ ($\omega = 2$ rad/s), $x(0) = 1$, $v(0) = 0$, two steps of $h = 0.25$ s up to $t = 0.5$ s. The exact value is $\cos 1 = 0.5403$.
+**Step 1, slope.** Euler: $f(x_0) = -1$. RK4: $k_1 = -1$, $k_2 = -(1 - 0.25) = -0.75$, $k_3 = -(1 - 0.1875) = -0.8125$, $k_4 = -(1 - 0.40625) = -0.59375$.
+
+**Step 2, combine.** Euler: $1 + 0.5\cdot(-1) = 0.5$. RK4: $1 + \tfrac{0.5}{6}(-1 - 1.5 - 1.625 - 0.59375) = 0.6068$.
+
+**Step 3, advance.** $t_1 = 0.5$. Errors: Euler $0.107$, RK4 $0.0002$.
+
+*Harder example.* The oscillator $\ddot x = -4x$ ($\omega = 2$ rad/s), $x(0) = 1$, $v(0) = 0$, two steps of $h = 0.25$ s. The exact value is $\cos 1 = 0.5403$.
+
+**Step 1, slope.** At the start the slope of $x$ is $v = 0$ and the slope of $v$ is $-4x = -4$. RK4 takes four such pairs: $(0, -4)$, $(-0.5, -4)$, $(-0.5, -3.75)$, $(-0.9375, -3.5)$.
+
+**Step 2, combine.**
+
+- explicit Euler: $x_1 = 1 + 0.25\cdot0 = 1$, $v_1 = 0 + 0.25\cdot(-4) = -1$
+- semi-implicit Euler: $v_1 = -1$ first, then $x_1 = 1 + 0.25\cdot(-1) = 0.75$
+- RK4: $(x_1, v_1) = (0.8776,\ -0.9583)$
+
+**Step 3, advance.** Repeat from the new state.
 
 | method | after step 1 $(x, v)$ | after step 2 $(x, v)$ |
 |---|---|---|
@@ -74,9 +129,7 @@ In words: Euler follows the slope at the start of the step; RK4 averages four sl
 | semi-implicit Euler | $(0.75,\ -1)$ | $(0.3125,\ -1.75)$ |
 | RK4 | $(0.8776,\ -0.9583)$ | $(0.5406,\ -1.6821)$ |
 
-Euler step 1: $x_1 = 1 + 0.25\cdot0 = 1$ and $v_1 = 0 - 0.25\cdot4\cdot1 = -1$. Semi-implicit step 1: $v_1 = -1$ first, then $x_1 = 1 + 0.25\cdot(-1) = 0.75$.
-
-*Check.* The exact velocity at $t = 0.5$ s is $-2\sin 1 = -1.683$. RK4 matches both numbers to three digits, Euler is far off in both ($0.75$ against $0.54$, $-2$ against $-1.68$), and semi-implicit Euler lands in between.
+*Check.* The exact velocity at $t = 0.5$ s is $-2\sin 1 = -1.683$. RK4 matches both numbers to three digits, Euler is far off, and semi-implicit Euler lands in between.
 
 #### 3. Accuracy, order and stability
 
@@ -96,11 +149,23 @@ If the global error at a fixed final time behaves like $E \approx C\,h^p$, then 
 2. **Check $\lvert 1 + \lambda h\rvert \le 1$** for the largest $\lvert\lambda\rvert$ (for Euler). RK4 allows about $h\lvert\lambda\rvert \lesssim 2.8$.
 3. **Check accuracy** by halving $h$ and comparing results.
 
-*Simple example.* $\dot x = -10x$. Euler is stable for $h \le 2/10 = 0.2$ s. At $h = 0.25$ the factor is $1 - 2.5 = -1.5$: the numbers alternate in sign and grow, although the true solution decays.
+*Simple example.* $\dot x = -10x$.
 
-*Harder example.* The lab oscillator with $\omega = 2$ and $h = 0.25$. Per Euler step the amplitude grows by $\sqrt{1 + 0.25} = 1.118$, so the energy grows by $1.25$ per step. After $24$ steps (6 s) the energy is $1.25^{24} \approx 211$ times its start. Semi-implicit Euler is stable for $\omega h < 2$ and its energy only wobbles; here $\omega h = 0.5$.
+**Step 1, eigenvalues.** $\lambda = -10$.
 
-*Check.* Order from data, on $\dot x = -x$ at $t = 1$ ($e^{-1} = 0.3679$). Euler with $h = 0.1$ gives $0.9^{10} = 0.3487$ (error $0.0192$). With $h = 0.05$ it gives $0.95^{20} = 0.3585$ (error $0.0094$). The error halved, so $p = 1$.
+**Step 2, stability.** $\lvert 1 - 10h\rvert \le 1$ holds for $h \le 0.2$ s. At $h = 0.25$ the factor is $-1.5$: the numbers alternate in sign and grow.
+
+**Step 3, accuracy.** At $t = 0.2$ s, one step of $h = 0.2$ gives $-1$, two steps of $0.1$ give $0$. They differ a lot, so the step must be much smaller.
+
+*Harder example.* The lab oscillator, $\omega = 2$, $h = 0.25$, explicit Euler.
+
+**Step 1, eigenvalues.** $\lambda = \pm 2i$.
+
+**Step 2, stability.** $\lvert 1 + 0.5i\rvert = \sqrt{1.25} = 1.118 > 1$, so it is unstable for every $h$. The energy grows $1.25$ times per step, $1.25^{24} \approx 211$ times after 6 s.
+
+**Step 3, accuracy.** Semi-implicit Euler is stable here ($\omega h = 0.5 < 2$) and its energy only wobbles.
+
+*Check.* Order from data, on $\dot x = -x$ at $t = 1$ ($e^{-1} = 0.3679$): $0.9^{10} = 0.3487$ (error $0.0192$) and $0.95^{20} = 0.3585$ (error $0.0094$). Halving $h$ halved the error, so $p = 1$.
 
 ### In robotics
 
@@ -121,11 +186,70 @@ If the global error at a fixed final time behaves like $E \approx C\,h^p$, then 
 
 A joint with a spring-like controller and friction obeys $\ddot x = -9x - 0.6\dot x$ with $x(0) = 1$ rad and $v(0) = 0$. Simulate it with step $h = 0.1$ s and decide whether that step is safe.
 
+**Goal A: understand the true motion.**
+
 1. **First-order form.** With $s = (x, v)$: $\dot s = \begin{bmatrix}0&1\\-9&-0.6\end{bmatrix}s$.
 2. **Eigenvalues.** $\lambda^2 + 0.6\lambda + 9 = 0$ gives $\lambda = -0.3 \pm 2.985i$. So the joint oscillates at $2.985$ rad/s and the amplitude decays by $e^{-0.3t}$: after 1 s it should be $e^{-0.3} = 74\%$ of the start.
+
+**Goal B: take one step with each method.**
+
 3. **One Euler step.** $x_1 = 1 + 0.1\cdot0 = 1$ and $v_1 = 0 + 0.1\cdot(-9) = -0.9$.
 4. **One semi-implicit step.** $v_1 = -0.9$ first, then $x_1 = 1 + 0.1\cdot(-0.9) = 0.91$.
 5. **One RK4 step.** The four slopes of $v$ and $x$ give $(x_1, v_1) = (0.95622,\ -0.86044)$.
+
+**Goal C: judge accuracy and stability.**
+
 6. **Compare.** The exact solution is $(0.95622,\ -0.86049)$. RK4 is right to five digits. Euler is off by $0.044$ in $x$, and semi-implicit by $0.046$.
 7. **Stability of Euler.** The limit is $h \le -2\operatorname{Re}\lambda/\lvert\lambda\rvert^2 = 0.6/9 = 0.067$ s. At $h = 0.1$ the factor per step is $\lvert 1 + \lambda h\rvert = 1.015 > 1$. After 10 steps Euler's amplitude is $1.25$, although the true motion has decayed to $0.74$: the simulated joint gains energy while the real one loses it.
 8. **Conclusion.** Use RK4 at $h = 0.1$, or Euler with $h \le 0.03$ s (a safe fraction of the limit).
+
+### Practice
+
+Each problem shows less than the one before. Work on paper, then open the answer.
+
+#### Practice 1: finish the last step
+
+Take one explicit Euler step of $\dot x = -4x$ from $x = 2$ with $h = 0.1$.
+
+**Goal: get the slope.** $f = -4\cdot2 = -8$.
+
+**Goal: take the step. This step is yours.**
+
+<details>
+<summary>Answer</summary>
+
+$x_1 = 2 + 0.1\cdot(-8) = 1.2$.
+
+</details>
+
+#### Practice 2: finish the last two steps
+
+For $\ddot x + 4\dot x + 3x = 0$, decide how the motion behaves.
+
+**Goal: write it as a first-order system.** $A = \begin{bmatrix}0&1\\-3&-4\end{bmatrix}$.
+
+**Goal: get the polynomial.** $\lambda^2 + 4\lambda + 3 = 0$.
+
+**Goal: find the roots and read them. Both steps are yours.**
+
+<details>
+<summary>Answer</summary>
+
+$\lambda = -1,\ -3$. Both real and negative: it decays without oscillating.
+
+</details>
+
+#### Practice 3: on your own
+
+Take one semi-implicit Euler step of $\ddot x = -16x$ from $x = 0.5$, $v = 1$ with $h = 0.1$, and check the step size.
+
+<details>
+<summary>Answer</summary>
+
+**Goal: update the velocity.** $v_1 = 1 + 0.1\cdot(-16\cdot0.5) = 0.2$.
+
+**Goal: update the position.** $x_1 = 0.5 + 0.1\cdot0.2 = 0.52$.
+
+**Goal: check.** $\omega h = 4\cdot0.1 = 0.4 < 2$, so the step is stable.
+
+</details>

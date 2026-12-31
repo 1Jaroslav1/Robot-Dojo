@@ -1,0 +1,162 @@
+{
+  "id": "rl.m3.t3-3",
+  "code": "T3.3",
+  "slug": "training-a-flow-field",
+  "file_slug": "t3-3-training-a-flow-field",
+  "module_id": "rl.m3",
+  "order": 3,
+  "title": "Training a flow field",
+  "minutes": 180,
+  "minutes_source": "derived-from-module-hours",
+  "level": "mid",
+  "objectives": [
+    "Train a network on the flow-matching loss.",
+    "Condition it on time and observation.",
+    "Measure how close the samples are to the data."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac1",
+      "text": "You can explain why training needs no ODE solver, while sampling does.",
+      "verified_by": [
+        "quiz:rl.m3.t3-3"
+      ]
+    },
+    {
+      "id": "ac2",
+      "text": "You can train a small flow model on 2D data and beat the noise baseline.",
+      "verified_by": [
+        "task:rl.m3.t3-3.L2"
+      ]
+    }
+  ],
+  "widget": null,
+  "quick_check": {
+    "planned_count": 3,
+    "questions": [
+      {
+        "id": "rl.m3.t3-3.q1",
+        "prompt": "A flow policy uses 10 equal Euler steps from τ = 0 to τ = 1. How large is one step?",
+        "explanation": "1/10 = 0.1.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "numeric",
+        "answer": 0.1,
+        "tolerance": 0.001
+      },
+      {
+        "id": "rl.m3.t3-3.q2",
+        "prompt": "True or false: training with the flow-matching loss needs an ODE solver.",
+        "explanation": "Training samples a time and compares one velocity. Only sampling integrates the flow.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "truefalse",
+        "answer": false
+      },
+      {
+        "id": "rl.m3.t3-3.q3",
+        "prompt": "What does the network of a flow-matching action head receive?",
+        "explanation": "It predicts the velocity at one point of the path, given what the robot sees.",
+        "status": "ready",
+        "difficulty": null,
+        "type": "mcq",
+        "options": [
+          "The noisy action, the time and the observation",
+          "Only the observation",
+          "Only the clean action",
+          "The reward and the value"
+        ],
+        "answer": [
+          0
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rl.m3.t3-3.L1",
+      "level_code": "L1",
+      "level": "easy",
+      "title": "Inputs and output of the head",
+      "statement": "List the inputs and the output of a flow-matching action head.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m3.t3-3.L2",
+      "level_code": "L2",
+      "level": "medium",
+      "title": "Implement fm_loss",
+      "statement": "Implement `fm_loss(net, A, rng)` for one batch.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m3.t3-3.L3",
+      "level_code": "L3",
+      "level": "hard",
+      "title": "Learn the two moons",
+      "statement": "Train a two-layer network on the two-moons data and report the energy distance to new data.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": false,
+      "status": "todo"
+    },
+    {
+      "id": "rl.m3.t3-3.L4",
+      "level_code": "L4",
+      "level": "expert",
+      "title": "Condition the flow",
+      "statement": "Condition the model on an observation that selects one of the two moons.",
+      "hints": [],
+      "files": {
+        "statement_mdx": null,
+        "starter": null,
+        "tests_visible": null,
+        "tests_hidden": null,
+        "solution": null
+      },
+      "optional": true,
+      "status": "todo"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "ETH Robot Learning (263-5911-00L) course page",
+      "url": "https://cvg.ethz.ch/lectures/Robot-Learning/"
+    },
+    {
+      "title": "Robot Learning: A Tutorial (LeRobot)",
+      "url": "https://arxiv.org/abs/2510.12403"
+    },
+    {
+      "title": "MIT 6.S184 Introduction to Flow Matching and Diffusion Models",
+      "url": "https://diffusion.csail.mit.edu/2026/index.html"
+    }
+  ],
+  "notes": [
+    "minutes derived: ≈12 h / 4 topics, rounded to 5 min"
+  ]
+}
